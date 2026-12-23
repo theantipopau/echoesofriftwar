@@ -21,7 +21,8 @@ const KINDS: Array<[RegExp, Kind]> = [
 const SURFACES: Record<Kind, string> = {
   skin: `float m = n3(p * 34.0); tone = mix(vec3(1.03, 0.96, 0.93), vec3(0.97, 1.0, 1.0), m) * (0.95 + 0.10 * n3(p * 190.0)); relief = n3(p * 520.0) * 0.00007 * close; rough = 0.92 + 0.16 * m;`,
   cloth: `float w = shot(uLinen, p, 0.42); float f = n3(p * vec3(16.0, 5.0, 16.0)); tone = vec3(0.74 + 0.40 * f + 0.05) * mix(1.0, w, 0.85); relief = f * 0.0075 + w * 0.0011 * close; rough = 1.0; faded = 0.26;`,
-  hair: `float s = n3(p * vec3(230.0, 14.0, 230.0)); tone = vec3(0.50 + 0.85 * s) * (0.85 + 0.3 * n3(p * 28.0)); relief = s * 0.0016; rough = 0.62 + 0.3 * s;`,
+  // Combed hair says which way it lies in its uv. The rest is taken to hang straight down.
+  hair: `float s = vStrand.x > 0.5 ? n3(vec3(vStrand.x * 5.0, vStrand.y * 1.2, 3.0)) * 0.6 + n3(vec3(vStrand.x * 11.0, vStrand.y * 1.6, 7.0)) * 0.4 : n3(p * vec3(230.0, 14.0, 230.0)); tone = vec3(0.50 + 0.85 * s) * (0.85 + 0.3 * n3(p * 28.0)); relief = s * (vStrand.x > 0.5 ? 0.0004 : 0.0016); rough = 0.62 + 0.3 * s;`,
   leather: `float c = n3(p * 85.0), l = shot(uLeather, p, 0.30); float worn = smoothstep(0.55, 0.85, n3(p * 11.0)); tone = vec3(0.76 + 0.20 * c) * l * mix(vec3(1.0), vec3(1.22, 1.12, 1.0), worn); relief = l * 0.0012 + c * 0.0005 + n3(p * 14.0) * 0.003; rough = 0.85 + 0.25 * c - worn * 0.2;`,
   metal: `float d = n3(p * 26.0); tone = vec3(0.72 + 0.36 * d) * mix(vec3(1.0), vec3(0.85, 0.66, 0.50), smoothstep(0.66, 0.9, n3(p * 9.0)) * 0.6); relief = d * 0.0012; rough = 0.85 + 0.6 * n3(p * 60.0);`,
   fur: `float s = n3(p * vec3(150.0, 150.0, 26.0)); float patch_ = n3(p * 5.0); tone = vec3(0.56 + 0.62 * s) * (0.78 + 0.42 * patch_); relief = s * 0.0032 + n3(p * vec3(40.0, 40.0, 14.0)) * 0.005; rough = 1.0;`,
@@ -74,14 +75,15 @@ export function addDetail(material: THREE.MeshStandardMaterial, living: boolean)
   const kind = KINDS.find(([pattern]) => pattern.test(material.name))?.[1]
   if (!kind || material.transparent || material.alphaTest > 0) return
   const photographed = kind === 'cloth' || kind === 'leather'
+  const combed = kind === 'hair'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWet = frameUniforms.uWet
     if (photographed) Object.assign(shader.uniforms, { uLinen: surfaceUniforms.uLinen, uLeather: surfaceUniforms.uLeather })
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot; varying float vFoot;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vSpot; varying float vFoot;${combed ? ' varying vec2 vStrand;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `
         #include <begin_vertex>
-        vSpot = position; vFoot = position.y;
+        vSpot = position; vFoot = position.y;${combed ? ' vStrand = uv;' : ''}
         ${living ? '' : `#ifdef USE_INSTANCING
           vSpot = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
         #else
@@ -94,7 +96,7 @@ export function addDetail(material: THREE.MeshStandardMaterial, living: boolean)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
-        varying vec3 vSpot; varying float vFoot; uniform float uWet;
+        varying vec3 vSpot; varying float vFoot; uniform float uWet;${combed ? ' varying vec2 vStrand;' : ''}
         ${NOISE3}
         ${photographed ? SHOT : ''}
         void surface(vec3 p, float close, out vec3 tone, out float relief, out float rough, out float faded) { faded = 0.0; ${SURFACES[kind]} }`)

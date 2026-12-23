@@ -6,10 +6,10 @@ import type { Look } from '../world/layout'
 const WARDROBE = /^(hair|beard|hat|kit|held|off|ears)_/
 /** Tops that hide the shirt. The body under one takes its colour, so a stretched shoulder never shows through. */
 const TOPS = ['Tabard', 'Plates', 'Robe', 'Gambeson', 'Jerkin', 'Tunic'] as const
-const SLEEVED = ['kit_tunic', 'kit_robe', 'kit_gambeson', 'kit_mail', 'kit_plates']
+const SLEEVED = ['kit_tunic', 'kit_wayfarer', 'kit_robe', 'kit_gambeson', 'kit_mail', 'kit_plates']
 const HIDES_HAIR = /hat_(hood|veil|coif|kettle|mail|helm|nasal)/
 
-const SKIRTED = /^kit_(tunic|robe|gambeson|mail|plates|jerkin|tabard|skirt)$/
+const SKIRTED = /^kit_(tunic|wayfarer|robe|gambeson|mail|plates|jerkin|tabard|skirt)$/
 /** Change a material's vertex shader after `addDetail` has had its turn. */
 function alter(material: THREE.MeshStandardMaterial, name: string, patch: (shader: THREE.WebGLProgramParametersWithUniforms) => void): void {
   const before = material.onBeforeCompile

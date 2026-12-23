@@ -1,0 +1,10 @@
+[
+  { "id": "move", "done": "move", "keys": "W A S D", "text": "Walk about. Hold the right mouse button and drag to look round." },
+  { "id": "talk", "done": "talk", "keys": "E", "text": "Wilmot is the man in the mantle by the lamp. Stand near him and speak." },
+  { "id": "sprint", "done": "sprint", "after": "talk", "keys": "Shift", "text": "Hold it while you walk, and you run. It costs breath." },
+  { "id": "journal", "done": "journal", "after": "talk", "keys": "L", "text": "What you have promised people is written in your journal." },
+  { "id": "strike", "done": "strike", "after": "talk", "keys": "Left click", "text": "Swing your sword. Three quick blows end in a heavy one." },
+  { "id": "roll", "done": "roll", "after": "strike", "keys": "Space", "text": "Roll out of the way. A blow struck as you rise counts for more." },
+  { "id": "pack", "done": "pack", "after": "roll", "keys": "I", "text": "Look in your pack. Food heals, and better clothes turn a blade." },
+  { "id": "map", "done": "map", "after": "pack", "keys": "M", "text": "The map marks everybody who has work for you." }
+]

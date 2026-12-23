@@ -64,6 +64,12 @@ export default async ({ page, shot, go }) => {
   if (runs('talk')) {
     // A new game starts under Wilmot's lamp, with what the past gave you.
     check('you start in Millbrook', await read(() => Math.hypot(game.player.position.x - 646, game.player.position.z - 418) < 6 && game.state.getInventory().length > 0))
+    const lesson = () => page.locator('.lesson').innerText()
+    check('the first lesson is walking', /walk about/i.test(await lesson()))
+    await hold('KeyW', 400)
+    await page.waitForTimeout(200)
+    check('and the next is talking', /wilmot/i.test(await lesson()), await lesson())
+    await shot('lesson', 200)
     await read(() => { const { x, z } = game.people.all.find((p) => p.data?.id === 'wilmot_reave').position; game.player.place(x + 1.4, z, -1.57) })
     await page.waitForTimeout(400)
     await page.keyboard.press('KeyE')

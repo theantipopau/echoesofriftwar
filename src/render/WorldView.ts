@@ -102,6 +102,8 @@ export class WorldView {
   private readonly flames: Array<{ at: THREE.Vector3; power: number; reach: number; nightOnly: boolean }> = []
   private readonly lights: THREE.PointLight[] = []
   private readonly windows = new Set<THREE.MeshStandardMaterial>()
+  /** Clear panes with somebody at home behind them: a copy of each glass, shared by every lit house. */
+  private readonly panes = new Map<THREE.Material, THREE.MeshStandardMaterial>()
   private readonly leaves = new Map<string, THREE.Material>()
   private readonly occupied = new Map<string, Point[]>()
   private readonly layers: Layer[] = [
@@ -270,7 +272,14 @@ export class WorldView {
     const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
     this.placed.push({ object, reach: Math.min(620, 70 + Math.max(size.x, size.y, size.z) * 42) })
     object.traverse((node) => {
-      if (node instanceof THREE.Mesh && node.material.name === 'Window') this.windows.add(node.material)
+      if (!(node instanceof THREE.Mesh)) return
+      if (node.material.name === 'Window') this.windows.add(node.material)
+      // Three houses in four have a fire in. The same ones every night.
+      if (node.material.name === 'MI_WindowGlass' && hash(Math.round(x), Math.round(z)) < 0.75) {
+        const pane = this.panes.get(node.material) ?? node.material.clone()
+        this.panes.set(node.material, pane)
+        node.material = pane
+      }
     })
     const cell = `${Math.floor(x / 16)}:${Math.floor(z / 16)}`
     if (place.asset !== 'castle') this.occupied.set(cell, [...(this.occupied.get(cell) ?? []), place.at])
@@ -573,5 +582,10 @@ export class WorldView {
       light.intensity = power * (nightOnly ? night : 0.6 + night * 0.8) * (0.85 + 0.15 * Math.sin(time * 11 + i * 5) * Math.sin(time * 7.3 + i))
     })
     for (const material of this.windows) material.emissive.setRGB(night * 1.3, night * 0.62, night * 0.18)
+    // By day you see through the glass. By night it hides the empty room and holds the firelight.
+    for (const [clear, pane] of this.panes) {
+      pane.opacity = THREE.MathUtils.lerp(clear.opacity, 0.88, night)
+      pane.emissive.setRGB(night * 1.05, night * 0.50, night * 0.15)
+    }
   }
 }

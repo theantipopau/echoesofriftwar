@@ -13,7 +13,7 @@ const STYLES: Array<[string, string]> = [['hair_cropped', 'Cropped'], ['hair_sho
 const FACES = 12
 const BEARDS: Array<[string, string]> = [['', 'None'], ['beard_moustache', 'Moustache'], ['beard_short', 'Short'], ['beard_full', 'Full']]
 const HATS: Array<[string, string]> = [['', 'None'], ['hat_hood', 'Hood'], ['hat_cap', 'Cap'], ['hat_coif', 'Coif'], ['hat_straw', 'Straw hat'], ['hat_kettle', 'Kettle hat'], ['hat_veil', 'Veil']]
-const CLOTHES: Array<[string, string]> = [['kit_tunic', 'Tunic'], ['kit_jerkin', 'Jerkin'], ['kit_robe', 'Robe']]
+const CLOTHES: Array<[string, string]> = [['kit_wayfarer', 'Wayfarer'], ['kit_tunic', 'Tunic'], ['kit_jerkin', 'Jerkin'], ['kit_robe', 'Robe']]
 const NAMES = ['Aldith', 'Corin', 'Edda', 'Garrick', 'Isolde', 'Merrin', 'Osbert', 'Rowan', 'Sabra', 'Tobin', 'Wynn', 'Hale']
 const any = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]
 

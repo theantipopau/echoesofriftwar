@@ -3193,5 +3193,103 @@
       "wilmot_reave"
     ],
     "branching": false
+  },
+  {
+    "id": "quest_evening_round",
+    "title": "The Evening Round",
+    "description": "The wicks are back. A lamp is no use to people who have stopped looking at it, so Wilmot wants three doors knocked on before dark.",
+    "objectives": [
+      {
+        "id": "smith",
+        "description": "Tell Jory Slate, at the forge, that the lamps are lit.",
+        "type": "talk",
+        "targetId": "jory_slate"
+      },
+      {
+        "id": "brewer",
+        "description": "Tell Constance Ivery, by the brewhouse.",
+        "type": "talk",
+        "targetId": "constance_ivery"
+      },
+      {
+        "id": "baker",
+        "description": "Tell Agnes Wheatley, who will feed you whether you like it or not.",
+        "type": "talk",
+        "targetId": "agnes_wheatley"
+      },
+      {
+        "id": "back",
+        "description": "Go back to Wilmot.",
+        "type": "talk",
+        "targetId": "wilmot_reave_round",
+        "requiredObjectiveIds": [
+          "smith",
+          "brewer",
+          "baker"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 110
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "wilmot_reave",
+      "jory_slate",
+      "constance_ivery",
+      "agnes_wheatley"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_lit_road",
+    "title": "Word for the Lamp-Hangers",
+    "description": "The Iven hung the lamps, and nobody has told them that somebody is paying to put them out. Follow the road south until it runs into trees.",
+    "objectives": [
+      {
+        "id": "hartwell",
+        "description": "Follow the road south to Hartwell.",
+        "type": "visit",
+        "targetId": "hartwell"
+      },
+      {
+        "id": "pool",
+        "description": "Find the Still Pool, where the wood begins.",
+        "type": "visit",
+        "targetId": "still_pool",
+        "requiredObjectiveIds": [
+          "hartwell"
+        ]
+      },
+      {
+        "id": "ilvane",
+        "description": "Tell the speaker at Lanternbough about the wicks.",
+        "type": "talk",
+        "targetId": "ilvane_threering",
+        "requiredObjectiveIds": [
+          "pool"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "seed_bread"
+      }
+    ],
+    "linkedNpcs": [
+      "wilmot_reave",
+      "ilvane_threering"
+    ],
+    "branching": false
   }
 ]

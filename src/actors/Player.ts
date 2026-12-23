@@ -11,6 +11,7 @@ import { Character, turnTowards } from './Character'
 
 const RUN = 5.2
 const SPRINT = 7.4
+const FIDGETS = ['Strap', 'Scan', 'Ease'] as const
 /** How much of a run is left while striking or casting. The finisher plants the feet more. */
 const ON_THE_MOVE = { Attack1: 0.62, Attack2: 0.62, Attack3: 0.32, Cast: 0.66 }
 const GRAVITY = 24
@@ -181,6 +182,8 @@ export class Player {
       if (swing) this.beginSwing(swing, wants ? want : null, targets)
     }
 
+    this.fidget(delta, !input || wants || rolling || dead || this.castLeft > 0 || this.combo.isCommitted() || this.character.guarded || state.getStaggerRemaining() > 0)
+
     let speed = 0
     if (rolling) {
       const t = Math.max(0, this.dodgeLeft / this.dodgeSeconds)
@@ -219,6 +222,18 @@ export class Player {
     this.trail.update(delta, live && this.character.getBlade(this.blade.base, this.blade.tip) ? this.blade : null)
     const swing = this.combo.current()
     if (live && swing) this.strike(swing, targets, onHit)
+  }
+
+  private waited = 0
+  /** Standing about, the hero finds something to do with their hands. Any push of a key ends it. */
+  private fidget(delta: number, busy: boolean): void {
+    if (busy) {
+      if (this.waited < 0) this.character.stop()
+      this.waited = 0
+    } else if ((this.waited += delta) > 7) {
+      this.character.play(FIDGETS[Math.floor(Math.random() * FIDGETS.length)], { fadeIn: 0.3 })
+      this.waited = -5 // under nought while the move plays
+    }
   }
 
   private swingAim: THREE.Vector3 | null = null

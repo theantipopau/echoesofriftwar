@@ -47,6 +47,8 @@ import { worldLayout as layout, type Look } from './world/layout'
 import { Character } from './actors/Character'
 import { Physics } from './world/Physics'
 import { Weather } from './core/Weather'
+import lessonData from './data/content/lessons.json'
+import { Lessons } from './core/Lessons'
 import weatherData from './data/content/weather.json'
 import { Terrain, UNDERGROUND_X, type Point } from './world/terrain'
 
@@ -568,8 +570,24 @@ async function start(): Promise<void> {
     saves, save, load: reload, quit: () => { save(); reload(null) },
     notify: (message, type) => hud.showNotification(message, type),
   })
+  const lessons = new Lessons(lessonData, (id) => regionProgression.hasWorldStateTag(`lesson:${id}`), (id) => regionProgression.setWorldStateTag(`lesson:${id}`))
+  /** Notice what the player has just done, and show the next thing to try. */
+  function teach(busy: boolean): void {
+    const speed = Math.hypot(player.velocity.x, player.velocity.z)
+    if (hud.isTalking()) lessons.did('talk')
+    else if (input.wasPressed('KeyJ', 'Mouse0')) lessons.did('strike')
+    if (speed > 2) lessons.did('move')
+    if (speed > 6 && input.isHeld('ShiftLeft', 'ShiftRight')) lessons.did('sprint')
+    if (input.wasPressed('Space')) lessons.did('roll')
+    if (input.wasPressed('KeyL')) lessons.did('journal')
+    if (input.wasPressed('KeyI', 'Tab')) lessons.did('pack')
+    if (input.wasPressed('KeyM')) lessons.did('map')
+    hud.setLesson(lessons.current(), !busy)
+  }
   const begin = () => {
     phase = 'play'
+    // Somebody who has already been given work knows how to walk.
+    if (questJournal.getViewState().length && lessons.current()?.id === 'move') for (const { done } of lessonData) lessons.did(done)
     stage.setShadowReach(SHADOW_REACH)
     region = regions.getRegionById(terrain.zoneAt(player.position.x, player.position.z).region) ?? region
     session.enterRegion(region)
@@ -665,7 +683,7 @@ async function start(): Promise<void> {
       const middle = folk.reduce((sum, { position }) => ({ x: sum.x + position.x / folk.length, z: sum.z + position.z / folk.length }), { x: 0, z: 0 })
       const shore = terrain.coastX(at.z)
       around = {
-        underground, biome: zone.biome, night: stage.night,
+        underground, indoors: room !== null, hour, biome: zone.biome, night: stage.night,
         wind: THREE.MathUtils.clamp(0.3 + at.y / 70 + (['moor', 'high', 'snow'].includes(zone.biome) ? 0.3 : 0), 0, 1),
         rain: weather.air.rain, gale: THREE.MathUtils.clamp(weather.air.wind * 1.7 - 0.7, 0, 1),
         leaves: underground ? 0 : terrain.coverAt(at.x, at.z).forest,
@@ -678,7 +696,7 @@ async function start(): Promise<void> {
         fighting: phase === 'play' && foes.all.some((foe) => foe.hunting && foe.isAlive() && foe.position.distanceTo(at) < 30),
       }
     }
-    sound.update(real, { x: at.x, z: at.z, yaw: phase === 'play' ? rig.yaw : 0 }, around)
+    sound.update(real, { x: at.x, z: at.z, yaw: phase === 'play' ? rig.yaw : 0 }, around!)
   }
 
   /** Before play: a slow turn over a town, a tale, or a close look at the hero. */
@@ -740,6 +758,7 @@ async function start(): Promise<void> {
       if (input.wasPressed('Escape')) paused ? book.close() : book.show('menu')
     }
 
+    teach(paused || talking || state.isDead())
     speech -= delta
     if (partner) partner.speaking = speech > 0
     if (player.character.face) player.character.face.gaze = talking && partner ? lean.copy(partner.position).setY(partner.position.y + 1.62) : null

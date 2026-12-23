@@ -121,6 +121,7 @@ export interface DialogueStartCondition {
   blockedWorldStateTags?: string[]
   requiredQuestIds?: string[]
   activeQuestIds?: string[]
+  blockedQuestIds?: string[]
   requiredItemIds?: string[]
 }
 

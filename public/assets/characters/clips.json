@@ -134,6 +134,21 @@
     "loop": false,
     "hit": null
   },
+  "Strap": {
+    "duration": 1.7,
+    "loop": false,
+    "hit": null
+  },
+  "Scan": {
+    "duration": 2.6,
+    "loop": false,
+    "hit": null
+  },
+  "Ease": {
+    "duration": 2.1,
+    "loop": false,
+    "hit": null
+  },
   "Hammer": {
     "duration": 1.0,
     "loop": true,

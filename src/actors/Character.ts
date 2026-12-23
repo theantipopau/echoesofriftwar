@@ -76,6 +76,9 @@ export class Character implements Body {
   private readonly halt: Halt
   private facing: number | null = null
   private bank = 0
+  /** Radians the whole body tips: forward to set off, back to stop. */
+  private pitch = 0
+  private lastSpeed = 0
   private phase = Math.random()
   private flashTime = 0
 
@@ -220,6 +223,10 @@ export class Character implements Body {
     this.facing = yaw
     this.bank = THREE.MathUtils.damp(this.bank, THREE.MathUtils.clamp(turned * speed * 0.006, -0.2, 0.2), 9, delta)
     this.body.rotation.z = -this.bank
+    const push = delta > 0 ? (speed - this.lastSpeed) / Math.max(delta, 0.008) : 0
+    this.lastSpeed = speed
+    this.pitch = THREE.MathUtils.damp(this.pitch, back || this.shots.length > 0 ? 0 : THREE.MathUtils.clamp(push * 0.012, -0.12, 0.16) + Math.max(0, speed - 5.2) * 0.035, 10, delta)
+    this.body.rotation.x = this.pitch
     this.mixer.update(delta)
     if (Math.abs(this.hips) > 0.01) this.twist()
     this.halt.update(delta, speed, this.shots.length > 0)
@@ -345,7 +352,7 @@ function sheathe(body: THREE.Object3D): Sheath | null {
   const length = tip.distanceTo(grip)
   const from = basis(tip.sub(grip), new THREE.Vector3(0, 1, 0)).setPosition(grip)
   // Hilt forward and point trailing; an axe or a mace hangs by its head from the belt.
-  const to = bladed ? basis(new THREE.Vector3(0.10, -0.80, -0.58), new THREE.Vector3(1, 0, 0)).setPosition(0.205, 1.03, 0.10) : basis(new THREE.Vector3(0.02, 0.97, 0.12), new THREE.Vector3(1, 0, 0)).setPosition(0.225, 1.02 - length * 0.8, -0.02)
+  const to = bladed ? basis(new THREE.Vector3(0.10, -0.80, -0.58), new THREE.Vector3(1, 0, 0)).setPosition(0.190, 1.045, 0.135) : basis(new THREE.Vector3(0.02, 0.97, 0.12), new THREE.Vector3(1, 0, 0)).setPosition(0.225, 1.02 - length * 0.8, -0.02)
   const pelvis = bones.find((bone) => bone.name === 'pelvis')!
   const settle = restOf('pelvis').clone().multiply(to)
   const hip = new THREE.Group()

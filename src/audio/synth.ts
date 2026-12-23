@@ -83,6 +83,19 @@ export function pluck(pitch: number, seconds: number, dull = 0.5, seed = 1): Wav
   return shape(out, (t) => Math.min(1, (seconds - t) * 8))
 }
 
+/** A wooden pipe: mostly one tone, a little breath, and a waver that comes in late. */
+export function pipe(pitch: number, seconds: number): Wave {
+  const breath = filter(hiss(seconds, dice(501)), 'band', pitch * 2, 2)
+  const body = tone(seconds, (t) => pitch * (1 + 0.005 * Math.min(1, t / 0.7) * Math.sin(t * 31)), [1, 0.26, 0.10, 0.03])
+  return shape(mix([body, 0.8], [breath, 0.16]), (t) => Math.min(1, t / 0.07) * Math.min(1, (seconds - t) * 5))
+}
+
+/** Two low strings bowed together, a fifth apart. */
+export function drone(pitch: number, seconds: number): Wave {
+  const bow = (f: number) => tone(seconds, (t) => f * (1 + 0.0016 * Math.sin(t * 4.1)), [1, 0.5, 0.36, 0.22, 0.15, 0.09])
+  return shape(filter(mix([bow(pitch), 1], [bow(pitch * 1.4983), 0.55], [bow(pitch * 1.003), 0.6]), 'low', (t) => 420 + 260 * swell(t, seconds)), (t) => swell(t, seconds) ** 0.7)
+}
+
 const bell = (seconds: number, base: number, partials: Array<[ratio: number, gain: number, decay: number]>): Wave =>
   mix(...partials.map(([ratio, gain, decay]): [Wave, number] => [shape(tone(seconds, base * ratio), (t) => hit(t, 0.001, decay)), gain]))
 
@@ -203,6 +216,12 @@ export const LOOPS: Record<string, () => Wave> = {
       return [shape(filter(hiss(0.03, roll), 'band', f, 3), (t) => hit(t, 0.0006, 0.004 + roll() * 0.004)), 0.4 + roll() ** 3 * 3, roll() * 8.9]
     })
     return seamless(mix([filter(filter(hiss(9, roll), 'high', 700), 'low', 5200), 0.30], [filter(hiss(9, roll), 'low', 420), 0.22], ...drops))
+  },
+  /** The same rain from indoors: a dull drumming overhead, and one drip off the eaves. */
+  roof: () => {
+    const roll = dice(313)
+    const taps = Array.from({ length: 300 }, (): [Wave, number, number] => [shape(tone(0.05, 170 + roll() * 260), (t) => hit(t, 0.001, 0.011)), 0.12 + roll() ** 3 * 0.8, roll() * 8.9])
+    return seamless(mix([filter(hiss(9, roll), 'low', 520), 0.55], ...taps))
   },
   /** A wind strong enough to howl in the gaps. */
   gale: () => {

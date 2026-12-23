@@ -43,6 +43,9 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #14110d; col
 .toast { background: var(--panel); border-left: 3px solid var(--edge); padding: 7px 13px; margin-bottom: 7px; font-size: 15px; animation: toast 5.4s both; }
 .toast.success { border-color: var(--gold); } .toast.warning, .toast.error { border-color: #b93c2c; }
 @keyframes toast { 0% { opacity: 0; transform: translateX(-12px); } 5%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.lesson { position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: min(520px, 80vw); background: var(--panel); border: 1px solid var(--edge); padding: 10px 18px; line-height: 1.4; }
+.lesson[hidden], .help[hidden] { display: none; }
+.lesson kbd { flex: none; }
 .prompt { position: absolute; bottom: 21%; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--edge); padding: 7px 16px; }
 kbd { font: 600 14px var(--serif); background: #3b2f20; border: 1px solid #7a6242; border-radius: 3px; padding: 1px 7px; margin-right: 6px; }
 .help { position: absolute; right: 26px; bottom: 24px; text-align: right; font-size: 14px; color: var(--dim); line-height: 1.9; }

@@ -17,6 +17,11 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 | LP-03 Stopping from a run | Built |
 | LP-04 Millbrook's street and the Wick House | Built |
 | LP-04 Night lamps at the Wick House | Built |
+| LP-04 House windows lit at night | Built |
+| The wayfarer outfit, wrists, run and idle movements | Built |
+| Faces, necks and combed hair | Built |
+| Three written tunes, gusts, rain on the roof, two new kinds of weather | Built |
+| Opening: lessons, The Evening Round, Word for the Lamp-Hangers | Built |
 | M5 Remove Babylon | Not started. Play the old campaign through in the new game first |
 | M6 Polish: sound, gamepad, touch, load size | Sound and moving faces built. The rest not started |
 

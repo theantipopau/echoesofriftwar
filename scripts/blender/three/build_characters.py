@@ -276,11 +276,15 @@ def slab(outline, thick, mat):
 def weapon_sword():
     """Arming sword, c. 1300: straight cross, disc pommel."""
     steel, grip = material('Steel', STEEL, 0.9, 0.26), material('Leather', LEATHER, rough=0.85)
+    wheel = [rod((0, -0.108, -0.009), (0, -0.108, 0.009), 0.0235, 0.0235, steel, 20), rod((0, -0.108, -0.0135), (0, -0.108, 0.0135), 0.013, 0.013, steel, 16)]
+    for part in wheel:  # a flat wheel with a raised middle: smoothed over, it looks like a ball
+        for poly in part.data.polygons:
+            poly.use_smooth = False
     return [
         blade(0.92, 0.027, 0.006, steel),
         rod((0, -0.09, 0), (0, 0.09, 0), 0.015, 0.015, grip, 8),
         box((0, 0.096, 0), (0.20, 0.018, 0.016), steel),
-        rod((0, -0.105, -0.012), (0, -0.105, 0.012), 0.027, 0.027, steel, 14),
+        *wheel,
     ]
 
 

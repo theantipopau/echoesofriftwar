@@ -44,6 +44,8 @@ GUARD = dict(
 # A weapon lies aslant in the fist, so that the wrist need not bend to point it.
 SLANT = 26
 WRIST = 48
+# An empty hand hangs in line with its arm. Only a weapon is worth cocking the wrist for.
+EMPTY_WRIST = 13
 
 
 def pose(base=GUARD, **changes):
@@ -179,8 +181,10 @@ class Solver:
                 # A wrist only bends so far: past that, the blade gives way and not the arm.
                 fingers = turn @ out
                 bend = fingers.angle(f, 0)
-                if bend > math.radians(WRIST):
-                    turn = Matrix.Rotation(bend - math.radians(WRIST), 3, fingers.cross(f)) @ turn
+                empty = 1 if s == 'l' else max(p['grip'][1], p['grip'][2])
+                most = math.radians(WRIST + (EMPTY_WRIST - WRIST) * empty)
+                if bend > most:
+                    turn = Matrix.Rotation(bend - most, 3, fingers.cross(f)) @ turn
                 hand = turn @ self.rest[f'hand_{s}'].to_3x3()
                 # The forearm takes half the turn of the hand, as its two bones do.
                 lower = f'lowerarm_{s}'
@@ -282,10 +286,11 @@ def gait(phase, run, armed):
     if armed:
         twist *= 0.6
     p.update(spine=((9 if run else 2.5) - 1.5 * dip, (4 if run else 3) * stance, twist), head=(-8 if run else -2, 0, -twist * 0.55 + (9 if run else 5) * swing * 0.4))
-    if run:  # elbows bent, hands from the hip to the breastbone
+    if run:  # elbows bent, loose fists from behind the hip to the breastbone, and the chest driving over the front foot
         f, b = 0.5 + 0.5 * late, 0.5 - 0.5 * late
-        p.update(rh=(-0.31 + 0.13 * f, 0.04 - 0.42 * f, 1.02 + 0.22 * f), rpole=(-0.42, 0.9, -0.25), blade=(0.30, -0.30, 0.85),
-                 lh=(0.31 - 0.13 * b, 0.04 - 0.42 * b, 1.02 + 0.22 * b), lpole=(0.42, 0.9, -0.25), bow=(-0.30, -0.30, 0.85), grip=(0.78, 1, 0))
+        p.update(spine=(13 - 2.0 * dip, 5 * stance, twist * 1.15), head=(-11 + 1.5 * dip, -2 * stance, -twist * 0.62 + 3.6 * swing),
+                 rh=(-0.33 + 0.14 * f, 0.12 - 0.44 * f, 0.98 + 0.22 * f), rpole=(-0.34, 1.0, -0.10), blade=(0.22, 0.30 - 0.75 * f, 0.90),
+                 lh=(0.33 - 0.14 * b, 0.12 - 0.44 * b, 0.98 + 0.22 * b), lpole=(0.34, 1.0, -0.10), bow=(-0.22, 0.30 - 0.75 * b, 0.90), grip=(1, 1, 0))
     else:    # hanging, and swinging from the shoulder
         p.update(rh=(-0.265, -0.055 - 0.19 * late, 0.90 + 0.045 * max(0, late)), rpole=(-0.30, 0.9, 0), blade=(0.10, -0.86, -0.40),
                  lh=(0.265, -0.055 + 0.19 * late, 0.90 + 0.045 * max(0, -late)), lpole=(0.30, 0.9, 0), bow=(-0.10, -0.86, -0.40), grip=(0.55, 1, 0))
@@ -451,7 +456,7 @@ def stand(phase):
         rh=(-0.27 + 0.010 * b, -0.05, 0.89 + 0.006 * a), lh=(0.27 + 0.010 * b, -0.05, 0.89 + 0.006 * a))
 
 
-UP = dict(blade=(0.15, -0.25, 0.95), rpole=(-0.7, 0.4, -0.7))
+UP = dict(blade=(0.15, -0.25, 0.95), rpole=(-0.7, 0.4, -0.7), grip=(0.55, 0, 1))
 UP_L = dict(bow=(-0.15, -0.25, 0.95), lpole=(0.7, 0.4, -0.7))
 TALK_1 = [
     (0.00, REST),
@@ -558,6 +563,30 @@ def watch(phase):
                 rh=(-0.34, -0.26, 1.10), blade=(0.0, 0.02, 1.0), rpole=(-0.8, 0.5, -0.4), rf=(-0.17, 0.02, 0.09), lf=(0.17, -0.02, 0.09))
 
 
+# Small things done while waiting. Each begins and ends at rest.
+STRAP = [  # settle the strap on the shoulder
+    (0.00, REST),
+    (0.45, rest(**UP_L, lh=(0.10, -0.30, 1.30), spine=(4, 0, -5), head=(10, 0, 12))),
+    (0.75, rest(bow=(0.35, -0.20, 0.92), lpole=(0.8, 0.3, -0.7), lh=(0.12, -0.24, 1.40), spine=(1, 3, -6), head=(12, 0, 16))),
+    (1.05, rest(bow=(0.35, -0.20, 0.92), lpole=(0.8, 0.3, -0.7), lh=(0.14, -0.22, 1.35), spine=(3, -2, -3), head=(6, 0, 8))),
+    (1.70, REST),
+]
+SCAN = [  # shade the eyes and look along the road
+    (0.00, REST),
+    (0.55, rest(blade=(0.93, -0.30, 0.20), rpole=(-0.9, 0.1, -0.45), grip=(0.15, 0, 1), rh=(-0.12, -0.25, 1.63), spine=(-2, 0, 6), head=(-3, 0, -18))),
+    (1.15, rest(blade=(0.93, -0.30, 0.20), rpole=(-0.9, 0.1, -0.45), grip=(0.15, 0, 1), rh=(-0.10, -0.26, 1.64), spine=(-2, 0, -4), head=(-4, 0, 4))),
+    (1.85, rest(blade=(0.93, -0.30, 0.20), rpole=(-0.9, 0.1, -0.45), grip=(0.15, 0, 1), rh=(-0.09, -0.25, 1.64), spine=(-1, 0, -14), head=(-3, 0, 24))),
+    (2.60, REST),
+]
+EASE = [  # roll the shoulders back and breathe out
+    (0.00, REST),
+    (0.50, rest(spine=(8, 0, 0), head=(6, 4, 0), rh=(-0.29, -0.10, 0.93), lh=(0.29, -0.10, 0.93))),
+    (1.00, rest(spine=(-7, 0, 0), head=(-8, -6, 0), rh=(-0.34, 0.10, 0.94), lh=(0.34, 0.10, 0.94))),
+    (1.45, rest(spine=(-3, 0, 0), head=(-2, -8, 0), rh=(-0.30, 0.03, 0.90), lh=(0.30, 0.03, 0.90))),
+    (2.10, REST),
+]
+
+
 # name -> (duration, keys, loops, hit window in seconds or None)
 CLIPS = {
     'Idle': (*loop(2.4, idle), True, None),
@@ -584,6 +613,9 @@ CLIPS = {
     'Shrug': (1.30, SHRUG, False, None),
     'Point': (1.55, POINT, False, None),
     'Cheer': (1.50, CHEER, False, None),
+    'Strap': (1.70, STRAP, False, None),
+    'Scan': (2.60, SCAN, False, None),
+    'Ease': (2.10, EASE, False, None),
     'Hammer': (1.00, HAMMER, True, None),
     'Hoe': (*loop(1.8, hoe), True, None),
     'Haul': (*loop(1.6, haul), True, None),

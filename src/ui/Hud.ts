@@ -91,8 +91,22 @@ export class Hud implements GameUi {
     }
     this.talk.setAttribute('role', 'dialog')
     this.toasts.setAttribute('role', 'status')
-    this.prompt.hidden = this.talk.hidden = this.debug.hidden = this.fallen.hidden = true
-    root.append(this.scene, this.edge, vitals, this.spellBar, this.quests, this.minimap, this.waypoint, this.clock, this.toasts, this.place, this.prompt, help, this.fallen, this.debug, this.talk)
+    this.lesson.setAttribute('role', 'status')
+    this.help = help
+    this.lesson.hidden = this.prompt.hidden = this.talk.hidden = this.debug.hidden = this.fallen.hidden = true
+    root.append(this.scene, this.edge, vitals, this.spellBar, this.quests, this.minimap, this.waypoint, this.clock, this.toasts, this.place, this.prompt, this.lesson, help, this.fallen, this.debug, this.talk)
+  }
+
+  private readonly lesson = el('div', 'lesson')
+  private help!: HTMLElement
+  private taught: string | null = null
+  /** One thing to try next. The list of every key waits until there is nothing left to teach. */
+  setLesson(lesson: { id: string; keys: string; text: string } | null, show = true): void {
+    this.lesson.hidden = !lesson || !show
+    this.help.hidden = lesson !== null
+    if (this.taught === (lesson?.id ?? null)) return
+    this.taught = lesson?.id ?? null
+    if (lesson) this.lesson.replaceChildren(el('kbd', '', lesson.keys), el('span', '', lesson.text))
   }
 
   // --- GameUi, called by the core -------------------------------------------

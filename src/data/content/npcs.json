@@ -4726,9 +4726,34 @@
             "next": "end"
           }
         ]
+      },
+      "round": {
+        "id": "round",
+        "text": "Oh, good. I have been baking with the shutters closed and it makes the crust sulk. You are thin. Eat something, and look in your pack before you say that you have nothing.",
+        "options": [
+          {
+            "id": "told",
+            "text": "I will eat something.",
+            "next": "end"
+          },
+          {
+            "id": "back",
+            "text": "Something else, then.",
+            "next": "start_nine_cakes"
+          }
+        ]
       }
     },
     "conditionalStartNodes": [
+      {
+        "nodeId": "round",
+        "activeQuestIds": [
+          "quest_evening_round"
+        ],
+        "blockedQuestIds": [
+          "quest_evening_round"
+        ]
+      },
       {
         "nodeId": "done_nine_cakes",
         "requiredQuestIds": [
@@ -4771,6 +4796,15 @@
     "portraitKey": "portraits_generic",
     "shortBio": "The smith at Millbrook. He speaks when the iron is in the fire.",
     "conditionalStartNodes": [
+      {
+        "nodeId": "round",
+        "activeQuestIds": [
+          "quest_evening_round"
+        ],
+        "blockedQuestIds": [
+          "quest_evening_round"
+        ]
+      },
       {
         "nodeId": "done_one_sword",
         "requiredQuestIds": [
@@ -5013,6 +5047,22 @@
             "id": "leave",
             "text": "I will remember that.",
             "next": "end"
+          }
+        ]
+      },
+      "round": {
+        "id": "round",
+        "text": "Lit? All eleven? Hm. I made four of those brackets. They were never the trouble. Show me that sword. No. Hold it like a hammer you are fond of. Better.",
+        "options": [
+          {
+            "id": "told",
+            "text": "I will tell Wilmot you smiled.",
+            "next": "end"
+          },
+          {
+            "id": "back",
+            "text": "Something else, then.",
+            "next": "start"
           }
         ]
       }
@@ -8499,6 +8549,15 @@
     "shortBio": "The brewer at Millbrook. She has never been seen to drink her own ale, and will not say why.",
     "conditionalStartNodes": [
       {
+        "nodeId": "round",
+        "activeQuestIds": [
+          "quest_evening_round"
+        ],
+        "blockedQuestIds": [
+          "quest_evening_round"
+        ]
+      },
+      {
         "nodeId": "done",
         "requiredQuestIds": [
           "quest_harvest_ale"
@@ -8618,6 +8677,22 @@
         "id": "end",
         "text": "Go safely.",
         "options": []
+      },
+      "round": {
+        "id": "round",
+        "text": "Then I can roll a barrel over the road without meeting a goblin at the other end of it. Tell the old man he may drink free tonight. One. Tell him I said one.",
+        "options": [
+          {
+            "id": "told",
+            "text": "One. I will tell him.",
+            "next": "end"
+          },
+          {
+            "id": "back",
+            "text": "Something else, then.",
+            "next": "start"
+          }
+        ]
       }
     }
   },
@@ -9941,6 +10016,30 @@
     "shortBio": "Lamp-keeper of Long Acre, as his mother was, and hers.",
     "conditionalStartNodes": [
       {
+        "nodeId": "done_road",
+        "requiredQuestIds": [
+          "quest_lit_road"
+        ]
+      },
+      {
+        "nodeId": "busy_road",
+        "activeQuestIds": [
+          "quest_lit_road"
+        ]
+      },
+      {
+        "nodeId": "start_road",
+        "requiredQuestIds": [
+          "quest_evening_round"
+        ]
+      },
+      {
+        "nodeId": "busy_round",
+        "activeQuestIds": [
+          "quest_evening_round"
+        ]
+      },
+      {
         "nodeId": "done",
         "requiredQuestIds": [
           "quest_dark_lamps"
@@ -10042,11 +10141,16 @@
       },
       "done": {
         "id": "done",
-        "text": "Eleven. And they were being paid for it, you say? In new pennies? Then somebody wants the road dark and is willing to spend money on it. The Iven hung these lamps, away in the south. They ought to be told. Go by way of Agnes’s stall first. Nobody should walk that far on an empty stomach.",
+        "text": "Eleven. And they were being paid for it, you say? In new pennies? Then somebody wants the road dark and is willing to spend money on it. Do one thing for me before we lose sleep over that.",
         "options": [
           {
+            "id": "ask_round",
+            "text": "What do you need?",
+            "next": "offer_round"
+          },
+          {
             "id": "who",
-            "text": "Who are the Iven?",
+            "text": "Who hung the lamps?",
             "next": "iven"
           },
           {
@@ -10071,6 +10175,128 @@
         "id": "end",
         "text": "Mind the ruts.",
         "options": []
+      },
+      "offer_round": {
+        "id": "offer_round",
+        "text": "Knock on three doors. Jory at the forge, Constance at the brewhouse, Agnes and her cakes. Say the lamps are lit. They have been barring their shutters and calling it the draught.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go round.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_evening_round"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not just now.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_round": {
+        "id": "busy_round",
+        "text": "Three doors. It takes me an hour, but that is the knee, and Constance.",
+        "options": [
+          {
+            "id": "report",
+            "text": "They all know.",
+            "next": "check_round",
+            "actions": [
+              "talk:wilmot_reave_round"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_round": {
+        "id": "check_round",
+        "text": "I can see one set of shutters from here. I will believe it when I see three.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will make sure.",
+            "next": "end"
+          }
+        ]
+      },
+      "start_road": {
+        "id": "start_road",
+        "text": "Look at that. Candles in the windows. You did that, or you did the part I could not. Now the part neither of us will like.",
+        "options": [
+          {
+            "id": "ask_road",
+            "text": "The people who paid for the wicks.",
+            "next": "offer_road"
+          },
+          {
+            "id": "leave",
+            "text": "Another time.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_road": {
+        "id": "offer_road",
+        "text": "The Iven hung this road, and they ought to be told. Go south to Hartwell. Keep on past the abbey until there is a pool so still that you will want to whisper. The trees after that are theirs. Ask for Ilvane. Be polite. Wipe your boots.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will take them word.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_lit_road"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "I need to rest first.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_road": {
+        "id": "busy_road",
+        "text": "South, then further south. If a lamp is lit you are on the road. If it is not, I would like to know which one.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I am going.",
+            "next": "end"
+          }
+        ]
+      },
+      "done_road": {
+        "id": "done_road",
+        "text": "You found them? What are they like? No. Do not tell me. I have had sixty years of guessing and I am enjoying it.",
+        "options": [
+          {
+            "id": "who",
+            "text": "I could tell you a little.",
+            "next": "iven_met"
+          },
+          {
+            "id": "leave",
+            "text": "Keep the lamps lit.",
+            "next": "end"
+          }
+        ]
+      },
+      "iven_met": {
+        "id": "iven_met",
+        "text": "Each lamp is somebody. Well. Well, then. I shall have to start saying good evening to them.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I think they would like that.",
+            "next": "end"
+          }
+        ]
       }
     }
   }

@@ -220,6 +220,11 @@ export class DialogueController {
       }
     }
 
+    // Check blocked quest IDs (none may be completed)
+    if (condition.blockedQuestIds?.some((questId: string) => this.world.questJournal.hasCompletedQuest(questId))) {
+      return false
+    }
+
     // Check required item IDs (all must be in inventory)
     if (condition.requiredItemIds && condition.requiredItemIds.length > 0) {
       if (!this.player || !condition.requiredItemIds.every((itemId: string) => this.player!.hasItem(itemId))) {

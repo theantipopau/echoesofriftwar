@@ -71,6 +71,11 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - `scripts/record-tales.mjs` records the story clips for the website.
 - A room is lit from its hearth and candles. Give it `lights` in `interiors.json` to place them by hand: keep
   a light a metre from any wall, or it burns the wall out.
+- Weld a skin before smoothing it. Edges cut for a texture are pulled apart into a visible ring.
+- A wrist is flat, about 58 by 43 mm on a man. The hand and forearm share the bend over six centimetres.
+- Hair is combed (`combed` in `build_people.py`): from a parting, back, or down. Its uv says which way strands run, and the hair shader follows it.
+- A cap of hair must rise out of the skin over a finger's width, or its edge is a stair.
+- An empty hand stays within 13 degrees of its arm. `EMPTY_WRIST` in `poser.py` holds it there; only a weapon may use `WRIST`.
 - Wilmot Reave has a body file of his own, `lampkeeper.glb`, from `build_lampkeeper.py`. Use plain `material('Cloak')` for new
   cloth and cut folds into the shape: `cloth_material` paints stripes into the colour.
 - A run ends in two steps, in `src/actors/Halt.ts`: the foot with the weight on it holds the ground while the other comes
@@ -82,5 +87,6 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
   the next. `build_street.py` has a porch, a lean-to, a sign and a tiled cottage for this. Place the porch and the lean-to with the
   same `at` and `yaw` as their house.
 - `greens` in `country.json` keeps grass inside a village, up to the edge of the roads. No stones or bushes grow on a green.
+- Clear glass (`MI_WindowGlass`) is lit by `WorldView.ts` at night in three houses of four, always the same ones.
 - A lamp that glows must also light the ground, or it reads as a sticker. Give it an entry in `flames` in `WorldView.ts`. Only the
   five nearest flames are lit at once, so keep a village to five within 18 m of anywhere the hero walks.

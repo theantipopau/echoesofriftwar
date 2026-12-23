@@ -95,6 +95,30 @@
         1,
         2
       ]
+    },
+    "blustery": {
+      "cover": 0.4,
+      "rain": 0,
+      "snow": 0,
+      "fog": 0,
+      "wind": 0.8,
+      "storm": 0,
+      "hours": [
+        1.5,
+        4
+      ]
+    },
+    "sunshower": {
+      "cover": 0.25,
+      "rain": 0.4,
+      "snow": 0,
+      "fog": 0,
+      "wind": 0.3,
+      "storm": 0,
+      "hours": [
+        0.5,
+        1.5
+      ]
     }
   },
   "biomes": {
@@ -104,7 +128,9 @@
       "mist": 2,
       "drizzle": 2,
       "rain": 2,
-      "storm": 2
+      "storm": 2,
+      "blustery": 2,
+      "sunshower": 1
     },
     "wood": {
       "clear": 5,
@@ -112,7 +138,9 @@
       "mist": 2,
       "drizzle": 2,
       "rain": 2,
-      "storm": 1
+      "storm": 1,
+      "blustery": 1,
+      "sunshower": 1
     },
     "scar": {
       "clear": 3,
@@ -120,7 +148,8 @@
       "mist": 2,
       "drizzle": 1,
       "rain": 2,
-      "storm": 2
+      "storm": 2,
+      "blustery": 2
     },
     "high": {
       "clear": 4,
@@ -128,7 +157,8 @@
       "mist": 2,
       "rain": 2,
       "storm": 2,
-      "snow": 1
+      "snow": 1,
+      "blustery": 3
     },
     "moor": {
       "clear": 3,
@@ -136,7 +166,9 @@
       "mist": 4,
       "drizzle": 3,
       "rain": 2,
-      "storm": 2
+      "storm": 2,
+      "blustery": 3,
+      "sunshower": 1
     },
     "pine": {
       "clear": 4,
@@ -144,14 +176,16 @@
       "mist": 3,
       "drizzle": 2,
       "rain": 2,
-      "storm": 1
+      "storm": 1,
+      "blustery": 1
     },
     "snow": {
       "clear": 3,
       "cloudy": 3,
       "mist": 1,
       "snow": 5,
-      "blizzard": 2
+      "blizzard": 2,
+      "blustery": 1
     },
     "marsh": {
       "clear": 2,
@@ -167,20 +201,24 @@
       "mist": 1,
       "drizzle": 2,
       "rain": 2,
-      "storm": 1
+      "storm": 1,
+      "blustery": 2,
+      "sunshower": 2
     },
     "elder": {
       "clear": 4,
       "cloudy": 2,
       "mist": 5,
       "drizzle": 2,
-      "rain": 2
+      "rain": 2,
+      "sunshower": 1
     },
     "ash": {
       "clear": 3,
       "cloudy": 6,
       "mist": 2,
-      "storm": 3
+      "storm": 3,
+      "blustery": 2
     }
   },
   "remarks": {
@@ -210,6 +248,14 @@
     "blizzard": [
       "Get under a roof, you fool!",
       "I can't see my own hands."
+    ],
+    "blustery": [
+      "Hold your hat. I have already lost mine.",
+      "A good drying wind, if the pegs hold."
+    ],
+    "sunshower": [
+      "Rain and sun together. Somebody up there cannot decide.",
+      "Stand still a minute. It will be gone before you are wet."
     ]
   }
 }
