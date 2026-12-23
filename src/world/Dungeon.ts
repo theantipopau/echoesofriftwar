@@ -10,6 +10,8 @@ export interface DungeonPlan {
   /** Centre and yaw of each four-metre wall. */
   walls: Array<{ at: Point; yaw: number }>
   torches: Array<{ at: Point; yaw: number }>
+  /** Standing lights about the middle of each room, where the torches on the walls do not reach: four in the last, two in the rest. */
+  stands: Point[]
   toWorld: (position: { x: number; y: number }) => Point
 }
 
@@ -47,7 +49,9 @@ export function planDungeon(dungeon: DungeonData): DungeonPlan {
       if ((cx * 3 + cz * 5 + dx) % 4 === 0) torches.push({ at: [at[0] + dx * (WALL / 2 - 0.35), at[1] + dz * (WALL / 2 - 0.35)], yaw })
     }
   }
-  return { floors, walls, torches, toWorld }
+  const stands = dungeon.rooms.flatMap(({ kind, position, size }) =>
+    [[-1, -1], [1, 1], ...(kind === 'final' ? [[1, -1], [-1, 1]] : [])].map(([sx, sz]) => toWorld({ x: position.x + sx * size.width * 0.27, y: position.y + sz * size.height * 0.27 })))
+  return { floors, walls, torches, stands, toWorld }
 }
 
 export interface RoomData {

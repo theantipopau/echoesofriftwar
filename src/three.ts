@@ -524,7 +524,9 @@ async function start(): Promise<void> {
       ...plan.floors.map((at) => ({ asset: 'delve_floor', at, yaw: 0 })),
       ...plan.walls.map((wall) => ({ ...wall, asset: 'delve_wall' })),
       ...props,
+      ...plan.stands.map((at) => ({ asset: 'candle_stand', at, yaw: 0 })),
     ], plan.torches)
+    const dim = world.kindle(plan.stands.map(([x, z]) => ({ at: new THREE.Vector3(x, 2.4, z), power: 95, reach: 24, nightOnly: false })))
     const inside: Thing[] = data.interactables.filter(({ activation }) => activation === 'interact').map((entry) => ({
       at: plan.toWorld(entry.position), range: TOUCH_RANGE,
       prompt: () => (session.isInteractableResolved(entry.id) ? null : entry.kind === 'exit' ? 'Climb out' : `Search the ${entry.label}`),
@@ -536,6 +538,7 @@ async function start(): Promise<void> {
       data, toWorld: plan.toWorld,
       close: () => {
         lower()
+        dim()
         foes.dismiss((foe) => foe.encounter === -2)
         inside.forEach((thing) => things.splice(things.indexOf(thing), 1))
       },
@@ -918,7 +921,7 @@ async function start(): Promise<void> {
     const quest = target && questJournal.getViewState().find((entry) => entry.id === tracked)
     hud.drawSpells(state)
     hud.update(state, questJournal.getViewState(), tracked, (level) => PLAYER_SETTINGS.baseExperiencePerLevel * level)
-    hud.setClock(hour, room ? room.name : delve ? delve.data.name : terrain.zoneAt(player.position.x, player.position.z).name, quest && away !== null && !room ? (away < 12 ? 'Here' : `${away} m`) : null)
+    hud.setClock(hour, room ? room.name : delve ? delve.data.name : terrain.zoneAt(player.position.x, player.position.z).name, quest && away !== null && !room ? (away < 12 ? 'Here' : delve && away > 500 ? 'Outside' : `${away} m`) : null)
     const close = foes.all.filter((foe) => foe.isAlive() && foe.position.distanceTo(player.position) < 55)
     hud.showFoes(
       close.filter((foe) => foe.hunting && foe.position.distanceTo(player.position) < 22).flatMap((foe) => {

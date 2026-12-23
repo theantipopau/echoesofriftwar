@@ -92,8 +92,10 @@ export class Character implements Body {
     this.root.add(body)
     body.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
-      node.castShadow = node.receiveShadow = true
-      node.frustumCulled = false
+      node.receiveShadow = true
+      node.castShadow = !/^(brows|head_2)/.test(node.name)
+      // Three measures a skinned body as it was modelled, arms out and standing. This also covers one that rolls, reaches or falls.
+      if (node instanceof THREE.SkinnedMesh) node.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 2.6)
       node.material = (node.material as THREE.MeshStandardMaterial).clone()
       addDetail(node.material, true)
       this.materials.push(node.material)

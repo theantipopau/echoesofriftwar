@@ -41,4 +41,4 @@ npm run build
 
 For anything visible, start `npm run dev` and run `npm run playtest`. It plays the game with real
 keys in Chrome, checks the outcomes and saves screenshots to `build/logs/screens`. Look at them.
-`PART=walk`, `talk`, `fight`, `war`, `book`, `delve` or `roam` runs one part; the parts can run side by side.
+`PART=walk`, `talk`, `fight`, `war`, `book`, `delve`, `roam` or `evenlight` runs one part; the parts can run side by side.

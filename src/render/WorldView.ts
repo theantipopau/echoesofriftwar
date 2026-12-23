@@ -39,6 +39,9 @@ interface Layer {
 const CELLS = 18
 const LAND_CHUNK = 32
 const LIGHTS = 5
+/** How far off a tree loses its inner branches, and the ground three triangles in four, in metres. */
+const FAR_TREES = 75
+const FAR_LAND = 320
 const GRASS = 34000
 const radians = THREE.MathUtils.degToRad
 const patch = (x: number, z: number, scale: number, offset = 0) => noise(x * scale + offset, z * scale)
@@ -99,6 +102,29 @@ const GOLD_GRASS = new THREE.Color(0.46, 0.33, 0.115)
 /** Plants whose stems are plain mesh but still bend in the wind. */
 const SWAYING = new Set(['reeds', 'wheat', 'moor_grass', 'flowers_white', 'flowers_blue', 'flowers_red'])
 
+/** The triangles of a mesh that belong to connected parts of at least `least` triangles. */
+export function largeParts(geometry: THREE.BufferGeometry, least: number): number[] {
+  const at = geometry.getAttribute('position')
+  const index = geometry.index!
+  const ids = new Map<string, number>()
+  const parent: number[] = []
+  const root = (a: number): number => (parent[a] === a ? a : (parent[a] = root(parent[a])))
+  const corner = Array.from({ length: at.count }, (_, i) => {
+    const key = `${at.getX(i).toFixed(3)},${at.getY(i).toFixed(3)},${at.getZ(i).toFixed(3)}`
+    if (!ids.has(key)) ids.set(key, parent.push(parent.length) - 1)
+    return ids.get(key)!
+  })
+  for (let i = 0; i < index.count; i += 3) {
+    parent[root(corner[index.getX(i)])] = root(corner[index.getX(i + 1)])
+    parent[root(corner[index.getX(i + 1)])] = root(corner[index.getX(i + 2)])
+  }
+  const size = new Map<number, number>()
+  for (let i = 0; i < index.count; i += 3) size.set(root(corner[index.getX(i)]), (size.get(root(corner[index.getX(i)])) ?? 0) + 1)
+  const kept: number[] = []
+  for (let i = 0; i < index.count; i += 3) if (size.get(root(corner[index.getX(i)]))! >= least) kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
+  return kept
+}
+
 export class WorldView {
   readonly fires: THREE.Vector3[] = []
   private readonly bobbing: Array<{ object: THREE.Object3D; y: number; phase: number }> = []
@@ -118,6 +144,7 @@ export class WorldView {
   ]
   private readonly grass: THREE.InstancedMesh
   private readonly grassCell = new THREE.Vector2(Infinity, Infinity)
+  private readonly land: THREE.Mesh[] = []
   private lastSweep = -1
   private promised: PlaceData[]
 
@@ -155,6 +182,21 @@ export class WorldView {
       }
     }
     const shared = new THREE.Uint16BufferAttribute(index, 1)
+    const thin: number[] = []
+    for (let r = 0; r < LAND_CHUNK; r += 2) {
+      for (let c = 0; c < LAND_CHUNK; c += 2) {
+        const a = r * side + c
+        const [left, right, top, foot] = [c === 0, c === LAND_CHUNK - 2, r === 0, r === LAND_CHUNK - 2]
+        if (!left && !right && !top && !foot) {
+          thin.push(a, a + side * 2, a + 2, a + 2, a + side * 2, a + side * 2 + 2)
+          continue
+        }
+        // Along the edge every point is kept, or the sky would show through cracks beside a finer tile.
+        const rim = [a, ...(left ? [a + side] : []), a + side * 2, ...(foot ? [a + side * 2 + 1] : []), a + side * 2 + 2, ...(right ? [a + side + 2] : []), a + 2, ...(top ? [a + 1] : [])]
+        rim.forEach((point, i) => thin.push(a + side + 1, point, rim[(i + 1) % rim.length]))
+      }
+    }
+    const sparse = new THREE.Uint16BufferAttribute(thin, 1)
     const at = (c: number, r: number) => terrain.heights[Math.min(terrain.rows - 1, Math.max(0, r)) * terrain.columns + Math.min(terrain.columns - 1, Math.max(0, c))]
     for (let cr = 0; cr < terrain.rows - 1; cr += LAND_CHUNK) {
       for (let cc = 0; cc < terrain.columns - 1; cc += LAND_CHUNK) {
@@ -166,13 +208,21 @@ export class WorldView {
             const [gc, gr] = [Math.min(terrain.columns - 1, cc + c), Math.min(terrain.rows - 1, cr + r)]
             const height = at(gc, gr)
             top = Math.max(top, height)
-            position.set([bounds.minX + gc * terrain.cell, height, bounds.minZ + gr * terrain.cell], i * 3)
-            const [nx, nz] = [at(gc - 1, gr) - at(gc + 1, gr), at(gc, gr - 1) - at(gc, gr + 1)]
-            const length = Math.hypot(nx, nz, terrain.cell * 2)
-            normal.set([nx / length, (terrain.cell * 2) / length, nz / length], i * 3)
+            position[i * 3] = bounds.minX + gc * terrain.cell
+            position[i * 3 + 1] = height
+            position[i * 3 + 2] = bounds.minZ + gr * terrain.cell
+            const nx = at(gc - 1, gr) - at(gc + 1, gr)
+            const nz = at(gc, gr - 1) - at(gc, gr + 1)
+            const rise = terrain.cell * 2
+            const length = Math.sqrt(nx * nx + nz * nz + rise * rise)
+            normal[i * 3] = nx / length
+            normal[i * 3 + 1] = rise / length
+            normal[i * 3 + 2] = nz / length
             const from = (gr * terrain.columns + gc) * 4
-            ground.set(mix.subarray(from, from + 4), i * 4)
-            kind.set(country.subarray(from, from + 4), i * 4)
+            for (let k = 0; k < 4; k++) {
+              ground[i * 4 + k] = mix[from + k]
+              kind[i * 4 + k] = country[from + k]
+            }
           }
         }
         if (top < -4) continue // open sea
@@ -182,7 +232,14 @@ export class WorldView {
         geometry.setAttribute('aGround', new THREE.BufferAttribute(ground, 4, true))
         geometry.setAttribute('aCountry', new THREE.BufferAttribute(kind, 4, true))
         geometry.setIndex(shared)
+        geometry.computeBoundingSphere()
+        const plain = new THREE.BufferGeometry()
+        plain.boundingSphere = geometry.boundingSphere
+        for (const [name, attribute] of Object.entries(geometry.attributes)) plain.setAttribute(name, attribute) // shared, not copied
+        plain.setIndex(sparse)
         const land = new THREE.Mesh(geometry, material)
+        land.userData = { near: geometry, far: plain }
+        this.land.push(land)
         land.receiveShadow = true
         land.matrixAutoUpdate = false
         this.scene.add(land)
@@ -378,6 +435,20 @@ export class WorldView {
     for (const matrices of batches.values()) this.instance('fence', matrices, true, false)
   }
 
+  private readonly trunks = new Map<THREE.BufferGeometry, THREE.BufferGeometry>()
+
+  /** A tree without its twigs, for far off, where the leaves hide them. */
+  private boughs(whole: THREE.BufferGeometry): THREE.BufferGeometry {
+    let bare = this.trunks.get(whole)
+    if (!bare) {
+      bare = new THREE.BufferGeometry()
+      for (const [name, attribute] of Object.entries(whole.attributes)) bare.setAttribute(name, attribute)
+      bare.setIndex(largeParts(whole, 20))
+      this.trunks.set(whole, bare)
+    }
+    return bare
+  }
+
   private instance(asset: string, matrices: THREE.Matrix4[], shadow: boolean, tree: boolean): THREE.InstancedMesh[] {
     const meshes: THREE.InstancedMesh[] = []
     this.assets.env.get(asset)!.traverse((node) => {
@@ -391,6 +462,7 @@ export class WorldView {
         this.leaves.set(key, material)
       }
       const mesh = new THREE.InstancedMesh(node.geometry, material, matrices.length)
+      if (tree && !leafy) mesh.userData = { near: node.geometry, far: this.boughs(node.geometry) }
       matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
       mesh.castShadow = shadow
       mesh.receiveShadow = true
@@ -495,8 +567,14 @@ export class WorldView {
     return false
   }
 
-  /** Hide what is too far to matter, and hand the few lights to the nearest flames. */
+  /** Hide what is too far to matter, draw the rest as plainly as its distance allows, and hand the few lights to the nearest flames. */
   private sweep(focus: THREE.Vector3): void {
+    const drawn = (mesh: THREE.Mesh, middle: THREE.Vector3, radius: number, limit: number) => {
+      const { near, far } = mesh.userData as { near?: THREE.BufferGeometry; far?: THREE.BufferGeometry }
+      if (near && far) mesh.geometry = Math.hypot(middle.x - focus.x, middle.z - focus.z) - radius > limit ? far : near
+    }
+    for (const mesh of this.land) drawn(mesh, mesh.geometry.boundingSphere!.center, mesh.geometry.boundingSphere!.radius, FAR_LAND)
+    for (const { meshes } of this.layers[0].live.values()) for (const mesh of meshes) drawn(mesh, mesh.boundingSphere!.center, mesh.boundingSphere!.radius, FAR_TREES)
     for (const { object, reach } of this.placed) object.visible = Math.hypot(object.position.x - focus.x, object.position.z - focus.z) < reach
     this.flames.sort((a, b) => a.at.distanceToSquared(focus) / a.reach - b.at.distanceToSquared(focus) / b.reach)
     this.lights.forEach((light, i) => {

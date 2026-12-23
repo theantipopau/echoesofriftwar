@@ -24,7 +24,7 @@ const hour = (zenith: number[], horizon: number[], glow: number[], cloud: number
 const DAY = hour([0.13, 0.27, 0.50], [0.58, 0.62, 0.62], [1.05, 0.76, 0.48], [1.0, 0.92, 0.80], 0xffdfb4, 3.5, 0.75, 0.0024, 0)
 const DUSK = hour([0.10, 0.13, 0.28], [0.52, 0.40, 0.33], [1.25, 0.56, 0.26], [0.90, 0.52, 0.42], 0xff9a5a, 2.3, 0.6, 0.0029, 0.1)
 const NIGHT = hour([0.008, 0.016, 0.045], [0.035, 0.052, 0.088], [0.04, 0.05, 0.08], [0.05, 0.065, 0.10], 0x9db6e6, 0.85, 0.42, 0.0034, 1)
-const CAVE = hour([0, 0, 0], [0.012, 0.011, 0.012], [0, 0, 0], [0, 0, 0], 0x5a6b8a, 0.35, 0.34, 0.032, 0)
+const CAVE = hour([0, 0, 0], [0.012, 0.011, 0.012], [0, 0, 0], [0, 0, 0], 0x5a6b8a, 0.35, 0.62, 0.026, 0)
 
 // Distant hills keep a trace of their own colour, so the country has a skyline, until mist takes them.
 THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor = min(fogFactor, mix(0.90, 1.0, smoothstep(0.004, 0.011, fogDensity)));\n\tgl_FragColor.rgb = mix(')

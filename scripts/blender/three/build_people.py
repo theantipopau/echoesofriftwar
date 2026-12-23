@@ -531,7 +531,13 @@ def cap(face, name, depth, front=0.60, rough=0.35, seed=1, soft=0.13, top=0.0):
             return -0.004
         # It rises out of the skin over a finger's width, so the hairline is a line and not a stair.
         return -0.004 + (0.004 + depth * (1 + rough * strands(d, seed)) + top * max(0, d.z) ** 2) * ease(-0.05, max(0.06, soft), over + 0.03 * strands(d, seed + 9, 2.2))
-    return shaded(skull(name, face, hair, thickness, 92, 58), seed)
+    obj = skull(name, face, hair, thickness, 92, 58)
+    # How far above the hairline each point is, 0.02 to 0.49. The game's hair shader thins it out strand by strand near the line.
+    layer = obj.data.uv_layers.get('UVMap') or obj.data.uv_layers.new(name='UVMap')
+    for loop in obj.data.loops:
+        d = (obj.data.vertices[loop.vertex_index].co - CENTRE).normalized()
+        layer.data[loop.index].uv = (max(0.02, min(0.49, (d.z - hairline(d, front) + 0.10) * 1.5)), 0)
+    return shaded(obj, seed)
 
 
 def combed(d, crown, part):
@@ -563,7 +569,7 @@ def locks(face, name, count, length, lift, seed, front=0.60, wide=0.0085, curl=0
         layer = bm.loops.layers.uv.new('UVMap')
         for d in roots[:count]:
             away = combed(d, crown, part)
-            first = dice.uniform(1, 60)
+            first = dice.randint(1, 60)  # whole, so the shader can tell the edge of a lock from its middle
             axis = d.cross(away).normalized()
             long, sweep = length * dice.uniform(0.75, 1.2), dice.uniform(-0.35, 0.35) * (1 if curl else 0.4)
             girth, rise = wide * dice.uniform(0.7, 1.3), lift + dice.uniform(-0.0012, 0.0022)
@@ -592,10 +598,11 @@ def locks(face, name, count, length, lift, seed, front=0.60, wide=0.0085, curl=0
     return paint(solid(name, build, hair), shade)
 
 
-def comb(face, layer, first, corners):
-    """Say which way the strands run: u goes across them, v along. The game's hair shader draws them by it."""
+def comb(face, layer, first, corners, whole=False):
+    """Say which way the strands run: u goes across them, v along. The game's hair shader draws them by it,
+    and frays the edges of a lock unless it is `whole`."""
     for loop, (across, along) in zip(face.loops, corners):
-        loop[layer].uv = (first + across * 0.5, along * 0.25)
+        loop[layer].uv = (first + across * 0.5, along * 0.25 + (100 if whole else 0))
 
 
 def n_of(d):
@@ -609,7 +616,7 @@ def hanging(face, a, z, lift):
     flat = math.sqrt(1 - rise * rise)
     p = face.at(Vector((x * flat, y * flat, rise)), lift)
     down = max(0, CENTRE.z - 0.02 - z)
-    tuck = 0.020 * ease(0.02, 0.11, down) - 0.034 * ease(0.13, 0.25, down)
+    tuck = 0.020 * ease(0.02, 0.11, down) - 0.046 * ease(0.09, 0.20, down)
     return Vector((p.x - x * tuck, p.y - y * tuck + 0.022 * ease(0.10, 0.24, down) * max(0, y), z))
 
 
@@ -629,7 +636,7 @@ def fall(face, name, length, seed, front=70, lift=0.012, count=90):
                 sheet[r].append(bm.verts.new(hanging(face, a, 1.800 + (lowest + 0.030 - 1.800) * r / rows, lift - 0.004)))
         for r in range(rows):
             for i in range(sides):
-                comb(bm.faces.new((sheet[r][i], sheet[r][i + 1], sheet[r + 1][i + 1], sheet[r + 1][i])), layer, 1 + i * 0.5, ((0, r), (1, r), (1, r + 1), (0, r + 1)))
+                comb(bm.faces.new((sheet[r][i], sheet[r][i + 1], sheet[r + 1][i + 1], sheet[r + 1][i])), layer, 1 + i * 0.5, ((0, r), (1, r), (1, r + 1), (0, r + 1)), True)
         # Seen from the front, the far side shows its inside. Give the sheet a back.
         both = bmesh.ops.duplicate(bm, geom=bm.faces[:])
         bmesh.ops.reverse_faces(bm, faces=[g for g in both['geom'] if isinstance(g, bmesh.types.BMFace)])
@@ -638,7 +645,7 @@ def fall(face, name, length, seed, front=70, lift=0.012, count=90):
             edge = min(turn, 1 - turn) * 2
             a = math.radians(front + (360 - 2 * front) * turn)
             top, end = 1.812 - dice.uniform(0, 0.03), lowest + dice.uniform(-0.022, 0.026) + 0.05 * (1 - ease(0, 0.35, edge)) * min(1, length / 0.2)
-            half, bias, phase, first = dice.uniform(0.0090, 0.0145), dice.uniform(-0.05, 0.05), dice.uniform(0, 6), dice.uniform(1, 60)
+            half, bias, phase, first = dice.uniform(0.0090, 0.0145), dice.uniform(-0.05, 0.05), dice.uniform(0, 6), dice.randint(1, 60)
             over = lift + dice.uniform(0, 0.0055)
             strip, steps = [], 9
             for k in range(steps + 1):
@@ -699,7 +706,7 @@ def plait(points, radius):
             for k, (one, two) in enumerate(zip(rows, rows[1:])):
                 for i in range(6):
                     j = (i + 1) % 6
-                    comb(bm.faces.new((one[i], one[j], two[j], two[i])), layer, 3 + n * 9, ((i * 0.5, k * 0.3), (i * 0.5 + 0.5, k * 0.3), (i * 0.5 + 0.5, k * 0.3 + 0.3), (i * 0.5, k * 0.3 + 0.3)))
+                    comb(bm.faces.new((one[i], one[j], two[j], two[i])), layer, 3 + n * 9, ((i * 0.5, k * 0.3), (i * 0.5 + 0.5, k * 0.3), (i * 0.5 + 0.5, k * 0.3 + 0.3), (i * 0.5, k * 0.3 + 0.3)), True)
     end, down = at(total)
     tail = rod(end - down * 0.006, end + down * 0.045, radius * 0.62, radius * 0.12, hair, 9)
     tie = rod(end - down * 0.004, end + down * 0.006, radius * 0.74, radius * 0.74, material('Leather', LEATHER, rough=0.85), 10)
@@ -1057,6 +1064,29 @@ def cuff(tailor, side, mat, x0, x1):
     return band
 
 
+def collar(tailor, mat):
+    """A shirt collar cut to the neck: it stands a little, folds over and lies on the tunic, and is open at the throat."""
+    slim = 0.0405 if tailor.woman else 0.0490
+    bm = bmesh.new()
+    layer = bm.loops.layers.uv.new()
+    rows, sides = [], 44
+    for z, out, spread in ((1.496, 0.022, 0.10), (1.522, 0.013, 0.12), (1.548, 0.0095, 0.17), (1.553, 0.0120, 0.19), (1.549, 0.0155, 0.20), (1.538, 0.0215, 0.23), (1.527, 0.0275, 0.27), (1.5245, 0.0285, 0.27), (1.5255, 0.0250, 0.27)):
+        row = []
+        for i in range(sides + 1):
+            a = spread + (2 * math.pi - 2 * spread) * i / sides  # from one side of the throat round the back to the other
+            front = ease(1.3, 0.2, min(a, 2 * math.pi - a))
+            r = slim + out + 0.012 * ease(1.545, 1.500, z) + 0.0012 * math.sin(a * 7)
+            row.append(bm.verts.new((math.sin(a) * r * 1.04, 0.026 - math.cos(a) * r, z - 0.020 * front + 0.008 * ease(0.4, -1, math.cos(a)))))
+        rows.append(row)
+    for r, (one, two) in enumerate(zip(rows, rows[1:])):
+        for i in range(sides):
+            face = bm.faces.new((one[i], one[i + 1], two[i + 1], two[i]))
+            face.smooth = True
+            for loop, uv in zip(face.loops, ((i, r), (i + 1, r), (i + 1, r + 1), (i, r + 1))):
+                loop[layer].uv = (uv[0] / 14, uv[1] / 14)
+    return tailor.finish('collar', bm, mat)
+
+
 def wayfarer(tailor, leather):
     """What the hero sets out in: a linen shirt, a banded wool tunic, and a strapped purse. Our own cut."""
     wool, linen = cloth_material('Tunic', 0.03), material('Linen', (0.56, 0.50, 0.38), rough=1)
@@ -1074,7 +1104,7 @@ def wayfarer(tailor, leather):
         v.co.y += math.sin(a) * push
     band = (0.42, 0.36, 0.32)
     paint(body, lambda co: band if co.z < 0.6925 or co.z > 1.515 else WHITE)
-    parts = [body, tailor.shell('collar', [(z, e + (0.014 if tailor.woman else 0), f) for z, e, f in ((1.500, -0.056, 0.93), (1.522, -0.064, 0.90), (1.546, -0.068, 0.88), (1.551, -0.073, 0.87), (1.540, -0.078, 0.86))], linen, sides=48)]
+    parts = [body, collar(tailor, linen)]
     for s in 'lr':
         sleeve = tailor.sleeve('s', s, 0.115, 0.43, 0.012, wool, 12, 20, 1.10)
         paint(sleeve, lambda co: band if abs(co.x) > 0.395 else WHITE)
@@ -1380,7 +1410,7 @@ def build(name, body_name, woman, kind=None):
     if woman:  # her hands come gloved; make them bare
         arms.data.materials.append(material('Skin', WHITE, rough=0.58))
         for poly in arms.data.polygons:
-            if abs(sum((arms.matrix_world @ arms.data.vertices[i].co).x for i in poly.vertices) / len(poly.vertices)) > 0.625:
+            if abs(sum((arms.matrix_world @ arms.data.vertices[i].co).x for i in poly.vertices) / len(poly.vertices)) > 0.50:
                 poly.material_index = len(arms.data.materials) - 1
     sleeves = next(o for o in bpy.context.selected_objects if o != arms)
     # Rounder fingers: the hands are looked at more closely than anything but the face.

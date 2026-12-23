@@ -34,7 +34,7 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - Rain falls through roofs and awnings, villagers do not shelter from it, and a save does not keep the weather.
 - Moredhel and Tsurani still use the older, plainer bodies.
 - Tunics and cloaks are flat: their folds are painted on in even stripes. Wilmot Reave's new mantle (LP-01) is the first with folds in its shape. The rest still need it.
-- A busy town view draws about 4.5 million triangles, passes for shadow and shading included, which is over the budget in `docs/ART_BIBLE.md`.
+- A busy town view draws about 5 million triangles in 1,600 calls, passes for shadow and shading included, which is over the budget in `docs/ART_BIBLE.md`. The calls cost more than the triangles, and people are the largest share.
 - Every quest is finished by a rules test (`tests/everyQuest.test.ts`), and parts of the game are played by script. Nobody has played it from start to end by hand.
 - Foes walk straight at you and slide round obstacles. Villagers do find paths.
 - Merchants hand over their stock, as in the Babylon game. There is no money.
@@ -62,3 +62,5 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - 18 regions, 129 quests, 97 people to talk to, 52 kinds of foe and 7 places under the ground.
 - New skulls for men and women, pores and freckles in skin, close shadows, light shafts and haze towards the sun.
 - WebGPU was tried on a test scene of 1,000 objects and was slower here than WebGL (6.6 ms a frame against 3.4). Moving would also mean rewriting every custom shader. Not planned until that changes.
+- `PART=evenlight` plays Charlotte's story with real keys: the draughts, the Draught, the flame, and a reload with the lantern still lit. The ten keepers' own errands are taken as done.
+- Far ground and far trees are drawn with fewer triangles, people out of sight are not drawn, and the land is worked out in about half the time at the start.

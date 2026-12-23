@@ -1,6 +1,6 @@
 /**
  * Plays the Three.js game with real keys and checks what happened:
- *   PART=walk|talk|fight|war|book|delve|roam node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
+ *   PART=walk|talk|fight|war|book|delve|roam|evenlight node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
  * The parts are independent, so run them side by side.
  */
 import assert from 'node:assert/strict'
@@ -350,5 +350,70 @@ export default async ({ page, shot, go }) => {
     await page.getByRole('button', { name: 'Continue' }).click()
     await page.waitForTimeout(500)
     check('a save made below wakes at the way in', await read(() => game.player.position.x < game.UNDERGROUND_X))
+  }
+
+  if (runs('evenlight')) {
+    // Charlotte's story from the first candle to the lit lantern. The ten keepers' own errands are taken as done; the rest is played.
+    const quest = (id) => read((id) => ({ on: game.questJournal.hasActiveQuest(id), done: game.questJournal.hasCompletedQuest(id) }), id)
+    const lantern = () => read(() => !game.world.promised.some((place) => place.asset === 'evenlight_fire'))
+    const say = async (id, ...picks) => {
+      await read((id) => { game.setHour(11); const { x, z } = game.people.all.find((p) => p.data?.id === id).position; game.player.place(x + 1.3, z, -1.57); game.settle() }, id)
+      await page.waitForTimeout(400)
+      await page.keyboard.press('KeyE')
+      for (const pick of picks) await page.locator('.talk button', { hasText: pick }).click({ timeout: 4000 })
+      await page.waitForTimeout(300)
+      if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
+      await page.waitForTimeout(200)
+    }
+    /** Fight, with the keys, until nothing named `id` is left standing or `limit` of them have fallen. */
+    const slay = async (id, limit = 99) => {
+      const left = () => read((id) => game.foes.all.filter((f) => f.data.id === id && f.isAlive()).length, id)
+      const began = await left()
+      for (let i = 0; i < 12 && (await left()) > Math.max(0, began - limit); i++) {
+        await read((id) => { const { player, foes } = game; const f = foes.all.filter((f) => f.data.id === id && f.isAlive()).sort((a, b) => a.position.distanceTo(player.position) - b.position.distanceTo(player.position))[0]; player.place(f.position.x + 2, f.position.z, 0); game.settle(); game.rig.snap(player.position) }, id)
+        await brawl(id, 28)
+      }
+      return began - (await left())
+    }
+    // By now a player is some levels along, and carries what they found on the way.
+    await read(() => { game.state.addExperience(9000); game.state.isDead = () => false })
+
+    check('the lantern starts dark', !(await lantern()))
+    await say('charlotte_brave', 'What is wrong with the hill', 'I will clear the hill')
+    check('Charlotte asks for a quiet hill', (await quest('quest_evenlight')).on)
+    check('draughtlings can be beaten', (await slay('draughtling', 4)) >= 4)
+    await say('charlotte_brave', 'The draughts are gone')
+    check('and she thanks you for it', (await quest('quest_evenlight')).done)
+
+    await say('charlotte_brave', 'What put the lantern out', 'I will go down')
+    await go(1040, 670, 180)
+    await page.waitForTimeout(400)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(800)
+    check('the door under the hill opens', await read(() => game.player.position.x > game.UNDERGROUND_X))
+    const boss = read(() => new Promise((done) => { const began = game.state.getHealth(); let least = began; const watch = setInterval(() => { least = Math.min(least, game.state.getHealth()); if (!game.foes.all.some((f) => f.data.id === 'the_draught' && f.isAlive())) { clearInterval(watch); done({ began, least }) } }, 100) }))
+    check('the Draught can be beaten', (await slay('the_draught')) === 1, JSON.stringify(await Promise.race([boss, page.waitForTimeout(1000)])))
+    await shot('evenlight_boss', 300)
+    await read(() => { const out = game.things.find((t) => t.prompt() === 'Climb out'); game.foes.dismiss(() => true); game.player.place(...out.at, 0) })
+    await page.waitForTimeout(400)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(700)
+    check('and the stair leads out again', await read(() => game.player.position.x < game.UNDERGROUND_X))
+    await say('charlotte_brave', 'It has stopped breathing')
+    check('the hill stops breathing', (await quest('quest_draught')).done)
+
+    await read(() => { for (const id of ['quest_straight_beans', 'quest_white_teeth', 'quest_blank_corners', 'quest_good_sand', 'quest_ferry_bell', 'quest_tenth_stone', 'quest_eleven_chairs', 'quest_cold_iron', 'quest_two_pies', 'quest_moon_wax']) { game.questJournal.completedQuestIds.add(id) } })
+    await say('charlotte_brave', 'Are all the keepers coming', 'I will bring you a flame')
+    await say('mabel_moonwick')
+    await say('charlotte_brave', 'I have the flame')
+    check('eleven flames are lit', (await quest('quest_eleven_flames')).done && (await lantern()))
+    await read(() => game.setHour(21))
+    await go(1040, 702, 180, 16)
+    await shot('evenlight_lit', 900)
+    await page.reload()
+    await page.waitForFunction(() => window.game && document.querySelector('#loading.done'), null, { timeout: 60000 })
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForTimeout(500)
+    check('and still are after a reload', await lantern())
   }
 }

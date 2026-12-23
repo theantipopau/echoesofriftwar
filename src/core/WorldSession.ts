@@ -358,7 +358,7 @@ export class WorldSession {
     const { dungeon } = this.run
     this.run.clearedEncounterIds.add(encounterId)
     this.events.emit('EncounterCleared', { encounterId })
-    this.deps.ui.showNotification(`Encounter cleared: ${encounterId.replace(/_/g, ' ')}`, 'success')
+    this.deps.ui.showNotification('That is the last of them here.', 'success')
     if (dungeon.completionEncounterId !== encounterId) {
       return
     }

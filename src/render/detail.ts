@@ -32,6 +32,16 @@ const SURFACES: Record<Kind, string> = {
   plaster: `float a = n3(p * 0.8), g = n3(p * 5.0); tone = mix(vec3(0.76, 0.74, 0.69), vec3(1.0, 0.98, 0.94), a) * (0.84 + 0.24 * g); relief = g * 0.005 + n3(p * 38.0) * 0.0013; rough = 1.05; faded = 0.18;`,
 }
 
+/** Hair ends in single hairs, not in a cut edge: a lock thins out towards its sides and tip, and the scalp towards the hairline. */
+const FRAY = /* glsl */ `
+  float frayClose = 1.0 - smoothstep(4.0, 9.0, length(vViewPosition));
+  if (vStrand.x > 0.5 && vStrand.y < 50.0) {
+    float side = abs(fract(vStrand.x) * 2.0 - 1.0);
+    if (n3(vec3(vStrand.x * 17.0, vStrand.y * 1.1, 5.0)) < (0.72 * smoothstep(0.45, 1.0, side)) * frayClose) discard;
+  } else if (vStrand.x > 0.0 && vStrand.x < 0.5) {
+    if ((vStrand.x - 0.12) * 5.0 < (n3(vSpot * vec3(620.0, 60.0, 620.0)) * 0.75 + n3(vSpot * 90.0) * 0.4) * frayClose) discard;
+  }`
+
 /** Light the standard material does not know about. The sun is the first directional light. */
 const LIT: Partial<Record<Kind, string>> = {
   // Red creeps past the edge of the shadow, and thin parts glow when the sun is behind them.
@@ -102,6 +112,7 @@ export function addDetail(material: THREE.MeshStandardMaterial, living: boolean)
         void surface(vec3 p, float close, out vec3 tone, out float relief, out float rough, out float faded) { faded = 0.0; ${SURFACES[kind]} }`)
       .replace('#include <color_fragment>', /* glsl */ `
         #include <color_fragment>
+        ${combed ? FRAY : ''}
         vec3 tone; float relief, rough, faded;
         float detailClose = 1.0 - smoothstep(3.0, 9.0, length(vViewPosition));
         ${photographed ? 'facing = abs(normalize(cross(dFdx(vSpot), dFdy(vSpot)))); facing = facing * facing; facing /= facing.x + facing.y + facing.z;' : ''}
