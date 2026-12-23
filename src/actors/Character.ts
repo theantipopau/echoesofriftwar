@@ -5,11 +5,14 @@ import { addDetail } from '../render/detail'
 import { frameUniforms } from '../render/shaders'
 import type { Look } from '../world/layout'
 import { Face } from './Face'
+import { Halt } from './Halt'
 import { dress } from './wardrobe'
 
 /** Metres covered by one cycle of the walk and run clips, so that planted feet do not slide. */
 const WALK_STRIDE = 1.26
 const RUN_STRIDE = 3.4
+/** Seconds for the pose to go from a run to standing. */
+const SETTLE = 0.2
 const turnOf = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians))
 
 type Gait = 'Idle' | 'Stand' | 'Walk' | 'Run' | 'FreeWalk' | 'FreeRun'
@@ -70,6 +73,7 @@ export class Character implements Body {
   readonly face: Face | null = null
   private readonly sheath: Sheath | null
   private readonly body: THREE.Object3D
+  private readonly halt: Halt
   private facing: number | null = null
   private bank = 0
   private phase = Math.random()
@@ -97,6 +101,7 @@ export class Character implements Body {
     }
     this.blade = findBlade(body)
     this.sheath = sheathe(body)
+    this.halt = new Halt(this.root, body)
     this.mixer = new THREE.AnimationMixer(body)
     // Long things cannot be put away: they are carried upright.
     const pole = typeof model !== 'string' && model.wear.some((part) => /^held_(spear|staff|hoe|broom)$/.test(part))
@@ -163,9 +168,11 @@ export class Character implements Body {
     const back = Math.abs(heading) > 1.9
     const wanted = speed > 0.4 ? THREE.MathUtils.clamp(back ? turnOf(heading + Math.PI) : heading, -1.1, 1.1) : 0
     this.hips = THREE.MathUtils.damp(this.hips, wanted, 12, delta)
-    const moving = THREE.MathUtils.smoothstep(speed, 0.05, 0.9)
-    const running = THREE.MathUtils.smoothstep(speed, 1.6, 3.4)
-    const cycles = speed / THREE.MathUtils.lerp(WALK_STRIDE, RUN_STRIDE, running)
+    const pace = THREE.MathUtils.smoothstep(speed, 1.6, 3.4)
+    const cycles = speed / THREE.MathUtils.lerp(WALK_STRIDE, RUN_STRIDE, pace)
+    // The body stops in a few hundredths of a second. Give the pose longer, or it snaps upright.
+    const moving = (this.moving = Math.max(THREE.MathUtils.smoothstep(speed, 0.05, 0.9), this.moving - delta / SETTLE))
+    const running = (this.running = Math.max(pace, this.running - delta / SETTLE))
     this.phase = (this.phase + 1 + delta * Math.min(cycles, 2.6) * (back ? -1 : 1)) % 1
 
     let over = 0
@@ -215,6 +222,7 @@ export class Character implements Body {
     this.body.rotation.z = -this.bank
     this.mixer.update(delta)
     if (Math.abs(this.hips) > 0.01) this.twist()
+    this.halt.update(delta, speed, this.shots.length > 0)
     this.drape(delta, speed, turned)
     if (this.root.visible) this.face?.update(delta)
 
@@ -226,6 +234,8 @@ export class Character implements Body {
   }
 
   private hips = 0
+  private moving = 0
+  private running = 0
   private waist: [THREE.Object3D, THREE.Object3D] | null = null
 
   /** Turn the hips one way about the upright and the chest back again. */

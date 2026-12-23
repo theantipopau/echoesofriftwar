@@ -73,3 +73,5 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
   a light a metre from any wall, or it burns the wall out.
 - Wilmot Reave has a body file of his own, `lampkeeper.glb`, from `build_lampkeeper.py`. Use plain `material('Cloak')` for new
   cloth and cut folds into the shape: `cloth_material` paints stripes into the colour.
+- A run ends in two steps, in `src/actors/Halt.ts`: the foot with the weight on it holds the ground while the other comes
+  down. It only corrects the legs, so speeds, controls and hit times are not touched.
