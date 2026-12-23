@@ -2,98 +2,273 @@
   {
     "id": "crydee",
     "name": "Crydee Frontier",
-    "description": "A coastal frontier holding fast against raids and Rift rumors, with the safer roads still clustered close to the keep.",
+    "description": "A castle, a harbour town and the forest at their backs. The Duke has marched inland, and strangers have been seen in the trees.",
     "biome": "coast",
     "dangerLevel": 1,
     "recommendedLevel": 1,
     "unlockedByDefault": true,
-    "enemyPool": ["goblin", "bandit", "rift_hound", "corrupted_wolf"],
+    "enemyPool": [
+      "goblin",
+      "bandit",
+      "rift_hound",
+      "corrupted_wolf"
+    ],
     "npcPool": [
+      "crydee_guard",
+      "apprentice_mage",
+      "village_elder",
       "beren_thal",
       "elira_voss",
       "torvin_hale",
       "mara_kethryn",
       "brother_caldus"
     ],
-    "connectedRegionIds": ["forest_outskirts"],
+    "connectedRegionIds": [
+      "forest_outskirts"
+    ],
     "pointsOfInterest": [
-      { "id": "crydee_keep", "name": "Crydee Keep", "type": "town", "position": { "x": 400, "y": 320 } },
-      { "id": "forest_ruins", "name": "Forest Ruins", "type": "dungeon", "position": { "x": 240, "y": 420 } },
-      { "id": "rift_site", "name": "Rift Site", "type": "rift", "position": { "x": 700, "y": 180 } },
-      { "id": "east_watch_road", "name": "East Watch Road", "type": "road", "position": { "x": 760, "y": 300 } }
+      {
+        "id": "crydee_keep",
+        "name": "Crydee Keep",
+        "type": "town",
+        "position": {
+          "x": 400,
+          "y": 320
+        }
+      },
+      {
+        "id": "forest_ruins",
+        "name": "Keshian Ruin",
+        "type": "dungeon",
+        "position": {
+          "x": 240,
+          "y": 420
+        }
+      },
+      {
+        "id": "rift_site",
+        "name": "Outlanders' Camp",
+        "type": "rift",
+        "position": {
+          "x": 700,
+          "y": 180
+        }
+      },
+      {
+        "id": "east_watch_road",
+        "name": "East Watch Road",
+        "type": "road",
+        "position": {
+          "x": 760,
+          "y": 300
+        }
+      }
     ],
     "fastTravelNodes": [
-      { "id": "crydee_keep", "name": "Crydee Keep", "position": { "x": 400, "y": 320 } },
-      { "id": "larat_village", "name": "Larat Village", "position": { "x": 340, "y": 480 } }
+      {
+        "id": "crydee_keep",
+        "name": "Crydee Keep",
+        "position": {
+          "x": 400,
+          "y": 320
+        }
+      },
+      {
+        "id": "larat_village",
+        "name": "Larat Village",
+        "position": {
+          "x": 340,
+          "y": 480
+        }
+      }
     ],
     "transitionPoints": [
       {
         "poiId": "east_watch_road",
         "toRegionId": "forest_outskirts",
         "label": "Eastwood Trail",
-        "description": "The watch road narrows into the ranger trail leading toward the Forest Outskirts."
+        "description": "The watch road narrows into the foresters' trail leading to the Outskirts."
       }
     ],
-    "startPosition": { "x": 440, "y": 320 }
+    "specialEncounters": [
+      {
+        "id": "encounter_outlander_camp",
+        "poiId": "rift_site",
+        "enemyId": "tsurani_strike_leader",
+        "title": "Outlanders' Camp",
+        "description": "Blue banners, square tents, and not a scrap of iron anywhere. Someone shouts an order."
+      }
+    ],
+    "startPosition": {
+      "x": 440,
+      "y": 320
+    }
   },
   {
     "id": "forest_outskirts",
     "name": "Forest Outskirts",
-    "description": "Twisted woodland at the edge of Crydee's protection, where ranger posts and Rift growths compete for the same ground.",
+    "description": "Old woodland at the edge of Crydee's protection. The deer are gone, the wolves are hungry, and someone has been cutting straight paths.",
     "biome": "forest",
     "dangerLevel": 2,
     "recommendedLevel": 2,
     "unlockedByDefault": true,
-    "enemyPool": ["corrupted_wolf", "rift_hound", "forest_spider"],
-    "npcPool": ["lost_scout", "herbalist_myla"],
-    "connectedRegionIds": ["crydee", "warfront_approach"],
+    "enemyPool": [
+      "corrupted_wolf",
+      "rift_hound",
+      "forest_spider"
+    ],
+    "npcPool": [
+      "lost_scout",
+      "herbalist_myla"
+    ],
+    "connectedRegionIds": [
+      "crydee",
+      "warfront_approach"
+    ],
     "pointsOfInterest": [
-      { "id": "ranger_post", "name": "Abandoned Ranger Post", "type": "camp", "position": { "x": 540, "y": 260 } },
-      { "id": "rift_crystal", "name": "Rift Crystal", "type": "rift", "position": { "x": 928, "y": 400 } },
-      { "id": "north_palisade", "name": "North Palisade", "type": "road", "position": { "x": 760, "y": 200 } }
+      {
+        "id": "ranger_post",
+        "name": "Foresters' Post",
+        "type": "camp",
+        "position": {
+          "x": 540,
+          "y": 260
+        }
+      },
+      {
+        "id": "rift_crystal",
+        "name": "The Silent Clearing",
+        "type": "rift",
+        "position": {
+          "x": 928,
+          "y": 400
+        }
+      },
+      {
+        "id": "north_palisade",
+        "name": "North Palisade",
+        "type": "road",
+        "position": {
+          "x": 760,
+          "y": 200
+        }
+      }
     ],
     "fastTravelNodes": [
-      { "id": "forest_outskirts_camp", "name": "Outskirts Camp", "position": { "x": 520, "y": 260 } }
+      {
+        "id": "forest_outskirts_camp",
+        "name": "Outskirts Camp",
+        "position": {
+          "x": 520,
+          "y": 260
+        }
+      }
     ],
     "transitionPoints": [
       {
         "poiId": "ranger_post",
         "toRegionId": "crydee",
         "label": "Return to Crydee",
-        "description": "The ranger post trail bends back toward Crydee Frontier."
+        "description": "The trail from the foresters' post bends back towards Crydee."
       },
       {
         "poiId": "north_palisade",
         "toRegionId": "warfront_approach",
         "label": "War Road",
-        "description": "Past the shattered palisade, the forest gives way to the war-scarred approach inland."
+        "description": "Past the broken palisade, the forest gives way to the army road inland."
       }
     ],
-    "startPosition": { "x": 96, "y": 360 }
+    "startPosition": {
+      "x": 96,
+      "y": 360
+    }
   },
   {
     "id": "warfront_approach",
-    "name": "Warfront Approach",
-    "description": "A churned military road beyond the forest, lined with broken redoubts, dead signal towers, and fresh Rift wounds that point toward a larger world inland.",
+    "name": "The Grey Tower Road",
+    "description": "The military road inland, churned to mud by two armies. Its beacons are dark, its palisades broken, and the Tsurani come at dusk.",
     "biome": "warfront",
     "dangerLevel": 3,
     "recommendedLevel": 3,
-    "enemyPool": ["trench_raider", "ashbound_deserter", "siege_hound", "war_wretch"],
-    "npcPool": ["captain_rennic", "scout_tavia", "camp_marshal_iona"],
-    "connectedRegionIds": ["forest_outskirts", "outer_roads_to_krondor"],
+    "enemyPool": [
+      "trench_raider",
+      "ashbound_deserter",
+      "siege_hound",
+      "war_wretch"
+    ],
+    "npcPool": [
+      "captain_rennic",
+      "scout_tavia",
+      "camp_marshal_iona"
+    ],
+    "connectedRegionIds": [
+      "forest_outskirts",
+      "outer_roads_to_krondor"
+    ],
     "pointsOfInterest": [
-      { "id": "muster_camp", "name": "Muster Camp", "type": "camp", "position": { "x": 180, "y": 420 } },
-      { "id": "ashfall_redoubt", "name": "Ashfall Redoubt", "type": "fort", "position": { "x": 300, "y": 210 } },
-      { "id": "broken_signal_tower", "name": "Broken Signal Tower", "type": "fort", "position": { "x": 620, "y": 180 } },
-      { "id": "culvert_breach", "name": "Culvert Breach", "type": "dungeon", "position": { "x": 890, "y": 410 } },
-      { "id": "krondor_milestone", "name": "Krondor Mileway", "type": "road", "position": { "x": 1060, "y": 250 } }
+      {
+        "id": "muster_camp",
+        "name": "Muster Camp",
+        "type": "camp",
+        "position": {
+          "x": 180,
+          "y": 420
+        }
+      },
+      {
+        "id": "ashfall_redoubt",
+        "name": "Ashfall Palisade",
+        "type": "fort",
+        "position": {
+          "x": 300,
+          "y": 210
+        }
+      },
+      {
+        "id": "broken_signal_tower",
+        "name": "Burnt Beacon",
+        "type": "fort",
+        "position": {
+          "x": 620,
+          "y": 180
+        }
+      },
+      {
+        "id": "culvert_breach",
+        "name": "The Old Drain",
+        "type": "dungeon",
+        "position": {
+          "x": 890,
+          "y": 410
+        }
+      },
+      {
+        "id": "krondor_milestone",
+        "name": "Jonril Milestone",
+        "type": "road",
+        "position": {
+          "x": 1060,
+          "y": 250
+        }
+      }
     ],
     "fastTravelNodes": [
-      { "id": "muster_camp", "name": "Muster Camp", "position": { "x": 180, "y": 420 } }
+      {
+        "id": "muster_camp",
+        "name": "Muster Camp",
+        "position": {
+          "x": 180,
+          "y": 420
+        }
+      }
     ],
     "unlockRequirements": {
-      "requiredQuestIds": ["quest_forest_clear"],
-      "requiredPoiIds": ["rift_crystal"]
+      "requiredQuestIds": [
+        "quest_forest_clear"
+      ],
+      "requiredPoiIds": [
+        "rift_crystal"
+      ]
     },
     "transitionPoints": [
       {
@@ -108,80 +283,217 @@
         "id": "encounter_culvert_breach",
         "poiId": "culvert_breach",
         "dungeonId": "culvert_breach",
-        "title": "Culvert Breach",
-        "description": "Something below the road is nesting inside the torn siege culvert."
+        "title": "The Old Drain",
+        "description": "Goblin voices echo from the Keshian drain below the road."
       }
     ],
     "spawnPoints": [
       {
         "id": "redoubt_line",
-        "position": { "x": 340, "y": 240 },
-        "enemyIds": ["trench_raider", "trench_raider"]
+        "position": {
+          "x": 340,
+          "y": 240
+        },
+        "enemyIds": [
+          "trench_raider",
+          "trench_raider"
+        ]
       },
       {
         "id": "supply_ditch",
-        "position": { "x": 590, "y": 300 },
-        "enemyIds": ["ashbound_deserter", "siege_hound"]
+        "position": {
+          "x": 590,
+          "y": 300
+        },
+        "enemyIds": [
+          "ashbound_deserter",
+          "siege_hound"
+        ]
       },
       {
         "id": "culvert_edge",
-        "position": { "x": 830, "y": 380 },
-        "enemyIds": ["war_wretch", "war_wretch"]
+        "position": {
+          "x": 830,
+          "y": 380
+        },
+        "enemyIds": [
+          "war_wretch",
+          "war_wretch"
+        ]
       }
     ],
     "stateVariants": [
       {
         "id": "warfront_secured_route",
-        "requiredWorldStateTags": ["route_krondor_secured"],
-        "additionalNpcIds": ["relay_engineer_ves", "roadwarden_hal", "quartermaster_sella"],
+        "requiredWorldStateTags": [
+          "route_krondor_secured"
+        ],
+        "additionalNpcIds": [
+          "relay_engineer_ves",
+          "roadwarden_hal",
+          "quartermaster_sella"
+        ],
         "additionalTransitionPoints": [
           {
             "poiId": "krondor_milestone",
             "toRegionId": "outer_roads_to_krondor",
-            "label": "Outer Roads to Krondor",
-            "description": "The relay is lit and the war road east has been secured as far as the Outer Roads to Krondor."
+            "label": "The Jonril Road",
+            "description": "The beacons are lit, and the road east is open as far as the Western Gate."
           }
         ],
         "additionalProps": [
-          { "id": "muster_supply_stack", "kind": "supplies", "position": { "x": 210, "y": 430 } },
-          { "id": "muster_signal_cart", "kind": "signal", "position": { "x": 238, "y": 404 } },
-          { "id": "milestone_relay_beacon", "kind": "beacon", "position": { "x": 1042, "y": 258 } },
-          { "id": "milestone_banner", "kind": "banner", "position": { "x": 1082, "y": 236 } },
-          { "id": "culvert_stabilizer", "kind": "brazier", "position": { "x": 874, "y": 392 } }
+          {
+            "id": "muster_supply_stack",
+            "kind": "supplies",
+            "position": {
+              "x": 210,
+              "y": 430
+            }
+          },
+          {
+            "id": "muster_signal_cart",
+            "kind": "signal",
+            "position": {
+              "x": 238,
+              "y": 404
+            }
+          },
+          {
+            "id": "milestone_relay_beacon",
+            "kind": "beacon",
+            "position": {
+              "x": 1042,
+              "y": 258
+            }
+          },
+          {
+            "id": "milestone_banner",
+            "kind": "banner",
+            "position": {
+              "x": 1082,
+              "y": 236
+            }
+          },
+          {
+            "id": "culvert_stabilizer",
+            "kind": "brazier",
+            "position": {
+              "x": 874,
+              "y": 392
+            }
+          }
         ]
       }
     ],
-    "startPosition": { "x": 150, "y": 420 }
+    "startPosition": {
+      "x": 150,
+      "y": 420
+    }
   },
   {
     "id": "outer_roads_to_krondor",
-    "name": "Outer Roads to Krondor",
-    "description": "A guarded inland corridor of wayposts, caravan yards, and relay towers that leads toward Krondor. The road is cleaner than the warfront behind it, but every checkpoint feels braced for trouble.",
+    "name": "The Jonril Road",
+    "description": "A guarded inland road of gates, wagon yards and beacons leading towards Jonril. It is quieter than the road behind it, and nobody trusts that.",
     "biome": "wilderness",
     "dangerLevel": 4,
     "recommendedLevel": 4,
     "playable": true,
-    "enemyPool": ["road_reaver", "ashbound_deserter", "siege_hound", "relay_saboteur"],
-    "npcPool": ["roadwarden_serik", "caravan_handler_lysa", "relay_scout_miren", "veteran_kess", "merchant_aldric"],
-    "connectedRegionIds": ["warfront_approach"],
+    "enemyPool": [
+      "road_reaver",
+      "ashbound_deserter",
+      "siege_hound",
+      "relay_saboteur"
+    ],
+    "npcPool": [
+      "roadwarden_serik",
+      "caravan_handler_lysa",
+      "relay_scout_miren",
+      "veteran_kess",
+      "merchant_aldric"
+    ],
+    "connectedRegionIds": [
+      "warfront_approach"
+    ],
     "pointsOfInterest": [
-      { "id": "roadwarden_gate", "name": "Roadwarden Gate", "type": "fort", "position": { "x": 260, "y": 292 } },
-      { "id": "caravan_staging", "name": "Caravan Staging Yard", "type": "camp", "position": { "x": 520, "y": 316 } },
-      { "id": "north_relay_station", "name": "North Relay Station", "type": "dungeon", "position": { "x": 780, "y": 248 } },
-      { "id": "broken_tollhouse", "name": "Broken Tollhouse", "type": "camp", "position": { "x": 904, "y": 356 } },
-      { "id": "sealed_nexus", "name": "Sealed Nexus", "type": "rift", "position": { "x": 940, "y": 214 } },
-      { "id": "eastern_passage", "name": "Eastern Passage", "type": "road", "position": { "x": 1080, "y": 292 } }
+      {
+        "id": "roadwarden_gate",
+        "name": "Western Gate",
+        "type": "fort",
+        "position": {
+          "x": 260,
+          "y": 292
+        }
+      },
+      {
+        "id": "caravan_staging",
+        "name": "Caravan Staging Yard",
+        "type": "camp",
+        "position": {
+          "x": 520,
+          "y": 316
+        }
+      },
+      {
+        "id": "north_relay_station",
+        "name": "North Beacon",
+        "type": "dungeon",
+        "position": {
+          "x": 780,
+          "y": 248
+        }
+      },
+      {
+        "id": "broken_tollhouse",
+        "name": "Broken Tollhouse",
+        "type": "camp",
+        "position": {
+          "x": 904,
+          "y": 356
+        }
+      },
+      {
+        "id": "sealed_nexus",
+        "name": "The Old Barrow",
+        "type": "rift",
+        "position": {
+          "x": 940,
+          "y": 214
+        }
+      },
+      {
+        "id": "eastern_passage",
+        "name": "Eastern Passage",
+        "type": "road",
+        "position": {
+          "x": 1080,
+          "y": 292
+        }
+      }
     ],
     "fastTravelNodes": [
-      { "id": "roadwarden_gate", "name": "Roadwarden Gate", "position": { "x": 260, "y": 292 } },
-      { "id": "caravan_staging", "name": "Caravan Staging Yard", "position": { "x": 520, "y": 316 } }
+      {
+        "id": "roadwarden_gate",
+        "name": "Roadwarden Gate",
+        "position": {
+          "x": 260,
+          "y": 292
+        }
+      },
+      {
+        "id": "caravan_staging",
+        "name": "Caravan Staging Yard",
+        "position": {
+          "x": 520,
+          "y": 316
+        }
+      }
     ],
     "transitionPoints": [
       {
         "poiId": "roadwarden_gate",
         "toRegionId": "warfront_approach",
         "label": "Back to the War Road",
-        "description": "The roadwardens keep the western checkpoint open to the stabilized warfront behind you."
+        "description": "The garrison keeps the gate open to the road behind you."
       }
     ],
     "specialEncounters": [
@@ -189,58 +501,806 @@
         "id": "encounter_rift_ritual",
         "poiId": "sealed_nexus",
         "enemyId": "rift_harbinger",
-        "title": "Sealed Nexus",
-        "description": "Beyond the relay line, a quiet pocket of Rift pressure gathers around a sealed road nexus near the eastern passage."
+        "title": "The Old Barrow",
+        "description": "The stone has been dragged from the doorway. It is cold here, and something is standing inside."
       }
     ],
     "spawnPoints": [
       {
         "id": "west_patrol_break",
-        "position": { "x": 348, "y": 290 },
-        "enemyIds": ["road_reaver", "road_reaver"]
+        "position": {
+          "x": 348,
+          "y": 290
+        },
+        "enemyIds": [
+          "road_reaver",
+          "road_reaver"
+        ]
       },
       {
         "id": "staging_flank",
-        "position": { "x": 612, "y": 330 },
-        "enemyIds": ["ashbound_deserter", "siege_hound"]
+        "position": {
+          "x": 612,
+          "y": 330
+        },
+        "enemyIds": [
+          "ashbound_deserter",
+          "siege_hound"
+        ]
       },
       {
         "id": "relay_slope",
-        "position": { "x": 760, "y": 230 },
-        "enemyIds": ["road_reaver", "relay_saboteur"]
+        "position": {
+          "x": 760,
+          "y": 230
+        },
+        "enemyIds": [
+          "road_reaver",
+          "relay_saboteur"
+        ]
       },
       {
         "id": "tollhouse_raiders",
-        "position": { "x": 900, "y": 352 },
-        "enemyIds": ["road_reaver", "ashbound_deserter"]
+        "position": {
+          "x": 900,
+          "y": 352
+        },
+        "enemyIds": [
+          "road_reaver",
+          "ashbound_deserter"
+        ]
       }
     ],
     "stateVariants": [
       {
         "id": "outer_roads_dispatch_settled",
-        "requiredWorldStateTags": ["outer_roads_secured"],
-        "additionalNpcIds": ["dispatcher_galt", "warden_thorne"],
+        "requiredWorldStateTags": [
+          "outer_roads_secured"
+        ],
+        "additionalNpcIds": [
+          "dispatcher_galt",
+          "warden_thorne"
+        ],
         "additionalProps": [
-          { "id": "dispatch_headquarters", "kind": "crate", "position": { "x": 806, "y": 250 } },
-          { "id": "relay_station_post", "kind": "beacon", "position": { "x": 796, "y": 240 } },
-          { "id": "victory_banner", "kind": "banner", "position": { "x": 286, "y": 286 } }
+          {
+            "id": "dispatch_headquarters",
+            "kind": "crate",
+            "position": {
+              "x": 806,
+              "y": 250
+            }
+          },
+          {
+            "id": "relay_station_post",
+            "kind": "beacon",
+            "position": {
+              "x": 796,
+              "y": 240
+            }
+          },
+          {
+            "id": "victory_banner",
+            "kind": "banner",
+            "position": {
+              "x": 286,
+              "y": 286
+            }
+          }
         ]
       },
       {
         "id": "outer_roads_ritual_aftermath",
-        "requiredWorldStateTags": ["rift_ritual_sealed"],
-        "additionalNpcIds": ["chronicler_nara", "signalmaster_oren"],
+        "requiredWorldStateTags": [
+          "rift_ritual_sealed"
+        ],
+        "additionalNpcIds": [
+          "chronicler_nara",
+          "signalmaster_oren"
+        ],
         "additionalProps": [
-          { "id": "merchant_memorial_beacon", "kind": "beacon", "position": { "x": 560, "y": 320 } },
-          { "id": "relay_restock_supplies", "kind": "supplies", "position": { "x": 820, "y": 256 } },
-          { "id": "eastern_oath_banner", "kind": "banner", "position": { "x": 1044, "y": 292 } }
+          {
+            "id": "merchant_memorial_beacon",
+            "kind": "beacon",
+            "position": {
+              "x": 560,
+              "y": 320
+            }
+          },
+          {
+            "id": "relay_restock_supplies",
+            "kind": "supplies",
+            "position": {
+              "x": 820,
+              "y": 256
+            }
+          },
+          {
+            "id": "eastern_oath_banner",
+            "kind": "banner",
+            "position": {
+              "x": 1044,
+              "y": 292
+            }
+          }
         ]
       }
     ],
     "unlockRequirements": {
-      "requiredQuestIds": ["quest_culvert_breach"],
-      "requiredWorldStateTags": ["route_krondor_secured"]
+      "requiredQuestIds": [
+        "quest_culvert_breach"
+      ],
+      "requiredWorldStateTags": [
+        "route_krondor_secured"
+      ]
     },
-    "startPosition": { "x": 170, "y": 292 }
+    "startPosition": {
+      "x": 170,
+      "y": 292
+    }
+  },
+  {
+    "id": "harrow_moor",
+    "name": "Harrow Moor",
+    "description": "High heather and old stones. The shepherds count both every morning, and lately neither count comes out right.",
+    "biome": "moor",
+    "dangerLevel": 2,
+    "recommendedLevel": 2,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "corrupted_wolf",
+      "rift_hound",
+      "bandit"
+    ],
+    "npcPool": [
+      "ysolde_crane",
+      "dunstan_pike",
+      "wenna_cobb",
+      "mother_aske"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "cairnhollow",
+        "name": "Cairnhollow",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "ring_of_nine",
+        "name": "The Ring of Nine",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "shepherds_fold",
+        "name": "High Fold",
+        "type": "camp",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "glasswater",
+    "name": "Glasswater",
+    "description": "A deep cold lake under the pines. Its watch fire has been dark for a month.",
+    "biome": "forest",
+    "dangerLevel": 3,
+    "recommendedLevel": 3,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "corrupted_wolf",
+      "forest_spider",
+      "bandit"
+    ],
+    "npcPool": [
+      "osric_fenn",
+      "perrin_hollis",
+      "maud_astley",
+      "lorcan_weir"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "tarnside",
+        "name": "Tarnside",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "drowned_orchard",
+        "name": "The Drowned Orchard",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "high_watch",
+        "name": "High Watch",
+        "type": "fort",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "saltfen",
+    "name": "The Saltfen",
+    "description": "Reeds, eels and black water, and a village on legs in the middle of it.",
+    "biome": "marsh",
+    "dangerLevel": 2,
+    "recommendedLevel": 2,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "forest_spider",
+      "goblin",
+      "bandit"
+    ],
+    "npcPool": [
+      "tamsin_rook",
+      "corbin_saltmarsh",
+      "linnet_hay",
+      "sib_fennimore"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "reedholm",
+        "name": "Reedholm",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "leaning_chapel",
+        "name": "The Leaning Chapel",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "eel_stakes",
+        "name": "The Eel Stakes",
+        "type": "camp",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "long_acre",
+    "name": "Long Acre",
+    "description": "The best plough land for forty miles, if anyone can be found to plough it.",
+    "biome": "farmland",
+    "dangerLevel": 1,
+    "recommendedLevel": 1,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "bandit",
+      "goblin",
+      "corrupted_wolf"
+    ],
+    "npcPool": [
+      "hob_garland",
+      "agnes_wheatley", "wilmot_reave",
+      "jory_slate",
+      "constance_ivery"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "millbrook",
+        "name": "Millbrook",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "standing_mill",
+        "name": "The Standing Mill",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "burnt_farm",
+        "name": "Ashdown Farm",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "sallow_coast",
+    "name": "The Sallow Coast",
+    "description": "Low cliffs, salt wind and one good harbour. The harbour book is fuller than the harbour.",
+    "biome": "coast",
+    "dangerLevel": 3,
+    "recommendedLevel": 3,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "smuggler",
+      "forest_spider",
+      "bandit"
+    ],
+    "npcPool": [
+      "marget_vane",
+      "bettany_crook",
+      "ferris_loam",
+      "nell_tansy",
+      "ambrose_kell",
+      "pip_arrow"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "merrowquay",
+        "name": "Merrowquay",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "patient_anne",
+        "name": "The Patient Anne",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "salt_pans",
+        "name": "The Salt Pans",
+        "type": "camp",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "south_light",
+        "name": "The South Light",
+        "type": "fort",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      },
+      {
+        "id": "fiddlers_hollow",
+        "name": "Fiddler's Hollow",
+        "type": "camp",
+        "position": {
+          "x": 840,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "hartsvale",
+    "name": "Hartsvale",
+    "description": "Wide farms, a market town, and a counting-house that never makes a mistake.",
+    "biome": "farmland",
+    "dangerLevel": 4,
+    "recommendedLevel": 4,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "road_reaver",
+      "siege_hound",
+      "ashbound_deserter"
+    ],
+    "npcPool": [
+      "tobias_quill",
+      "josceline_marr",
+      "piers_amble",
+      "wilmot_cray",
+      "hild_farrow"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "hartwell",
+        "name": "Hartwell",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "quiet_abbey",
+        "name": "The Quiet Abbey",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "sallow_quarry",
+        "name": "Sallow's Quarry",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "vale_orchard",
+        "name": "The Long Orchard",
+        "type": "camp",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "whitefell",
+    "name": "Whitefell",
+    "description": "Snow, iron and bells. The mine at Skarne has two shifts, and only one of them sings.",
+    "biome": "mountain",
+    "dangerLevel": 5,
+    "recommendedLevel": 5,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "snow_wolf",
+      "claim_jumper",
+      "rift_hound"
+    ],
+    "npcPool": [
+      "hesper_dunn",
+      "brannock_tew",
+      "ottoline_frey",
+      "ruald_stane"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "skarne",
+        "name": "Skarne",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "old_adit",
+        "name": "The Old Adit",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "long_stair",
+        "name": "The Long Stair",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "bell_cairn",
+        "name": "Bell Cairn",
+        "type": "ruin",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "thornwood",
+    "name": "Thornwood",
+    "description": "Old, deep and mossy. Somebody has been felling it at night, and paying for the privilege.",
+    "biome": "forest",
+    "dangerLevel": 5,
+    "recommendedLevel": 5,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "forest_spider",
+      "poacher",
+      "corrupted_wolf"
+    ],
+    "npcPool": [
+      "corwin_beck",
+      "sunniva_marsh",
+      "edda_rowntree",
+      "garrick_shaw"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "eavesholt",
+        "name": "Eavesholt",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "charcoal_camp",
+        "name": "The Charcoal Camp",
+        "type": "camp",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "hollow_oak",
+        "name": "The Hollow Oak",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "sunken_court",
+        "name": "The Sunken Court",
+        "type": "ruin",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      },
+      {
+        "id": "sorrel_mere",
+        "name": "Sorrel Mere",
+        "type": "camp",
+        "position": {
+          "x": 840,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "ivenwood",
+    "name": "Ivenwood",
+    "description": "The country of the Iven, who grow their houses and light their roads with seeds. Lately, some of the lights have been going out.",
+    "biome": "forest",
+    "dangerLevel": 6,
+    "recommendedLevel": 6,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "thornling",
+      "lamp_wight",
+      "forest_spider"
+    ],
+    "npcPool": [
+      "ilvane_threering",
+      "sennet_lowbough",
+      "osk_mosswright",
+      "tirrel_stair",
+      "yewin_palelight"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "lanternbough",
+        "name": "Lanternbough",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "first_ring",
+        "name": "The First Ring",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "root_halls",
+        "name": "The Root Halls",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "the_dimming",
+        "name": "The Dimming",
+        "type": "ruin",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      },
+      {
+        "id": "still_pool",
+        "name": "The Still Pool",
+        "type": "camp",
+        "position": {
+          "x": 840,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "cinderlow",
+    "name": "The Cinderlow",
+    "description": "Black sand over a slow fire. The glass folk of Anneal have not let their furnace go cold in two hundred years.",
+    "biome": "wilderness",
+    "dangerLevel": 6,
+    "recommendedLevel": 6,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "slagback",
+      "shard_lizard",
+      "cinder_reaver"
+    ],
+    "npcPool": [
+      "agna_brightwell",
+      "marl_fennick",
+      "dorrit_vane",
+      "hobb_scantling",
+      "pell_ashdown"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "anneal",
+        "name": "Anneal",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "glass_teeth",
+        "name": "The Glass Teeth",
+        "type": "camp",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "cold_furnace",
+        "name": "The Cold Furnace",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "black_strand",
+        "name": "The Black Strand",
+        "type": "camp",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      },
+      {
+        "id": "the_sump",
+        "name": "The Sump",
+        "type": "camp",
+        "position": {
+          "x": 840,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
   }
 ]

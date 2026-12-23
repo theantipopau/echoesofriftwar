@@ -1,42 +1,72 @@
 [
   {
     "id": "culvert_breach",
-    "name": "Culvert Breach",
-    "description": "A collapsed military drainage culvert beneath the war road, slick with seepage and overtaken by Rift growth.",
+    "name": "The Old Drain",
+    "description": "A Keshian drain beneath the war road, wide enough to walk in. Goblins have made it a den.",
     "entryRegionId": "warfront_approach",
     "entryPoiId": "culvert_breach",
     "questId": "quest_culvert_breach",
     "completionEncounterId": "culvert_overseer",
     "rewardItemId": "roadwarden_relay",
-    "returnOffset": { "x": -22, "y": 12 },
-    "startPosition": { "x": 14, "y": 0 },
+    "returnOffset": {
+      "x": -22,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 14,
+      "y": 0
+    },
     "rooms": [
       {
         "id": "breach_entry",
         "kind": "entrance",
-        "position": { "x": 0, "y": 0 },
-        "size": { "width": 28, "height": 22 },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 28,
+          "height": 22
+        },
         "ceilingHeight": 7
       },
       {
         "id": "maintenance_run",
         "kind": "passage",
-        "position": { "x": 32, "y": 0 },
-        "size": { "width": 22, "height": 18 },
+        "position": {
+          "x": 32,
+          "y": 0
+        },
+        "size": {
+          "width": 22,
+          "height": 18
+        },
         "ceilingHeight": 6
       },
       {
         "id": "seep_gallery",
         "kind": "corrupted",
-        "position": { "x": 68, "y": 6 },
-        "size": { "width": 34, "height": 24 },
+        "position": {
+          "x": 68,
+          "y": 6
+        },
+        "size": {
+          "width": 34,
+          "height": 24
+        },
         "ceilingHeight": 7
       },
       {
         "id": "rift_heart",
         "kind": "final",
-        "position": { "x": 112, "y": 10 },
-        "size": { "width": 30, "height": 28 },
+        "position": {
+          "x": 112,
+          "y": 10
+        },
+        "size": {
+          "width": 30,
+          "height": 28
+        },
         "ceilingHeight": 8
       }
     ],
@@ -63,50 +93,76 @@
     "encounters": [
       {
         "id": "breach_scouts",
-        "position": { "x": 26, "y": -2 },
-        "enemyIds": ["war_wretch", "culvert_brood"],
-        "title": "Tunnel Scouts"
+        "position": {
+          "x": 26,
+          "y": -2
+        },
+        "enemyIds": [
+          "war_wretch",
+          "culvert_brood"
+        ],
+        "title": "Goblin Lookouts"
       },
       {
         "id": "seep_pack",
-        "position": { "x": 72, "y": 8 },
-        "enemyIds": ["siege_hound", "culvert_brood"],
-        "title": "Seep Pack"
+        "position": {
+          "x": 72,
+          "y": 8
+        },
+        "enemyIds": [
+          "siege_hound",
+          "culvert_brood"
+        ],
+        "title": "Goblins and a Stolen Dog"
       },
       {
         "id": "culvert_overseer",
-        "position": { "x": 114, "y": 10 },
-        "enemyIds": ["culvert_overseer"],
-        "title": "The Culvert Overseer"
+        "position": {
+          "x": 114,
+          "y": 10
+        },
+        "enemyIds": [
+          "culvert_overseer"
+        ],
+        "title": "The Goblin Chieftain"
       }
     ],
     "interactables": [
       {
         "id": "breach_ladder",
         "kind": "exit",
-        "label": "Breach Ladder",
-        "position": { "x": 4, "y": 0 },
+        "label": "Broken Ladder",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
         "activation": "interact",
-        "message": "A bent ladder climbs back up into the war road breach."
+        "message": "A bent ladder climbs back up to the road."
       },
       {
         "id": "rift_heart_node",
         "kind": "rift_node",
-        "label": "Rift Heart",
-        "position": { "x": 118, "y": 10 },
+        "label": "Goblin Hoard",
+        "position": {
+          "x": 118,
+          "y": 10
+        },
         "activation": "auto",
         "questVisitId": "culvert_heart",
-        "message": "The culvert walls pulse around a growth node that has fused with the old drainage spine."
+        "message": "Boots, bridles, spoons, a child's shoe: everything the goblins have taken, heaped against the wall."
       },
       {
         "id": "dispatch_cache",
         "kind": "cache",
-        "label": "Roadwarden Dispatch Cache",
-        "position": { "x": 122, "y": 5 },
+        "label": "Courier's Satchel",
+        "position": {
+          "x": 122,
+          "y": 5
+        },
         "activation": "interact",
         "questVisitId": "culvert_dispatch_cache",
         "grantsItemId": "krondor_dispatches",
-        "message": "Behind a collapsed grate, a sealed roadwarden cache survived the breach.",
+        "message": "Behind the collapsed grate lies a sealed satchel. The courier hid it well.",
         "requiresEncounterId": "culvert_overseer",
         "oneTime": true
       }
@@ -114,34 +170,58 @@
   },
   {
     "id": "north_relay_station",
-    "name": "North Relay Station",
-    "description": "A compact signal chamber buried beneath the roadside relay rise, where old dispatch machinery hums under cracked stone.",
+    "name": "North Beacon Cellar",
+    "description": "The oil cellar cut into the hill beneath the north beacon, barred from the inside.",
     "entryRegionId": "outer_roads_to_krondor",
     "entryPoiId": "north_relay_station",
     "questId": "quest_outer_roads_relay",
     "completionEncounterId": "relay_saboteur_core",
-    "returnOffset": { "x": -16, "y": 10 },
-    "startPosition": { "x": 12, "y": 0 },
+    "returnOffset": {
+      "x": -16,
+      "y": 10
+    },
+    "startPosition": {
+      "x": 12,
+      "y": 0
+    },
     "rooms": [
       {
         "id": "relay_entry",
         "kind": "entrance",
-        "position": { "x": 0, "y": 0 },
-        "size": { "width": 24, "height": 18 },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 18
+        },
         "ceilingHeight": 7
       },
       {
         "id": "signal_gallery",
         "kind": "passage",
-        "position": { "x": 30, "y": -2 },
-        "size": { "width": 22, "height": 16 },
+        "position": {
+          "x": 30,
+          "y": -2
+        },
+        "size": {
+          "width": 22,
+          "height": 16
+        },
         "ceilingHeight": 6
       },
       {
         "id": "core_chamber",
         "kind": "final",
-        "position": { "x": 62, "y": 0 },
-        "size": { "width": 28, "height": 22 },
+        "position": {
+          "x": 62,
+          "y": 0
+        },
+        "size": {
+          "width": 28,
+          "height": 22
+        },
         "ceilingHeight": 8
       }
     ],
@@ -162,35 +242,657 @@
     "encounters": [
       {
         "id": "relay_skirmish",
-        "position": { "x": 28, "y": 0 },
-        "enemyIds": ["road_reaver", "ashbound_deserter"],
-        "title": "Relay Skirmish"
+        "position": {
+          "x": 28,
+          "y": 0
+        },
+        "enemyIds": [
+          "road_reaver",
+          "ashbound_deserter"
+        ],
+        "title": "Cellar Guards"
       },
       {
         "id": "relay_saboteur_core",
-        "position": { "x": 64, "y": 0 },
-        "enemyIds": ["relay_saboteur"],
-        "title": "The Relay Saboteur"
+        "position": {
+          "x": 64,
+          "y": 0
+        },
+        "enemyIds": [
+          "relay_saboteur"
+        ],
+        "title": "The Renegade Captain"
       }
     ],
     "interactables": [
       {
         "id": "relay_ladder",
         "kind": "exit",
-        "label": "Relay Ladder",
-        "position": { "x": 4, "y": 0 },
+        "label": "Cellar Ladder",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
         "activation": "interact",
-        "message": "A maintenance ladder climbs back to the relay rise above."
+        "message": "The ladder climbs back to the beacon hill."
       },
       {
         "id": "relay_core_console",
         "kind": "cache",
-        "label": "Relay Core Console",
-        "position": { "x": 72, "y": 0 },
+        "label": "Oil Store",
+        "position": {
+          "x": 72,
+          "y": 0
+        },
         "activation": "interact",
         "questVisitId": "relay_core_console",
-        "message": "The stone-buried console flickers with old signal light, waiting to be stabilized.",
+        "message": "Forty jars, sealed and dry. Enough to burn until spring.",
         "requiresEncounterId": "relay_saboteur_core",
+        "oneTime": true
+      }
+    ]
+  },
+  {
+    "id": "old_adit",
+    "name": "The Old Adit",
+    "description": "A worked-out iron mine under Whitefell. Somebody has been working it again.",
+    "entryRegionId": "whitefell",
+    "entryPoiId": "old_adit",
+    "questId": "quest_night_shift",
+    "completionEncounterId": "night_foreman",
+    "rewardItemId": "miners_mail",
+    "returnOffset": {
+      "x": 0,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 2,
+      "y": 0
+    },
+    "rooms": [
+      {
+        "id": "adit_mouth",
+        "kind": "entrance",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 26,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "adit_haul",
+        "kind": "passage",
+        "position": {
+          "x": 36,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 18
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "adit_bunks",
+        "kind": "passage",
+        "position": {
+          "x": 36,
+          "y": -36
+        },
+        "size": {
+          "width": 30,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "adit_face",
+        "kind": "corrupted",
+        "position": {
+          "x": 76,
+          "y": 2
+        },
+        "size": {
+          "width": 32,
+          "height": 26
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "adit_office",
+        "kind": "final",
+        "position": {
+          "x": 114,
+          "y": -24
+        },
+        "size": {
+          "width": 30,
+          "height": 26
+        },
+        "ceilingHeight": 7
+      }
+    ],
+    "corridors": [
+      {
+        "id": "adit_mouth_adit_haul",
+        "fromRoomId": "adit_mouth",
+        "toRoomId": "adit_haul",
+        "width": 9
+      },
+      {
+        "id": "adit_haul_adit_bunks",
+        "fromRoomId": "adit_haul",
+        "toRoomId": "adit_bunks",
+        "width": 9
+      },
+      {
+        "id": "adit_haul_adit_face",
+        "fromRoomId": "adit_haul",
+        "toRoomId": "adit_face",
+        "width": 9
+      },
+      {
+        "id": "adit_face_adit_office",
+        "fromRoomId": "adit_face",
+        "toRoomId": "adit_office",
+        "width": 9
+      }
+    ],
+    "encounters": [
+      {
+        "id": "adit_watch",
+        "position": {
+          "x": 34,
+          "y": 2
+        },
+        "enemyIds": [
+          "claim_jumper",
+          "claim_jumper"
+        ],
+        "title": "The Night Watch"
+      },
+      {
+        "id": "adit_dogs",
+        "position": {
+          "x": 34,
+          "y": -36
+        },
+        "enemyIds": [
+          "siege_hound",
+          "claim_jumper"
+        ],
+        "title": "The Bunk Room"
+      },
+      {
+        "id": "adit_pit",
+        "position": {
+          "x": 76,
+          "y": 4
+        },
+        "enemyIds": [
+          "claim_jumper",
+          "claim_jumper",
+          "siege_hound"
+        ],
+        "title": "The Coal Face"
+      },
+      {
+        "id": "night_foreman",
+        "position": {
+          "x": 112,
+          "y": -24
+        },
+        "enemyIds": [
+          "night_foreman"
+        ],
+        "title": "The Night Foreman"
+      }
+    ],
+    "interactables": [
+      {
+        "id": "adit_way_out",
+        "kind": "exit",
+        "label": "Daylight",
+        "position": {
+          "x": -4,
+          "y": 0
+        },
+        "activation": "interact",
+        "message": "Cold air, and the smell of snow."
+      },
+      {
+        "id": "adit_bunks_found",
+        "kind": "rift_node",
+        "label": "The Bunks",
+        "position": {
+          "x": 38,
+          "y": -36
+        },
+        "activation": "auto",
+        "message": "Fifty bunks, and fifty tin cups. On the wall somebody has scratched a small owl."
+      },
+      {
+        "id": "adit_ledger",
+        "kind": "cache",
+        "label": "Strongbox",
+        "position": {
+          "x": 120,
+          "y": -28
+        },
+        "activation": "interact",
+        "questVisitId": "adit_roll",
+        "grantsItemId": "healing_potion",
+        "message": "A roll of two hundred and twelve names. Each sheet is stamped with a pair of scales.",
+        "requiresEncounterId": "night_foreman",
+        "oneTime": true
+      }
+    ]
+  },
+  {
+    "id": "sunken_court",
+    "name": "The Sunken Court",
+    "description": "A hall under the Thornwood, laid for a feast to which nobody came.",
+    "entryRegionId": "thornwood",
+    "entryPoiId": "sunken_court",
+    "completionEncounterId": "sunken_steward",
+    "rewardItemId": "courts_cup",
+    "returnOffset": {
+      "x": 0,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 2,
+      "y": 0
+    },
+    "rooms": [
+      {
+        "id": "court_steps",
+        "kind": "entrance",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "court_cloak",
+        "kind": "passage",
+        "position": {
+          "x": 30,
+          "y": 20
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "court_kitchen",
+        "kind": "passage",
+        "position": {
+          "x": 30,
+          "y": -22
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "court_gallery",
+        "kind": "corrupted",
+        "position": {
+          "x": 66,
+          "y": 0
+        },
+        "size": {
+          "width": 30,
+          "height": 24
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "court_hall",
+        "kind": "final",
+        "position": {
+          "x": 106,
+          "y": 0
+        },
+        "size": {
+          "width": 38,
+          "height": 32
+        },
+        "ceilingHeight": 7
+      }
+    ],
+    "corridors": [
+      {
+        "id": "court_steps_court_cloak",
+        "fromRoomId": "court_steps",
+        "toRoomId": "court_cloak",
+        "width": 9
+      },
+      {
+        "id": "court_steps_court_kitchen",
+        "fromRoomId": "court_steps",
+        "toRoomId": "court_kitchen",
+        "width": 9
+      },
+      {
+        "id": "court_cloak_court_gallery",
+        "fromRoomId": "court_cloak",
+        "toRoomId": "court_gallery",
+        "width": 9
+      },
+      {
+        "id": "court_kitchen_court_gallery",
+        "fromRoomId": "court_kitchen",
+        "toRoomId": "court_gallery",
+        "width": 9
+      },
+      {
+        "id": "court_gallery_court_hall",
+        "fromRoomId": "court_gallery",
+        "toRoomId": "court_hall",
+        "width": 9
+      }
+    ],
+    "encounters": [
+      {
+        "id": "court_doormen",
+        "position": {
+          "x": 28,
+          "y": 20
+        },
+        "enemyIds": [
+          "court_shade",
+          "court_shade"
+        ],
+        "title": "The Doorkeepers"
+      },
+      {
+        "id": "court_cooks",
+        "position": {
+          "x": 28,
+          "y": -22
+        },
+        "enemyIds": [
+          "court_shade",
+          "forest_spider"
+        ],
+        "title": "The Cooks"
+      },
+      {
+        "id": "court_guests",
+        "position": {
+          "x": 66,
+          "y": 2
+        },
+        "enemyIds": [
+          "court_shade",
+          "court_shade",
+          "court_shade"
+        ],
+        "title": "The Guests"
+      },
+      {
+        "id": "sunken_steward",
+        "position": {
+          "x": 108,
+          "y": 0
+        },
+        "enemyIds": [
+          "sunken_steward"
+        ],
+        "title": "The Sunken Steward"
+      }
+    ],
+    "interactables": [
+      {
+        "id": "court_way_out",
+        "kind": "exit",
+        "label": "The Steps Up",
+        "position": {
+          "x": -4,
+          "y": 0
+        },
+        "activation": "interact",
+        "message": "Moss, and green light, and birds."
+      },
+      {
+        "id": "court_table",
+        "kind": "rift_node",
+        "label": "The High Table",
+        "position": {
+          "x": 100,
+          "y": 4
+        },
+        "activation": "auto",
+        "message": "Forty places are laid. The dust is as thick as a cloth. At each place there is a card, and every card says \"You\"."
+      },
+      {
+        "id": "court_cache",
+        "kind": "cache",
+        "label": "The Steward's Chest",
+        "position": {
+          "x": 116,
+          "y": -6
+        },
+        "activation": "interact",
+        "questVisitId": "court_cup",
+        "grantsItemId": "courts_cup",
+        "message": "One cup, wrapped in clean linen, set aside for whoever came at last.",
+        "requiresEncounterId": "sunken_steward",
+        "oneTime": true
+      }
+    ]
+  },
+  {
+    "id": "root_halls",
+    "name": "The Root Halls",
+    "description": "The first lamps of the Iven hung here, under the oldest roots. Now it is only dark.",
+    "entryRegionId": "ivenwood",
+    "entryPoiId": "root_halls",
+    "questId": "quest_root_halls",
+    "completionEncounterId": "the_snuffer",
+    "rewardItemId": "seedlight",
+    "returnOffset": {
+      "x": 0,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 2,
+      "y": 0
+    },
+    "rooms": [
+      {
+        "id": "halls_door",
+        "kind": "entrance",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "halls_names",
+        "kind": "passage",
+        "position": {
+          "x": 32,
+          "y": -14
+        },
+        "size": {
+          "width": 26,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "halls_cradle",
+        "kind": "corrupted",
+        "position": {
+          "x": 68,
+          "y": 0
+        },
+        "size": {
+          "width": 30,
+          "height": 26
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "halls_store",
+        "kind": "passage",
+        "position": {
+          "x": 68,
+          "y": 34
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "halls_last",
+        "kind": "final",
+        "position": {
+          "x": 108,
+          "y": 0
+        },
+        "size": {
+          "width": 36,
+          "height": 32
+        },
+        "ceilingHeight": 7
+      }
+    ],
+    "corridors": [
+      {
+        "id": "halls_door_halls_names",
+        "fromRoomId": "halls_door",
+        "toRoomId": "halls_names",
+        "width": 9
+      },
+      {
+        "id": "halls_names_halls_cradle",
+        "fromRoomId": "halls_names",
+        "toRoomId": "halls_cradle",
+        "width": 9
+      },
+      {
+        "id": "halls_cradle_halls_store",
+        "fromRoomId": "halls_cradle",
+        "toRoomId": "halls_store",
+        "width": 9
+      },
+      {
+        "id": "halls_cradle_halls_last",
+        "fromRoomId": "halls_cradle",
+        "toRoomId": "halls_last",
+        "width": 9
+      }
+    ],
+    "encounters": [
+      {
+        "id": "halls_guard",
+        "position": {
+          "x": 32,
+          "y": -14
+        },
+        "enemyIds": [
+          "thornling",
+          "thornling",
+          "lamp_wight"
+        ],
+        "title": "The Unlit Watch"
+      },
+      {
+        "id": "halls_sleepers",
+        "position": {
+          "x": 68,
+          "y": 2
+        },
+        "enemyIds": [
+          "lamp_wight",
+          "lamp_wight",
+          "lamp_wight"
+        ],
+        "title": "The Sleepers"
+      },
+      {
+        "id": "halls_nest",
+        "position": {
+          "x": 68,
+          "y": 34
+        },
+        "enemyIds": [
+          "thornling",
+          "thornling"
+        ],
+        "title": "The Briar Store"
+      },
+      {
+        "id": "the_snuffer",
+        "position": {
+          "x": 110,
+          "y": 0
+        },
+        "enemyIds": [
+          "the_snuffer"
+        ],
+        "title": "The Snuffer"
+      }
+    ],
+    "interactables": [
+      {
+        "id": "halls_way_out",
+        "kind": "exit",
+        "label": "The Way Up",
+        "position": {
+          "x": -4,
+          "y": 0
+        },
+        "activation": "interact",
+        "message": "Dusk, and a lamp on the path, and somebody has left it lit for you."
+      },
+      {
+        "id": "halls_wall",
+        "kind": "rift_node",
+        "label": "The Wall of Hooks",
+        "position": {
+          "x": 100,
+          "y": 5
+        },
+        "activation": "auto",
+        "message": "Hundreds of small hooks, each with a name over it. One has been polished by a thumb until the name is gone."
+      },
+      {
+        "id": "halls_cache",
+        "kind": "cache",
+        "label": "A Lamplighter's Box",
+        "position": {
+          "x": 118,
+          "y": -7
+        },
+        "activation": "interact",
+        "grantsItemId": "seedlight",
+        "message": "A child's lamp, wrapped in a glove. It is still warm. It was never out at all.",
+        "requiresEncounterId": "the_snuffer",
         "oneTime": true
       }
     ]

@@ -1,0 +1,400 @@
+[
+  {
+    "id": "prologue",
+    "name": "The Lamps",
+    "shots": [
+      {
+        "eye": [
+          [
+            760,
+            1290,
+            9
+          ],
+          [
+            790,
+            1262,
+            7
+          ]
+        ],
+        "aim": [
+          800,
+          1245,
+          5
+        ],
+        "hour": 20.3,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "Long before there were kings to pay for it, there was a lit road."
+      },
+      {
+        "eye": [
+          [
+            1085,
+            1190,
+            7
+          ],
+          [
+            1062,
+            1178,
+            4
+          ]
+        ],
+        "aim": [
+          1058,
+          1160,
+          2
+        ],
+        "hour": 20.6,
+        "sky": "mist",
+        "seconds": 7,
+        "text": "The Iven hung one lamp for each of their dead, so that nobody they loved would ever stop being useful."
+      },
+      {
+        "eye": [
+          [
+            700,
+            430,
+            22
+          ],
+          [
+            668,
+            415,
+            12
+          ]
+        ],
+        "aim": [
+          640,
+          398,
+          2
+        ],
+        "hour": 19.4,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "The road ran south to north. Villages grew beside it, and forgot who had lit it."
+      },
+      {
+        "eye": [
+          [
+            752,
+            318,
+            16
+          ],
+          [
+            745,
+            322,
+            12
+          ]
+        ],
+        "aim": [
+          725,
+          332,
+          7
+        ],
+        "hour": 21,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "Then, one autumn in Long Acre, the lamps began to go out."
+      }
+    ]
+  },
+  {
+    "id": "iven",
+    "name": "What the Iven Owe",
+    "shots": [
+      {
+        "eye": [
+          [
+            850,
+            1300,
+            14
+          ],
+          [
+            815,
+            1275,
+            8
+          ]
+        ],
+        "aim": [
+          800,
+          1250,
+          6
+        ],
+        "hour": 18.6,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "An Iven house is planted, and argued with, and after sixty years somebody may move in."
+      },
+      {
+        "eye": [
+          [
+            600,
+            1200,
+            10
+          ],
+          [
+            612,
+            1192,
+            4
+          ]
+        ],
+        "aim": [
+          618,
+          1180,
+          0
+        ],
+        "hour": 6.6,
+        "sky": "mist",
+        "seconds": 7,
+        "text": "They believe a promise has weight. They have pools for sinking the ones they could not keep."
+      },
+      {
+        "eye": [
+          [
+            610,
+            1410,
+            8
+          ],
+          [
+            604,
+            1396,
+            4
+          ]
+        ],
+        "aim": [
+          600,
+          1385,
+          3
+        ],
+        "hour": 21,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "And they have a place called the Dimming, where the lamps were put out from the inside."
+      }
+    ]
+  },
+  {
+    "id": "anneal",
+    "name": "Forty Trees",
+    "shots": [
+      {
+        "eye": [
+          [
+            170,
+            1320,
+            16
+          ],
+          [
+            150,
+            1300,
+            8
+          ]
+        ],
+        "aim": [
+          140,
+          1275,
+          4
+        ],
+        "hour": 20.2,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "The furnace at Anneal has not gone cold in two hundred years."
+      },
+      {
+        "eye": [
+          [
+            330,
+            1172,
+            8
+          ],
+          [
+            318,
+            1160,
+            4
+          ]
+        ],
+        "aim": [
+          310,
+          1148,
+          2
+        ],
+        "hour": 17.6,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "It was started with forty trees. The glassmakers wrote down the number. They did not write down that they had asked."
+      },
+      {
+        "eye": [
+          [
+            372,
+            1452,
+            9
+          ],
+          [
+            355,
+            1436,
+            4
+          ]
+        ],
+        "aim": [
+          345,
+          1424,
+          3
+        ],
+        "hour": 20.8,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "There was a second furnace. Its founder let it die to see what the dark was worth."
+      }
+    ]
+  },
+  {
+    "id": "quiet",
+    "name": "The Quiet Men",
+    "shots": [
+      {
+        "eye": [
+          [
+            150,
+            -450,
+            12
+          ],
+          [
+            132,
+            -466,
+            5
+          ]
+        ],
+        "aim": [
+          120,
+          -480,
+          2
+        ],
+        "hour": 6.4,
+        "sky": "mist",
+        "seconds": 7,
+        "text": "On Harrow Moor there are nine stones, and a man whose work it is to count them."
+      },
+      {
+        "eye": [
+          [
+            330,
+            -410,
+            14
+          ],
+          [
+            312,
+            -428,
+            7
+          ]
+        ],
+        "aim": [
+          300,
+          -440,
+          3
+        ],
+        "hour": 19,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "One morning there were ten. He wrote down nine, because he was frightened."
+      },
+      {
+        "eye": [
+          [
+            112,
+            -492,
+            3
+          ],
+          [
+            116,
+            -486,
+            2
+          ]
+        ],
+        "aim": [
+          122,
+          -478,
+          2
+        ],
+        "hour": 21,
+        "sky": "mist",
+        "seconds": 7,
+        "text": "The tenth has not moved since. It is waiting for somebody to write it down."
+      }
+    ]
+  },
+  {
+    "id": "toll",
+    "name": "The Penny Company",
+    "shots": [
+      {
+        "eye": [
+          [
+            -20,
+            884,
+            14
+          ],
+          [
+            -34,
+            872,
+            7
+          ]
+        ],
+        "aim": [
+          -46,
+          860,
+          3
+        ],
+        "hour": 8,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "A penny to use the road. Two, if you ask who owns it."
+      },
+      {
+        "eye": [
+          [
+            700,
+            830,
+            14
+          ],
+          [
+            684,
+            816,
+            7
+          ]
+        ],
+        "aim": [
+          668,
+          804,
+          3
+        ],
+        "hour": 17.8,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "Maud Farthing hired forty pikes and a painter, and gave the pikes a coat with a gate on it."
+      },
+      {
+        "eye": [
+          [
+            924,
+            784,
+            8
+          ],
+          [
+            910,
+            770,
+            4
+          ]
+        ],
+        "aim": [
+          900,
+          760,
+          2
+        ],
+        "hour": 18.8,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "She has never once claimed the road was hers. She only asks whether you would like to find out."
+      }
+    ]
+  }
+]

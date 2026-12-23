@@ -16,35 +16,37 @@ import { CreatePolyhedron } from '@babylonjs/core/Meshes/Builders/polyhedronBuil
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
+import { PointLight } from '@babylonjs/core/Lights/pointLight'
 import { GameConfig } from '../game/GameManager'
-import { DialogueOption, RegionData, RegionSpecialEncounter, RegionTransition } from '../../data/types'
+import { NpcData, RegionData, RegionSpecialEncounter, RegionTransition } from '../../data/types'
 import { Player3D } from '../../entities/Player3D'
 import { Enemy3D } from '../../entities/Enemy3D'
 import { NPC3D } from '../../entities/NPC3D'
 import { LootDrop3D } from '../../entities/LootDrop3D'
 import { CameraController } from '../camera/CameraController'
 import { InputManager } from '../input/InputManager'
-import DungeonContentManager from '../content/DungeonContentManager'
-import EnemyManager from '../content/EnemyManager'
-import ItemManager from '../content/ItemManager'
-import NPCManager from '../content/NPCManager'
+import DungeonContentManager from '../../core/content/DungeonContentManager'
+import EnemyManager from '../../core/content/EnemyManager'
+import ItemManager from '../../core/content/ItemManager'
+import NPCManager from '../../core/content/NPCManager'
 import { UIManager } from '../ui/UIManager'
+import type { InteractionPromptViewState, NavigationViewState, TutorialViewState } from '../ui/uiTypes'
 import { ENEMY_SETTINGS, WORLD_SETTINGS } from '../../config/gameBalance'
-import {
-  MERCHANT_BALANCE_BY_NPC_ID,
-  TRAINER_BALANCE_BY_NPC_ID,
-  calculateTrainingXp,
-  getMerchantTierLabel,
-  resolveMerchantStock,
-} from '../../config/progressionBalance'
-import { QuestEventResult, QuestJournal } from '../game/QuestJournal'
-import { RegionProgression } from '../game/RegionProgression'
+import type { EventBus } from '../../core/events'
+import { CombatTargeting } from '../../core/CombatTargeting'
+import { DialogueController } from '../../core/DialogueController'
+import type { QuestJournal } from '../../core/QuestJournal'
+import type { RegionProgression } from '../../core/RegionProgression'
+import { WorldSession, type WorldRuntimeSnapshot } from '../../core/WorldSession'
 import DungeonManager from './DungeonManager'
-import type { DungeonData, DungeonInteractableData } from '../../data/types'
-import type { DungeonRuntimeSnapshot } from './DungeonManager'
+import type { DungeonData } from '../../data/types'
+import type { DungeonInteractableRuntime } from './DungeonManager'
 import { assetPath } from '../../utils/assetPaths'
+import { createTrackedTexture, type AssetLoadContext } from '../../utils/assetDiagnostics'
+import { logSceneInspection } from '../../utils/sceneInspection'
 import { getRegionEnvironment, type EnvironmentPropSpec, type RegionEnvironmentConfig } from './RegionEnvironments'
 import { placeBuilding, preloadBuildingModels, createVegetationMarker } from './EnvironmentBuilder'
+import { placeProp, preloadPropModels, type PropKind } from './PropModelRegistry'
 import {
   createCampfireEffect,
   createRiftCorruptionEffect,
@@ -75,14 +77,25 @@ interface WorldDependencies {
   regionProgression: RegionProgression
   dungeonContentManager: DungeonContentManager
   uiManager: UIManager
+  events: EventBus
   onTravelToRegion: (regionId: string) => Promise<boolean>
   onSaveRequested: (reason: 'auto' | 'checkpoint', source: string) => void
 }
 
-export interface WorldRuntimeSnapshot {
-  environmentMode: 'region' | 'dungeon'
-  activeDungeon?: DungeonRuntimeSnapshot | null
-  dungeonAutoVisitedIds: string[]
+type RegionPoi = RegionData['pointsOfInterest'][number]
+
+type ActiveInteraction =
+  | { type: 'npc'; id: string; label: string; detail: string; distance: number; priority: number; npc: NPC3D }
+  | { type: 'transition'; id: string; label: string; detail: string; distance: number; priority: number; transition: RegionTransition; poi: RegionPoi }
+  | { type: 'dungeon'; id: string; label: string; detail: string; distance: number; priority: number; dungeon: DungeonData; poi: RegionPoi }
+  | { type: 'dungeon-interactable'; id: string; label: string; detail: string; distance: number; priority: number; interactable: DungeonInteractableRuntime }
+
+type TutorialStepId = 'move' | 'talk' | 'inventory' | 'map' | 'attack' | 'dodge' | 'loot'
+
+interface WorldCollisionBound {
+  label: string
+  position: Vector3
+  radius: number
 }
 
 export default class WorldManager {
@@ -90,6 +103,8 @@ export default class WorldManager {
   private config: GameConfig
   private dependencies: WorldDependencies
   private terrain: Mesh | null = null
+  /** Must match the ground mesh's subdivision count; see sampleGroundSurface. */
+  private readonly terrainSubdivisions: number = 150
   private player: Player3D | null = null
   private camera: CameraController
   private input: InputManager
@@ -99,22 +114,22 @@ export default class WorldManager {
   private propNodes: Node[] = []
   private poiMarkers: AbstractMesh[] = []
   private environmentNodes: Node[] = []
+  private animatedDecorNodes: Node[] = []
+  private collisionBounds: WorldCollisionBound[] = []
   private environmentEffects: RiftParticleHandle[] = []
   private propMaterialCache = new Map<string, StandardMaterial>()
   private deltaTime: number = 0
   private lastFrameTime: number = performance.now()
   private interactionCooldown = 0
   private currentRegion: RegionData | null = null
-  private currentDialogueNpc: NPC3D | null = null
-  private currentDialogueNodeId = 'start'
-  private visitedPoiIds = new Set<string>()
-  private specialEncounterEnemies = new Map<string, RegionSpecialEncounter>()
+  private dialogue: DialogueController
+  private readonly session: WorldSession
   private dungeonManager: DungeonManager
-  private environmentMode: 'region' | 'dungeon' = 'region'
-  private dungeonEncounterAssignments = new Map<string, string>()
-  private dungeonEncounterCounts = new Map<string, number>()
-  private dungeonAutoVisitedIds = new Set<string>()
-  private lockedEnemyId: string | null = null
+  private combatTargeting: CombatTargeting<Enemy3D>
+  private defeatRespawnRemaining = 0
+  private respawnInProgress = false
+  private tutorialCompletedSteps = new Set<TutorialStepId>()
+  private tutorialLastVisible = true
 
   constructor(scene: Scene, config: GameConfig, dependencies: WorldDependencies) {
     this.scene = scene
@@ -123,24 +138,32 @@ export default class WorldManager {
     this.camera = new CameraController(scene)
     this.input = new InputManager()
     this.dungeonManager = new DungeonManager(scene)
+    this.combatTargeting = new CombatTargeting({ enemies: this.enemies, uiManager: dependencies.uiManager })
+    this.dialogue = new DialogueController({
+      questJournal: dependencies.questJournal,
+      regionProgression: dependencies.regionProgression,
+      itemManager: dependencies.itemManager,
+      uiManager: dependencies.uiManager,
+      onSaveRequested: dependencies.onSaveRequested,
+    })
+    this.session = new WorldSession({
+      ...dependencies,
+      dialogue: this.dialogue,
+      ui: dependencies.uiManager,
+    })
   }
 
   async generateWorld(region: RegionData, startOverride?: { x: number; y: number }): Promise<void> {
     this.currentRegion = region
-    this.environmentMode = 'region'
-    this.visitedPoiIds.clear()
-    this.dungeonAutoVisitedIds.clear()
-    region.pointsOfInterest
-      .filter((poi) => this.dependencies.regionProgression.hasDiscoveredPoi(poi.id))
-      .forEach((poi) => this.visitedPoiIds.add(poi.id))
+    this.session.enterRegion(region)
     this.clearWorld(true)
 
     // Create terrain
     this.createTerrain(region)
     this.createPoiMarkers(region)
-    this.createRegionProps(region)
+    await this.createRegionProps(region)
     this.spawnRegionAmbientEffects(region)
-    void this.loadRegionEnvironment(region)
+    await this.loadRegionEnvironment(region)
 
     const startPos = startOverride ?? region.startPosition ?? { x: 0, y: 0 }
     const playerPosition = new Vector3(
@@ -150,7 +173,9 @@ export default class WorldManager {
     )
 
     if (!this.player) {
-      this.player = new Player3D(this.scene, playerPosition)
+      this.player = new Player3D(this.scene, playerPosition, this.input, this.dependencies.events)
+      this.combatTargeting.setPlayer(this.player)
+      this.dialogue.setPlayer(this.player.state)
     } else {
       this.player.setPosition(playerPosition)
     }
@@ -161,10 +186,13 @@ export default class WorldManager {
     this.spawnRegionEnemies(region, startPos)
     region.specialEncounters
       ?.filter((encounter) => this.dependencies.regionProgression.hasDiscoveredPoi(encounter.poiId))
-      .forEach((encounter) => this.triggerSpecialEncounter(encounter.poiId))
+      .forEach((encounter) => this.spawnSpecialEncounter(this.session.triggerSpecialEncounter(encounter.poiId)))
 
     console.log(`🌍 Generated world: ${region.name}`)
     this.dependencies.uiManager.showNotification(`Entered ${region.name}`, 'success')
+    
+    // Log scene state for re-entry validation (development debugging aid)
+    logSceneInspection(this.scene, `World Generation Complete: ${region.name}`)
   }
 
   private clearWorld(preservePlayer: boolean = false): void {
@@ -174,6 +202,8 @@ export default class WorldManager {
     this.propNodes.forEach((node) => node.dispose())
     this.poiMarkers.forEach((marker) => marker.dispose())
     this.environmentNodes.forEach((node) => node.dispose())
+    this.animatedDecorNodes = []
+    this.collisionBounds = []
     this.environmentEffects.forEach((effect) => effect.dispose())
     this.enemies.clear()
     this.npcs.clear()
@@ -182,19 +212,69 @@ export default class WorldManager {
     this.poiMarkers = []
     this.environmentNodes = []
     this.environmentEffects = []
-    this.specialEncounterEnemies.clear()
-    this.dungeonEncounterAssignments.clear()
-    this.dungeonEncounterCounts.clear()
     this.dungeonManager.clear()
 
     if (this.player && !preservePlayer) {
       this.player.destroy()
       this.player = null
+      this.combatTargeting.setPlayer(null)
+      this.dialogue.setPlayer(null)
     }
 
     if (this.terrain) {
       this.terrain.dispose()
       this.terrain = null
+    }
+
+    this.disposeTransientResources()
+  }
+
+  /**
+   * Free materials and textures left behind by disposed per-visit geometry.
+   *
+   * Mesh disposal does not free materials or textures in Babylon, so without
+   * this sweep every region transition and entity spawn accumulates GPU
+   * resources indefinitely. Protected namespaces cover deliberately cached
+   * resources:
+   * - `prop_cached_*`: WorldManager prop material cache
+   * - `veg_mat_*`: EnvironmentBuilder vegetation material cache
+   * - `MI_*`: glTF building/character template materials (shared with cached
+   *   templates and re-used by instances)
+   * - `player*`: the persistent player entity
+   * - `skybox*` / `skyOverlay*`: GameManager atmosphere singletons
+   * Unnamed materials are kept as unknown ownership; render targets and
+   * shadow maps are engine-owned and never appear as plain materials.
+   */
+  private disposeTransientResources(): void {
+    const protectedPrefixes = ['prop_cached_', 'veg_mat_', 'player', 'skybox', 'skyOverlay']
+
+    const isProtected = (name: string): boolean =>
+      protectedPrefixes.some((prefix) => name.startsWith(prefix))
+
+    // A material is only transient if no live mesh references it. This is the
+    // authority on ownership: cached template meshes (buildings, characters)
+    // keep their MI_* materials referenced, while per-entity tint clones and
+    // all per-visit environment materials become unreferenced after disposal.
+    const referenced = new Set<number>()
+    this.scene.meshes.forEach((mesh) => {
+      if (mesh.material && !mesh.isDisposed()) {
+        referenced.add(mesh.material.uniqueId)
+      }
+    })
+
+    const transient = this.scene.materials.filter(
+      (material) =>
+        material.name.length > 0 &&
+        !isProtected(material.name) &&
+        !referenced.has(material.uniqueId),
+    )
+
+    transient.forEach((material) => {
+      material.dispose(true, true)
+    })
+
+    if (transient.length > 0) {
+      console.log(`[world] disposed ${transient.length} transient materials (with textures)`)
     }
   }
 
@@ -202,37 +282,44 @@ export default class WorldManager {
     // Create ground plane
     const ground = CreateGround(
       'ground',
-      { width: this.config.worldSize, height: this.config.worldSize, subdivisions: 50 },
+      { width: this.config.worldSize, height: this.config.worldSize, subdivisions: this.terrainSubdivisions },
       this.scene
     )
     ground.position.y = 0
 
     const groundMaterial = new StandardMaterial('groundMaterial', this.scene)
-    groundMaterial.emissiveColor = this.getBiomeColor(region.biome).scale(0.45)
+    groundMaterial.diffuseColor = this.getBiomeColor(region.biome).scale(0.82)
+    groundMaterial.emissiveColor = this.getBiomeColor(region.biome).scale(0.26)
 
-    const baseTexture = new Texture(assetPath('textures/rocktrim_base.png'), this.scene)
-    baseTexture.uScale = 18
-    baseTexture.vScale = 18
+    const terrainTextureContext: Omit<AssetLoadContext, 'assetType' | 'originalReference'> = {
+      requirement: 'required',
+      fallback: 'biome material color',
+      ownerRegion: region.id,
+      ownerId: 'terrain',
+    }
+    const baseTexture = createTrackedTexture(this.scene, this.getBiomeGroundTexture(region.biome), terrainTextureContext)
+    baseTexture.uScale = 20
+    baseTexture.vScale = 20
     baseTexture.anisotropicFilteringLevel = 8
     groundMaterial.diffuseTexture = baseTexture
 
-    const terrainTexture = new Texture(assetPath('textures/grass.png'), this.scene)
-    terrainTexture.uScale = 38
-    terrainTexture.vScale = 38
+    const terrainTexture = createTrackedTexture(this.scene, 'textures/grass.png', terrainTextureContext)
+    terrainTexture.uScale = 58
+    terrainTexture.vScale = 58
     terrainTexture.anisotropicFilteringLevel = 8
     groundMaterial.ambientTexture = terrainTexture
     groundMaterial.ambientColor = new Color3(0.44, 0.48, 0.42)
 
-    const detailTexture = new Texture(assetPath('groundlayer-circle.png'), this.scene)
-    detailTexture.uScale = 11
-    detailTexture.vScale = 11
+    const detailTexture = createTrackedTexture(this.scene, 'groundlayer-circle.png', terrainTextureContext)
+    detailTexture.uScale = 18
+    detailTexture.vScale = 18
     detailTexture.anisotropicFilteringLevel = 8
     groundMaterial.emissiveTexture = detailTexture
     groundMaterial.emissiveTexture.level = 0.28
 
-    const normalTexture = new Texture(assetPath('textures/rocktrim_normal.png'), this.scene)
-    normalTexture.uScale = 26
-    normalTexture.vScale = 26
+    const normalTexture = createTrackedTexture(this.scene, 'textures/rocktrim_normal.png', terrainTextureContext)
+    normalTexture.uScale = 44
+    normalTexture.vScale = 44
     groundMaterial.bumpTexture = normalTexture
     groundMaterial.useParallax = true
     groundMaterial.useParallaxOcclusion = true
@@ -264,11 +351,23 @@ export default class WorldManager {
   }
 
   private sampleTerrainHeight(x: number, z: number, biome: RegionData['biome'], regionId?: string): number {
-    const biomeFactor = biome === 'forest' ? 7 : biome === 'coast' ? 4 : biome === 'ruins' ? 6 : biome === 'warfront' ? 5 : 5
+    const biomeFactor = biome === 'forest' ? 8.5 : biome === 'coast' ? 4.8 : biome === 'ruins' ? 7 : biome === 'warfront' ? 6.5 : 5.8
     const waveA = Math.sin(x / 40) * 0.8
     const waveB = Math.cos(z / 55) * 0.6
     const waveC = Math.sin((x + z) / 70) * 0.5
-    let height = (waveA + waveB + waveC) * biomeFactor
+    const microA = Math.sin((x * 0.73 + z * 0.21) / 19) * 0.42
+    const microB = Math.cos((x * 0.17 - z * 0.81) / 27) * 0.34
+    const broadRidge = Math.sin((x - z) / 180) * 1.2
+    let height = (waveA + waveB + waveC + microA + microB + broadRidge) * biomeFactor
+
+    const settlementTerrace = Math.max(
+      Math.max(0, 1 - Vector3.Distance(new Vector3(x, 0, z), new Vector3(400, 0, 320)) / 170),
+      Math.max(0, 1 - Vector3.Distance(new Vector3(x, 0, z), new Vector3(520, 0, 260)) / 150),
+      Math.max(0, 1 - Vector3.Distance(new Vector3(x, 0, z), new Vector3(180, 0, 420)) / 160),
+    )
+    if (settlementTerrace > 0) {
+      height *= 1 - settlementTerrace * 0.82
+    }
 
     if (regionId === 'warfront_approach') {
       const roadCorridor = Math.max(0, 1 - Math.abs(z - 250) / 120) * -3.5
@@ -280,6 +379,47 @@ export default class WorldManager {
     }
 
     return height
+  }
+
+  /**
+   * The height of the terrain a viewer actually sees, not the height function.
+   *
+   * The ground is a subdivided mesh whose vertices sample terrainHeight, so
+   * between two vertices the renderer draws a straight line while
+   * sampleTerrainHeight keeps curving. On a 5000-unit world those differ by
+   * more than a metre, which is enough to bury a bush entirely -- geometry has
+   * to be placed on the interpolated surface, whereas the old billboards were
+   * lifted into the air and never had to agree with it.
+   *
+   * This mirrors the mesh exactly: same grid, same function, then bilinear
+   * interpolation between the four surrounding vertices.
+   */
+  private sampleGroundSurface(
+    x: number,
+    z: number,
+    biome: RegionData['biome'],
+    regionId?: string
+  ): number {
+    const cells = this.terrainSubdivisions
+    const cellSize = this.config.worldSize / cells
+    const origin = -this.config.worldSize / 2
+
+    const gridX = (x - origin) / cellSize
+    const gridZ = (z - origin) / cellSize
+    const x0 = Math.floor(gridX)
+    const z0 = Math.floor(gridZ)
+    const fracX = gridX - x0
+    const fracZ = gridZ - z0
+
+    const corner = (indexX: number, indexZ: number): number => {
+      const clampedX = Math.min(cells, Math.max(0, indexX))
+      const clampedZ = Math.min(cells, Math.max(0, indexZ))
+      return this.sampleTerrainHeight(origin + clampedX * cellSize, origin + clampedZ * cellSize, biome, regionId)
+    }
+
+    const near = corner(x0, z0) * (1 - fracX) + corner(x0 + 1, z0) * fracX
+    const far = corner(x0, z0 + 1) * (1 - fracX) + corner(x0 + 1, z0 + 1) * fracX
+    return near * (1 - fracZ) + far * fracZ
   }
 
   private getBiomeColor(biome: string): Color3 {
@@ -294,6 +434,18 @@ export default class WorldManager {
     return colors[biome] || new Color3(0.4, 0.4, 0.4)
   }
 
+  private getBiomeGroundTexture(biome: string): string {
+    const textures: Record<string, string> = {
+      forest: 'art/terrain/ground-forest.png',
+      coast: 'art/terrain/ground-coast.png',
+      wilderness: 'art/terrain/ground-wilderness.png',
+      city: 'models/buildings/T_UnevenBrick_BaseColor.png',
+      ruins: 'models/buildings/T_RockTrim_BaseColor.png',
+      warfront: 'art/terrain/ground-warfront.png',
+    }
+    return textures[biome] ?? 'art/terrain/ground-wilderness.png'
+  }
+
   public update(): void {
     // Calculate delta time
     const now = performance.now()
@@ -305,33 +457,59 @@ export default class WorldManager {
 
     // Update player
     this.player.update(this.deltaTime)
-
-    if (this.input.wasKeyPressed('q')) {
-      this.cycleLockTarget()
+    this.resolvePlayerTerrainAndCollisions()
+    if (this.player.isPlayerMoving()) {
+      this.markTutorialStep('move')
     }
 
-    this.validateLockTarget()
-    this.camera.setCombatFocus(this.getLockedEnemy()?.getPosition() ?? null)
-    this.dependencies.uiManager.updateCombatStatus(this.getCombatStatusText())
+    if (this.handlePlayerDefeat(this.deltaTime)) {
+      this.camera.update()
+      return
+    }
+
+    if (this.input.wasKeyPressed('q')) {
+      this.combatTargeting.cycleLockTarget()
+    }
+
+    this.combatTargeting.validateLockTarget()
+    this.camera.setCombatFocus(this.combatTargeting.getLockedEnemy()?.getPosition() ?? null)
+    this.dependencies.uiManager.updateCombatStatus(this.combatTargeting.getCombatStatusText())
+    this.dependencies.uiManager.updateInteractionPrompt(this.buildInteractionPromptState())
+    this.updateInteractionFocus()
+    this.dependencies.uiManager.updateTutorial(this.buildTutorialState())
 
     // Update camera
     this.camera.update()
 
-    if (this.environmentMode === 'dungeon') {
+    if (this.session.getMode() === 'dungeon') {
       this.dungeonManager.update(this.deltaTime)
     }
 
     if (this.input.wasKeyPressed('i')) {
+      this.markTutorialStep('inventory')
       void this.dependencies.uiManager.toggleInventory()
     }
 
+    if (this.input.wasKeyPressed('m')) {
+      this.markTutorialStep('map')
+      this.dependencies.uiManager.toggleWorldMap()
+    }
+
+    if (this.input.wasKeyPressed('f2')) {
+      this.debugDumpNpcVisibility()
+    }
+
     if (this.input.wasKeyPressed(' ')) {
-      this.player.attack()
+      if (this.player.attack()) {
+        this.markTutorialStep('attack')
+      }
     }
 
     if (this.input.wasKeyPressed('v')) {
-      const dodged = this.player.tryDodge()
-      if (!dodged) {
+      const dodged = this.player.state.tryDodge()
+      if (dodged) {
+        this.markTutorialStep('dodge')
+      } else {
         this.dependencies.uiManager.showNotification('Dodge unavailable', 'warning')
       }
     }
@@ -363,12 +541,12 @@ export default class WorldManager {
       }
     })
 
-    if (this.player.consumeAttackHit()) {
+    if (this.player.state.consumeAttackHit()) {
       let landedHit = false
-      const attackTargets = this.getPlayerAttackTargets()
+      const attackTargets = this.combatTargeting.getPlayerAttackTargets()
       attackTargets.forEach((enemy) => {
         landedHit = true
-        const damage = enemy.takeDamage(this.player!.getAttackDamage(), this.player!.getPosition())
+        const damage = enemy.takeDamage(this.player!.state.getDerivedStats().attack, this.player!.getPosition())
         const popup = this.projectToScreen(enemy.getPosition().add(new Vector3(0, 2.4, 0)))
         this.camera.addImpactKick(0.24)
         this.dependencies.uiManager.showFloatingText(`-${damage}`, popup.x, popup.y, 'warning')
@@ -380,8 +558,13 @@ export default class WorldManager {
 
     // Update NPCs
     this.npcs.forEach((npc) => {
+      if (this.dialogue.isTalkingWith(npc) && this.player) {
+        npc.faceToward(this.player.getPosition())
+      }
       npc.update(this.deltaTime)
     })
+
+    this.animateWorldDecor(this.deltaTime)
 
     this.lootDrops = this.lootDrops.filter((drop) => {
       drop.update(this.deltaTime)
@@ -391,13 +574,14 @@ export default class WorldManager {
       }
 
       const item = drop.getItem()
-      this.player!.addToInventory(item)
+      this.player!.state.addToInventory(item)
+      this.markTutorialStep('loot')
       this.dependencies.uiManager.showNotification(`Picked up ${item.name}`, 'success')
       drop.destroy()
       return false
     })
 
-    if (this.environmentMode === 'region') {
+    if (this.session.getMode() === 'region') {
       this.checkPoiProgress()
     } else {
       this.checkDungeonProgress()
@@ -407,9 +591,7 @@ export default class WorldManager {
     // Clean up dead enemies
     this.enemies.forEach((enemy, id) => {
       if (enemy.isDead()) {
-        if (this.lockedEnemyId === id) {
-          this.lockedEnemyId = null
-        }
+        this.combatTargeting.onEnemyRemoved(id)
         this.handleEnemyDefeat(enemy, id)
         enemy.destroy()
         this.enemies.delete(id)
@@ -417,89 +599,80 @@ export default class WorldManager {
     })
   }
 
-  private getPlayerAttackTargets(): Enemy3D[] {
-    if (!this.player) {
-      return []
+
+
+  private resolvePlayerTerrainAndCollisions(): void {
+    if (!this.player || !this.currentRegion || this.session.getMode() !== 'region') {
+      return
     }
 
-    const lockedEnemy = this.getLockedEnemy()
-    if (lockedEnemy) {
-      const distance = Vector3.Distance(lockedEnemy.getPosition(), this.player.getPosition())
-      if (distance < WORLD_SETTINGS.playerAttackRange) {
-        return [lockedEnemy]
+    const position = this.player.getPosition()
+    position.y = this.sampleTerrainHeight(position.x, position.z, this.currentRegion.biome, this.currentRegion.id) + 2.2
+
+    this.collisionBounds.forEach((bound) => {
+      const dx = position.x - bound.position.x
+      const dz = position.z - bound.position.z
+      const distanceSq = dx * dx + dz * dz
+      const minDistance = bound.radius
+      if (distanceSq <= 0.0001 || distanceSq >= minDistance * minDistance) {
+        return
       }
-    }
 
-    return Array.from(this.enemies.values()).filter((enemy) => {
-      const distance = Vector3.Distance(enemy.getMesh().position, this.player!.getMesh().position)
-      return distance < WORLD_SETTINGS.playerAttackRange
+      const distance = Math.sqrt(distanceSq)
+      const push = (minDistance - distance) + 0.08
+      position.x += (dx / distance) * push
+      position.z += (dz / distance) * push
+      position.y = this.sampleTerrainHeight(position.x, position.z, this.currentRegion!.biome, this.currentRegion!.id) + 2.2
     })
   }
 
-  private getLockCandidates(): Array<{ id: string; enemy: Enemy3D; distance: number }> {
-    if (!this.player) {
-      return []
+  private handlePlayerDefeat(deltaTime: number): boolean {
+    if (!this.player || !this.player.state.isDead()) {
+      this.defeatRespawnRemaining = 0
+      return false
     }
 
-    const facing = this.player.getFacingDirection().normalize()
-    return Array.from(this.enemies.entries())
-      .map(([id, enemy]) => {
-        const toEnemy = enemy.getPosition().subtract(this.player!.getPosition())
-        const distance = toEnemy.length()
-        const alignment = Vector3.Dot(toEnemy.normalize(), facing)
-        return { id, enemy, distance, alignment }
-      })
-      .filter((entry) => entry.distance <= ENEMY_SETTINGS.aggroRadius && entry.alignment >= 0.15)
-      .sort((left, right) => left.distance - right.distance)
-      .map(({ id, enemy, distance }) => ({ id, enemy, distance }))
+    if (this.defeatRespawnRemaining <= 0) {
+      this.defeatRespawnRemaining = 2.4
+      this.combatTargeting.clearLock()
+      this.dependencies.uiManager.updateCombatStatus('Defeated - recovering')
+      this.dependencies.uiManager.showNotification('You fall back to the nearest safe ground.', 'warning')
+    }
+
+    this.defeatRespawnRemaining -= deltaTime
+    if (this.defeatRespawnRemaining > 0 || this.respawnInProgress) {
+      return true
+    }
+
+    void this.respawnPlayer()
+    return true
   }
 
-  private cycleLockTarget(): void {
-    const candidates = this.getLockCandidates()
-    if (candidates.length === 0) {
-      this.lockedEnemyId = null
-      this.dependencies.uiManager.showNotification('No target in front arc.', 'warning')
+  private async respawnPlayer(): Promise<void> {
+    if (!this.player || !this.currentRegion) {
       return
     }
 
-    const currentIndex = candidates.findIndex((candidate) => candidate.id === this.lockedEnemyId)
-    const nextCandidate = candidates[(currentIndex + 1) % candidates.length]
-    this.lockedEnemyId = nextCandidate.id
-    this.dependencies.uiManager.showNotification(`Locked: ${nextCandidate.enemy.getData().name}`, 'info')
-  }
+    this.respawnInProgress = true
+    try {
+      if (this.session.getMode() === 'dungeon') {
+        await this.exitDungeon()
+      }
 
-  private validateLockTarget(): void {
-    if (!this.lockedEnemyId || !this.player) {
-      return
+      const safePoint = this.currentRegion.startPosition
+        ?? this.currentRegion.fastTravelNodes[0]?.position
+        ?? { x: 0, y: 0 }
+      const safePosition = new Vector3(
+        safePoint.x,
+        this.sampleTerrainHeight(safePoint.x, safePoint.y, this.currentRegion.biome, this.currentRegion.id) + 2.2,
+        safePoint.y,
+      )
+      this.player?.reviveAt(safePosition)
+      this.dependencies.uiManager.showNotification('Recovered at a safe waypoint.', 'success')
+      this.dependencies.onSaveRequested('checkpoint', 'player-respawn')
+    } finally {
+      this.respawnInProgress = false
     }
-
-    const enemy = this.enemies.get(this.lockedEnemyId)
-    if (!enemy) {
-      this.lockedEnemyId = null
-      return
-    }
-
-    const distance = Vector3.Distance(enemy.getPosition(), this.player.getPosition())
-    if (distance > ENEMY_SETTINGS.aggroRadius * 1.5) {
-      this.lockedEnemyId = null
-    }
-  }
-
-  private getLockedEnemy(): Enemy3D | null {
-    if (!this.lockedEnemyId) {
-      return null
-    }
-
-    return this.enemies.get(this.lockedEnemyId) ?? null
-  }
-
-  private getCombatStatusText(): string {
-    const lockedEnemy = this.getLockedEnemy()
-    if (!lockedEnemy) {
-      return 'Free target'
-    }
-
-    return `Locked on ${lockedEnemy.getData().name}`
   }
 
   private handleInteractions(): void {
@@ -507,350 +680,215 @@ export default class WorldManager {
       return
     }
 
-    if (this.environmentMode === 'dungeon') {
-      this.handleDungeonInteraction()
+    const interaction = this.resolveActiveInteraction()
+    if (!interaction) {
+      this.dependencies.uiManager.showNotification('Move closer and face something you can interact with.', 'warning')
       this.interactionCooldown = WORLD_SETTINGS.interactionCooldownSeconds
       return
     }
 
-    const nearbyNpc = Array.from(this.npcs.values())
-      .map((npc) => ({
-        npc,
-        distance: Vector3.Distance(npc.getPosition(), this.player!.getPosition()),
-      }))
-      .filter(({ distance }) => distance < WORLD_SETTINGS.interactionRange)
-      .sort((left, right) => left.distance - right.distance)[0]
-
-    if (!nearbyNpc) {
-      if (this.handleTransitionInteraction()) {
-        this.interactionCooldown = WORLD_SETTINGS.interactionCooldownSeconds
-        return
-      }
-
-      if (this.handleDungeonEntryInteraction()) {
-        this.interactionCooldown = WORLD_SETTINGS.interactionCooldownSeconds
-        return
-      }
-
-      this.dependencies.uiManager.showNotification('No one nearby to talk to or route to travel', 'warning')
-      this.interactionCooldown = WORLD_SETTINGS.interactionCooldownSeconds
-      return
+    if (interaction.type === 'dungeon-interactable') {
+      this.handleDungeonInteraction(interaction.interactable)
+    } else if (interaction.type === 'transition') {
+      this.handleTransitionInteraction()
+    } else if (interaction.type === 'dungeon') {
+      this.handleDungeonEntryInteraction()
+    } else {
+      interaction.npc.startConversation()
+      this.markTutorialStep('talk')
+      this.dialogue.startDialogue(interaction.npc)
     }
 
-    this.currentDialogueNpc = nearbyNpc.npc
-    this.currentDialogueNodeId = this.selectDialogueStartNode(nearbyNpc.npc)
-    nearbyNpc.npc.startConversation()
-    void this.renderDialogueNode()
     this.interactionCooldown = WORLD_SETTINGS.interactionCooldownSeconds
   }
 
-  private async renderDialogueNode(): Promise<void> {
-    if (!this.currentDialogueNpc) {
-      return
+  private buildInteractionPromptState(): InteractionPromptViewState {
+    const interaction = this.resolveActiveInteraction()
+    if (!interaction || this.dialogue.isInDialogue()) {
+      return { visible: false }
     }
 
-    const node = this.currentDialogueNpc.getDialogueTree()[this.currentDialogueNodeId]
-    if (!node) {
-      this.closeDialogue()
-      return
+    return {
+      visible: true,
+      action: 'E',
+      label: interaction.label,
+      detail: interaction.detail,
     }
-
-    await this.dependencies.uiManager.showDialogue(
-      {
-        name: this.currentDialogueNpc.getName(),
-        text: node.text,
-        options: (node.options ?? []).map((option: DialogueOption) => ({ id: option.id, text: option.text })),
-        portraitKey: this.currentDialogueNpc.getData().portraitKey,
-      },
-      (optionId) => this.handleDialogueChoice(optionId),
-      () => this.closeDialogue(),
-    )
   }
 
-  private handleDialogueChoice(optionId: string): void {
-    if (!this.currentDialogueNpc) {
-      return
-    }
-
-    const node = this.currentDialogueNpc.getDialogueTree()[this.currentDialogueNodeId]
-    const option = node?.options?.find((entry: DialogueOption) => entry.id === optionId)
-    if (!option) {
-      return
-    }
-
-    this.runDialogueActions(option.actions ?? [], this.currentDialogueNpc)
-
-    if (option.next) {
-      this.currentDialogueNodeId = option.next
-      void this.renderDialogueNode()
-      return
-    }
-
-    this.closeDialogue()
+  private updateInteractionFocus(): void {
+    const interaction = this.resolveActiveInteraction()
+    this.npcs.forEach((npc) => npc.setInteractionFocused(interaction?.type === 'npc' && interaction.npc === npc))
   }
 
-  private closeDialogue(): void {
-    if (this.currentDialogueNpc) {
-      this.currentDialogueNpc.endConversation()
-    }
-    this.currentDialogueNpc = null
-    this.currentDialogueNodeId = 'start'
-    this.dependencies.uiManager.hideDialogue()
+  private resolveActiveInteraction(): ActiveInteraction | null {
+    return this.getActiveInteractions()[0] ?? null
   }
 
-  private selectDialogueStartNode(npc: NPC3D): string {
-    const npcData = npc.getData()
-    if (!npcData.conditionalStartNodes || npcData.conditionalStartNodes.length === 0) {
-      return 'start'
+  private getActiveInteractions(): ActiveInteraction[] {
+    if (!this.player || !this.currentRegion) {
+      return []
     }
 
-    for (const condition of npcData.conditionalStartNodes) {
-      if (this.checkDialogueConditions(condition)) {
-        return condition.nodeId
-      }
-    }
-
-    return 'start'
-  }
-
-  private checkDialogueConditions(condition: any): boolean {
-    // Check required world state tags (all must be present)
-    if (condition.requiredWorldStateTags && condition.requiredWorldStateTags.length > 0) {
-      if (!condition.requiredWorldStateTags.every((tag: string) => this.dependencies.regionProgression.hasWorldStateTag(tag))) {
-        return false
-      }
-    }
-
-    // Check blocked world state tags (none can be present)
-    if (condition.blockedWorldStateTags && condition.blockedWorldStateTags.length > 0) {
-      if (condition.blockedWorldStateTags.some((tag: string) => this.dependencies.regionProgression.hasWorldStateTag(tag))) {
-        return false
-      }
-    }
-
-    // Check required quest IDs (all must be completed)
-    if (condition.requiredQuestIds && condition.requiredQuestIds.length > 0) {
-      if (!condition.requiredQuestIds.every((questId: string) => this.dependencies.questJournal.hasCompletedQuest(questId))) {
-        return false
-      }
-    }
-
-    // Check active quest IDs (at least one must be active)
-    if (condition.activeQuestIds && condition.activeQuestIds.length > 0) {
-      if (!condition.activeQuestIds.some((questId: string) => this.dependencies.questJournal.hasActiveQuest(questId))) {
-        return false
-      }
-    }
-
-    // Check required item IDs (all must be in inventory)
-    if (condition.requiredItemIds && condition.requiredItemIds.length > 0) {
-      if (!this.player || !condition.requiredItemIds.every((itemId: string) => this.player!.hasItem(itemId))) {
-        return false
-      }
-    }
-
-    return true
-  }
-
-  private runDialogueActions(actions: string[], npc: NPC3D): void {
-    if (!this.player) {
-      return
-    }
-
-    actions.forEach((action) => {
-      if (action === 'open_shop') {
-        this.openMerchantShop(npc)
-        return
-      }
-
-      if (action === 'open_training') {
-        this.runTrainingSession(npc)
-        return
-      }
-
-      if (action === 'start_quest_find_rift') {
-        this.applyQuestResult(this.dependencies.questJournal.startQuest('quest_rift_rumor'))
-        return
-      }
-
-      if (action.startsWith('startQuest:')) {
-        this.applyQuestResult(this.dependencies.questJournal.startQuest(action.split(':')[1]))
-        return
-      }
-
-      if (action.startsWith('talk:')) {
-        this.applyQuestResult(this.dependencies.questJournal.onTalk(action.split(':')[1], this.player!))
-        return
-      }
-
-      if (action.startsWith('setWorldState:')) {
-        const tag = action.split(':')[1]
-        if (tag && !this.dependencies.regionProgression.hasWorldStateTag(tag)) {
-          this.dependencies.regionProgression.setWorldStateTag(tag)
-          this.dependencies.onSaveRequested('auto', `world-state:${tag}`)
-        }
-        return
-      }
-
-      if (action.startsWith('consumeItem:')) {
-        const itemId = action.split(':')[1]
-        if (itemId && this.player) {
-          const removed = this.player.removeFromInventory(itemId)
-          if (removed) {
-            this.dependencies.uiManager.showNotification(`${removed.name} consumed`, 'success')
-          }
-        }
-        return
-      }
-
-      this.applyQuestResult(this.dependencies.questJournal.onTalk(npc.getData().id, this.player!))
-    })
-  }
-
-  private openMerchantShop(npc: NPC3D): void {
-    if (!this.player) {
-      return
-    }
-
-    const npcId = npc.getData().id
-    const profile = MERCHANT_BALANCE_BY_NPC_ID[npcId]
-    if (!profile) {
-      this.dependencies.uiManager.showNotification(`${npc.getData().name} has no prepared stock yet.`, 'info')
-      return
-    }
-
-    const resolvedStock = resolveMerchantStock(
-      profile,
-      (tag) => this.dependencies.regionProgression.hasWorldStateTag(tag),
-    )
-
-    if (resolvedStock.available.length === 0) {
-      this.dependencies.uiManager.showNotification(
-        `${npc.getData().name} is holding back better ${profile.specialty} until the road opens further.`,
-        'info',
+    if (this.session.getMode() === 'dungeon') {
+      const interactable = this.dungeonManager.getNearestInteractable(
+        this.player.getPosition(),
+        WORLD_SETTINGS.dungeonInteractionRange,
+        'interact',
       )
-      return
+
+      return interactable
+        ? [{
+            type: 'dungeon-interactable',
+            id: `dungeon-interactable:${interactable.data.id}`,
+            label: interactable.data.kind === 'exit' ? 'Leave dungeon' : 'Use dungeon cache',
+            detail: interactable.data.message ?? 'Ready',
+            distance: Vector3.Distance(this.player.getPosition(), interactable.root.position),
+            priority: 10,
+            interactable,
+          }]
+        : []
     }
 
-    const grantedItems = resolvedStock.available.flatMap((entry) => {
-      const item = this.dependencies.itemManager.getItem(entry.itemId)
-      if (!item || this.playerOwnsItem(item.id)) {
-        return
-      }
-
-      this.player!.addToInventory(item)
-      return [{ item, tier: entry.tier }]
-    })
-
-    if (grantedItems.length > 0) {
-      const names = grantedItems.map(({ item }) => item.name).join(', ')
-      const highestGrantedTier = grantedItems.reduce<'common' | 'uncommon' | 'rare'>((highest, current) => {
-        if (highest === 'rare' || current.tier === highest) {
-          return highest
-        }
-        if (current.tier === 'rare' || highest === 'common') {
-          return current.tier
-        }
-        return highest
-      }, 'common')
-
-      this.dependencies.uiManager.showNotification(
-        `${npc.getData().name} opens ${profile.specialty} (${getMerchantTierLabel(highestGrantedTier)}): ${names}.`,
-        'success',
-      )
-      this.dependencies.onSaveRequested('auto', `merchant-stock:${npc.getData().id}`)
-      return
-    }
-
-    const lockedTier = getMerchantTierLabel(resolvedStock.highestAvailableTier)
-    this.dependencies.uiManager.showNotification(
-      `${npc.getData().name}'s ${lockedTier} is already exhausted for your current standing.`,
-      'info',
-    )
-  }
-
-  private runTrainingSession(npc: NPC3D): void {
-    if (!this.player) {
-      return
-    }
-
-    const trainingTag = `training_completed:${npc.getData().id}`
-    if (this.dependencies.regionProgression.hasWorldStateTag(trainingTag)) {
-      this.dependencies.uiManager.showNotification(`${npc.getData().name} says to put this lesson to use first.`, 'info')
-      return
-    }
-
-    const profile = TRAINER_BALANCE_BY_NPC_ID[npc.getData().id] ?? {
-      focus: 'field discipline',
-      tier: 1,
-      recommendedLevel: 1,
-      baseXp: 36,
-      minXp: 18,
-      maxXp: 48,
-      aboveLevelPenalty: 0.14,
-      belowLevelBonus: 0.05,
-    }
-    const xpGain = calculateTrainingXp(profile, this.player.getLevel())
-    this.player.addExperience(xpGain)
-    this.dependencies.regionProgression.setWorldStateTag(trainingTag)
-    this.dependencies.uiManager.showNotification(
-      `${npc.getData().name} drills your ${profile.focus} (+${xpGain} XP, tier ${profile.tier} lesson).`,
-      'success',
-    )
-    this.dependencies.onSaveRequested('auto', `training:${npc.getData().id}`)
-  }
-
-  private playerOwnsItem(itemId: string): boolean {
-    if (!this.player) {
-      return false
-    }
-
-    if (this.player.hasItem(itemId)) {
-      return true
-    }
-
-    return Object.values(this.player.getEquipment()).some((item) => item?.id === itemId)
-  }
-
-  private applyQuestResult(result: QuestEventResult): void {
-    if (result.started) {
-      this.dependencies.uiManager.showNotification(`Quest started: ${result.started}`, 'success')
-    }
-
-    result.completed?.forEach((quest) => {
-      this.dependencies.uiManager.showNotification(`Quest complete: ${quest}`, 'success')
-    })
-
-    const unlockedRegions = this.dependencies.regionProgression.onQuestsCompleted(result.completedIds ?? [])
-    this.announceUnlockedRegions(unlockedRegions)
-
-    result.rewards?.forEach((reward) => {
-      this.dependencies.uiManager.showNotification(`Reward gained: ${reward}`, 'info')
-    })
-
-    if ((result.completedIds?.length ?? 0) > 0) {
-      this.dependencies.onSaveRequested('auto', 'quest-complete')
-    }
-  }
-
-  private getActiveTransitionPoints(region: RegionData): RegionData['transitionPoints'] {
-    const transitions = [...(region.transitionPoints ?? [])]
-
-    if (region.stateVariants && region.stateVariants.length > 0) {
-      region.stateVariants.forEach((variant) => {
-        if (variant.requiredWorldStateTags.every((tag) => this.dependencies.regionProgression.hasWorldStateTag(tag))) {
-          if (variant.additionalTransitionPoints && variant.additionalTransitionPoints.length > 0) {
-            variant.additionalTransitionPoints.forEach((transition) => {
-              if (!transitions.some((t) => t.poiId === transition.poiId)) {
-                transitions.push(transition)
-              }
-            })
-          }
-        }
+    const interactions: ActiveInteraction[] = []
+    const npc = this.getNearbyTalkTarget()
+    if (npc) {
+      interactions.push({
+        type: 'npc',
+        id: `npc:${npc.npc.getData().id}`,
+        label: `Talk to ${npc.npc.getName()}`,
+        detail: `${Math.round(npc.distance)}m - ${npc.npc.getRole()}`,
+        distance: npc.distance,
+        priority: 10,
+        npc: npc.npc,
       })
     }
 
-    return transitions
+    const dungeon = this.getNearbyDungeonEntry()
+    if (dungeon) {
+      interactions.push({
+        type: 'dungeon',
+        id: `dungeon:${dungeon.dungeon.id}`,
+        label: `Enter ${dungeon.dungeon.name}`,
+        detail: dungeon.poi.name,
+        distance: dungeon.distance,
+        priority: 30,
+        dungeon: dungeon.dungeon,
+        poi: dungeon.poi,
+      })
+    }
+
+    const transition = this.getNearbyTransition()
+    if (transition) {
+      interactions.push({
+        type: 'transition',
+        id: `transition:${transition.transition.toRegionId}:${transition.poi.id}`,
+        label: `Travel: ${transition.transition.label}`,
+        detail: transition.poi.name,
+        distance: transition.distance,
+        priority: 40,
+        transition: transition.transition,
+        poi: transition.poi,
+      })
+    }
+
+    return interactions.sort((left, right) => left.priority - right.priority || left.distance - right.distance)
+  }
+
+  private getNearbyTalkTarget(): { npc: NPC3D; distance: number } | null {
+    if (!this.player) {
+      return null
+    }
+
+    const playerPosition = this.player.getPosition()
+    const facing = this.player.getFacingDirection().normalize()
+    return Array.from(this.npcs.values())
+      .map((npc) => {
+        const toNpc = npc.getPosition().subtract(playerPosition)
+        const distance = toNpc.length()
+        toNpc.y = 0
+        const alignment = toNpc.lengthSquared() > 0 ? Vector3.Dot(toNpc.normalize(), facing) : 1
+        return { npc, distance, alignment }
+      })
+      .filter(({ distance, alignment }) => (
+        distance <= WORLD_SETTINGS.npcCloseTalkRange
+        || (distance <= WORLD_SETTINGS.npcTalkRange && alignment >= WORLD_SETTINGS.npcTalkFacingDot)
+      ))
+      .sort((left, right) => left.distance - right.distance)[0] ?? null
+  }
+
+  private markTutorialStep(stepId: TutorialStepId): void {
+    if (this.tutorialCompletedSteps.has(stepId)) {
+      return
+    }
+
+    this.tutorialCompletedSteps.add(stepId)
+    const step = this.getTutorialSteps().find((entry) => entry.id === stepId)
+    if (step) {
+      this.dependencies.uiManager.showNotification(`Tutorial: ${step.label}`, 'success')
+    }
+  }
+
+  private getTutorialSteps(): Array<{ id: TutorialStepId; label: string }> {
+    return [
+      { id: 'move', label: 'Move with WASD' },
+      { id: 'talk', label: 'Talk to a named NPC' },
+      { id: 'inventory', label: 'Open inventory' },
+      { id: 'map', label: 'Open the map' },
+      { id: 'attack', label: 'Swing your weapon' },
+      { id: 'dodge', label: 'Dodge once' },
+      { id: 'loot', label: 'Pick up loot' },
+    ]
+  }
+
+  private buildTutorialState(): TutorialViewState {
+    const steps = this.getTutorialSteps()
+    const activeStep = steps.find((step) => !this.tutorialCompletedSteps.has(step.id))
+    const complete = !activeStep
+
+    if (complete && this.tutorialLastVisible) {
+      this.tutorialLastVisible = false
+      this.dependencies.uiManager.showNotification('Frontier basics complete.', 'success')
+    }
+
+    return {
+      visible: !complete,
+      title: 'Field Basics',
+      steps: steps.map((step) => ({
+        id: step.id,
+        label: step.label,
+        complete: this.tutorialCompletedSteps.has(step.id),
+        active: activeStep?.id === step.id,
+      })),
+    }
+  }
+
+  private debugDumpNpcVisibility(): void {
+    if (!this.player) {
+      return
+    }
+
+    const playerPosition = this.player.getPosition()
+    const rows = Array.from(this.npcs.values())
+      .map((npc) => {
+        const position = npc.getPosition()
+        const visual = npc.getVisualDebugState()
+        return {
+          id: npc.getData().id,
+          name: npc.getName(),
+          role: npc.getRole(),
+          x: Number(position.x.toFixed(1)),
+          z: Number(position.z.toFixed(1)),
+          distance: Number(Vector3.Distance(position, playerPosition).toFixed(1)),
+          modelLoaded: visual.modelLoaded,
+          meshVisible: visual.meshVisible,
+          bounds: `${visual.bounds.x}/${visual.bounds.y}/${visual.bounds.z}`,
+        }
+      })
+      .sort((left, right) => left.distance - right.distance)
+
+    console.table(rows)
+    this.dependencies.uiManager.showNotification(`NPC debug dumped: ${rows.length} NPCs`, 'info')
   }
 
   private spawnRegionEnemies(region: RegionData, startPos: { x: number; y: number }): void {
@@ -878,7 +916,7 @@ export default class WorldManager {
             z,
           )
 
-          const enemy = new Enemy3D(this.scene, enemyData, position)
+          const enemy = new Enemy3D(this.scene, enemyData, position, this.dependencies.events)
           this.enemies.set(`${enemyData.id}_${zoneIndex}_${localIndex}`, enemy)
           spawnCount++
         })
@@ -902,32 +940,13 @@ export default class WorldManager {
         z
       )
 
-      const enemy = new Enemy3D(this.scene, enemyData, position)
+      const enemy = new Enemy3D(this.scene, enemyData, position, this.dependencies.events)
       this.enemies.set(`${enemyData.id}_${index}`, enemy)
     })
   }
 
   private spawnRegionNpcs(region: RegionData): void {
-    // Spawn base NPC pool
-    region.npcPool.forEach((npcId) => {
-      const npcData = this.dependencies.npcManager.getNpc(npcId)
-      if (!npcData) {
-        return
-      }
-
-      // Check if NPC has world state requirements
-      if (npcData.requiredWorldStateTags && npcData.requiredWorldStateTags.length > 0) {
-        if (!npcData.requiredWorldStateTags.every((tag) => this.dependencies.regionProgression.hasWorldStateTag(tag))) {
-          return // Skip this NPC if requirements not met
-        }
-      }
-
-      if (npcData.blockedWorldStateTags && npcData.blockedWorldStateTags.length > 0) {
-        if (npcData.blockedWorldStateTags.some((tag) => this.dependencies.regionProgression.hasWorldStateTag(tag))) {
-          return // Skip this NPC if blocked by state
-        }
-      }
-
+    this.session.getRegionNpcs(region).forEach((npcData) => {
       const npc = new NPC3D(
         this.scene,
         npcData,
@@ -935,40 +954,119 @@ export default class WorldManager {
           npcData.position.x,
           this.sampleTerrainHeight(npcData.position.x, npcData.position.y, region.biome, region.id) + 1,
           npcData.position.y,
-        )
+        ),
       )
       this.npcs.set(npcData.id, npc)
+      this.createNpcRoleDressing(region, npcData)
     })
+  }
 
-    // Spawn NPCs from state variants
-    if (region.stateVariants && region.stateVariants.length > 0) {
-      region.stateVariants.forEach((variant) => {
-        // Check if all required tags are present
-        if (variant.requiredWorldStateTags.every((tag) => this.dependencies.regionProgression.hasWorldStateTag(tag))) {
-          // Add variant NPCs
-          if (variant.additionalNpcIds && variant.additionalNpcIds.length > 0) {
-            variant.additionalNpcIds.forEach((npcId) => {
-              const npcData = this.dependencies.npcManager.getNpc(npcId)
-              if (!npcData) {
-                return
-              }
+  private createNpcRoleDressing(region: RegionData, npcData: NpcData): void {
+    const x = npcData.position.x
+    const z = npcData.position.y
+    const y = this.sampleTerrainHeight(x, z, region.biome, region.id)
+    const root = new TransformNode(`npc_dressing_${npcData.id}`, this.scene)
+    root.position = new Vector3(x, y, z)
+    root.rotation.y = ((npcData.id.length * 37) % 360) * Math.PI / 180
 
-              const npc = new NPC3D(
-                this.scene,
-                npcData,
-                new Vector3(
-                  npcData.position.x,
-                  this.sampleTerrainHeight(npcData.position.x, npcData.position.y, region.biome, region.id) + 1,
-                  npcData.position.y,
-                )
-              )
-              this.npcs.set(npcData.id, npc)
-            })
-          }
+    const woodMat = this.getPropMaterial(`npc_dressing_wood_${npcData.role}`, {
+      diffuseColor: new Color3(0.34, 0.22, 0.12),
+      emissiveColor: new Color3(0.07, 0.04, 0.018),
+    })
+    const metalMat = this.getPropMaterial(`npc_dressing_metal_${npcData.role}`, {
+      diffuseColor: new Color3(0.48, 0.46, 0.42),
+      emissiveColor: new Color3(0.08, 0.075, 0.065),
+    })
+    const roleColor = this.getNpcRoleColor(npcData.role)
 
-          // State variant transitions are handled separately in getActiveTransitionPoints()
-        }
+    if (npcData.role === 'merchant') {
+      const counter = CreateBox(`npc_stall_counter_${npcData.id}`, { width: 2.4, depth: 0.65, height: 0.72 }, this.scene)
+      counter.parent = root
+      counter.position = new Vector3(1.35, 0.36, -0.25)
+      counter.material = woodMat
+      const cloth = CreatePlane(`npc_stall_cloth_${npcData.id}`, { width: 2.6, height: 0.8 }, this.scene)
+      cloth.parent = root
+      cloth.position = new Vector3(1.35, 0.78, -0.58)
+      cloth.rotation.x = Math.PI / 2
+      cloth.material = this.getPropMaterial(`npc_stall_cloth_${npcData.role}`, {
+        texturePath: 'art/rift-lines.png',
+        opacityPath: 'art/rift-lines.png',
+        emissiveColor: roleColor.scale(0.14),
+        doubleSided: true,
       })
+      ;[-0.7, 0, 0.7].forEach((offset, index) => {
+        const crate = CreateBox(`npc_stall_crate_${npcData.id}_${index}`, { width: 0.45, depth: 0.45, height: 0.38 }, this.scene)
+        crate.parent = root
+        crate.position = new Vector3(0.65 + offset, 1, -0.28)
+        crate.material = woodMat
+      })
+    } else if (npcData.role === 'trainer') {
+      const ring = CreatePlane(`npc_training_ring_${npcData.id}`, { width: 3.6, height: 3.6 }, this.scene)
+      ring.parent = root
+      ring.position.y = 0.05
+      ring.rotation.x = Math.PI / 2
+      ring.material = this.getPropMaterial(`npc_training_ring_${npcData.id}`, {
+        texturePath: 'art/decal-rune-ring.png',
+        opacityPath: 'art/decal-rune-ring.png',
+        emissiveColor: roleColor.scale(0.18),
+        doubleSided: true,
+      })
+      ring.isPickable = false
+
+      const dummy = CreateCylinder(`npc_training_dummy_${npcData.id}`, { height: 1.45, diameter: 0.38, tessellation: 8 }, this.scene)
+      dummy.parent = root
+      dummy.position = new Vector3(1.45, 0.72, 0.35)
+      dummy.material = woodMat
+      const arm = CreateBox(`npc_training_arm_${npcData.id}`, { width: 1.2, depth: 0.12, height: 0.12 }, this.scene)
+      arm.parent = dummy
+      arm.position.y = 0.3
+      arm.material = woodMat
+    } else if (npcData.role === 'quest') {
+      const plinth = CreateCylinder(`npc_quest_plinth_${npcData.id}`, { height: 0.38, diameter: 1.25, tessellation: 8 }, this.scene)
+      plinth.parent = root
+      plinth.position = new Vector3(1.05, 0.19, -0.2)
+      plinth.material = metalMat
+      const flame = CreateSphere(`npc_quest_flame_${npcData.id}`, { diameter: 0.38, segments: 8 }, this.scene)
+      flame.parent = root
+      flame.position = new Vector3(1.05, 0.75, -0.2)
+      flame.material = this.getPropMaterial(`npc_quest_flame_${npcData.role}`, {
+        diffuseColor: roleColor,
+        emissiveColor: roleColor.scale(0.5),
+        disableLighting: true,
+      })
+      this.registerAnimatedDecor(flame, 'beacon')
+    } else {
+      const bannerPole = CreateCylinder(`npc_story_banner_pole_${npcData.id}`, { height: 2.7, diameter: 0.08 }, this.scene)
+      bannerPole.parent = root
+      bannerPole.position = new Vector3(1.05, 1.35, -0.3)
+      bannerPole.material = woodMat
+      const banner = CreatePlane(`npc_story_banner_${npcData.id}`, { width: 0.76, height: 1.1 }, this.scene)
+      banner.parent = root
+      banner.position = new Vector3(1.25, 1.7, -0.3)
+      banner.material = this.getPropMaterial(`npc_story_banner_${npcData.role}`, {
+        texturePath: 'art/rift-lines.png',
+        opacityPath: 'art/rift-lines.png',
+        emissiveColor: roleColor.scale(0.14),
+        doubleSided: true,
+      })
+      this.registerAnimatedDecor(banner, 'cloth')
+    }
+
+    this.propNodes.push(root)
+  }
+
+  private getNpcRoleColor(role: string): Color3 {
+    switch (role) {
+      case 'merchant':
+        return new Color3(1, 0.72, 0.26)
+      case 'quest':
+        return new Color3(0.34, 0.9, 0.44)
+      case 'trainer':
+        return new Color3(0.76, 0.36, 0.94)
+      case 'story':
+        return new Color3(1, 0.48, 0.22)
+      default:
+        return new Color3(0.74, 0.74, 0.72)
     }
   }
 
@@ -977,50 +1075,10 @@ export default class WorldManager {
       return
     }
 
-    this.player.addExperience(10)
-    this.applyQuestResult(this.dependencies.questJournal.onEnemyKilled(enemy.getData().id, this.player))
-    this.dependencies.uiManager.showNotification(`${enemy.getData().name} defeated`, 'success')
-
-    enemy.getData().lootTable.forEach((drop) => {
-      if (Math.random() > drop.chance) {
-        return
-      }
-
-      const item = this.dependencies.itemManager.getItem(drop.itemId)
-      if (!item) {
-        return
-      }
-
+    this.session.defeatEnemy(enemy.getData(), enemyKey, this.player.state).forEach((item) => {
       const loot = new LootDrop3D(this.scene, item, enemy.getPosition().clone().add(new Vector3(0, 1.2, 0)))
       this.lootDrops.push(loot)
     })
-
-    if (this.environmentMode === 'dungeon') {
-      const encounterId = this.dungeonEncounterAssignments.get(enemyKey)
-      if (encounterId) {
-        const remaining = Math.max(0, (this.dungeonEncounterCounts.get(encounterId) ?? 1) - 1)
-        this.dungeonEncounterCounts.set(encounterId, remaining)
-        if (remaining === 0) {
-          this.dungeonManager.markEncounterCleared(encounterId)
-          this.dependencies.uiManager.showNotification(`Encounter cleared: ${encounterId.replace(/_/g, ' ')}`, 'success')
-
-          const activeDungeon = this.dungeonManager.getActiveDungeon()
-          if (activeDungeon?.completionEncounterId === encounterId) {
-            this.dependencies.regionProgression.markDungeonCleared(activeDungeon.id)
-            this.dependencies.regionProgression.markEncounterResolved('encounter_culvert_breach')
-            this.dependencies.uiManager.showNotification('The Rift pressure drops. The sealed cache can now be reached.', 'success')
-            this.dependencies.onSaveRequested('auto', `dungeon-complete:${activeDungeon.id}`)
-          }
-        }
-      }
-    }
-
-    const specialEncounter = this.specialEncounterEnemies.get(enemy.getData().id)
-    if (specialEncounter && !this.dependencies.regionProgression.isEncounterResolved(specialEncounter.id)) {
-      this.dependencies.regionProgression.markEncounterResolved(specialEncounter.id)
-      this.dependencies.uiManager.showNotification(`Special encounter cleared: ${specialEncounter.title}`, 'success')
-      this.dependencies.onSaveRequested('auto', `special-encounter:${specialEncounter.id}`)
-    }
   }
 
   private checkPoiProgress(): void {
@@ -1029,23 +1087,13 @@ export default class WorldManager {
     }
 
     this.currentRegion.pointsOfInterest.forEach((poi) => {
-      if (this.visitedPoiIds.has(poi.id)) {
-        return
-      }
-
       const distance = Vector3.Distance(
         this.player!.getPosition(),
         new Vector3(poi.position.x, this.sampleTerrainHeight(poi.position.x, poi.position.y, this.currentRegion!.biome, this.currentRegion!.id), poi.position.y),
       )
 
       if (distance <= WORLD_SETTINGS.poiVisitRange) {
-        this.visitedPoiIds.add(poi.id)
-        this.dependencies.uiManager.showNotification(`Discovered ${poi.name}`, 'info')
-        this.applyQuestResult(this.dependencies.questJournal.onVisit(poi.id, this.player!))
-        const unlockedRegions = this.dependencies.regionProgression.onPoiDiscovered(poi.id)
-        this.announceUnlockedRegions(unlockedRegions)
-        this.triggerSpecialEncounter(poi.id)
-        this.dependencies.onSaveRequested('auto', `poi-discovery:${poi.id}`)
+        this.spawnSpecialEncounter(this.session.visitPoi(poi, this.player!.state))
       }
     })
   }
@@ -1056,21 +1104,9 @@ export default class WorldManager {
     }
 
     this.dungeonManager.getInteractablesByActivation('auto').forEach((runtime) => {
-      if (this.dungeonAutoVisitedIds.has(runtime.data.id)) {
-        return
-      }
-
       const distance = Vector3.Distance(this.player!.getPosition(), runtime.root.position)
-      if (distance > WORLD_SETTINGS.poiVisitRange) {
-        return
-      }
-
-      this.dungeonAutoVisitedIds.add(runtime.data.id)
-      if (runtime.data.questVisitId) {
-        this.applyQuestResult(this.dependencies.questJournal.onVisit(runtime.data.questVisitId, this.player!))
-      }
-      if (runtime.data.message) {
-        this.dependencies.uiManager.showNotification(runtime.data.message, 'warning')
+      if (distance <= WORLD_SETTINGS.poiVisitRange) {
+        this.session.approachInteractable(runtime.data, this.player!.state)
       }
     })
   }
@@ -1094,22 +1130,49 @@ export default class WorldManager {
       pole.parent = root
       pole.position.y = 2.5
       const poleMat = new StandardMaterial(`poi_pole_mat_${poi.id}`, this.scene)
-      poleMat.emissiveColor = new Color3(0.85, 0.9, 1)
+      poleMat.diffuseColor = new Color3(0.28, 0.2, 0.12)
+      poleMat.emissiveColor = new Color3(0.07, 0.045, 0.02)
+      poleMat.specularColor = new Color3(0.18, 0.13, 0.08)
       pole.material = poleMat
+
+      const sign = CreateBox(`poi_sign_${poi.id}`, { width: 2.6, depth: 0.18, height: 0.75 }, this.scene)
+      sign.parent = root
+      sign.position = new Vector3(0, 3.35, -0.08)
+      sign.rotation.y = Math.sin(poi.position.x * 0.02) * 0.18
+      sign.material = this.getPropMaterial(`poi_sign_mat_${poi.type}`, {
+        diffuseColor: new Color3(0.34, 0.22, 0.12),
+        emissiveColor: new Color3(0.08, 0.05, 0.025),
+      })
+
+      const signGlow = CreatePlane(`poi_sign_glow_${poi.id}`, { width: 2.2, height: 0.52 }, this.scene)
+      signGlow.parent = sign
+      signGlow.position.z = -0.1
+      const signGlowMat = new StandardMaterial(`poi_sign_glow_mat_${poi.id}`, this.scene)
+      signGlowMat.emissiveColor = iconColors[poi.type] ?? new Color3(0.9, 0.9, 0.9)
+      signGlowMat.diffuseColor = iconColors[poi.type] ?? new Color3(0.9, 0.9, 0.9)
+      signGlowMat.alpha = 0.2
+      signGlowMat.disableLighting = true
+      signGlow.material = signGlowMat
+      signGlow.isPickable = false
 
       const gem = CreatePolyhedron(`poi_gem_${poi.id}`, { type: 1, size: 1.3 }, this.scene)
       gem.parent = root
       gem.position.y = 5.3
+      gem.metadata = { kind: 'poi_gem', baseY: 5.3 }
       const gemMat = new StandardMaterial(`poi_gem_mat_${poi.id}`, this.scene)
+      gemMat.diffuseColor = iconColors[poi.type] ?? new Color3(0.9, 0.9, 0.9)
       gemMat.emissiveColor = iconColors[poi.type] ?? new Color3(0.9, 0.9, 0.9)
+      gemMat.alpha = 0.9
+      gemMat.specularColor = new Color3(0.9, 0.82, 0.55)
+      gemMat.specularPower = 48
       gem.material = gemMat
 
       this.propNodes.push(root)
-      this.poiMarkers.push(pole, gem)
+      this.poiMarkers.push(pole, gem, signGlow)
     })
   }
 
-  private createRegionProps(region: RegionData): void {
+  private async createRegionProps(region: RegionData): Promise<void> {
     region.pointsOfInterest.forEach((poi) => {
       this.createPoiProp(region, poi.type, poi.position.x, poi.position.y)
     })
@@ -1131,26 +1194,161 @@ export default class WorldManager {
 
     if (region.biome === 'warfront') {
       this.createWarfrontScatter(region)
-      return
-    }
-
-    for (let index = 0; index < 18; index++) {
-      const x = 120 + ((index * 173) % 900)
-      const z = 80 + ((index * 211) % 620)
-      if (region.biome === 'forest') {
-        this.createTree(region, x, z)
-      } else {
-        this.createRock(region, x, z)
+    } else {
+      for (let index = 0; index < 18; index++) {
+        const x = 120 + ((index * 173) % 900)
+        const z = 80 + ((index * 211) % 620)
+        if (region.biome === 'forest') {
+          this.createTree(region, x, z)
+        } else {
+          this.createRock(region, x, z)
+        }
       }
     }
 
-    this.createVegetationScatter(region)
+    await this.createVegetationScatter(region)
+    this.createDimensionalGroundCover(region)
+    this.createRoadNetwork(region)
     this.createTerrainArtScatter(region)
     this.propNodes.forEach((node) => this.markNodeAsShadowReceiver(node))
   }
 
-  private isInstancedMeshLike(mesh: Mesh): boolean {
-    return 'sourceMesh' in mesh && Boolean((mesh as Mesh & { sourceMesh?: unknown }).sourceMesh)
+  private animateWorldDecor(deltaTime: number): void {
+    this.poiMarkers.forEach((marker) => {
+      if (marker.metadata?.kind !== 'poi_gem') {
+        return
+      }
+
+      marker.rotation.y += deltaTime * 1.8
+      const baseY = marker.metadata.baseY as number
+      const pulse = Math.sin(performance.now() * 0.003 + marker.uniqueId) * 0.18
+      marker.position.y = baseY + pulse
+      if (marker.material instanceof StandardMaterial) {
+        marker.material.alpha = 0.82 + Math.max(0, pulse) * 0.45
+      }
+    })
+
+    this.animatedDecorNodes.forEach((node) => {
+      const metadata = node.metadata as { decorKind?: string; baseY?: number; phase?: number } | null
+      if (!metadata?.decorKind) {
+        return
+      }
+
+      const phase = metadata.phase ?? node.uniqueId * 0.37
+      const time = performance.now() * 0.001 + phase
+      const transform = node as TransformNode
+
+      if (metadata.decorKind === 'cloth') {
+        transform.rotation.y = Math.sin(time * 1.8) * 0.08
+        transform.rotation.z = Math.sin(time * 2.35) * 0.035
+        return
+      }
+
+      if (metadata.decorKind === 'flame') {
+        const scale = 0.88 + Math.sin(time * 8.5) * 0.12
+        transform.scaling = new Vector3(scale, 1.05 + Math.sin(time * 11) * 0.12, scale)
+        return
+      }
+
+      if (metadata.decorKind === 'rift_anchor') {
+        transform.rotation.y += deltaTime * 0.65
+        transform.position.y = (metadata.baseY ?? transform.position.y) + Math.sin(time * 2.1) * 0.18
+        return
+      }
+
+      if (metadata.decorKind === 'beacon') {
+        const scale = 1 + Math.max(0, Math.sin(time * 3.2)) * 0.18
+        transform.scaling = new Vector3(scale, scale, scale)
+      }
+    })
+  }
+
+  private registerAnimatedDecor(node: Node, decorKind: string, baseY?: number): void {
+    node.metadata = {
+      ...(node.metadata ?? {}),
+      decorKind,
+      baseY,
+      phase: node.uniqueId * 0.37,
+    }
+    this.animatedDecorNodes.push(node)
+  }
+
+  private createRoadNetwork(region: RegionData): void {
+    const routeMaterial = this.getPropMaterial(`route_decal_${region.biome}`, {
+      texturePath: region.biome === 'warfront' ? 'art/decal-ash.png' : 'art/decal-path.png',
+      opacityPath: region.biome === 'warfront' ? 'art/decal-ash.png' : 'art/decal-path.png',
+      emissiveColor: region.biome === 'warfront' ? new Color3(0.12, 0.08, 0.06) : new Color3(0.1, 0.085, 0.045),
+      doubleSided: true,
+    })
+
+    const anchorById = new Map<string, { x: number; z: number }>()
+    region.pointsOfInterest.forEach((poi) => anchorById.set(poi.id, { x: poi.position.x, z: poi.position.y }))
+    region.fastTravelNodes.forEach((node) => anchorById.set(node.id, { x: node.position.x, z: node.position.y }))
+
+    const start = region.startPosition
+      ? { x: region.startPosition.x, z: region.startPosition.y }
+      : region.fastTravelNodes[0]
+        ? { x: region.fastTravelNodes[0].position.x, z: region.fastTravelNodes[0].position.y }
+        : null
+
+    if (!start) {
+      return
+    }
+
+    const routeAnchors = [
+      ...region.pointsOfInterest.map((poi) => ({ x: poi.position.x, z: poi.position.y })),
+      ...this.session.getRegionTransitions(region)
+        .map((transition) => anchorById.get(transition.poiId))
+        .filter((point): point is { x: number; z: number } => Boolean(point)),
+    ]
+
+    const seen = new Set<string>()
+    routeAnchors.forEach((target, index) => {
+      const key = `${Math.round(target.x)}_${Math.round(target.z)}`
+      if (seen.has(key)) {
+        return
+      }
+      seen.add(key)
+      this.createRoadRibbon(region, start, target, routeMaterial, index)
+    })
+  }
+
+  private createRoadRibbon(
+    region: RegionData,
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+    material: StandardMaterial,
+    routeIndex: number,
+  ): void {
+    const dx = to.x - from.x
+    const dz = to.z - from.z
+    const distance = Math.hypot(dx, dz)
+    const segmentCount = Math.max(3, Math.ceil(distance / 34))
+
+    for (let segment = 0; segment <= segmentCount; segment++) {
+      const t = segment / segmentCount
+      const curve = Math.sin(t * Math.PI) * (routeIndex % 2 === 0 ? 18 : -18)
+      const tangentX = dx / Math.max(distance, 1)
+      const tangentZ = dz / Math.max(distance, 1)
+      const normalX = -tangentZ
+      const normalZ = tangentX
+      const x = from.x + dx * t + normalX * curve
+      const z = from.z + dz * t + normalZ * curve
+      const y = this.sampleTerrainHeight(x, z, region.biome, region.id)
+
+      const plane = CreatePlane(`route_ribbon_${region.id}_${routeIndex}_${segment}`, { width: 28, height: 10 }, this.scene)
+      plane.position = new Vector3(x, y + 0.055, z)
+      plane.rotation.x = Math.PI / 2
+      plane.rotation.z = Math.atan2(dz, dx) + Math.PI / 2 + Math.sin((segment + routeIndex) * 0.7) * 0.16
+      plane.scaling = new Vector3(1.1 + (segment % 3) * 0.08, 1, 1)
+      plane.material = material
+      plane.isPickable = false
+      this.propNodes.push(plane)
+    }
+  }
+
+  private isInstancedMeshLike(mesh: AbstractMesh): boolean {
+    return 'sourceMesh' in mesh && Boolean((mesh as AbstractMesh & { sourceMesh?: unknown }).sourceMesh)
   }
 
   private markNodeAsShadowReceiver(node: Node): void {
@@ -1193,12 +1391,21 @@ export default class WorldManager {
       material.emissiveColor = options.emissiveColor.clone()
     }
     if (options.texturePath) {
-      const texture = new Texture(assetPath(options.texturePath), this.scene)
+      const texture = createTrackedTexture(this.scene, options.texturePath, {
+        requirement: 'optional',
+        fallback: 'untextured prop material',
+        ownerRegion: this.currentRegion?.id,
+        ownerId: key,
+      })
       texture.anisotropicFilteringLevel = 8
       material.diffuseTexture = texture
       if (options.opacityPath) {
-        const opacityTexture = new Texture(assetPath(options.opacityPath), this.scene)
-        opacityTexture.hasAlpha = true
+        const opacityTexture = createTrackedTexture(this.scene, options.opacityPath, {
+          requirement: 'optional',
+          fallback: 'opaque prop material',
+          ownerRegion: this.currentRegion?.id,
+          ownerId: `${key}:opacity`,
+        }, { hasAlpha: true })
         opacityTexture.anisotropicFilteringLevel = 8
         material.opacityTexture = opacityTexture
         material.useAlphaFromDiffuseTexture = true
@@ -1282,65 +1489,95 @@ export default class WorldManager {
     const decalMaterialByBiome: Partial<Record<RegionData['biome'], StandardMaterial[]>> = {
       coast: [
         this.getPropMaterial('decal_meadow', {
-          texturePath: 'art/decal-meadow.svg',
-          opacityPath: 'art/decal-meadow.svg',
+          texturePath: 'art/decal-meadow.png',
+          opacityPath: 'art/decal-meadow.png',
           emissiveColor: new Color3(0.08, 0.1, 0.06),
           doubleSided: true,
         }),
         this.getPropMaterial('decal_path', {
-          texturePath: 'art/decal-path.svg',
-          opacityPath: 'art/decal-path.svg',
+          texturePath: 'art/decal-path.png',
+          opacityPath: 'art/decal-path.png',
           emissiveColor: new Color3(0.08, 0.07, 0.04),
+          doubleSided: true,
+        }),
+        this.getPropMaterial('decal_cart_ruts', {
+          texturePath: 'art/decal-cart-ruts.png',
+          opacityPath: 'art/decal-cart-ruts.png',
+          emissiveColor: new Color3(0.08, 0.065, 0.035),
           doubleSided: true,
         }),
       ],
       forest: [
         this.getPropMaterial('decal_meadow', {
-          texturePath: 'art/decal-meadow.svg',
-          opacityPath: 'art/decal-meadow.svg',
+          texturePath: 'art/decal-meadow.png',
+          opacityPath: 'art/decal-meadow.png',
           emissiveColor: new Color3(0.08, 0.1, 0.06),
           doubleSided: true,
         }),
+        this.getPropMaterial('decal_flower_patch', {
+          texturePath: 'art/decal-flower-patch.png',
+          opacityPath: 'art/decal-flower-patch.png',
+          emissiveColor: new Color3(0.07, 0.1, 0.055),
+          doubleSided: true,
+        }),
         this.getPropMaterial('decal_riftscar', {
-          texturePath: 'art/decal-riftscar.svg',
-          opacityPath: 'art/decal-riftscar.svg',
+          texturePath: 'art/decal-riftscar.png',
+          opacityPath: 'art/decal-riftscar.png',
           emissiveColor: new Color3(0.12, 0.08, 0.14),
           doubleSided: true,
         }),
       ],
       wilderness: [
         this.getPropMaterial('decal_path', {
-          texturePath: 'art/decal-path.svg',
-          opacityPath: 'art/decal-path.svg',
+          texturePath: 'art/decal-path.png',
+          opacityPath: 'art/decal-path.png',
           emissiveColor: new Color3(0.08, 0.07, 0.04),
           doubleSided: true,
         }),
+        this.getPropMaterial('decal_cart_ruts', {
+          texturePath: 'art/decal-cart-ruts.png',
+          opacityPath: 'art/decal-cart-ruts.png',
+          emissiveColor: new Color3(0.08, 0.065, 0.035),
+          doubleSided: true,
+        }),
         this.getPropMaterial('decal_meadow', {
-          texturePath: 'art/decal-meadow.svg',
-          opacityPath: 'art/decal-meadow.svg',
+          texturePath: 'art/decal-meadow.png',
+          opacityPath: 'art/decal-meadow.png',
           emissiveColor: new Color3(0.08, 0.1, 0.06),
           doubleSided: true,
         }),
       ],
       warfront: [
         this.getPropMaterial('decal_ash', {
-          texturePath: 'art/decal-ash.svg',
-          opacityPath: 'art/decal-ash.svg',
+          texturePath: 'art/decal-ash.png',
+          opacityPath: 'art/decal-ash.png',
           emissiveColor: new Color3(0.1, 0.08, 0.07),
           doubleSided: true,
         }),
+        this.getPropMaterial('decal_battle_scraps', {
+          texturePath: 'art/decal-battle-scraps.png',
+          opacityPath: 'art/decal-battle-scraps.png',
+          emissiveColor: new Color3(0.11, 0.075, 0.055),
+          doubleSided: true,
+        }),
         this.getPropMaterial('decal_path', {
-          texturePath: 'art/decal-path.svg',
-          opacityPath: 'art/decal-path.svg',
+          texturePath: 'art/decal-path.png',
+          opacityPath: 'art/decal-path.png',
           emissiveColor: new Color3(0.08, 0.07, 0.04),
           doubleSided: true,
         }),
       ],
       ruins: [
         this.getPropMaterial('decal_ash', {
-          texturePath: 'art/decal-ash.svg',
-          opacityPath: 'art/decal-ash.svg',
+          texturePath: 'art/decal-ash.png',
+          opacityPath: 'art/decal-ash.png',
           emissiveColor: new Color3(0.1, 0.08, 0.07),
+          doubleSided: true,
+        }),
+        this.getPropMaterial('decal_rune_ring', {
+          texturePath: 'art/decal-rune-ring.png',
+          opacityPath: 'art/decal-rune-ring.png',
+          emissiveColor: new Color3(0.14, 0.08, 0.18),
           doubleSided: true,
         }),
       ],
@@ -1388,18 +1625,23 @@ export default class WorldManager {
     }
   }
 
-  private createVegetationScatter(region: RegionData): void {
+  private async createVegetationScatter(region: RegionData): Promise<void> {
     if (region.biome === 'city') {
       return
     }
 
-    const bushTexture = new Texture(assetPath('vegetation/bush.png'), this.scene)
-    const treePairTexture = new Texture(assetPath('vegetation/twotrees.png'), this.scene)
-    const treeLogTexture = new Texture(assetPath('vegetation/treesandlog.png'), this.scene)
-    const rockTextureA = new Texture(assetPath('vegetation/rock1.png'), this.scene)
-    const rockTextureB = new Texture(assetPath('vegetation/rock2.png'), this.scene)
+    const vegetationTextureContext = (reference: string): Omit<AssetLoadContext, 'assetType' | 'originalReference'> => ({
+      requirement: 'optional',
+      fallback: 'primitive vegetation marker',
+      ownerRegion: region.id,
+      ownerId: `vegetation-scatter:${reference}`,
+    })
+    const bushTexture = createTrackedTexture(this.scene, 'vegetation/bush.png', vegetationTextureContext('vegetation/bush.png'), { hasAlpha: true })
+    const treePairTexture = createTrackedTexture(this.scene, 'vegetation/twotrees.png', vegetationTextureContext('vegetation/twotrees.png'), { hasAlpha: true })
+    const treeLogTexture = createTrackedTexture(this.scene, 'vegetation/treesandlog.png', vegetationTextureContext('vegetation/treesandlog.png'), { hasAlpha: true })
+    const rockTextureA = createTrackedTexture(this.scene, 'vegetation/rock1.png', vegetationTextureContext('vegetation/rock1.png'), { hasAlpha: true })
+    const rockTextureB = createTrackedTexture(this.scene, 'vegetation/rock2.png', vegetationTextureContext('vegetation/rock2.png'), { hasAlpha: true })
     ;[bushTexture, treePairTexture, treeLogTexture, rockTextureA, rockTextureB].forEach((texture) => {
-      texture.hasAlpha = true
       texture.anisotropicFilteringLevel = 8
     })
 
@@ -1453,6 +1695,34 @@ export default class WorldManager {
     const worldMargin = 90
     const span = this.config.worldSize - worldMargin * 2
 
+    // Warm the cache once: 220 sequential first-loads would each pay a fetch.
+    await preloadPropModels(this.scene)
+
+    // The billboard the scatter used before, kept verbatim as the fallback. It
+    // is only built when no model is available, never alongside one.
+    const createBillboard = (
+      index: number,
+      x: number,
+      y: number,
+      z: number,
+      pick: number,
+      material: StandardMaterial,
+    ): Mesh => {
+      const plane = CreatePlane(`veg_${region.id}_${index}`, { width: 2.8, height: 2.2 }, this.scene)
+      plane.position = new Vector3(x, y + 1.05, z)
+      plane.billboardMode = 2 // BILLBOARDMODE_Y
+      plane.isPickable = false
+      plane.position.y += pick >= 5 ? 0.6 : 0
+      plane.scaling = new Vector3(
+        pick < 5 ? 1.2 + (pick * 0.12) : 1.8 + (pick * 0.1),
+        pick < 5 ? 1.05 + (pick * 0.08) : 1.6 + (pick * 0.12),
+        1,
+      )
+      plane.material = material
+      return plane
+    }
+
+    const pending: Promise<Mesh | TransformNode>[] = []
     for (let index = 0; index < spawnCount; index++) {
       const x = worldMargin + (((index * 137) % span) + Math.sin(index * 0.61) * 24)
       const z = worldMargin + (((index * 223) % span) + Math.cos(index * 0.49) * 24)
@@ -1466,28 +1736,30 @@ export default class WorldManager {
         continue
       }
 
-      const y = this.sampleTerrainHeight(x, z, region.biome, region.id)
+      const y = this.sampleGroundSurface(x, z, region.biome, region.id)
       const pick = index % 10
-      const plane = CreatePlane(`veg_${region.id}_${index}`, { width: 2.8, height: 2.2 }, this.scene)
-      plane.position = new Vector3(x, y + 1.05, z)
-      plane.billboardMode = 2 // BILLBOARDMODE_Y
-      plane.isPickable = false
 
-      if (pick < 5) {
-        plane.scaling = new Vector3(1.2 + (pick * 0.12), 1.05 + (pick * 0.08), 1)
-        plane.material = bushMaterial
-      } else if (pick < 8) {
-        plane.scaling = new Vector3(1.8 + (pick * 0.1), 1.6 + (pick * 0.12), 1)
-        plane.position.y += 0.6
-        plane.material = treePairMaterial
-      } else {
-        plane.scaling = new Vector3(2 + (pick * 0.12), 1.9 + (pick * 0.14), 1)
-        plane.position.y += 0.65
-        plane.material = treeLogMaterial
-      }
+      // Same tier split and scale ramp the billboards used, so the scatter reads
+      // the same, now as lit geometry. Rotation is derived from the index so a
+      // placement keeps the same facing between loads.
+      const kind: PropKind = pick < 5 ? 'bush' : pick < 8 ? 'tree' : 'fallen_log'
+      const scale = pick < 5 ? 1.2 + (pick * 0.12) : pick < 8 ? 1.8 + (pick * 0.1) : 2 + (pick * 0.12)
+      const rotation = (index * 0.7391) % (Math.PI * 2)
+      const material = pick < 5 ? bushMaterial : pick < 8 ? treePairMaterial : treeLogMaterial
 
-      this.propNodes.push(plane)
+      pending.push(
+        placeProp(
+          this.scene,
+          kind,
+          index,
+          `veg_${region.id}_${index}`,
+          new Vector3(x, y, z),
+          rotation,
+          scale,
+        ).then((node) => node ?? createBillboard(index, x, y, z, pick, material)),
+      )
     }
+    this.propNodes.push(...(await Promise.all(pending)))
 
     const clutterCountByBiome: Record<string, number> = {
       forest: 520,
@@ -1511,6 +1783,129 @@ export default class WorldManager {
       decal.isPickable = false
       decal.material = index % 2 === 0 ? rockDecalMaterialA : rockDecalMaterialB
       this.propNodes.push(decal)
+    }
+  }
+
+  private createDimensionalGroundCover(region: RegionData): void {
+    if (region.biome === 'city') {
+      return
+    }
+
+    const paletteByBiome: Record<string, { blade: Color3; flower: Color3; debris: Color3; stone: Color3; count: number }> = {
+      forest: {
+        blade: new Color3(0.24, 0.42, 0.18),
+        flower: new Color3(0.78, 0.72, 0.38),
+        debris: new Color3(0.22, 0.15, 0.1),
+        stone: new Color3(0.28, 0.32, 0.28),
+        count: 72,
+      },
+      coast: {
+        blade: new Color3(0.42, 0.52, 0.34),
+        flower: new Color3(0.74, 0.68, 0.48),
+        debris: new Color3(0.38, 0.26, 0.14),
+        stone: new Color3(0.42, 0.46, 0.42),
+        count: 48,
+      },
+      wilderness: {
+        blade: new Color3(0.43, 0.45, 0.2),
+        flower: new Color3(0.72, 0.62, 0.28),
+        debris: new Color3(0.3, 0.22, 0.12),
+        stone: new Color3(0.38, 0.36, 0.3),
+        count: 58,
+      },
+      warfront: {
+        blade: new Color3(0.24, 0.2, 0.16),
+        flower: new Color3(0.62, 0.22, 0.14),
+        debris: new Color3(0.16, 0.12, 0.1),
+        stone: new Color3(0.3, 0.27, 0.25),
+        count: 66,
+      },
+      ruins: {
+        blade: new Color3(0.24, 0.28, 0.2),
+        flower: new Color3(0.48, 0.3, 0.64),
+        debris: new Color3(0.18, 0.16, 0.14),
+        stone: new Color3(0.36, 0.34, 0.36),
+        count: 42,
+      },
+    }
+
+    const palette = paletteByBiome[region.biome] ?? paletteByBiome.wilderness
+    const grassMat = this.getPropMaterial(`dimensional_grass_${region.biome}`, {
+      diffuseColor: palette.blade,
+      emissiveColor: palette.blade.scale(0.12),
+    })
+    const flowerMat = this.getPropMaterial(`dimensional_flower_${region.biome}`, {
+      diffuseColor: palette.flower,
+      emissiveColor: palette.flower.scale(0.16),
+    })
+    const debrisMat = this.getPropMaterial(`dimensional_debris_${region.biome}`, {
+      diffuseColor: palette.debris,
+      emissiveColor: palette.debris.scale(0.08),
+    })
+    const stoneMat = this.getPropMaterial(`dimensional_stone_${region.biome}`, {
+      diffuseColor: palette.stone,
+      emissiveColor: palette.stone.scale(0.06),
+    })
+
+    const startPosition = region.startPosition ?? region.pointsOfInterest[0]?.position ?? { x: this.config.worldSize / 2, y: this.config.worldSize / 2 }
+    const anchors = [
+      ...region.pointsOfInterest.map((poi) => ({ x: poi.position.x, z: poi.position.y, radius: 72 })),
+      { x: startPosition.x, z: startPosition.y, radius: 58 },
+    ]
+
+    for (let index = 0; index < palette.count; index++) {
+      const anchor = anchors[index % anchors.length]
+      const angle = index * 2.399
+      const distance = 18 + ((index * 37) % anchor.radius)
+      const x = anchor.x + Math.cos(angle) * distance + Math.sin(index * 0.7) * 7
+      const z = anchor.z + Math.sin(angle) * distance + Math.cos(index * 0.53) * 7
+      const y = this.sampleTerrainHeight(x, z, region.biome, region.id)
+      const root = new TransformNode(`ground_cover_${region.id}_${index}`, this.scene)
+      root.position = new Vector3(x, y, z)
+      root.rotation.y = angle
+
+      const style = index % 6
+      if (style <= 2) {
+        const bladeCount = 3 + (index % 5)
+        for (let bladeIndex = 0; bladeIndex < bladeCount; bladeIndex++) {
+          const blade = CreateBox(`grass_blade_${region.id}_${index}_${bladeIndex}`, {
+            width: 0.08,
+            depth: 0.05,
+            height: 0.7 + bladeIndex * 0.08,
+          }, this.scene)
+          blade.parent = root
+          blade.position = new Vector3((bladeIndex - bladeCount / 2) * 0.18, 0.32, Math.sin(bladeIndex) * 0.12)
+          blade.rotation.z = -0.32 + bladeIndex * 0.12
+          blade.material = grassMat
+          blade.isPickable = false
+        }
+      } else if (style === 3) {
+        const stem = CreateCylinder(`flower_stem_${region.id}_${index}`, { height: 0.58, diameter: 0.045, tessellation: 5 }, this.scene)
+        stem.parent = root
+        stem.position.y = 0.29
+        stem.material = grassMat
+        const bud = CreateSphere(`flower_bud_${region.id}_${index}`, { diameter: 0.18, segments: 6 }, this.scene)
+        bud.parent = root
+        bud.position.y = 0.68
+        bud.material = flowerMat
+        bud.isPickable = false
+      } else if (style === 4) {
+        const stone = CreateSphere(`cover_stone_${region.id}_${index}`, { diameter: 0.6, segments: 8 }, this.scene)
+        stone.parent = root
+        stone.position.y = 0.22
+        stone.scaling = new Vector3(1.2, 0.42, 0.82)
+        stone.material = stoneMat
+        stone.isPickable = false
+      } else {
+        const debris = CreateBox(`cover_debris_${region.id}_${index}`, { width: 1.1, depth: 0.18, height: 0.18 }, this.scene)
+        debris.parent = root
+        debris.position.y = 0.12
+        debris.rotation.y = angle * 0.5
+        debris.material = debrisMat
+        debris.isPickable = false
+      }
+
+      this.propNodes.push(root)
     }
   }
 
@@ -1641,6 +2036,18 @@ export default class WorldManager {
   private createRiftShard(region: RegionData, x: number, z: number): void {
     const root = new TransformNode(`rift_${x}_${z}`, this.scene)
     root.position = new Vector3(x, this.sampleTerrainHeight(x, z, region.biome, region.id), z)
+    const runeRing = CreatePlane(`rift_rune_ring_${x}_${z}`, { width: 18, height: 18 }, this.scene)
+    runeRing.parent = root
+    runeRing.position.y = 0.08
+    runeRing.rotation.x = Math.PI / 2
+    runeRing.material = this.getPropMaterial('rift_rune_ring', {
+      texturePath: 'art/decal-rune-ring.png',
+      opacityPath: 'art/decal-rune-ring.png',
+      emissiveColor: new Color3(0.16, 0.08, 0.2),
+      doubleSided: true,
+    })
+    runeRing.isPickable = false
+
     const shard = CreatePolyhedron(`rift_shard_${x}_${z}`, { type: 1, size: 4.5 }, this.scene)
     shard.parent = root
     shard.position.y = 4
@@ -1804,7 +2211,7 @@ export default class WorldManager {
     pennant.position = new Vector3(1.48, 2.45, 0)
     pennant.rotation.y = -0.12
     pennant.material = this.getPropMaterial('signal_cart_pennant', {
-      texturePath: 'icons/quest.svg',
+      texturePath: 'icons/quest.png',
       emissiveColor: new Color3(0.3, 0.2, 0.12),
       doubleSided: true,
     })
@@ -1842,7 +2249,7 @@ export default class WorldManager {
     cloth.position = new Vector3(0.7, 3.05, 0)
     cloth.rotation.y = -0.05
     cloth.material = this.getPropMaterial('banner_cloth', {
-      texturePath: 'art/rift-lines.svg',
+      texturePath: 'art/rift-lines.png',
       emissiveColor: new Color3(0.18, 0.08, 0.06),
       doubleSided: true,
     })
@@ -1851,7 +2258,7 @@ export default class WorldManager {
     emblem.parent = root
     emblem.position = new Vector3(0.7, 3.05, -0.02)
     emblem.material = this.getPropMaterial('banner_emblem', {
-      texturePath: 'icons/quest.svg',
+      texturePath: 'icons/quest.png',
       emissiveColor: new Color3(0.22, 0.16, 0.08),
       doubleSided: true,
     })
@@ -1933,7 +2340,7 @@ export default class WorldManager {
     pennant.position = new Vector3(0.54, 4.7, 0)
     pennant.rotation.y = 0.2
     pennant.material = this.getPropMaterial('beacon_pennant', {
-      texturePath: 'icons/poi-town.svg',
+      texturePath: 'icons/poi-town.png',
       emissiveColor: new Color3(0.18, 0.14, 0.08),
       doubleSided: true,
     })
@@ -1957,7 +2364,7 @@ export default class WorldManager {
     tarp.position = new Vector3(0, 1.72, 0)
     tarp.rotation.x = Math.PI / 2
     tarp.material = this.getPropMaterial('supplies_tarp', {
-      texturePath: 'art/rift-noise.svg',
+      texturePath: 'art/rift-noise.png',
       emissiveColor: new Color3(0.07, 0.08, 0.12),
       doubleSided: true,
     })
@@ -1987,35 +2394,7 @@ export default class WorldManager {
   }
 
   private handleTransitionInteraction(): boolean {
-    if (!this.player || !this.currentRegion) {
-      return false
-    }
-
-    const transitions = this.getActiveTransitionPoints(this.currentRegion)
-    if (!transitions?.length) {
-      return false
-    }
-
-    const nearbyTransition = transitions
-      .map((transition) => ({
-        transition,
-        poi: this.currentRegion!.pointsOfInterest.find((poi) => poi.id === transition.poiId),
-      }))
-      .filter((entry): entry is { transition: RegionTransition; poi: RegionData['pointsOfInterest'][number] } => Boolean(entry.poi))
-      .map((entry) => ({
-        ...entry,
-        distance: Vector3.Distance(
-          this.player!.getPosition(),
-          new Vector3(
-            entry.poi.position.x,
-            this.sampleTerrainHeight(entry.poi.position.x, entry.poi.position.y, this.currentRegion!.biome, this.currentRegion!.id),
-            entry.poi.position.y,
-          ),
-        ),
-      }))
-      .filter((entry) => entry.distance < WORLD_SETTINGS.interactionRange)
-      .sort((left, right) => left.distance - right.distance)[0]
-
+    const nearbyTransition = this.getNearbyTransition()
     if (!nearbyTransition) {
       return false
     }
@@ -2033,12 +2412,53 @@ export default class WorldManager {
     return true
   }
 
-  private handleDungeonEntryInteraction(): boolean {
+  private getNearbyTransition(): { transition: RegionTransition; poi: RegionPoi; distance: number } | null {
     if (!this.player || !this.currentRegion) {
+      return null
+    }
+
+    const transitions = this.session.getRegionTransitions(this.currentRegion)
+    if (!transitions?.length) {
+      return null
+    }
+
+    return transitions
+      .map((transition) => ({
+        transition,
+        poi: this.currentRegion!.pointsOfInterest.find((poi) => poi.id === transition.poiId),
+      }))
+      .filter((entry): entry is { transition: RegionTransition; poi: RegionData['pointsOfInterest'][number] } => Boolean(entry.poi))
+      .map((entry) => ({
+        ...entry,
+        distance: Vector3.Distance(
+          this.player!.getPosition(),
+          new Vector3(
+            entry.poi.position.x,
+            this.sampleTerrainHeight(entry.poi.position.x, entry.poi.position.y, this.currentRegion!.biome, this.currentRegion!.id),
+            entry.poi.position.y,
+          ),
+        ),
+      }))
+      .filter((entry) => entry.distance < WORLD_SETTINGS.routeInteractionRange)
+      .sort((left, right) => left.distance - right.distance)[0] ?? null
+  }
+
+  private handleDungeonEntryInteraction(): boolean {
+    const nearbyPoi = this.getNearbyDungeonEntry()
+    if (!nearbyPoi) {
       return false
     }
 
-    const nearbyPoi = this.currentRegion.pointsOfInterest
+    void this.enterDungeon(nearbyPoi.dungeon)
+    return true
+  }
+
+  private getNearbyDungeonEntry(): { poi: RegionPoi; dungeon: DungeonData; distance: number } | null {
+    if (!this.player || !this.currentRegion) {
+      return null
+    }
+
+    return this.currentRegion.pointsOfInterest
       .map((poi) => ({
         poi,
         dungeon: this.dependencies.dungeonContentManager.getByEntry(this.currentRegion!.id, poi.id),
@@ -2055,73 +2475,40 @@ export default class WorldManager {
           ),
         ),
       }))
-      .filter((entry) => entry.distance < WORLD_SETTINGS.interactionRange)
-      .sort((left, right) => left.distance - right.distance)[0]
-
-    if (!nearbyPoi) {
-      return false
-    }
-
-    void this.enterDungeon(nearbyPoi.dungeon)
-    return true
+      .filter((entry) => entry.distance < WORLD_SETTINGS.dungeonInteractionRange)
+      .sort((left, right) => left.distance - right.distance)[0] ?? null
   }
 
-  private handleDungeonInteraction(): void {
+  private handleDungeonInteraction(activeInteractable?: DungeonInteractableRuntime): void {
     if (!this.player) {
       return
     }
 
-    const interactable = this.dungeonManager.getNearestInteractable(this.player.getPosition(), WORLD_SETTINGS.interactionRange, 'interact')
+    const interactable = activeInteractable ?? this.dungeonManager.getNearestInteractable(
+      this.player.getPosition(),
+      WORLD_SETTINGS.dungeonInteractionRange,
+      'interact',
+    )
     if (!interactable) {
       this.dependencies.uiManager.showNotification('Only the dripping stone answers you here.', 'warning')
       return
     }
 
-    if (interactable.data.requiresEncounterId && !this.dungeonManager.isEncounterCleared(interactable.data.requiresEncounterId)) {
-      this.dependencies.uiManager.showNotification('The cache is still pinned behind the corruption. Clear the chamber first.', 'warning')
-      return
-    }
-
-    if (interactable.data.kind === 'exit') {
-      if (interactable.data.message) {
-        this.dependencies.uiManager.showNotification(interactable.data.message, 'info')
-      }
+    const outcome = this.session.useInteractable(interactable.data, this.player.state)
+    if (outcome === 'exit') {
       void this.exitDungeon()
-      return
-    }
-
-    if (interactable.data.kind === 'cache') {
-      this.resolveDungeonCache(interactable.data)
+    } else if (outcome === 'claimed') {
+      this.dungeonManager.markInteractableResolved(interactable.data.id)
     }
   }
 
-  private announceUnlockedRegions(unlockedRegions: RegionData[]): void {
-    unlockedRegions.forEach((region) => {
-      this.dependencies.uiManager.showNotification(`New route opened: ${region.name}`, 'success')
-    })
-  }
-
-  private triggerSpecialEncounter(poiId: string): void {
-    if (!this.currentRegion?.specialEncounters?.length) {
-      return
-    }
-
-    const encounter = this.currentRegion.specialEncounters.find((entry) => entry.poiId === poiId)
-    if (!encounter || this.dependencies.regionProgression.isEncounterResolved(encounter.id)) {
-      return
-    }
-
-    if (encounter.dungeonId) {
-      this.dependencies.uiManager.showNotification(`${encounter.title}: ${encounter.description}`, 'warning')
-      return
-    }
-
-    if (!encounter.enemyId) {
+  private spawnSpecialEncounter(encounter: RegionSpecialEncounter | null): void {
+    if (!encounter?.enemyId || !this.currentRegion) {
       return
     }
 
     const enemyData = this.dependencies.enemyManager.getEnemy(encounter.enemyId)
-    const poi = this.currentRegion.pointsOfInterest.find((entry) => entry.id === poiId)
+    const poi = this.currentRegion.pointsOfInterest.find((entry) => entry.id === encounter.poiId)
     if (!enemyData || !poi) {
       return
     }
@@ -2133,137 +2520,48 @@ export default class WorldManager {
       this.sampleTerrainHeight(spawnX, spawnZ, this.currentRegion.biome, this.currentRegion.id) + 1,
       spawnZ,
     )
-    const key = `${encounter.id}_${enemyData.id}`
-    if (this.enemies.has(key)) {
-      return
-    }
-
-    const enemy = new Enemy3D(this.scene, enemyData, spawnPosition)
-    this.enemies.set(key, enemy)
-    this.specialEncounterEnemies.set(enemyData.id, encounter)
-    this.dependencies.uiManager.showNotification(`${encounter.title}: ${encounter.description}`, 'warning')
+    this.enemies.set(
+      `${encounter.id}_${enemyData.id}`,
+      new Enemy3D(this.scene, enemyData, spawnPosition, this.dependencies.events),
+    )
   }
 
-  private async enterDungeon(
-    dungeon: DungeonData,
-    options?: {
-      restoreSnapshot?: DungeonRuntimeSnapshot | null
-      skipQuestStart?: boolean
-      skipNotifications?: boolean
-      skipAutosave?: boolean
-    },
-  ): Promise<void> {
-    if (!this.player || this.environmentMode === 'dungeon') {
+  private async enterDungeon(dungeon: DungeonData, restore?: WorldRuntimeSnapshot): Promise<void> {
+    if (!this.player || this.session.getMode() === 'dungeon') {
       return
     }
 
-    if (dungeon.questId && !options?.skipQuestStart) {
-      this.applyQuestResult(this.dependencies.questJournal.startQuest(dungeon.questId))
-    }
-
-    this.environmentMode = 'dungeon'
-    this.dungeonAutoVisitedIds.clear()
+    const spawns = this.session.enterDungeon(dungeon, this.player.state, restore)
     this.clearWorld(true)
     this.dungeonManager.generateDungeon(dungeon)
+    dungeon.interactables
+      .filter((interactable) => this.session.isInteractableResolved(interactable.id))
+      .forEach((interactable) => this.dungeonManager.markInteractableResolved(interactable.id))
 
-    if (!this.dependencies.regionProgression.isDungeonCleared(dungeon.id)) {
-      this.spawnDungeonEnemies(dungeon, new Set(options?.restoreSnapshot?.clearedEncounterIds ?? []))
-    } else {
-      dungeon.encounters.forEach((encounter) => this.dungeonManager.markEncounterCleared(encounter.id))
-    }
-
-    if (options?.restoreSnapshot) {
-      this.dungeonManager.restoreFromSnapshot(options.restoreSnapshot)
-    }
-
-    if (this.dependencies.regionProgression.hasClaimedDungeonReward(dungeon.id)) {
-      dungeon.interactables
-        .filter((interactable) => interactable.oneTime && interactable.grantsItemId)
-        .forEach((interactable) => this.dungeonManager.markInteractableResolved(interactable.id))
-    }
+    spawns.forEach((spawn) => {
+      const enemyData = this.dependencies.enemyManager.getEnemy(spawn.enemyId)
+      if (enemyData) {
+        const position = new Vector3(spawn.position.x, 1.2, spawn.position.y)
+        this.enemies.set(spawn.key, new Enemy3D(this.scene, enemyData, position, this.dependencies.events))
+      }
+    })
 
     this.player.setPosition(this.dungeonManager.getSpawnPosition())
-    if (!options?.skipNotifications) {
+    if (!restore) {
       this.dependencies.uiManager.showNotification(`Entered ${dungeon.name}`, 'warning')
-    }
-    if (!options?.skipAutosave) {
       this.dependencies.onSaveRequested('checkpoint', `enter-dungeon:${dungeon.id}`)
     }
   }
 
   private async exitDungeon(): Promise<void> {
-    const dungeon = this.dungeonManager.getActiveDungeon()
+    const dungeon = this.session.getActiveDungeon()
     if (!dungeon || !this.currentRegion) {
       return
     }
 
-    const poi = this.currentRegion.pointsOfInterest.find((entry) => entry.id === dungeon.entryPoiId)
-    const returnPosition = poi
-      ? {
-          x: poi.position.x + (dungeon.returnOffset?.x ?? -14),
-          y: poi.position.y + (dungeon.returnOffset?.y ?? 8),
-        }
-      : undefined
-
-    await this.generateWorld(this.currentRegion, returnPosition)
+    await this.generateWorld(this.currentRegion, this.session.getDungeonReturnPoint())
     this.dependencies.uiManager.showNotification(`Returned to ${this.currentRegion.name}`, 'info')
     this.dependencies.onSaveRequested('checkpoint', `exit-dungeon:${dungeon.id}`)
-  }
-
-  private spawnDungeonEnemies(dungeon: DungeonData, clearedEncounterIds: Set<string> = new Set()): void {
-    this.dungeonEncounterAssignments.clear()
-    this.dungeonEncounterCounts.clear()
-
-    this.dungeonManager.getEnemySpawnDefinitions().forEach((spawn) => {
-      if (clearedEncounterIds.has(spawn.encounterId)) {
-        this.dungeonManager.markEncounterCleared(spawn.encounterId)
-        return
-      }
-
-      const enemyData = this.dependencies.enemyManager.getEnemy(spawn.enemyId)
-      if (!enemyData) {
-        return
-      }
-
-      const enemy = new Enemy3D(this.scene, enemyData, spawn.position)
-      const key = `${spawn.encounterId}_${spawn.id}`
-      this.enemies.set(key, enemy)
-      this.dungeonEncounterAssignments.set(key, spawn.encounterId)
-      this.dungeonEncounterCounts.set(spawn.encounterId, (this.dungeonEncounterCounts.get(spawn.encounterId) ?? 0) + 1)
-    })
-  }
-
-  private resolveDungeonCache(interactable: DungeonInteractableData): void {
-    const dungeon = this.dungeonManager.getActiveDungeon()
-    if (!dungeon || !this.player) {
-      return
-    }
-
-    if (interactable.oneTime && this.dependencies.regionProgression.hasClaimedDungeonReward(dungeon.id)) {
-      this.dependencies.uiManager.showNotification('The cache is already empty.', 'info')
-      return
-    }
-
-    if (interactable.grantsItemId) {
-      const item = this.dependencies.itemManager.getItem(interactable.grantsItemId)
-      if (item) {
-        this.player.addToInventory(item)
-        this.dependencies.uiManager.showNotification(`Recovered ${item.name}`, 'success')
-      }
-    }
-
-    if (interactable.questVisitId) {
-      this.applyQuestResult(this.dependencies.questJournal.onVisit(interactable.questVisitId, this.player))
-    }
-
-    if (interactable.message) {
-      this.dependencies.uiManager.showNotification(interactable.message, 'info')
-    }
-
-    this.dependencies.regionProgression.markDungeonRewardClaimed(dungeon.id)
-    this.dungeonManager.markInteractableResolved(interactable.id)
-    this.dependencies.uiManager.showNotification('The breach falls silent for the first time in days.', 'success')
-    this.dependencies.onSaveRequested('auto', `dungeon-reward:${dungeon.id}`)
   }
 
   private projectToScreen(position: Vector3): { x: number; y: number } {
@@ -2295,6 +2593,15 @@ export default class WorldManager {
     return Array.from(this.enemies.values())
   }
 
+  /**
+   * Enemies paired with their instance key. The map holds one entry per
+   * spawned instance (`goblin_0`, `goblin_1`, ...), so several entries share a
+   * data id -- the key is the only way to address one specific enemy.
+   */
+  public getEnemyEntries(): Array<[string, Enemy3D]> {
+    return Array.from(this.enemies.entries())
+  }
+
   public getNPCs(): NPC3D[] {
     return Array.from(this.npcs.values())
   }
@@ -2308,17 +2615,68 @@ export default class WorldManager {
   }
 
   public getRuntimeSnapshot(): WorldRuntimeSnapshot {
+    return this.session.getRuntimeSnapshot()
+  }
+
+  public getNavigationState(): NavigationViewState | null {
+    if (!this.player || !this.currentRegion) {
+      return null
+    }
+
+    const playerPosition = this.player.getPosition()
+    const facing = this.player.getFacingDirection()
+    const activeTransitions = this.session.getRegionTransitions(this.currentRegion)
+    const routeByPoiId = new Map(activeTransitions.map((transition) => [transition.poiId, transition.label]))
+    const scanRadius = this.session.getMode() === 'dungeon' ? 120 : 260
+    const pois = this.currentRegion.pointsOfInterest
+      .map((poi) => {
+        const x = poi.position.x
+        const z = poi.position.y
+        return {
+          id: poi.id,
+          name: poi.name,
+          type: poi.type,
+          x,
+          z,
+          distance: Vector3.Distance(new Vector3(x, 0, z), new Vector3(playerPosition.x, 0, playerPosition.z)),
+          discovered: this.session.hasVisitedPoi(poi.id) || this.dependencies.regionProgression.hasDiscoveredPoi(poi.id),
+          routeLabel: routeByPoiId.get(poi.id),
+        }
+      })
+      .sort((left, right) => left.distance - right.distance)
+
+    const enemies = Array.from(this.enemies.entries())
+      .map(([id, enemy]) => {
+        const position = enemy.getPosition()
+        return {
+          id,
+          name: enemy.getData().name,
+          x: position.x,
+          z: position.z,
+          distance: Vector3.Distance(new Vector3(position.x, 0, position.z), new Vector3(playerPosition.x, 0, playerPosition.z)),
+          elite: Boolean(enemy.getData().isElite),
+        }
+      })
+      .sort((left, right) => left.distance - right.distance)
+
     return {
-      environmentMode: this.environmentMode,
-      activeDungeon: this.environmentMode === 'dungeon' ? this.dungeonManager.getSnapshot() : null,
-      dungeonAutoVisitedIds: Array.from(this.dungeonAutoVisitedIds),
+      regionName: this.currentRegion.name,
+      mode: this.session.getMode(),
+      player: {
+        x: playerPosition.x,
+        z: playerPosition.z,
+        facingX: facing.x,
+        facingZ: facing.z,
+      },
+      scanRadius,
+      nearestPoi: pois[0] ?? null,
+      pois,
+      enemies,
     }
   }
 
   public async restoreRuntimeSnapshot(snapshot: WorldRuntimeSnapshot | null | undefined): Promise<boolean> {
-    if (!snapshot || snapshot.environmentMode !== 'dungeon' || !snapshot.activeDungeon || !this.currentRegion) {
-      this.environmentMode = 'region'
-      this.dungeonAutoVisitedIds = new Set(snapshot?.dungeonAutoVisitedIds ?? [])
+    if (snapshot?.environmentMode !== 'dungeon' || !snapshot.activeDungeon || !this.currentRegion) {
       return true
     }
 
@@ -2327,13 +2685,7 @@ export default class WorldManager {
       return false
     }
 
-    this.dungeonAutoVisitedIds = new Set(snapshot.dungeonAutoVisitedIds ?? [])
-    await this.enterDungeon(dungeon, {
-      restoreSnapshot: snapshot.activeDungeon,
-      skipQuestStart: true,
-      skipNotifications: true,
-      skipAutosave: true,
-    })
+    await this.enterDungeon(dungeon, snapshot)
     return true
   }
 
@@ -2358,6 +2710,14 @@ export default class WorldManager {
         this.scene,
         {
           model: building.model,
+          assetContext: {
+            assetType: 'model',
+            originalReference: building.model,
+            ownerRegion: region.id,
+            ownerId: building.id,
+            requirement: 'required',
+            fallback: 'authored primitive building geometry',
+          },
           position: new Vector3(
             building.x,
               this.sampleTerrainHeight(building.x, building.z, region.biome, region.id) + (building.y ?? 0),
@@ -2371,7 +2731,10 @@ export default class WorldManager {
 
       if (instance) {
         this.environmentNodes.push(instance)
+      } else {
+        this.environmentNodes.push(this.createAuthoredBuildingFallback(region, building))
       }
+      this.registerBuildingCollision(region, building)
     }
 
     // Create props from config
@@ -2388,6 +2751,14 @@ export default class WorldManager {
           this.scene,
           {
             model: propModel,
+            assetContext: {
+              assetType: 'model',
+              originalReference: propModel,
+              ownerRegion: region.id,
+              ownerId: `prop:${prop.id}`,
+              requirement: 'optional',
+              fallback: 'procedural prop geometry',
+            },
             position: propPosition,
             rotation: prop.rotation ? new Vector3(0, prop.rotation, 0) : undefined,
             scale: prop.scale ?? PROP_MODEL_SCALE[prop.type] ?? 1,
@@ -2480,8 +2851,143 @@ export default class WorldManager {
           disableLighting: true,
         })
         flame.material = flameMat
+        this.registerAnimatedDecor(flame, 'flame')
+        const light = new PointLight(`torch_light_${prop.id}`, new Vector3(0, 1.85, 0), this.scene)
+        light.parent = propNode
+        light.diffuse = new Color3(1, 0.58, 0.22)
+        light.specular = new Color3(1, 0.45, 0.16)
+        light.intensity = 0.45
+        light.range = 11
         emitFireEffect = true
         fireHeight = prop.id.includes('fire') || prop.id.includes('camp') || prop.id.includes('brazier') ? 0.2 : 1.8
+      } else if (prop.type === 'banner') {
+        propNode = new TransformNode(`prop_${prop.id}`, this.scene)
+        const pole = CreateCylinder(`banner_pole_${prop.id}`, { height: 4.7, diameter: 0.13 }, this.scene)
+        pole.parent = propNode
+        pole.position.y = 2.35
+        const crossbar = CreateBox(`banner_crossbar_${prop.id}`, { width: 1.7, depth: 0.1, height: 0.1 }, this.scene)
+        crossbar.parent = propNode
+        crossbar.position = new Vector3(0.68, 4.1, 0)
+        const poleMat = this.getPropMaterial('environment_banner_pole', {
+          diffuseColor: new Color3(0.28, 0.2, 0.12),
+          emissiveColor: new Color3(0.08, 0.05, 0.02),
+        })
+        pole.material = poleMat
+        crossbar.material = poleMat
+
+        const cloth = CreatePlane(`banner_cloth_${prop.id}`, { width: 1.15, height: 2 }, this.scene)
+        cloth.parent = propNode
+        cloth.position = new Vector3(0.68, 3.02, 0)
+        cloth.material = this.getPropMaterial('environment_banner_cloth', {
+          texturePath: 'art/rift-lines.png',
+          emissiveColor: new Color3(0.2, 0.08, 0.05),
+          doubleSided: true,
+        })
+        this.registerAnimatedDecor(cloth, 'cloth')
+      } else if (prop.type === 'training_dummy') {
+        propNode = new TransformNode(`prop_${prop.id}`, this.scene)
+        const post = CreateCylinder(`dummy_post_${prop.id}`, { height: 2.3, diameter: 0.22 }, this.scene)
+        post.parent = propNode
+        post.position.y = 1.15
+        const body = CreateCylinder(`dummy_body_${prop.id}`, { height: 1.35, diameterTop: 0.58, diameterBottom: 0.72, tessellation: 8 }, this.scene)
+        body.parent = propNode
+        body.position.y = 1.85
+        const arm = CreateBox(`dummy_arm_${prop.id}`, { width: 1.8, depth: 0.18, height: 0.18 }, this.scene)
+        arm.parent = propNode
+        arm.position.y = 2.1
+        const head = CreateSphere(`dummy_head_${prop.id}`, { diameter: 0.5, segments: 8 }, this.scene)
+        head.parent = propNode
+        head.position.y = 2.78
+        const dummyMat = this.getPropMaterial('training_dummy_straw', {
+          diffuseColor: new Color3(0.58, 0.45, 0.22),
+          emissiveColor: new Color3(0.15, 0.1, 0.03),
+        })
+        post.material = this.getPropMaterial('training_dummy_post', {
+          diffuseColor: new Color3(0.27, 0.19, 0.11),
+          emissiveColor: new Color3(0.06, 0.035, 0.015),
+        })
+        body.material = dummyMat
+        arm.material = dummyMat
+        head.material = dummyMat
+      } else if (prop.type === 'watch_post') {
+        propNode = new TransformNode(`prop_${prop.id}`, this.scene)
+        const woodMat = this.getPropMaterial('watch_post_wood', {
+          diffuseColor: new Color3(0.32, 0.23, 0.14),
+          emissiveColor: new Color3(0.08, 0.05, 0.025),
+        })
+        ;[
+          new Vector3(-0.9, 1.9, -0.9),
+          new Vector3(0.9, 1.9, -0.9),
+          new Vector3(-0.9, 1.9, 0.9),
+          new Vector3(0.9, 1.9, 0.9),
+        ].forEach((offset, index) => {
+          const leg = CreateCylinder(`watch_leg_${prop.id}_${index}`, { height: 3.8, diameter: 0.14 }, this.scene)
+          leg.parent = propNode
+          leg.position = offset
+          leg.rotation.z = offset.x > 0 ? -0.08 : 0.08
+          leg.rotation.x = offset.z > 0 ? 0.08 : -0.08
+          leg.material = woodMat
+        })
+        const deck = CreateBox(`watch_deck_${prop.id}`, { width: 2.5, depth: 2.5, height: 0.22 }, this.scene)
+        deck.parent = propNode
+        deck.position.y = 3.25
+        deck.material = woodMat
+        const rail = CreateBox(`watch_rail_${prop.id}`, { width: 2.6, depth: 0.16, height: 0.5 }, this.scene)
+        rail.parent = propNode
+        rail.position = new Vector3(0, 3.72, -1.25)
+        rail.material = woodMat
+        const lantern = CreateSphere(`watch_lantern_${prop.id}`, { diameter: 0.42 }, this.scene)
+        lantern.parent = propNode
+        lantern.position = new Vector3(0.85, 4.1, -0.8)
+        lantern.material = this.getPropMaterial('watch_lantern', {
+          diffuseColor: new Color3(0.9, 0.68, 0.24),
+          emissiveColor: new Color3(0.32, 0.2, 0.06),
+          disableLighting: true,
+        })
+        this.registerAnimatedDecor(lantern, 'beacon')
+        const lanternLight = new PointLight(`watch_light_${prop.id}`, new Vector3(0.85, 4.1, -0.8), this.scene)
+        lanternLight.parent = propNode
+        lanternLight.diffuse = new Color3(1, 0.68, 0.26)
+        lanternLight.specular = new Color3(1, 0.5, 0.16)
+        lanternLight.intensity = 0.35
+        lanternLight.range = 14
+      } else if (prop.type === 'arcane_anchor') {
+        propNode = new TransformNode(`prop_${prop.id}`, this.scene)
+        const base = CreateCylinder(`anchor_base_${prop.id}`, { height: 0.55, diameter: 2.1, tessellation: 6 }, this.scene)
+        base.parent = propNode
+        base.position.y = 0.28
+        base.material = this.getPropMaterial('arcane_anchor_stone', {
+          diffuseColor: new Color3(0.22, 0.2, 0.25),
+          emissiveColor: new Color3(0.05, 0.035, 0.06),
+        })
+
+        const core = CreatePolyhedron(`anchor_core_${prop.id}`, { type: 1, size: 1.05 }, this.scene)
+        core.parent = propNode
+        core.position.y = 1.55
+        core.material = this.getPropMaterial('arcane_anchor_core', {
+          diffuseColor: new Color3(0.64, 0.22, 0.85),
+          emissiveColor: new Color3(0.26, 0.08, 0.34),
+          disableLighting: true,
+        })
+        this.registerAnimatedDecor(core, 'rift_anchor', core.position.y)
+
+        const ring = CreatePlane(`anchor_ring_${prop.id}`, { width: 3.6, height: 3.6 }, this.scene)
+        ring.parent = propNode
+        ring.position.y = 0.62
+        ring.rotation.x = Math.PI / 2
+        ring.material = this.getPropMaterial('arcane_anchor_ring', {
+          texturePath: 'art/decal-rune-ring.png',
+          opacityPath: 'art/decal-rune-ring.png',
+          emissiveColor: new Color3(0.14, 0.06, 0.2),
+          doubleSided: true,
+        })
+        ring.isPickable = false
+        const anchorLight = new PointLight(`anchor_light_${prop.id}`, new Vector3(0, 1.6, 0), this.scene)
+        anchorLight.parent = propNode
+        anchorLight.diffuse = new Color3(0.58, 0.24, 0.9)
+        anchorLight.specular = new Color3(0.7, 0.32, 1)
+        anchorLight.intensity = 0.55
+        anchorLight.range = 18
       } else if (prop.type === 'fence') {
         propNode = new TransformNode(`prop_${prop.id}`, this.scene)
         for (let i = 0; i < 3; i++) {
@@ -2530,7 +3036,7 @@ export default class WorldManager {
         face.parent = propNode
         face.position = new Vector3(0, 1.45, -0.07)
         face.material = this.getPropMaterial('sign_face', {
-          texturePath: 'icons/poi-town.svg',
+          texturePath: 'icons/poi-town.png',
           emissiveColor: new Color3(0.18, 0.14, 0.08),
           doubleSided: true,
         })
@@ -2551,7 +3057,7 @@ export default class WorldManager {
         shroud.position = new Vector3(0, 0.26, 0.1)
         shroud.rotation.x = Math.PI / 2
         shroud.material = this.getPropMaterial('corpse_shroud', {
-          texturePath: 'art/rift-noise.svg',
+          texturePath: 'art/rift-noise.png',
           emissiveColor: new Color3(0.05, 0.03, 0.03),
           doubleSided: true,
         })
@@ -2579,6 +3085,7 @@ export default class WorldManager {
         if (prop.scale) {
           propNode.scaling = new Vector3(prop.scale, prop.scale, prop.scale)
         }
+        this.markNodeAsShadowReceiver(propNode)
         this.environmentNodes.push(propNode)
 
         if (emitFireEffect) {
@@ -2590,12 +3097,123 @@ export default class WorldManager {
     }
 
     // Create vegetation from config
-    for (const veg of envConfig.vegetation) {
-      const vegNode = createVegetationMarker(this.scene, new Vector3(veg.x, this.sampleTerrainHeight(veg.x, veg.z, region.biome, region.id), veg.z), veg.type)
-      this.environmentNodes.push(vegNode)
-    }
+    const vegetationNodes = await Promise.all(envConfig.vegetation.map((veg, index) => createVegetationMarker(
+      this.scene,
+      new Vector3(veg.x, this.sampleGroundSurface(veg.x, veg.z, region.biome, region.id), veg.z),
+      veg.type,
+      index,
+    )))
+    this.environmentNodes.push(...vegetationNodes)
 
     console.log(`🏘️ Loaded environment for ${region.name} (${envConfig.buildings.length} buildings, ${envConfig.props.length} props)`)
+  }
+
+  private createAuthoredBuildingFallback(region: RegionData, building: RegionEnvironmentConfig['buildings'][number]): TransformNode {
+    const root = new TransformNode(`fallback_building_${building.id}`, this.scene)
+    root.position = new Vector3(
+      building.x,
+      this.sampleTerrainHeight(building.x, building.z, region.biome, region.id) + (building.y ?? 0),
+      building.z,
+    )
+    root.rotation.y = building.rotation ?? 0
+    const scale = building.scale ?? 1
+    root.scaling = new Vector3(scale, scale, scale)
+
+    const isWall = building.model.includes('Wall') || building.model.includes('DoorFrame')
+    const isRoof = building.model.includes('Roof')
+    const isStair = building.model.includes('Stair')
+    const isProp = building.model.includes('Prop_')
+
+    if (isRoof) {
+      const roof = CreateCylinder(`fallback_roof_${building.id}`, { diameterTop: 0.6, diameterBottom: 7.4, height: 2.4, tessellation: 4 }, this.scene)
+      roof.parent = root
+      roof.position.y = 1.2
+      roof.rotation.y = Math.PI / 4
+      roof.material = this.getPropMaterial('fallback_roof_tiles', {
+        diffuseColor: new Color3(0.42, 0.18, 0.12),
+        emissiveColor: new Color3(0.12, 0.045, 0.025),
+      })
+    } else if (isWall) {
+      const wall = CreateBox(`fallback_wall_${building.id}`, { width: 6.8, depth: 0.7, height: 4.4 }, this.scene)
+      wall.parent = root
+      wall.position.y = 2.2
+      wall.material = this.getPropMaterial('fallback_plaster_wall', {
+        diffuseColor: new Color3(0.64, 0.58, 0.48),
+        emissiveColor: new Color3(0.16, 0.13, 0.095),
+      })
+
+      if (building.model.includes('Door')) {
+        const door = CreateBox(`fallback_door_${building.id}`, { width: 1.45, depth: 0.78, height: 2.35 }, this.scene)
+        door.parent = root
+        door.position = new Vector3(0, 1.18, -0.42)
+        door.material = this.getPropMaterial('fallback_dark_wood', {
+          diffuseColor: new Color3(0.24, 0.13, 0.06),
+          emissiveColor: new Color3(0.06, 0.025, 0.01),
+        })
+      }
+
+      if (building.model.includes('Window')) {
+        const window = CreateBox(`fallback_window_${building.id}`, { width: 1.4, depth: 0.8, height: 1.05 }, this.scene)
+        window.parent = root
+        window.position = new Vector3(1.55, 2.55, -0.43)
+        window.material = this.getPropMaterial('fallback_window_glow', {
+          diffuseColor: new Color3(0.62, 0.47, 0.23),
+          emissiveColor: new Color3(0.38, 0.22, 0.07),
+        })
+      }
+    } else if (isStair) {
+      for (let step = 0; step < 4; step++) {
+        const block = CreateBox(`fallback_step_${building.id}_${step}`, { width: 4.2, depth: 1.1, height: 0.45 }, this.scene)
+        block.parent = root
+        block.position = new Vector3(0, 0.22 + step * 0.34, step * 0.72)
+        block.material = this.getPropMaterial('fallback_stone', {
+          diffuseColor: new Color3(0.44, 0.42, 0.38),
+          emissiveColor: new Color3(0.09, 0.085, 0.075),
+        })
+      }
+    } else if (isProp) {
+      const prop = CreateBox(`fallback_prop_${building.id}`, { width: 1.4, depth: 1.4, height: 1.4 }, this.scene)
+      prop.parent = root
+      prop.position.y = 0.7
+      prop.material = this.getPropMaterial('fallback_prop_wood', {
+        diffuseColor: new Color3(0.36, 0.24, 0.13),
+        emissiveColor: new Color3(0.08, 0.045, 0.02),
+      })
+    } else {
+      const base = CreateBox(`fallback_house_${building.id}`, { width: 5.8, depth: 5.2, height: 3.6 }, this.scene)
+      base.parent = root
+      base.position.y = 1.8
+      base.material = this.getPropMaterial('fallback_plaster_wall', {
+        diffuseColor: new Color3(0.64, 0.58, 0.48),
+        emissiveColor: new Color3(0.16, 0.13, 0.095),
+      })
+    }
+
+    this.markNodeAsShadowReceiver(root)
+    return root
+  }
+
+  private registerBuildingCollision(region: RegionData, building: RegionEnvironmentConfig['buildings'][number]): void {
+    if ((building.y ?? 0) > 1.5 || building.model.includes('Roof') || building.model.includes('Floor')) {
+      return
+    }
+
+    const scale = building.scale ?? 1
+    const baseRadius = building.model.includes('Door') || building.model.includes('Wall') || building.model.includes('Corner')
+      ? 3.8
+      : building.model.includes('Stair')
+        ? 2.4
+        : 2.8
+
+    this.collisionBounds.push({
+      label: building.id,
+      position: new Vector3(
+        building.x,
+        this.sampleTerrainHeight(building.x, building.z, region.biome, region.id),
+        building.z,
+      ),
+      radius: Math.max(1.4, baseRadius * scale),
+    })
   }
 
   private spawnRegionAmbientEffects(region: RegionData): void {

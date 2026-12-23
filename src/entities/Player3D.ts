@@ -3,56 +3,47 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
+import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
+import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
+import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import { Entity3D } from './Entity3D'
-import { EquipmentSlot, ItemData } from '../data/types'
+import type { InputManager } from '../systems/input/InputManager'
+import type { EventBus } from '../core/events'
+import { PlayerState, type PlayerSnapshot } from '../core/PlayerState'
+import type { ItemData } from '../data/types'
 import { PLAYER_SETTINGS } from '../config/gameBalance'
 import { PLAYER_MODEL_SPEC } from '../systems/visual/characterModelMappings'
 import { createCharacterModelInstance } from '../systems/visual/characterModelRegistry'
 
-export interface PlayerSnapshot {
-  level: number
-  experience: number
-  health: number
-  mana: number
-  position: { x: number; y: number; z: number }
-  inventoryItemIds: string[]
-  equipmentItemIds: Partial<Record<EquipmentSlot, string>>
-}
-
 export class Player3D extends Entity3D {
-  private static keys: Record<string, boolean> = {}
-  private static listenersAttached = false
-  private health: number = PLAYER_SETTINGS.baseHealth
-  private maxHealth: number = PLAYER_SETTINGS.baseHealth
-  private mana: number = PLAYER_SETTINGS.baseMana
-  private maxMana: number = PLAYER_SETTINGS.baseMana
-  private level: number = 1
-  private experience: number = 0
-  private speed: number = PLAYER_SETTINGS.baseSpeed
+  /** The rules. This class only gives them a body. */
+  public readonly state: PlayerState
   private isMoving: boolean = false
-  private inventory: ItemData[] = []
-  private equipment: Partial<Record<EquipmentSlot, ItemData>> = {}
-  private attackDelay: number = PLAYER_SETTINGS.attackDelaySeconds
-  private attackDamage: number = PLAYER_SETTINGS.baseAttack
-  private defense: number = PLAYER_SETTINGS.baseDefense
-  private attackCooldown: number = 0
-  private attackWindupRemaining: number = 0
-  private pendingAttackHit = false
-  private dodgeCooldownRemaining = 0
-  private dodgeDurationRemaining = 0
-  private dodgeInvulnerabilityRemaining = 0
   private dodgeDirection = new Vector3(0, 0, 1)
+  private facingYaw = 0
+  private isSprinting = false
   private readonly material: StandardMaterial
-  private staggerRemaining = 0
   private hitFlashRemaining = 0
   private modelRoot: TransformNode | null = null
+  private animationTime = 0
+  private modelBaseY = 0
+  private leftArm: TransformNode | null = null
+  private rightArm: TransformNode | null = null
+  private leftLeg: TransformNode | null = null
+  private rightLeg: TransformNode | null = null
+  private shoulder: TransformNode | null = null
+  private weaponRoot: TransformNode | null = null
+  private attackArc: Mesh | null = null
+  private movementPulse: Mesh | null = null
+  private cape: Mesh | null = null
 
-  constructor(scene: Scene, position: Vector3) {
+  constructor(scene: Scene, position: Vector3, private readonly input: InputManager, events?: EventBus) {
     super(scene, 'player', position)
+    this.state = new PlayerState(events)
 
     // Customize player mesh
     this.mesh.dispose()
@@ -70,10 +61,9 @@ export class Player3D extends Entity3D {
     this.material.specularColor = new Color3(0.6, 0.6, 0.65)
     this.material.specularPower = 32
     this.createPlayerVisual(scene)
+    this.createReadableCombatRig(scene)
+    this.createMovementPulse(scene)
     void this.tryLoadDetailedModel()
-
-    // Setup input listeners
-    this.setupInput()
   }
 
   private createPlayerVisual(scene: Scene): void {
@@ -83,70 +73,204 @@ export class Player3D extends Entity3D {
     head.parent = this.mesh
     head.position.y = 0.95
     head.material = this.material
+    this.fallbackMeshes.push(head)
 
     const leftArm = CreateBox('player_arm_l', { width: 0.22, depth: 0.22, height: 0.9 }, scene)
     leftArm.parent = this.mesh
     leftArm.position = new Vector3(-0.55, 0.22, 0)
     leftArm.rotation.z = 0.08
     leftArm.material = this.material
+    this.leftArm = leftArm
+    this.fallbackMeshes.push(leftArm)
 
     const rightArm = CreateBox('player_arm_r', { width: 0.22, depth: 0.22, height: 0.9 }, scene)
     rightArm.parent = this.mesh
     rightArm.position = new Vector3(0.55, 0.22, 0)
     rightArm.rotation.z = -0.08
     rightArm.material = this.material
+    this.rightArm = rightArm
+    this.fallbackMeshes.push(rightArm)
 
     const leftLeg = CreateBox('player_leg_l', { width: 0.24, depth: 0.24, height: 0.95 }, scene)
     leftLeg.parent = this.mesh
     leftLeg.position = new Vector3(-0.2, -1.08, 0)
     leftLeg.material = this.material
+    this.leftLeg = leftLeg
+    this.fallbackMeshes.push(leftLeg)
 
     const rightLeg = CreateBox('player_leg_r', { width: 0.24, depth: 0.24, height: 0.95 }, scene)
     rightLeg.parent = this.mesh
     rightLeg.position = new Vector3(0.2, -1.08, 0)
     rightLeg.material = this.material
+    this.rightLeg = rightLeg
+    this.fallbackMeshes.push(rightLeg)
 
     const shoulder = CreateCylinder('player_shoulder', { diameter: 0.9, height: 0.22, tessellation: 8 }, scene)
     shoulder.parent = this.mesh
     shoulder.position.y = 0.58
     shoulder.rotation.z = Math.PI / 2
     shoulder.material = this.material
+    this.shoulder = shoulder
+    this.fallbackMeshes.push(shoulder)
+
+    const cape = CreatePlane('player_cape', { width: 0.95, height: 1.45 }, scene)
+    cape.parent = this.mesh
+    cape.position = new Vector3(0, -0.06, -0.38)
+    cape.rotation.x = 0.15
+    const capeMat = new StandardMaterial('player_cape_mat', scene)
+    capeMat.diffuseColor = new Color3(0.44, 0.08, 0.1)
+    capeMat.emissiveColor = new Color3(0.08, 0.01, 0.02)
+    capeMat.specularColor = new Color3(0.14, 0.04, 0.03)
+    capeMat.backFaceCulling = false
+    cape.material = capeMat
+    cape.isPickable = false
+    this.cape = cape
+    this.fallbackMeshes.push(cape)
   }
 
   private async tryLoadDetailedModel(): Promise<void> {
     const modelRoot = await createCharacterModelInstance(this.scene, PLAYER_MODEL_SPEC, 'player_model_root')
+    // Fired and not awaited, so a region change can destroy the player while
+    // the glTF is still in flight. See Enemy3D.tryLoadDetailedModel.
+    if (!this.isActive) {
+      modelRoot?.dispose()
+      return
+    }
     if (!modelRoot) {
+      this.setFallbackRig(true, this.material, 1)
       return
     }
 
     modelRoot.parent = this.mesh
     this.modelRoot = modelRoot
-    this.mesh.visibility = 0.02
+    this.modelBaseY = modelRoot.position.y
+    this.attachAnimator(modelRoot)
+    this.setFallbackRig(false, this.material, 1)
   }
 
-  private syncModelRoot(): void {
+  private createReadableCombatRig(scene: Scene): void {
+    const weaponRoot = new TransformNode('player_weapon_root', scene)
+    weaponRoot.parent = this.mesh
+    weaponRoot.position = new Vector3(0.55, 0.24, 0.12)
+    this.weaponRoot = weaponRoot
+
+    const blade = CreateBox('player_sword_blade', { width: 0.12, depth: 0.08, height: 1.35 }, scene)
+    blade.parent = weaponRoot
+    blade.position = new Vector3(0.28, -0.12, 0.48)
+    blade.rotation.x = Math.PI / 2
+    const bladeMat = new StandardMaterial('player_sword_blade_mat', scene)
+    bladeMat.diffuseColor = new Color3(0.82, 0.86, 0.9)
+    bladeMat.emissiveColor = new Color3(0.16, 0.18, 0.2)
+    bladeMat.specularColor = new Color3(0.9, 0.9, 0.85)
+    bladeMat.specularPower = 48
+    blade.material = bladeMat
+
+    const guard = CreateBox('player_sword_guard', { width: 0.55, depth: 0.08, height: 0.1 }, scene)
+    guard.parent = weaponRoot
+    guard.position = new Vector3(0.1, -0.1, -0.1)
+    guard.material = bladeMat
+
+    const arc = CreatePlane('player_attack_arc', { width: 3.2, height: 1.15 }, scene)
+    arc.parent = this.mesh
+    arc.position = new Vector3(0.75, 0.35, 1.55)
+    arc.rotation.x = Math.PI / 2
+    arc.rotation.z = -0.25
+    const arcMat = new StandardMaterial('player_attack_arc_mat', scene)
+    arcMat.diffuseColor = new Color3(0.95, 0.82, 0.45)
+    arcMat.emissiveColor = new Color3(0.65, 0.42, 0.12)
+    arcMat.alpha = 0
+    arcMat.disableLighting = true
+    arc.material = arcMat
+    arc.isPickable = false
+    this.attackArc = arc
+  }
+
+  private createMovementPulse(scene: Scene): void {
+    const pulse = CreatePlane('player_movement_pulse', { width: 2.2, height: 2.2 }, scene)
+    pulse.parent = this.mesh
+    pulse.position.y = -0.72
+    pulse.rotation.x = Math.PI / 2
+    pulse.isPickable = false
+
+    const texture = new DynamicTexture('player_movement_pulse_tex', { width: 256, height: 256 }, scene, true)
+    const context = texture.getContext() as unknown as CanvasRenderingContext2D
+    context.clearRect(0, 0, 256, 256)
+    const gradient = context.createRadialGradient(128, 128, 20, 128, 128, 118)
+    gradient.addColorStop(0, 'rgba(222, 196, 125, 0.0)')
+    gradient.addColorStop(0.5, 'rgba(222, 196, 125, 0.42)')
+    gradient.addColorStop(0.72, 'rgba(120, 180, 230, 0.22)')
+    gradient.addColorStop(1, 'rgba(222, 196, 125, 0.0)')
+    context.fillStyle = gradient
+    context.fillRect(0, 0, 256, 256)
+    texture.update()
+    texture.hasAlpha = true
+
+    const material = new StandardMaterial('player_movement_pulse_mat', scene)
+    material.diffuseTexture = texture
+    material.opacityTexture = texture
+    material.emissiveTexture = texture
+    material.useAlphaFromDiffuseTexture = true
+    material.disableLighting = true
+    material.backFaceCulling = false
+    material.alpha = 0
+    pulse.material = material
+    this.movementPulse = pulse
+  }
+
+  private syncModelRoot(deltaTime: number): void {
     if (!this.modelRoot) {
       return
     }
 
     const dir = this.dodgeDirection
     if (dir.lengthSquared() > 0.0001) {
-      this.modelRoot.rotation.y = Math.atan2(dir.x, dir.z)
+      // Ease towards the target heading so the character pivots instead of
+      // snapping, which reads much better at isometric camera distance.
+      const targetYaw = Math.atan2(dir.x, dir.z)
+      const difference = Player3D.shortestAngle(this.facingYaw, targetYaw)
+      const turnRate = Math.min(1, PLAYER_SETTINGS.turnSmoothingRadiansPerSecond * deltaTime)
+      this.facingYaw += difference * turnRate
+      this.modelRoot.rotation.y = this.facingYaw
     }
   }
 
-  private setupInput(): void {
-    if (Player3D.listenersAttached) {
-      return
+  /** Signed smallest rotation from one yaw to another, in radians. */
+  private static shortestAngle(from: number, to: number): number {
+    const fullTurn = Math.PI * 2
+    let difference = (to - from) % fullTurn
+    if (difference > Math.PI) difference -= fullTurn
+    if (difference < -Math.PI) difference += fullTurn
+    return difference
+  }
+
+  /**
+   * Rotates raw WASD input into the camera's horizontal frame. Without this the
+   * controls stay locked to world axes, so rotating the camera makes the
+   * player walk sideways relative to the screen.
+   */
+  private toCameraRelative(input: Vector3): Vector3 {
+    if (input.lengthSquared() < 0.0001) {
+      return Vector3.Zero()
     }
 
-    window.addEventListener('keydown', (e) => {
-      Player3D.keys[e.key.toLowerCase()] = true
-    })
-    window.addEventListener('keyup', (e) => {
-      Player3D.keys[e.key.toLowerCase()] = false
-    })
-    Player3D.listenersAttached = true
+    const camera = this.mesh.getScene()?.activeCamera
+    if (!camera) {
+      return input
+    }
+
+    // Cameras look down local +Z in Babylon's left-handed space. Deriving the
+    // forward vector from the world matrix avoids Camera.getForwardRay(),
+    // which needs a Ray side-effect import that this bundle does not pull in.
+    const forward = Vector3.TransformNormal(Vector3.Forward(), camera.getWorldMatrix())
+    forward.y = 0
+    if (forward.lengthSquared() < 0.0001) {
+      return input
+    }
+    forward.normalize()
+
+    // Babylon is left-handed, so right = up x forward.
+    const right = Vector3.Cross(Vector3.Up(), forward)
+    return forward.scale(input.z).addInPlace(right.scale(input.x)).normalize()
   }
 
   public override update(deltaTime: number): void {
@@ -154,78 +278,134 @@ export class Player3D extends Entity3D {
 
     // Movement
     const moveVector = Vector3.Zero()
-    if (Player3D.keys['w'] || Player3D.keys['arrowup']) moveVector.z += 1
-    if (Player3D.keys['s'] || Player3D.keys['arrowdown']) moveVector.z -= 1
-    if (Player3D.keys['a'] || Player3D.keys['arrowleft']) moveVector.x -= 1
-    if (Player3D.keys['d'] || Player3D.keys['arrowright']) moveVector.x += 1
+    if (this.input.isKeyDown('w') || this.input.isKeyDown('arrowup')) moveVector.z += 1
+    if (this.input.isKeyDown('s') || this.input.isKeyDown('arrowdown')) moveVector.z -= 1
+    if (this.input.isKeyDown('a') || this.input.isKeyDown('arrowleft')) moveVector.x -= 1
+    if (this.input.isKeyDown('d') || this.input.isKeyDown('arrowright')) moveVector.x += 1
 
     const hasInput = moveVector.length() > 0
     if (hasInput) {
       moveVector.normalize()
-      this.dodgeDirection.copyFrom(moveVector)
+    }
+    const cameraRelativeMove = this.toCameraRelative(moveVector)
+
+    if (cameraRelativeMove.length() > 0) {
+      this.dodgeDirection.copyFrom(cameraRelativeMove)
     }
 
-    const canMoveNormally = this.staggerRemaining <= 0
-    const effectiveMoveDirection = this.dodgeDurationRemaining > 0
+    const canMoveNormally = this.state.getStaggerRemaining() <= 0
+    const effectiveMoveDirection = this.state.isDodging()
       ? this.dodgeDirection
       : canMoveNormally
-        ? moveVector
+        ? cameraRelativeMove
         : Vector3.Zero()
 
+    // Sprint drains mana, so it cannot be held permanently alongside dodging.
+    const wantsSprint = this.input.isKeyDown('shift') && effectiveMoveDirection.length() > 0
+    this.isSprinting = wantsSprint && this.state.trySprint(deltaTime)
+
     if (effectiveMoveDirection.length() > 0) {
-      const dodgeMultiplier = this.dodgeDurationRemaining > 0 ? PLAYER_SETTINGS.dodgeSpeedMultiplier : 1
-      const move = effectiveMoveDirection.scale(this.speed * dodgeMultiplier * deltaTime)
+      const dodgeMultiplier = this.state.isDodging() ? PLAYER_SETTINGS.dodgeSpeedMultiplier : 1
+      const sprintMultiplier = this.isSprinting ? PLAYER_SETTINGS.sprintSpeedMultiplier : 1
+      const move = effectiveMoveDirection.scale(this.state.getDerivedStats().speed * dodgeMultiplier * sprintMultiplier * deltaTime)
       this.mesh.position.addInPlace(move)
       this.isMoving = true
     } else {
       this.isMoving = false
+      this.isSprinting = false
     }
 
-    // Update cooldowns
-    if (this.attackCooldown > 0) {
-      this.attackCooldown -= deltaTime
-    }
-
-    if (this.dodgeCooldownRemaining > 0) {
-      this.dodgeCooldownRemaining -= deltaTime
-    }
-
-    if (this.dodgeDurationRemaining > 0) {
-      this.dodgeDurationRemaining -= deltaTime
-    }
-
-    if (this.dodgeInvulnerabilityRemaining > 0) {
-      this.dodgeInvulnerabilityRemaining -= deltaTime
-    }
-
-    if (this.staggerRemaining > 0) {
-      this.staggerRemaining -= deltaTime
-    }
-
+    this.state.tick(deltaTime)
     if (this.hitFlashRemaining > 0) {
       this.hitFlashRemaining -= deltaTime
       this.material.emissiveColor = Color3.Lerp(new Color3(0.08, 0.12, 0.18), new Color3(0.95, 0.2, 0.2), 0.7)
-    } else if (this.dodgeInvulnerabilityRemaining > 0) {
+    } else if (this.state.isInvulnerable()) {
       this.material.emissiveColor = Color3.Lerp(new Color3(0.08, 0.12, 0.18), new Color3(0.4, 0.8, 1), 0.6)
     } else {
       this.material.emissiveColor = new Color3(0.08, 0.12, 0.18)
     }
 
-    if (this.attackWindupRemaining > 0) {
-      this.attackWindupRemaining -= deltaTime
-      if (this.attackWindupRemaining <= 0) {
-        this.pendingAttackHit = true
-      }
+    this.updateProceduralAnimation(deltaTime)
+    this.syncModelRoot(deltaTime)
+  }
+
+  private updateProceduralAnimation(deltaTime: number): void {
+    // Sprinting quickens the cycle, so the legs read faster at higher speed.
+    const cycleRate = this.isMoving ? (this.isSprinting ? 13.5 : 10) : 2.5
+    this.animationTime += deltaTime * cycleRate
+    const stride = Math.sin(this.animationTime)
+    const counterStride = Math.sin(this.animationTime + Math.PI)
+    const bob = this.isMoving ? Math.abs(Math.sin(this.animationTime * 2)) * 0.16 : Math.sin(this.animationTime) * 0.04
+    const attackBlend = this.state.getAttackWindupRemaining() > 0
+      ? 1 - Math.max(0, this.state.getAttackWindupRemaining() / PLAYER_SETTINGS.attackWindupSeconds)
+      : 0
+    const dodgeLean = this.state.isDodging() ? 0.22 : 0
+    // A hit shoves the whole body back along its facing axis, then recovers.
+    const staggerLean = this.state.getStaggerRemaining() > 0
+      ? Math.min(1, this.state.getStaggerRemaining() / 0.3) * 0.3
+      : 0
+
+    this.mesh.rotation.x = dodgeLean - staggerLean
+    this.mesh.rotation.z = this.isMoving ? stride * 0.055 : 0
+    if (this.leftArm) {
+      this.leftArm.rotation.x = counterStride * 0.7 - attackBlend * 0.35
+      this.leftArm.rotation.z = 0.08 + stride * 0.08
+    }
+    if (this.rightArm) {
+      this.rightArm.rotation.x = stride * 0.7 - attackBlend * 1.75
+      this.rightArm.rotation.z = -0.08 + attackBlend * 0.55
+    }
+    if (this.leftLeg) {
+      this.leftLeg.rotation.x = stride * 0.58
+      this.leftLeg.position.y = -1.08 + Math.max(0, counterStride) * 0.08
+    }
+    if (this.rightLeg) {
+      this.rightLeg.rotation.x = counterStride * 0.58
+      this.rightLeg.position.y = -1.08 + Math.max(0, stride) * 0.08
+    }
+    if (this.shoulder) this.shoulder.position.y = 0.58 + bob
+    if (this.cape) {
+      this.cape.rotation.x = 0.16 + Math.abs(stride) * 0.18 + (this.state.isDodging() ? 0.32 : 0)
+      this.cape.rotation.z = stride * 0.08
+      this.cape.position.y = -0.06 + bob * 0.35
     }
 
-    // Mana regeneration
-    this.mana = Math.min(this.maxMana, this.mana + PLAYER_SETTINGS.manaRegenPerSecond * deltaTime)
-    this.syncModelRoot()
+    if (this.modelRoot) {
+      this.modelRoot.position.y = this.modelBaseY + bob
+      this.modelRoot.rotation.x = dodgeLean - staggerLean
+      this.modelRoot.rotation.z = this.isMoving ? stride * 0.085 : Math.sin(this.animationTime) * 0.02
+      this.updateAnimator(deltaTime, this.isMoving)
+    }
+
+    if (this.weaponRoot) {
+      this.weaponRoot.rotation.x = -0.35 + stride * 0.08 - attackBlend * 1.45
+      this.weaponRoot.rotation.y = 0.28 + attackBlend * 0.85
+      this.weaponRoot.rotation.z = -0.18 + attackBlend * 1.2
+    }
+
+    if (this.attackArc?.material instanceof StandardMaterial) {
+      this.attackArc.material.alpha = attackBlend > 0 ? Math.sin(attackBlend * Math.PI) * 0.55 : 0
+      this.attackArc.scaling = new Vector3(1 + attackBlend * 0.3, 1, 1)
+    }
+
+    if (this.movementPulse?.material instanceof StandardMaterial) {
+      const dodgeGlow = this.state.isDodging() ? 0.65 : 0
+      const moveGlow = this.isMoving ? 0.22 + Math.abs(Math.sin(this.animationTime * 2)) * 0.18 : 0
+      const pulseAlpha = Math.max(dodgeGlow, moveGlow)
+      this.movementPulse.material.alpha = pulseAlpha
+      this.movementPulse.scaling = new Vector3(1 + pulseAlpha * 1.2, 1 + pulseAlpha * 1.2, 1)
+      this.movementPulse.rotation.z += deltaTime * (this.state.isDodging() ? 7 : 2.6)
+    }
   }
 
   public override destroy(): void {
     this.modelRoot?.dispose()
     this.modelRoot = null
+    this.releaseAnimator()
+    this.weaponRoot?.dispose()
+    this.weaponRoot = null
+    this.movementPulse?.dispose()
+    this.movementPulse = null
     super.destroy()
   }
 
@@ -240,85 +420,11 @@ export class Player3D extends Entity3D {
   }
 
   public takeDamage(amount: number): number {
-    if (this.isInvulnerable()) {
-      return 0
+    const dealt = this.state.takeDamage(amount)
+    if (dealt > 0) {
+      this.hitFlashRemaining = 0.14
     }
-
-    const reduced = Math.max(1, Math.round(amount - this.defense))
-    this.health = Math.max(0, this.health - reduced)
-    this.hitFlashRemaining = 0.14
-    this.staggerRemaining = 0.16
-    return reduced
-  }
-
-  public heal(amount: number): void {
-    this.health = Math.min(this.maxHealth, this.health + amount)
-  }
-
-  public addExperience(amount: number): void {
-    this.experience += amount
-    while (this.experience >= PLAYER_SETTINGS.baseExperiencePerLevel * this.level) {
-      this.experience -= PLAYER_SETTINGS.baseExperiencePerLevel * this.level
-      this.levelUp()
-    }
-  }
-
-  private levelUp(): void {
-    this.level++
-    this.recalculateStats()
-    this.health = this.maxHealth
-    this.mana = this.maxMana
-    console.log(`⭐ Level up! You are now level ${this.level}`)
-  }
-
-  public addToInventory(item: ItemData): void {
-    this.inventory.push(item)
-  }
-
-  public getInventory(): ItemData[] {
-    return [...this.inventory]
-  }
-
-  public hasItem(itemId: string): boolean {
-    return this.inventory.some((item) => item.id === itemId)
-  }
-
-  public removeFromInventory(itemId: string): ItemData | null {
-    const index = this.inventory.findIndex((item) => item.id === itemId)
-    if (index === -1) {
-      return null
-    }
-
-    const [removed] = this.inventory.splice(index, 1)
-    return removed ?? null
-  }
-
-  public getEquipment(): Partial<Record<EquipmentSlot, ItemData>> {
-    return { ...this.equipment }
-  }
-
-  public getHealth(): number {
-    return this.health
-  }
-
-  public getMaxHealth(): number {
-    return this.maxHealth
-  }
-
-  public getMana(): number {
-    return this.mana
-  }
-
-  public getMaxMana(): number {
-    return this.maxMana
-  }
-
-  public getLevel(): number {
-    return this.level
-  }
-
-  public getExperience(): number {
-    return this.experience
+    return dealt
   }
 
   public isPlayerMoving(): boolean {
@@ -326,40 +432,21 @@ export class Player3D extends Entity3D {
   }
 
   public attack(): boolean {
-    if (this.attackCooldown > 0 || this.attackWindupRemaining > 0 || this.staggerRemaining > 0 || this.dodgeDurationRemaining > 0) return false
-    this.attackCooldown = this.attackDelay
-    this.attackWindupRemaining = PLAYER_SETTINGS.attackWindupSeconds
-    this.pendingAttackHit = false
-    return true
-  }
-
-  public consumeAttackHit(): boolean {
-    if (!this.pendingAttackHit) {
+    if (!this.state.tryAttack()) {
       return false
     }
 
-    this.pendingAttackHit = false
+    // The windup is 0.12s, too short to read as a swing, so the arm carries a
+    // little past the hit to sell the follow-through. The hit itself still
+    // lands on the windup boundary the combat code uses.
+    this.playAttackAnimation(PLAYER_SETTINGS.attackWindupSeconds + 0.18, 1)
     return true
   }
 
-  public tryDodge(): boolean {
-    if (this.dodgeCooldownRemaining > 0 || this.dodgeDurationRemaining > 0) {
-      return false
-    }
-
-    if (this.mana < PLAYER_SETTINGS.dodgeManaCost) {
-      return false
-    }
-
-    this.mana = Math.max(0, this.mana - PLAYER_SETTINGS.dodgeManaCost)
-    this.dodgeCooldownRemaining = PLAYER_SETTINGS.dodgeCooldownSeconds
-    this.dodgeDurationRemaining = PLAYER_SETTINGS.dodgeDurationSeconds
-    this.dodgeInvulnerabilityRemaining = PLAYER_SETTINGS.dodgeInvulnerabilitySeconds
-    return true
-  }
-
-  public isInvulnerable(): boolean {
-    return this.dodgeInvulnerabilityRemaining > 0
+  public reviveAt(position: Vector3): void {
+    this.state.revive()
+    this.hitFlashRemaining = 0
+    this.setPosition(position)
   }
 
   public applyHitReaction(sourcePosition: Vector3, strength: number): void {
@@ -372,175 +459,19 @@ export class Player3D extends Entity3D {
     this.mesh.position.addInPlace(away.scale(strength))
     this.dodgeDirection.copyFrom(away)
     this.hitFlashRemaining = 0.14
-    this.staggerRemaining = Math.max(this.staggerRemaining, 0.16)
+    this.state.applyStagger()
   }
 
   public getFacingDirection(): Vector3 {
     return this.dodgeDirection.clone()
   }
 
-  public getAttackDamage(): number {
-    return this.attackDamage
-  }
-
-  public getDefense(): number {
-    return this.defense
-  }
-
-  public getSpeed(): number {
-    return this.speed
-  }
-
-  public equipFromInventory(itemId: string): string {
-    const index = this.inventory.findIndex((item) => item.id === itemId)
-    if (index === -1) {
-      return 'Item not found in inventory.'
-    }
-
-    const item = this.inventory[index]
-    const slot = this.resolveEquipmentSlot(item)
-    if (!slot) {
-      return `${item.name} cannot be equipped.`
-    }
-
-    const current = this.equipment[slot]
-    if (current) {
-      this.inventory.push(current)
-    }
-
-    this.inventory.splice(index, 1)
-    this.equipment[slot] = item
-    this.recalculateStats()
-    return `${item.name} equipped.`
-  }
-
-  public unequipToInventory(slot: string): string {
-    const normalizedSlot = slot as EquipmentSlot
-    const item = this.equipment[normalizedSlot]
-    if (!item) {
-      return 'Nothing equipped in that slot.'
-    }
-
-    this.inventory.push(item)
-    delete this.equipment[normalizedSlot]
-    this.recalculateStats()
-    return `${item.name} returned to inventory.`
-  }
-
-  public consumeItem(itemId: string): string {
-    const index = this.inventory.findIndex((item) => item.id === itemId)
-    if (index === -1) {
-      return 'Item not found in inventory.'
-    }
-
-    const item = this.inventory[index]
-    if (item.type !== 'consumable') {
-      return `${item.name} cannot be consumed.`
-    }
-
-    this.inventory.splice(index, 1)
-    const healAmount = item.stats.maxHealth ?? 10
-    this.heal(healAmount)
-    return `${item.name} restored ${healAmount} health.`
-  }
-
-  public getDerivedStats(): { attack: number; defense: number; maxHealth: number; maxMana: number; speed: number } {
-    return {
-      attack: this.attackDamage,
-      defense: this.defense,
-      maxHealth: this.maxHealth,
-      maxMana: this.maxMana,
-      speed: this.speed,
-    }
-  }
-
   public getSnapshot(): PlayerSnapshot {
-    const equipmentItemIds: Partial<Record<EquipmentSlot, string>> = {}
-    Object.entries(this.equipment).forEach(([slot, item]) => {
-      if (item) {
-        equipmentItemIds[slot as EquipmentSlot] = item.id
-      }
-    })
-
-    return {
-      level: this.level,
-      experience: this.experience,
-      health: this.health,
-      mana: this.mana,
-      position: {
-        x: this.mesh.position.x,
-        y: this.mesh.position.y,
-        z: this.mesh.position.z,
-      },
-      inventoryItemIds: this.inventory.map((item) => item.id),
-      equipmentItemIds,
-    }
+    return this.state.getSnapshot(this.mesh.position)
   }
 
   public restoreFromSnapshot(snapshot: PlayerSnapshot, itemResolver: (itemId: string) => ItemData | undefined): void {
-    this.level = Math.max(1, Math.floor(snapshot.level || 1))
-    this.experience = Math.max(0, Math.floor(snapshot.experience || 0))
-
-    this.inventory = (snapshot.inventoryItemIds ?? [])
-      .map((itemId) => itemResolver(itemId))
-      .filter((item): item is ItemData => Boolean(item))
-
-    this.equipment = {}
-    Object.entries(snapshot.equipmentItemIds ?? {}).forEach(([slot, itemId]) => {
-      if (!itemId) {
-        return
-      }
-      const item = itemResolver(itemId)
-      if (!item) {
-        return
-      }
-      this.equipment[slot as EquipmentSlot] = item
-    })
-
-    this.recalculateStats()
-
-    this.health = Math.max(1, Math.min(this.maxHealth, snapshot.health || this.maxHealth))
-    this.mana = Math.max(0, Math.min(this.maxMana, snapshot.mana || this.maxMana))
+    this.state.restoreFromSnapshot(snapshot, itemResolver)
     this.setPosition(new Vector3(snapshot.position.x, snapshot.position.y, snapshot.position.z))
-  }
-
-  private recalculateStats(): void {
-    const items = Object.values(this.equipment).filter((item): item is ItemData => Boolean(item))
-    const attackBonus = items.reduce((total, item) => total + (item.stats.attack ?? 0), 0)
-    const defenseBonus = items.reduce((total, item) => total + (item.stats.defense ?? 0), 0)
-    const healthBonus = items.reduce((total, item) => total + (item.stats.maxHealth ?? 0), 0)
-    const manaBonus = items.reduce((total, item) => total + (item.stats.maxMana ?? 0), 0)
-    const speedBonus = items.reduce((total, item) => total + (item.stats.speed ?? 0), 0)
-    const levelHealthBonus = Math.max(0, this.level - 1) * PLAYER_SETTINGS.levelHealthGain
-    const levelManaBonus = Math.max(0, this.level - 1) * PLAYER_SETTINGS.levelManaGain
-
-    this.attackDamage = PLAYER_SETTINGS.baseAttack + attackBonus
-    this.defense = PLAYER_SETTINGS.baseDefense + defenseBonus
-    this.speed = PLAYER_SETTINGS.baseSpeed + speedBonus
-
-    const previousMaxHealth = this.maxHealth
-    this.maxHealth = PLAYER_SETTINGS.baseHealth + levelHealthBonus + healthBonus
-    this.maxMana = PLAYER_SETTINGS.baseMana + levelManaBonus + manaBonus
-
-    if (this.maxHealth !== previousMaxHealth) {
-      this.health = Math.min(this.health, this.maxHealth)
-    }
-    this.mana = Math.min(this.mana, this.maxMana)
-  }
-
-  private resolveEquipmentSlot(item: ItemData): EquipmentSlot | null {
-    if (item.type === 'weapon') {
-      return 'weapon'
-    }
-
-    if (item.type === 'armor') {
-      return 'chest'
-    }
-
-    if (item.type === 'relic') {
-      return 'accessory'
-    }
-
-    return null
   }
 }

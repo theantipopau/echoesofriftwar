@@ -3,11 +3,21 @@
     "id": "goblin",
     "name": "Goblin",
     "type": "goblin",
-    "stats": { "maxHealth": 22, "attack": 3, "speed": 60 },
+    "stats": {
+      "maxHealth": 22,
+      "attack": 3,
+      "speed": 60
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "bronze_sword", "chance": 0.05 },
-      { "itemId": "tattered_cloak", "chance": 0.12 }
+      {
+        "itemId": "bronze_sword",
+        "chance": 0.05
+      },
+      {
+        "itemId": "tattered_cloak",
+        "chance": 0.12
+      }
     ],
     "spriteKey": "enemy_goblin"
   },
@@ -15,13 +25,26 @@
     "id": "goblin_elite",
     "name": "Goblin Elite",
     "type": "goblin",
-    "stats": { "maxHealth": 22, "attack": 3, "speed": 60 },
+    "stats": {
+      "maxHealth": 22,
+      "attack": 3,
+      "speed": 60
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["fast", "elemental"],
+    "modifiers": [
+      "fast",
+      "elemental"
+    ],
     "lootTable": [
-      { "itemId": "iron_dagger", "chance": 0.15 },
-      { "itemId": "tattered_cloak", "chance": 0.2 }
+      {
+        "itemId": "iron_dagger",
+        "chance": 0.15
+      },
+      {
+        "itemId": "tattered_cloak",
+        "chance": 0.2
+      }
     ],
     "spriteKey": "enemy_goblin"
   },
@@ -29,11 +52,25 @@
     "id": "bandit",
     "name": "Bandit",
     "type": "bandit",
-    "stats": { "maxHealth": 28, "attack": 5, "speed": 70 },
+    "stats": {
+      "maxHealth": 28,
+      "attack": 5,
+      "speed": 70
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "iron_dagger", "chance": 0.1 },
-      { "itemId": "traveler_rations", "chance": 0.2 }
+      {
+        "itemId": "iron_dagger",
+        "chance": 0.1
+      },
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.2
+      },
+      {
+        "itemId": "riding_gloves",
+        "chance": 0.05
+      }
     ],
     "spriteKey": "enemy_bandit"
   },
@@ -41,37 +78,74 @@
     "id": "bandit_captain",
     "name": "Bandit Captain",
     "type": "bandit",
-    "stats": { "maxHealth": 28, "attack": 5, "speed": 70 },
+    "stats": {
+      "maxHealth": 28,
+      "attack": 5,
+      "speed": 70
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["shielded", "tanky"],
+    "modifiers": [
+      "shielded",
+      "tanky"
+    ],
     "lootTable": [
-      { "itemId": "iron_dagger", "chance": 0.25 },
-      { "itemId": "sturdy_shield", "chance": 0.15 },
-      { "itemId": "ritual_dust", "chance": 0.08 }
+      {
+        "itemId": "iron_dagger",
+        "chance": 0.25
+      },
+      {
+        "itemId": "sturdy_shield",
+        "chance": 0.15
+      },
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.08
+      },
+      {
+        "itemId": "iron_cap",
+        "chance": 0.2
+      }
     ],
     "spriteKey": "enemy_bandit"
   },
   {
     "id": "rift_hound",
-    "name": "Rift Hound",
+    "name": "Pack Leader",
     "type": "rift_hound",
-    "stats": { "maxHealth": 34, "attack": 6, "speed": 80 },
+    "stats": {
+      "maxHealth": 34,
+      "attack": 6,
+      "speed": 80
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.14 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.14
+      }
     ],
     "spriteKey": "enemy_rift_hound"
   },
   {
     "id": "corrupted_wolf",
-    "name": "Corrupted Wolf",
+    "name": "Grey Wolf",
     "type": "rift_hound",
-    "stats": { "maxHealth": 30, "attack": 5, "speed": 75 },
+    "stats": {
+      "maxHealth": 30,
+      "attack": 5,
+      "speed": 75
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "tattered_cloak", "chance": 0.1 },
-      { "itemId": "ritual_dust", "chance": 0.08 }
+      {
+        "itemId": "tattered_cloak",
+        "chance": 0.1
+      },
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.08
+      }
     ],
     "spriteKey": "enemy_rift_hound"
   },
@@ -79,155 +153,999 @@
     "id": "forest_spider",
     "name": "Forest Spider",
     "type": "bandit",
-    "stats": { "maxHealth": 38, "attack": 6, "speed": 68 },
+    "stats": {
+      "maxHealth": 38,
+      "attack": 6,
+      "speed": 68
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "tattered_cloak", "chance": 0.12 },
-      { "itemId": "ritual_dust", "chance": 0.05 }
+      {
+        "itemId": "tattered_cloak",
+        "chance": 0.12
+      },
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.05
+      }
     ],
     "spriteKey": "enemy_bandit"
   },
   {
     "id": "rift_guardian",
-    "name": "Rift Guardian",
+    "name": "Great Wolf",
     "type": "rift_hound",
-    "stats": { "maxHealth": 68, "attack": 10, "speed": 40 },
+    "stats": {
+      "maxHealth": 68,
+      "attack": 10,
+      "speed": 40
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["tanky", "elemental"],
+    "modifiers": [
+      "tanky",
+      "elemental"
+    ],
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.35 },
-      { "itemId": "tarnished_medallion", "chance": 0.15 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.35
+      },
+      {
+        "itemId": "tarnished_medallion",
+        "chance": 0.15
+      }
     ],
     "spriteKey": "enemy_rift_hound"
   },
   {
     "id": "trench_raider",
-    "name": "Trench Raider",
+    "name": "Tsurani Raider",
     "type": "raider",
-    "stats": { "maxHealth": 42, "attack": 7, "speed": 72 },
+    "stats": {
+      "maxHealth": 42,
+      "attack": 7,
+      "speed": 72
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "traveler_rations", "chance": 0.2 },
-      { "itemId": "trench_knife", "chance": 0.1 }
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.2
+      },
+      {
+        "itemId": "tsurani_blade",
+        "chance": 0.1
+      }
     ],
     "spriteKey": "enemy_trench_raider"
   },
   {
     "id": "ashbound_deserter",
-    "name": "Ashbound Deserter",
+    "name": "Deserter",
     "type": "raider",
-    "stats": { "maxHealth": 54, "attack": 9, "speed": 66 },
+    "stats": {
+      "maxHealth": 54,
+      "attack": 9,
+      "speed": 66
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "tattered_cloak", "chance": 0.18 },
-      { "itemId": "iron_dagger", "chance": 0.12 }
+      {
+        "itemId": "tattered_cloak",
+        "chance": 0.18
+      },
+      {
+        "itemId": "iron_dagger",
+        "chance": 0.12
+      },
+      {
+        "itemId": "mail_hood",
+        "chance": 0.08
+      }
     ],
     "spriteKey": "enemy_ashbound_deserter"
   },
   {
     "id": "siege_hound",
-    "name": "Siege Hound",
+    "name": "Masterless War Dog",
     "type": "wretch",
-    "stats": { "maxHealth": 46, "attack": 8, "speed": 84 },
+    "stats": {
+      "maxHealth": 46,
+      "attack": 8,
+      "speed": 84
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.1 },
-      { "itemId": "traveler_rations", "chance": 0.18 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.1
+      },
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.18
+      }
     ],
     "spriteKey": "enemy_siege_hound"
   },
   {
     "id": "war_wretch",
-    "name": "War Wretch",
+    "name": "Goblin Scavenger",
     "type": "wretch",
-    "stats": { "maxHealth": 50, "attack": 8, "speed": 62 },
+    "stats": {
+      "maxHealth": 50,
+      "attack": 8,
+      "speed": 62
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.16 },
-      { "itemId": "tattered_cloak", "chance": 0.12 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.16
+      },
+      {
+        "itemId": "tattered_cloak",
+        "chance": 0.12
+      }
     ],
     "spriteKey": "enemy_war_wretch"
   },
   {
     "id": "rift_sapper",
-    "name": "Rift Sapper",
+    "name": "Goblin Firesetter",
     "type": "wretch",
-    "stats": { "maxHealth": 92, "attack": 12, "speed": 58 },
+    "stats": {
+      "maxHealth": 92,
+      "attack": 12,
+      "speed": 58
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["elemental", "explosive"],
+    "modifiers": [
+      "elemental",
+      "explosive"
+    ],
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.4 },
-      { "itemId": "tarnished_medallion", "chance": 0.2 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.4
+      },
+      {
+        "itemId": "tarnished_medallion",
+        "chance": 0.2
+      }
     ],
     "spriteKey": "enemy_rift_sapper"
   },
   {
     "id": "road_reaver",
-    "name": "Road Reaver",
+    "name": "Road Brigand",
     "type": "raider",
-    "stats": { "maxHealth": 64, "attack": 10, "speed": 70 },
+    "stats": {
+      "maxHealth": 64,
+      "attack": 10,
+      "speed": 70
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "traveler_rations", "chance": 0.22 },
-      { "itemId": "iron_dagger", "chance": 0.14 }
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.22
+      },
+      {
+        "itemId": "iron_dagger",
+        "chance": 0.14
+      },
+      {
+        "itemId": "shin_plates",
+        "chance": 0.08
+      },
+      {
+        "itemId": "lists_gauntlets",
+        "chance": 0.03
+      }
     ],
     "spriteKey": "enemy_road_reaver"
   },
   {
     "id": "relay_saboteur",
-    "name": "Relay Saboteur",
+    "name": "Renegade Captain",
     "type": "raider",
-    "stats": { "maxHealth": 118, "attack": 15, "speed": 64 },
+    "stats": {
+      "maxHealth": 118,
+      "attack": 15,
+      "speed": 64
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["shielded", "explosive"],
+    "modifiers": [
+      "shielded",
+      "explosive"
+    ],
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.28 },
-      { "itemId": "wardens_seal", "chance": 0.12 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.28
+      },
+      {
+        "itemId": "wardens_seal",
+        "chance": 0.12
+      },
+      {
+        "itemId": "lists_greaves",
+        "chance": 0.6
+      }
     ],
     "spriteKey": "enemy_relay_saboteur"
   },
   {
     "id": "culvert_brood",
-    "name": "Culvert Brood",
+    "name": "Drain Goblin",
     "type": "wretch",
-    "stats": { "maxHealth": 58, "attack": 9, "speed": 74 },
+    "stats": {
+      "maxHealth": 58,
+      "attack": 9,
+      "speed": 74
+    },
     "behavior": "aggro",
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.18 },
-      { "itemId": "traveler_rations", "chance": 0.15 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.18
+      },
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.15
+      }
     ],
     "spriteKey": "enemy_culvert_brood"
   },
   {
     "id": "culvert_overseer",
-    "name": "Culvert Overseer",
+    "name": "Goblin Chieftain",
     "type": "wretch",
-    "stats": { "maxHealth": 124, "attack": 15, "speed": 60 },
+    "stats": {
+      "maxHealth": 124,
+      "attack": 15,
+      "speed": 60
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["tanky", "elemental", "explosive"],
+    "modifiers": [
+      "tanky",
+      "elemental",
+      "explosive"
+    ],
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.5 },
-      { "itemId": "krondor_dispatches", "chance": 0.15 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.5
+      },
+      {
+        "itemId": "krondor_dispatches",
+        "chance": 0.15
+      }
     ],
     "spriteKey": "enemy_culvert_overseer"
   },
   {
     "id": "rift_harbinger",
-    "name": "Rift Harbinger",
+    "name": "Barrow Wraith",
     "type": "wretch",
-    "stats": { "maxHealth": 158, "attack": 18, "speed": 65 },
+    "stats": {
+      "maxHealth": 158,
+      "attack": 18,
+      "speed": 65
+    },
     "behavior": "aggro",
     "isElite": true,
-    "modifiers": ["tanky", "elemental", "explosive"],
+    "modifiers": [
+      "tanky",
+      "elemental",
+      "explosive"
+    ],
     "lootTable": [
-      { "itemId": "ritual_dust", "chance": 0.6 },
-      { "itemId": "tarnished_medallion", "chance": 0.25 },
-      { "itemId": "warden_seal", "chance": 0.1 }
+      {
+        "itemId": "ritual_dust",
+        "chance": 0.6
+      },
+      {
+        "itemId": "tarnished_medallion",
+        "chance": 0.25
+      },
+      {
+        "itemId": "wardens_seal",
+        "chance": 0.1
+      },
+      {
+        "itemId": "cinderlick",
+        "chance": 0.5
+      },
+      {
+        "itemId": "millstone_ring",
+        "chance": 1
+      }
     ],
     "spriteKey": "enemy_rift_harbinger"
+  },
+  {
+    "id": "moredhel_archer",
+    "name": "Moredhel Archer",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 34,
+      "attack": 6,
+      "speed": 68
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "iron_dagger",
+        "chance": 0.15
+      },
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_moredhel_archer"
+  },
+  {
+    "id": "mountain_troll",
+    "name": "Mountain Troll",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 95,
+      "attack": 13,
+      "speed": 58
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.3
+      },
+      {
+        "itemId": "millstone_ring",
+        "chance": 0.05
+      }
+    ],
+    "spriteKey": "enemy_mountain_troll"
+  },
+  {
+    "id": "tsurani_warrior",
+    "name": "Tsurani Warrior",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 48,
+      "attack": 8,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "tsurani_blade",
+        "chance": 0.08
+      }
+    ],
+    "spriteKey": "enemy_tsurani_warrior"
+  },
+  {
+    "id": "tsurani_strike_leader",
+    "name": "Tsurani Strike Leader",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 150,
+      "attack": 14,
+      "speed": 72
+    },
+    "behavior": "aggro",
+    "isElite": true,
+    "modifiers": [
+      "tanky"
+    ],
+    "lootTable": [
+      {
+        "itemId": "tsurani_blade",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_tsurani_strike_leader"
+  },
+  {
+    "id": "quiet_man",
+    "name": "The Quiet Man",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 210,
+      "attack": 16,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "honey_cake",
+        "chance": 1
+      },
+      {
+        "itemId": "drowned_hood",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_quiet_man",
+    "isElite": true
+  },
+  {
+    "id": "smuggler",
+    "name": "Smuggler",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 50,
+      "attack": 8,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "honey_cake",
+        "chance": 0.25
+      },
+      {
+        "itemId": "sailors_falchion",
+        "chance": 0.03
+      },
+      {
+        "itemId": "mail_hood",
+        "chance": 0.07
+      }
+    ],
+    "spriteKey": "enemy_smuggler"
+  },
+  {
+    "id": "false_keeper",
+    "name": "The False Keeper",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 170,
+      "attack": 14,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 1
+      },
+      {
+        "itemId": "lantern_staff",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_false_keeper",
+    "isElite": true
+  },
+  {
+    "id": "poacher",
+    "name": "Timber Thief",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 58,
+      "attack": 9,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 0.2
+      },
+      {
+        "itemId": "fell_axe",
+        "chance": 0.03
+      },
+      {
+        "itemId": "hedgewarden_gloves",
+        "chance": 0.05
+      },
+      {
+        "itemId": "riding_gloves",
+        "chance": 0.08
+      }
+    ],
+    "spriteKey": "enemy_poacher"
+  },
+  {
+    "id": "brood_mother",
+    "name": "The Old Mother",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 190,
+      "attack": 14,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "hedgewarden_jerkin",
+        "chance": 1
+      },
+      {
+        "itemId": "gallows_thanks",
+        "chance": 0.35
+      }
+    ],
+    "spriteKey": "enemy_brood_mother",
+    "isElite": true
+  },
+  {
+    "id": "snow_wolf",
+    "name": "Snow Wolf",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 52,
+      "attack": 9,
+      "speed": 80
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.12
+      },
+      {
+        "itemId": "passwarden_mantle",
+        "chance": 0.03
+      }
+    ],
+    "spriteKey": "enemy_snow_wolf"
+  },
+  {
+    "id": "claim_jumper",
+    "name": "Night Guard",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 66,
+      "attack": 10,
+      "speed": 68
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 0.25
+      },
+      {
+        "itemId": "passwarden_greaves",
+        "chance": 0.05
+      },
+      {
+        "itemId": "iron_cap",
+        "chance": 0.08
+      }
+    ],
+    "spriteKey": "enemy_claim_jumper"
+  },
+  {
+    "id": "night_foreman",
+    "name": "The Night Foreman",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 220,
+      "attack": 16,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 1
+      },
+      {
+        "itemId": "passwarden_coat",
+        "chance": 1
+      },
+      {
+        "itemId": "cinderlick",
+        "chance": 0.35
+      }
+    ],
+    "spriteKey": "enemy_night_foreman",
+    "isElite": true
+  },
+  {
+    "id": "court_shade",
+    "name": "Court Shade",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 72,
+      "attack": 11,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "drowned_gloves",
+        "chance": 0.05
+      },
+      {
+        "itemId": "drowned_cloak",
+        "chance": 0.05
+      }
+    ],
+    "spriteKey": "enemy_court_shade"
+  },
+  {
+    "id": "sunken_steward",
+    "name": "The Sunken Steward",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 250,
+      "attack": 18,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "drowned_robe",
+        "chance": 1
+      },
+      {
+        "itemId": "first_frost",
+        "chance": 0.35
+      }
+    ],
+    "spriteKey": "enemy_sunken_steward",
+    "isElite": true
+  },
+  {
+    "id": "tallyman",
+    "name": "Aubrey Sallow, the Tallyman",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 290,
+      "attack": 18,
+      "speed": 68
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 1
+      },
+      {
+        "itemId": "lists_plates",
+        "chance": 1
+      },
+      {
+        "itemId": "gallows_thanks",
+        "chance": 0.5
+      }
+    ],
+    "spriteKey": "enemy_tallyman",
+    "isElite": true
+  },
+  {
+    "id": "thornling",
+    "name": "Thornling",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 64,
+      "attack": 11,
+      "speed": 76
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.14
+      },
+      {
+        "itemId": "lamplighter_gloves",
+        "chance": 0.04
+      }
+    ],
+    "spriteKey": "enemy_thornling"
+  },
+  {
+    "id": "lamp_wight",
+    "name": "Lamp Wight",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 84,
+      "attack": 12,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "lamplighter_hood",
+        "chance": 0.05
+      },
+      {
+        "itemId": "lamplighter_cloak",
+        "chance": 0.04
+      }
+    ],
+    "spriteKey": "enemy_lamp_wight"
+  },
+  {
+    "id": "the_snuffer",
+    "name": "The Snuffer",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 330,
+      "attack": 19,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "seed_bread",
+        "chance": 1
+      },
+      {
+        "itemId": "lamplighter_robe",
+        "chance": 1
+      },
+      {
+        "itemId": "last_wick",
+        "chance": 0.5
+      }
+    ],
+    "spriteKey": "enemy_the_snuffer",
+    "isElite": true
+  },
+  {
+    "id": "candle_hart",
+    "name": "The Candle Hart",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 420,
+      "attack": 21,
+      "speed": 80
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "seed_bread",
+        "chance": 1
+      },
+      {
+        "itemId": "hartwood_spear",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_candle_hart",
+    "isElite": true
+  },
+  {
+    "id": "slagback",
+    "name": "Slagback",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 135,
+      "attack": 15,
+      "speed": 46
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "founders_gloves",
+        "chance": 0.06
+      }
+    ],
+    "spriteKey": "enemy_slagback"
+  },
+  {
+    "id": "shard_lizard",
+    "name": "Shard Lizard",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 62,
+      "attack": 12,
+      "speed": 88
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.12
+      },
+      {
+        "itemId": "founders_greaves",
+        "chance": 0.04
+      }
+    ],
+    "spriteKey": "enemy_shard_lizard"
+  },
+  {
+    "id": "cinder_reaver",
+    "name": "Cinder Reaver",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 92,
+      "attack": 13,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.18
+      },
+      {
+        "itemId": "founders_coif",
+        "chance": 0.05
+      }
+    ],
+    "spriteKey": "enemy_cinder_reaver"
+  },
+  {
+    "id": "cold_founder",
+    "name": "Odrun Slake, the Cold Founder",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 350,
+      "attack": 20,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "seed_bread",
+        "chance": 1
+      },
+      {
+        "itemId": "founders_plates",
+        "chance": 1
+      },
+      {
+        "itemId": "green_edge",
+        "chance": 0.5
+      }
+    ],
+    "spriteKey": "enemy_cold_founder",
+    "isElite": true
+  },
+  {
+    "id": "fen_gulper",
+    "name": "Fen Gulper",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 46,
+      "attack": 8,
+      "speed": 58
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.12
+      }
+    ],
+    "spriteKey": "enemy_fen_gulper"
+  },
+  {
+    "id": "rime_bear",
+    "name": "Rime Bear",
+    "type": "rift_hound",
+    "stats": {
+      "maxHealth": 150,
+      "attack": 15,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.25
+      },
+      {
+        "itemId": "foxfur_cloak",
+        "chance": 0.06
+      }
+    ],
+    "spriteKey": "enemy_rime_bear"
+  },
+  {
+    "id": "unlit_archer",
+    "name": "Unlit Archer",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 74,
+      "attack": 13,
+      "speed": 74
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "honey_cake",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_unlit_archer"
+  },
+  {
+    "id": "unlit_blade",
+    "name": "Unlit Blade",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 96,
+      "attack": 15,
+      "speed": 78
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "honey_cake",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_unlit_blade"
+  },
+  {
+    "id": "penny_pike",
+    "name": "Penny Company Pike",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 62,
+      "attack": 10,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "honey_cake",
+        "chance": 0.25
+      },
+      {
+        "itemId": "mail_hood",
+        "chance": 0.06
+      }
+    ],
+    "spriteKey": "enemy_penny_pike"
+  },
+  {
+    "id": "penny_captain",
+    "name": "Maud Farthing, Captain of the Penny Company",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 230,
+      "attack": 16,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 1
+      },
+      {
+        "itemId": "mail_hood",
+        "chance": 0.6
+      }
+    ],
+    "spriteKey": "enemy_penny_captain",
+    "isElite": true
   }
 ]

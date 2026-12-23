@@ -10,6 +10,45 @@ export interface ItemStats {
   maxMana?: number
   crit?: number
   speed?: number
+  /** What spells are paid for with. */
+  focus?: number
+  /** Added to the strength of every spell, as a fraction. */
+  spellPower?: number
+}
+
+/** What a rare weapon does to whatever it bites. */
+export interface ItemPower {
+  kind: 'burn' | 'chill' | 'leech'
+  /** Burn: damage a second. Chill: seconds. Leech: the share of the blow that heals you. */
+  amount: number
+  text: string
+}
+
+/** Things made to be worn together. */
+export interface SetData {
+  id: string
+  name: string
+  pieces: string[]
+  bonuses: Array<{ count: number; stats: ItemStats; text: string }>
+}
+
+export interface SpellData {
+  id: string
+  name: string
+  description: string
+  kind: 'bolt' | 'cone' | 'ward' | 'strike' | 'mend' | 'snare'
+  color: string
+  /** An SVG path in a box of 24. */
+  icon: string
+  cost: number
+  cooldown: number
+  /** Damage dealt, harm turned aside or health restored, at the first rank. */
+  power: number
+  range?: number
+  radius?: number
+  /** How long what it leaves behind lasts. */
+  seconds?: number
+  burn?: number
 }
 
 export interface ItemData {
@@ -24,10 +63,37 @@ export interface ItemData {
     spriteKey: string
     tint?: number
     layer?: 'base' | 'weapon' | 'armor' | 'accessory'
+    /** The part of the wardrobe models that shows it being worn. */
+    part?: string
+    /** Dyes and metals for it, by material. */
+    colors?: Record<string, string>
+    /** Light that clings to a blade. */
+    glow?: string
   }
+  /** Where it is worn, when its type alone does not say. */
+  slot?: EquipmentSlot
+  power?: ItemPower
 }
 
-export type EquipmentSlot = 'head' | 'chest' | 'legs' | 'weapon' | 'offhand' | 'accessory'
+/** What a skill gives for each rank. Fractions, except the flat health, stamina, defence and onKill. */
+export type SkillEffect =
+  | 'attackPercent' | 'crit' | 'finisher' | 'counter' | 'maxHealth' | 'maxMana' | 'effort'
+  | 'defense' | 'experience' | 'healing' | 'luck' | 'onKill' | 'spellPower' | 'focus'
+
+export interface SkillData {
+  id: string
+  branch: string
+  name: string
+  ranks: number
+  description: string
+  effects: Partial<Record<SkillEffect, number>>
+  /** A skill that must have at least one rank first. */
+  requires?: string
+  /** Learning it teaches this spell, and each further rank strengthens it. */
+  spell?: string
+}
+
+export type EquipmentSlot = 'head' | 'chest' | 'hands' | 'legs' | 'weapon' | 'offhand' | 'accessory'
 
 export interface EquipmentData {
   itemId: string

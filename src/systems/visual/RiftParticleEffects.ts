@@ -13,6 +13,7 @@ import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
+import { assetPath } from '../../utils/assetPaths'
 
 export interface RiftParticleHandle {
   particles: ParticleSystem[]
@@ -83,8 +84,17 @@ export function createRiftCorruptionEffect(
   riftParticles.minEmitPower = 0.3
   riftParticles.maxEmitPower = 1.6
   riftParticles.updateSpeed = 0.015
+  // The particle sprite has to be a real, decodable image. This used to be a
+  // `data:text/plain,` URL with an empty payload, which no browser can decode:
+  // Babylon added the internal texture to the scene's pending-data list, it
+  // never became ready, so `removePendingData` was never called and
+  // `scene.isLoading` stayed true forever. `Scene.prototype._animate` returns
+  // immediately while that list is non-empty, so *every* animation in the game
+  // silently stopped -- authored clips included. The symptom was invisible
+  // because nothing in the project used an authored clip until the peasant
+  // outfits were baked.
   riftParticles.particleTexture = new Texture(
-    `data:text/plain,`,
+    assetPath('art/rift-noise.png'),
     scene,
     true,
     true,
@@ -109,7 +119,11 @@ export function createRiftCorruptionEffect(
     particles,
     meshes,
     dispose: () => {
-      particles.forEach((p) => p.dispose())
+      particles.forEach((p) => {
+        p.dispose()
+        // Babylon does not free particleTexture in dispose() — do it here.
+        p.particleTexture?.dispose()
+      })
       meshes.forEach((m) => m.dispose())
     },
   }
@@ -189,7 +203,11 @@ export function createCampfireEffect(
     particles,
     meshes,
     dispose: () => {
-      particles.forEach((p) => p.dispose())
+      particles.forEach((p) => {
+        p.dispose()
+        // Babylon does not free particleTexture in dispose() — do it here.
+        p.particleTexture?.dispose()
+      })
       meshes.forEach((m) => m.dispose())
     },
   }
@@ -232,7 +250,12 @@ export function createDustEffect(
   return {
     particles,
     meshes: [],
-    dispose: () => particles.forEach((p) => p.dispose()),
+    dispose: () =>
+      particles.forEach((p) => {
+        p.dispose()
+        // Babylon does not free particleTexture in dispose() — do it here.
+        p.particleTexture?.dispose()
+      }),
   }
 }
 
@@ -273,7 +296,12 @@ export function createWarAshEffect(
   return {
     particles,
     meshes: [],
-    dispose: () => particles.forEach((p) => p.dispose()),
+    dispose: () =>
+      particles.forEach((p) => {
+        p.dispose()
+        // Babylon does not free particleTexture in dispose() — do it here.
+        p.particleTexture?.dispose()
+      }),
   }
 }
 

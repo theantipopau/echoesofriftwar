@@ -5,27 +5,28 @@ import { Entity3D } from '../../entities/Entity3D'
 
 export class CameraController {
   private camera: UniversalCamera
-  private scene: Scene
   private target: Entity3D | null = null
-  private offset: Vector3 = new Vector3(0, 8, -15)
-  private smoothness: number = 0.15  // Slightly snappier response
-  private distance: number = 20
-  private height: number = 12
-  private angle: number = 0
+  private offset: Vector3 = new Vector3(18, 26, -24)
+  private smoothness: number = 0.09
+  private distance: number = 34
+  private height: number = 26
+  private angle: number = -0.92
   private combatFocus: Vector3 | null = null
   private kickOffset = Vector3.Zero()
+  private dragAnchor: { x: number; y: number } | null = null
+  private dragging = false
+  private detachControls: (() => void) | null = null
 
   constructor(scene: Scene) {
-    this.scene = scene
+    this.camera = new UniversalCamera('camera', new Vector3(18, 26, -24), scene)
 
-    // Create camera
-    this.camera = new UniversalCamera('camera', new Vector3(0, 10, -20), scene)
-    this.camera.attachControl(scene.getEngine().getRenderingCanvas(), true)
-
-    // Camera settings
-    this.camera.inertia = 0.7
+    this.camera.fov = 0.72
+    this.camera.minZ = 0.25
+    this.camera.maxZ = 6500
+    this.camera.inertia = 0.82
     this.camera.angularSensibility = 1000
     this.camera.speed = 0
+    this.recalculateOffset()
   }
 
   public setTarget(entity: Entity3D): void {
@@ -52,7 +53,7 @@ export class CameraController {
     this.kickOffset.scaleInPlace(0.82)
 
     // Calculate desired position
-    const focusDistanceBoost = this.combatFocus ? 1.14 : 1
+    const focusDistanceBoost = this.combatFocus ? 1.08 : 1
     const desiredX = anchorPoint.x + this.offset.x * focusDistanceBoost + this.kickOffset.x
     const desiredY = anchorPoint.y + this.offset.y + this.kickOffset.y
     const desiredZ = anchorPoint.z + this.offset.z * focusDistanceBoost + this.kickOffset.z
@@ -64,26 +65,90 @@ export class CameraController {
 
     // Look at player with slight offset above
     const lookAtPoint = anchorPoint.clone()
-    lookAtPoint.y += 1
+    lookAtPoint.y += 2.2
     this.camera.setTarget(lookAtPoint)
   }
 
   public rotateAround(deltaX: number, deltaY: number): void {
-    if (!this.target) return
-
     this.angle += deltaX * 0.01
-    const x = Math.cos(this.angle) * this.distance
-    const z = Math.sin(this.angle) * this.distance
-
-    this.offset = new Vector3(x, this.height, z)
+    this.height = Math.max(7, Math.min(38, this.height + deltaY * 0.02))
+    this.recalculateOffset()
   }
 
   public zoom(delta: number): void {
-    this.distance = Math.max(5, Math.min(50, this.distance + delta))
-    this.offset.scaleInPlace(this.distance / 20)
+    this.distance = Math.max(7, Math.min(48, this.distance + delta))
+    this.recalculateOffset()
+  }
+
+  /**
+   * Bind wheel-zoom and drag-orbit.
+   *
+   * Left-drag is safe here because nothing in the game consumes a primary click
+   * -- interaction is the E key plus proximity -- and the listeners sit on the
+   * canvas, so open UI panels swallow the events before they arrive. A drag has
+   * to clear a few pixels before it turns into a rotation, so a stray click does
+   * not jerk the view.
+   */
+  public attachControls(canvas: HTMLCanvasElement): void {
+    this.detachControls?.()
+
+    const onWheel = (event: WheelEvent): void => {
+      event.preventDefault()
+      this.zoom(Math.sign(event.deltaY) * 2.5)
+    }
+
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.button !== 0) return
+      this.dragAnchor = { x: event.clientX, y: event.clientY }
+      this.dragging = false
+    }
+
+    const onPointerMove = (event: PointerEvent): void => {
+      if (!this.dragAnchor) return
+      const deltaX = event.clientX - this.dragAnchor.x
+      const deltaY = event.clientY - this.dragAnchor.y
+      if (!this.dragging && Math.abs(deltaX) + Math.abs(deltaY) < 4) return
+      this.dragging = true
+      this.dragAnchor = { x: event.clientX, y: event.clientY }
+      this.rotateAround(deltaX, deltaY)
+    }
+
+    const endDrag = (): void => {
+      this.dragAnchor = null
+      this.dragging = false
+    }
+
+    canvas.addEventListener('wheel', onWheel, { passive: false })
+    canvas.addEventListener('pointerdown', onPointerDown)
+    canvas.addEventListener('pointermove', onPointerMove)
+    canvas.addEventListener('pointerup', endDrag)
+    canvas.addEventListener('pointercancel', endDrag)
+    canvas.addEventListener('pointerleave', endDrag)
+
+    this.detachControls = () => {
+      canvas.removeEventListener('wheel', onWheel)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerup', endDrag)
+      canvas.removeEventListener('pointercancel', endDrag)
+      canvas.removeEventListener('pointerleave', endDrag)
+      this.detachControls = null
+    }
+  }
+
+  public isDragging(): boolean {
+    return this.dragging
   }
 
   public getCamera(): UniversalCamera {
     return this.camera
+  }
+
+  private recalculateOffset(): void {
+    this.offset = new Vector3(
+      Math.cos(this.angle) * this.distance,
+      this.height,
+      Math.sin(this.angle) * this.distance,
+    )
   }
 }

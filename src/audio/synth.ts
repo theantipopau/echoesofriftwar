@@ -1,0 +1,251 @@
+/**
+ * Every sound in the game, made from arithmetic: there are no recordings.
+ * Nothing here touches the browser, so the tests can listen to it.
+ */
+export const RATE = 24000
+export type Wave = Float32Array
+type Over = number | ((t: number) => number)
+
+/** Repeatable randomness, so that a sound is the same sound on every visit. */
+function dice(seed: number): () => number {
+  let s = (seed * 2654435761) >>> 0 || 1
+  return () => {
+    s = Math.imul(s ^ (s >>> 15), s | 1)
+    s ^= s + Math.imul(s ^ (s >>> 7), s | 61)
+    return ((s ^ (s >>> 14)) >>> 0) / 4294967296
+  }
+}
+const at = (value: Over, t: number) => (typeof value === 'number' ? value : value(t))
+const make = (seconds: number, sample: (t: number, i: number) => number): Wave => Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => sample(i / RATE, i))
+const hiss = (seconds: number, roll: () => number): Wave => make(seconds, () => roll() * 2 - 1)
+/** Rises for `attack` seconds, then dies away, losing two thirds every `decay`. */
+const hit = (t: number, attack: number, decay: number) => (t < 0 ? 0 : Math.min(1, t / attack) * Math.exp(-Math.max(0, t - attack) / decay))
+const shape = (wave: Wave, gain: (t: number) => number): Wave => wave.map((v, i) => v * gain(i / RATE))
+/** Nothing, up to 1 and back to nothing over `seconds`. */
+const swell = (t: number, seconds: number) => (t < 0 || t > seconds ? 0 : Math.sin((Math.PI * t) / seconds))
+
+function mix(...waves: Array<[Wave, number, number?]>): Wave {
+  const out = new Float32Array(Math.max(...waves.map(([wave, , from = 0]) => wave.length + Math.round(from * RATE))))
+  for (const [wave, gain, from = 0] of waves) {
+    const start = Math.round(from * RATE)
+    for (let i = 0; i < wave.length; i++) out[start + i] += wave[i] * gain
+  }
+  return out
+}
+
+/** A two-pole filter whose pitch may move as it goes. */
+function filter(wave: Wave, kind: 'low' | 'band' | 'high', pitch: Over, q = 0.8): Wave {
+  const out = new Float32Array(wave.length)
+  let [low, band] = [0, 0]
+  for (let i = 0; i < wave.length; i++) {
+    const g = Math.tan((Math.PI * Math.min(RATE * 0.45, Math.max(20, at(pitch, i / RATE)))) / RATE)
+    const high = (wave[i] - low - (g + 1 / q) * band) / (1 + g / q + g * g)
+    const middle = band + g * high
+    const bottom = low + g * middle
+    band = middle + g * high
+    low = bottom + g * middle
+    out[i] = kind === 'low' ? bottom : kind === 'band' ? middle / q : high
+  }
+  return out
+}
+
+function tone(seconds: number, pitch: Over, harmonics: readonly number[] = [1]): Wave {
+  let phase = 0
+  return make(seconds, (t) => {
+    phase += at(pitch, t) / RATE
+    return harmonics.reduce((sum, gain, n) => sum + gain * Math.sin(2 * Math.PI * phase * (n + 1)), 0)
+  })
+}
+
+/** A throat: a buzz shaped by the resonances of a mouth. */
+function voice(seconds: number, pitch: Over, mouth: Array<[pitch: Over, gain: number, q: number]>, breath: number, roll: () => number): Wave {
+  let phase = 0
+  const source = make(seconds, (t) => {
+    phase = (phase + at(pitch, t) / RATE) % 1
+    return (phase < 0.4 ? Math.sin((phase / 0.4) * Math.PI) : 0) - 0.25 + (roll() * 2 - 1) * breath
+  })
+  return mix(...mouth.map(([f, gain, q]): [Wave, number] => [filter(source, 'band', f, q), gain]))
+}
+
+/** A plucked string: a burst of noise going round a loop that dulls it. */
+export function pluck(pitch: number, seconds: number, dull = 0.5, seed = 1): Wave {
+  const roll = dice(seed)
+  const size = RATE / pitch
+  const loop = Float32Array.from({ length: Math.ceil(size) + 1 }, () => roll() * 2 - 1)
+  const out = new Float32Array(Math.round(seconds * RATE))
+  let last = 0
+  for (let i = 0; i < out.length; i++) {
+    const back = i - size
+    const v = back < 0 ? loop[i % loop.length] : out[Math.floor(back)] * (1 - (back % 1)) + out[Math.min(i - 1, Math.floor(back) + 1)] * (back % 1)
+    last = last * dull + v * (1 - dull)
+    out[i] = last * 0.997
+  }
+  return shape(out, (t) => Math.min(1, (seconds - t) * 8))
+}
+
+const bell = (seconds: number, base: number, partials: Array<[ratio: number, gain: number, decay: number]>): Wave =>
+  mix(...partials.map(([ratio, gain, decay]): [Wave, number] => [shape(tone(seconds, base * ratio), (t) => hit(t, 0.001, decay)), gain]))
+
+const step = (roll: () => number, thud: number, scuff: number, pitch: number, grain: number): Wave => {
+  const gravel = make(0.24, () => (roll() < grain ? roll() * 2 - 1 : 0) + (roll() * 2 - 1) * 0.12)
+  return mix(
+    [shape(tone(0.12, (t) => 95 - t * 380), (t) => hit(t, 0.004, 0.022)), thud],
+    [shape(filter(gravel, 'band', pitch, 0.9), (t) => hit(t, 0.008, 0.035) + 0.6 * hit(t - 0.07, 0.01, 0.03)), scuff],
+  )
+}
+
+const chirp = (from: number, to: number, seconds: number, wobble = 0): Wave =>
+  shape(tone(seconds, (t) => from + (to - from) * (t / seconds) + Math.sin(t * 190) * wobble), (t) => swell(t, seconds))
+
+/** One-shot sounds. `v` picks a variation, so no two footsteps need match. */
+export const SOUNDS: Record<string, (v: number) => Wave> = {
+  /** Thunder across the hills: no crack left in it, only the roll. */
+  rumble: (v) => {
+    const roll = dice(620 + v)
+    const claps = Array.from({ length: 7 }, (_, i) => [0.2 + i * (0.35 + roll() * 0.35), 0.4 + roll() * 0.6] as const)
+    return shape(filter(hiss(5.5, roll), 'low', (t) => 190 - t * 18), (t) => claps.reduce((sum, [from, gain]) => sum + gain * hit(t - from, 0.09, 0.55), 0))
+  },
+  step_grass: (v) => step(dice(v + 1), 0.5, 1.3, 2600 + v * 260, 0.25),
+  step_dirt: (v) => step(dice(v + 11), 0.9, 1, 1250 + v * 120, 0.2),
+  step_stone: (v) => mix([step(dice(v + 21), 0.7, 0.8, 2100 + v * 150, 0.1), 1], [shape(tone(0.05, 820 + v * 60), (t) => hit(t, 0.001, 0.008)), 0.35]),
+  step_wood: (v) => mix([step(dice(v + 31), 0.6, 0.35, 900, 0.1), 1], [bell(0.2, 170 + v * 14, [[1, 1, 0.035], [2.3, 0.4, 0.02], [3.9, 0.2, 0.01]]), 0.9]),
+  step_sand: (v) => step(dice(v + 41), 0.35, 1.2, 1700 + v * 100, 0.5),
+  step_snow: (v) => step(dice(v + 51), 0.5, 1.5, 720 + v * 70, 0.6),
+  step_water: (v) => {
+    const roll = dice(v + 61)
+    const drops = Array.from({ length: 7 }, (_, i): [Wave, number, number] => [chirp(500 + roll() * 500, 1100 + roll() * 900, 0.04), 0.25, 0.05 + i * 0.03 + roll() * 0.03])
+    return mix([shape(filter(hiss(0.4, roll), 'band', (t) => 1500 - t * 2200, 0.7), (t) => hit(t, 0.02, 0.08)), 1], ...drops)
+  },
+  roll: (v) => shape(filter(hiss(0.5, dice(v + 71)), 'low', (t) => 900 + swell(t, 0.5) * 900), (t) => swell(t, 0.5) * (0.6 + 0.4 * Math.sin(t * 40))),
+  swing: (v) => shape(filter(hiss(0.3, dice(v + 81)), 'band', (t) => 500 + swell(t, 0.26) * (1700 + v * 260), 1.6), (t) => swell(t, 0.26) ** 2),
+  hit: (v) => mix(
+    [shape(tone(0.25, (t) => 150 - t * 380 + v * 8), (t) => hit(t, 0.002, 0.05)), 1.1],
+    [shape(filter(hiss(0.2, dice(v + 91)), 'band', 900 + v * 120, 0.7), (t) => hit(t, 0.001, 0.028)), 1.4],
+  ),
+  clang: (v) => mix(
+    [bell(0.9, 1150 + v * 130, [[1, 0.5, 0.12], [1.47, 0.4, 0.2], [2.09, 0.35, 0.11], [2.76, 0.3, 0.08], [3.9, 0.2, 0.05]]), 0.8],
+    [shape(filter(hiss(0.1, dice(v + 101)), 'high', 2500), (t) => hit(t, 0.001, 0.012)), 0.7],
+  ),
+  anvil: (v) => bell(1.1, 1480 + v * 25, [[1, 0.6, 0.26], [1.52, 0.35, 0.17], [2.4, 0.25, 0.1], [0.5, 0.2, 0.05], [4.1, 0.15, 0.03]]),
+  fall: (v) => mix([shape(tone(0.35, (t) => 85 - t * 110), (t) => hit(t, 0.006, 0.09)), 1.2], [shape(filter(hiss(0.5, dice(v + 111)), 'low', 700), (t) => hit(t, 0.02, 0.1)), 1]),
+  bow: (v) => mix([shape(pluck(150 + v * 9, 0.4, 0.35, v + 3), (t) => hit(t, 0.001, 0.07)), 1], [shape(filter(hiss(0.35, dice(v + 121)), 'band', (t) => 2600 - t * 3000, 1.5), (t) => swell(t - 0.03, 0.3)), 0.4]),
+  gather: (v) => shape(mix([tone(0.45, (t) => 190 + t * 520 + v * 8, [1, 0.4, 0.3]), 0.5], [filter(hiss(0.45, dice(v + 401)), 'band', (t) => 700 + t * 4200, 3), 0.8]), (t) => (t / 0.45) ** 1.6 * Math.min(1, (0.45 - t) * 14)),
+  flare: (v) => shape(filter(hiss(0.7, dice(v + 411)), 'band', (t) => 1900 - t * 1900 + v * 60, 0.8), (t) => hit(t, 0.012, 0.16)),
+  burst: (v) => mix([shape(tone(0.7, (t) => 120 * Math.exp(-t * 5) + 34, [1, 0.5]), (t) => hit(t, 0.004, 0.16)), 1.2], [shape(filter(hiss(0.9, dice(v + 421)), 'low', (t) => 2600 * Math.exp(-t * 6) + 240), (t) => hit(t, 0.004, 0.2)), 1]),
+  frost: (v) => mix([shape(filter(hiss(1.1, dice(v + 431)), 'high', 2600), (t) => swell(t, 0.8)), 0.6], ...Array.from({ length: 9 }, (_, i): [Wave, number, number] => [bell(0.3, 1900 + dice(v * 17 + i + 1)() * 2600, [[1, 1, 0.05], [2.7, 0.4, 0.02]]), 0.24, 0.08 + i * 0.055])),
+  ward: (v) => mix([bell(1.8, 147 + v * 3, [[1, 1, 0.6], [1.5, 0.6, 0.5], [2.02, 0.4, 0.3], [3.1, 0.2, 0.15]]), 0.8], [shape(filter(hiss(0.7, dice(v + 441)), 'low', 420), (t) => hit(t, 0.05, 0.2)), 0.9]),
+  mend: () => mix(...[392, 494, 587, 784].map((f, i): [Wave, number, number] => [pluck(f, 1.6, 0.4, i + 1), 0.5, i * 0.12])),
+  roots: (v) => {
+    const roll = dice(v + 451)
+    return mix([shape(filter(hiss(1.1, roll), 'low', 520), (t) => swell(t, 0.9)), 1.1], ...Array.from({ length: 9 }, (_, i): [Wave, number, number] => [bell(0.12, 260 + roll() * 420, [[1, 1, 0.014], [2.3, 0.5, 0.008]]), 0.55, 0.03 + i * 0.05 + roll() * 0.04]))
+  },
+  thunder: (v) => mix([shape(filter(hiss(0.25, dice(v + 461)), 'high', 900), (t) => hit(t, 0.001, 0.035)), 1.3], [shape(filter(hiss(2.6, dice(v + 471)), 'low', (t) => 900 * Math.exp(-t * 2.4) + 80), (t) => hit(t, 0.006, 0.6) * (0.7 + 0.3 * Math.sin(t * 23 + v))), 1.4]),
+  treasure: () => mix(...[523, 659, 784, 1047].map((f, i): [Wave, number, number] => [bell(1.4, f, [[1, 1, 0.45], [2, 0.3, 0.25], [3, 0.12, 0.12]]), 0.4, i * 0.075])),
+  door: (v) => mix([shape(filter(tone(0.5, (t) => 90 + t * 60, [1, 0.7, 0.6, 0.4]), 'band', 600, 2), (t) => swell(t, 0.4) * (0.4 + 0.6 * dice(v + Math.floor(t * 45))())), 0.45], [bell(0.25, 95, [[1, 1, 0.08], [2.3, 0.4, 0.04]]), 0.8]),
+  chest: (v) => mix([bell(0.3, 210, [[1, 1, 0.06], [2.7, 0.4, 0.03]]), 0.9], [shape(filter(tone(0.7, (t) => 60 + t * 50, [1, 0.8, 0.7, 0.6, 0.5, 0.4]), 'band', 900, 2), (t) => swell(t - 0.08, 0.55) * (0.4 + 0.6 * dice(v + Math.floor(t * 70))())), 0.6]),
+  page: (v) => shape(filter(hiss(0.32, dice(v + 131)), 'band', (t) => 2300 + swell(t, 0.3) * 2400, 0.8), (t) => swell(t, 0.3) * (0.5 + 0.5 * Math.sin(t * 120 + v))),
+  tap: () => mix([bell(0.09, 640, [[1, 1, 0.012], [2.6, 0.3, 0.006]]), 1]),
+  pickup: () => mix([pluck(587, 0.7, 0.4), 0.8], [pluck(880, 0.8, 0.4, 2), 0.8, 0.09]),
+  quest: () => mix([pluck(294, 1.8, 0.45), 0.9], [pluck(440, 1.8, 0.45, 2), 0.8, 0.16], [pluck(587, 2, 0.45, 3), 0.8, 0.32]),
+  complete: () => mix([pluck(294, 2, 0.45), 0.8], [pluck(370, 2, 0.45, 2), 0.8, 0.13], [pluck(440, 2, 0.45, 3), 0.8, 0.26], [pluck(587, 2.4, 0.4, 4), 1, 0.45], [pluck(220, 2.4, 0.5, 5), 0.8, 0.45]),
+  level: () => mix(...[220, 330, 440, 554, 659, 880].map((f, i): [Wave, number, number] => [pluck(f, 2.4, 0.42, i + 1), 0.7, i * 0.1])),
+  hurt: (v) => shape(voice(0.32, (t) => 150 - t * 170 + v * 9, [[620, 1, 5], [1080, 0.6, 7], [2450, 0.25, 8]], 0.25, dice(v + 141)), (t) => hit(t, 0.02, 0.09)),
+  shout: (v) => shape(voice(0.55, (t) => 165 + swell(t, 0.5) * 60 - v * 10, [[(t) => 500 + swell(t, 0.5) * 260, 1, 5], [1150, 0.7, 7], [2500, 0.3, 8]], 0.18, dice(v + 151)), (t) => swell(t, 0.5) ** 0.6),
+  growl: (v) => shape(voice(1, (t) => 62 + Math.sin(t * 7) * 6 + v * 4, [[340, 1, 3], [820, 0.7, 4], [1700, 0.3, 4]], 0.6, dice(v + 161)), (t) => swell(t, 1) * (0.7 + 0.3 * Math.sin(t * 2 * Math.PI * 24))),
+  yelp: (v) => shape(tone(0.3, (t) => 1150 - t * 1900 + v * 70, [1, 0.5, 0.3, 0.12]), (t) => swell(t, 0.28)),
+  howl: (v) => shape(tone(2.8, (t) => 330 + v * 14 + 190 * Math.min(1, t * 2.2) - Math.max(0, t - 1.9) * 150 + Math.sin(t * 31) * 4, [1, 0.32, 0.12, 0.05]), (t) => Math.min(1, t * 4) * Math.min(1, (2.8 - t) * 1.1)),
+  skitter: (v) => {
+    const roll = dice(v + 171)
+    return mix([shape(filter(hiss(0.7, roll), 'high', 3200), (t) => swell(t, 0.7) * 0.5), 1], ...Array.from({ length: 14 }, (_, i): [Wave, number, number] => [bell(0.03, 1700 + roll() * 1500, [[1, 1, 0.004]]), 0.7, i * 0.045 + roll() * 0.02]))
+  },
+  cackle: (v) => mix(...[0, 0.13, 0.25, 0.38].map((from, i): [Wave, number, number] => [shape(voice(0.12, (t) => 330 - i * 28 + v * 15 - t * 500, [[780, 1, 4], [1650, 0.8, 6], [3000, 0.3, 6]], 0.3, dice(v + i + 181)), (t) => swell(t, 0.12)), 1 - i * 0.12, from])),
+  sheep: (v) => shape(voice(0.9, (t) => 300 + v * 34 + Math.sin(t * 2 * Math.PI * 9) * 22, [[760, 1, 5], [1500, 0.7, 6], [2700, 0.35, 7]], 0.1, dice(v + 191)), (t) => swell(t, 0.9) ** 0.5 * (0.72 + 0.28 * Math.sin(t * 2 * Math.PI * 9))),
+  cow: (v) => shape(voice(1.9, (t) => 92 + swell(t, 1.9) * 34 + v * 5, [[(t) => 260 + swell(t, 1.9) * 240, 1, 4], [900, 0.35, 6]], 0.08, dice(v + 201)), (t) => swell(t, 1.9) ** 0.6),
+  hen: (v) => mix(...[0, 0.2, 0.37, 0.6].map((from, i): [Wave, number, number] => [shape(voice(0.11, (t) => 470 + v * 30 + (i === 3 ? 230 : 0) - t * 900, [[1050, 1, 5], [2200, 0.6, 6]], 0.12, dice(v + i + 211)), (t) => swell(t, 0.11)), 0.8, from])),
+  horse: (v) => shape(voice(1.3, (t) => 760 - t * 330 + v * 25 + Math.sin(t * 2 * Math.PI * 13) * 60, [[900, 1, 4], [1900, 0.8, 5], [3300, 0.3, 6]], 0.25, dice(v + 221)), (t) => Math.min(1, t * 9) * Math.max(0, 1 - t / 1.3) * (0.7 + 0.3 * Math.sin(t * 2 * Math.PI * 13))),
+  gull: (v) => mix(...[0, 0.42, 0.75].map((from, i): [Wave, number, number] => [shape(tone(0.34, (t) => 1050 + v * 60 + swell(t, 0.34) * 520 - t * 500, [1, 0.6, 0.35, 0.2]), (t) => swell(t, 0.34)), 1 - i * 0.2, from])),
+  bird: (v) => {
+    const roll = dice(v + 231)
+    const base = 2300 + roll() * 1700
+    let when = 0
+    return mix(...Array.from({ length: 4 + Math.floor(roll() * 6) }, (): [Wave, number, number] => {
+      const long = 0.05 + roll() * 0.11
+      const from = when
+      when += long + 0.03 + roll() * 0.09
+      return [chirp(base * (0.8 + roll() * 0.5), base * (0.8 + roll() * 0.5), long, roll() < 0.35 ? 260 : 0), 0.6 + roll() * 0.4, from]
+    }))
+  },
+  owl: (v) => mix(...([[0, 0.28], [0.55, 0.16], [0.78, 0.55]] as const).map(([from, long]): [Wave, number, number] => [shape(tone(long, (t) => 365 + v * 12 - t * 40, [1, 0.12, 0.05]), (t) => swell(t, long) ** 0.7), 1, from])),
+  frog: (v) => mix(...[0, 0.36].map((from): [Wave, number, number] => [shape(tone(0.26, 640 + v * 90, [1, 0.5, 0.3]), (t) => swell(t, 0.26) * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * (38 + v * 4)))), 1, from])),
+  drip: (v) => mix([chirp(900 + v * 170, 1700 + v * 210, 0.05), 1], [chirp(1000 + v * 170, 1500 + v * 200, 0.04), 0.4, 0.13]),
+  drum: (v) => mix([shape(tone(0.6, (t) => 74 + 46 * Math.exp(-t * 30) + v * 3), (t) => hit(t, 0.003, 0.14)), 1.2], [shape(filter(hiss(0.1, dice(v + 241)), 'low', 1500), (t) => hit(t, 0.001, 0.014)), 0.5]),
+}
+
+/** Fold the tail over the start, so that the end runs into the beginning. */
+function seamless(wave: Wave, overlap = 1): Wave {
+  const over = Math.round(overlap * RATE)
+  const out = wave.slice(0, wave.length - over)
+  for (let i = 0; i < over; i++) {
+    const t = i / over
+    out[i] = wave[i] * Math.sqrt(t) + wave[out.length + i] * Math.sqrt(1 - t)
+  }
+  return out
+}
+
+/** Sounds that never stop, only grow and fade. */
+export const LOOPS: Record<string, () => Wave> = {
+  wind: () => seamless(shape(filter(hiss(12, dice(301)), 'band', (t) => 330 + 170 * Math.sin(t * 0.9) + 90 * Math.sin(t * 2.3), 1.1), (t) => 0.65 + 0.35 * Math.sin(t * 0.8 + 1))),
+  /** Rain on earth and roofs: a wash, with drops near enough to count. */
+  rain: () => {
+    const roll = dice(309)
+    const drops = Array.from({ length: 520 }, (): [Wave, number, number] => {
+      const f = 1300 + roll() * 3600
+      return [shape(filter(hiss(0.03, roll), 'band', f, 3), (t) => hit(t, 0.0006, 0.004 + roll() * 0.004)), 0.4 + roll() ** 3 * 3, roll() * 8.9]
+    })
+    return seamless(mix([filter(filter(hiss(9, roll), 'high', 700), 'low', 5200), 0.30], [filter(hiss(9, roll), 'low', 420), 0.22], ...drops))
+  },
+  /** A wind strong enough to howl in the gaps. */
+  gale: () => {
+    const howl = (seed: number, f: number, late: number) => shape(filter(hiss(13, dice(seed)), 'band', (t) => f + f * 0.35 * Math.sin((t + late) * 0.97) + f * 0.12 * Math.sin((t + late) * 2.9), 9), (t) => 0.35 + 0.65 * Math.max(0, Math.sin((t + late) * 0.97)) ** 2)
+    return seamless(mix([shape(filter(hiss(13, dice(310)), 'low', (t) => 420 + 260 * Math.sin(t * 0.97)), (t) => 0.6 + 0.4 * Math.sin(t * 0.97)), 0.7], [howl(311, 420, 0), 1.3], [howl(312, 690, 1.7), 0.7]))
+  },
+  leaves: () => seamless(shape(filter(filter(hiss(10, dice(302)), 'high', 1500), 'low', 5200), (t) => 0.5 + 0.3 * Math.sin(t * 1.1) + 0.2 * Math.sin(t * 2.9))),
+  sea: () => {
+    const wash = (seed: number, late: number) => shape(filter(hiss(15, dice(seed)), 'low', (t) => 380 + 1500 * Math.max(0, Math.sin(((t + late) * 2 * Math.PI) / 7)) ** 2), (t) => 0.25 + Math.max(0, Math.sin(((t + late) * 2 * Math.PI) / 7)) ** 2)
+    return seamless(mix([wash(303, 0), 1], [wash(304, 3.1), 0.7]))
+  },
+  stream: () => {
+    const roll = dice(305)
+    const bubbles = Array.from({ length: 190 }, (): [Wave, number, number] => {
+      const f = 420 + roll() * 900
+      return [chirp(f, f * (1.2 + roll() * 0.6), 0.03 + roll() * 0.06), 0.1 + roll() * 0.25, roll() * 6.8]
+    })
+    return seamless(mix([filter(hiss(7, roll), 'band', 950, 0.5), 0.55], ...bubbles))
+  },
+  fire: () => {
+    const roll = dice(306)
+    const cracks = Array.from({ length: 60 }, (): [Wave, number, number] => [shape(filter(hiss(0.05, roll), 'band', 1400 + roll() * 2600, 1.4), (t) => hit(t, 0.0008, 0.006)), 0.5 + roll() * 2.2, roll() * 6.9])
+    return seamless(mix([shape(filter(hiss(7, roll), 'low', 330), (t) => 0.8 + 0.2 * Math.sin(t * 5)), 0.6], ...cracks))
+  },
+  crickets: () => {
+    const one = (pitch: number, rate: number, late: number) => shape(tone(7, pitch), (t) => Math.max(0, Math.sin((t + late) * 2 * Math.PI * rate)) ** 3 * (0.5 + 0.5 * Math.sin((t + late) * 2 * Math.PI * 27)))
+    return seamless(mix([one(4350, 2.1, 0), 1], [one(4720, 1.7, 0.3), 0.6], [one(3980, 2.6, 0.9), 0.4]))
+  },
+  /** People talking, too far off to follow. */
+  murmur: () => {
+    const roll = dice(307)
+    const words = Array.from({ length: 70 }, (): [Wave, number, number] => {
+      const [long, base, open] = [0.1 + roll() * 0.16, 95 + roll() * 125, 330 + roll() * 420]
+      return [shape(voice(long, (t) => base - t * 90, [[open, 1, 5], [open * 2.3, 0.5, 7]], 0.1, roll), (t) => swell(t, long)), 0.3 + roll() * 0.5, roll() * 8.7]
+    })
+    return seamless(filter(mix(...words, [new Float32Array(9 * RATE), 0]), 'low', 1300))
+  },
+  deep: () => seamless(mix([filter(hiss(9, dice(308)), 'low', (t) => 130 + 40 * Math.sin(t * 0.7)), 1], [shape(tone(9, 55, [1, 0.4]), () => 1), 0.05])),
+}
+
+/** Loudest sample brought to `peak`, with a hair of fade so nothing clicks. */
+export function level(wave: Wave, peak: number, fade = true): Wave {
+  const top = wave.reduce((most, v) => Math.max(most, Math.abs(v)), 1e-6)
+  const edge = fade ? 60 : 0
+  return wave.map((v, i) => (v / top) * peak * (fade ? Math.min(1, i / 8, (wave.length - 1 - i) / edge) : 1))
+}

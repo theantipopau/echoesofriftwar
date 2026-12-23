@@ -1,0 +1,959 @@
+import * as THREE from 'three'
+import { Sound, type Surroundings } from './audio/Sound'
+import { Fauna } from './actors/Fauna'
+import { Foes, type Foe } from './actors/Foes'
+import { composeHero, DEFAULT_HERO, type HeroLook } from './actors/heroLook'
+import { Magic } from './actors/Magic'
+import { People, type Person } from './actors/People'
+import { Player } from './actors/Player'
+import { PLAYER_SETTINGS } from './config/gameBalance'
+import DungeonContentManager from './core/content/DungeonContentManager'
+import EnemyManager from './core/content/EnemyManager'
+import ItemManager from './core/content/ItemManager'
+import NPCManager from './core/content/NPCManager'
+import QuestManager from './core/content/QuestManager'
+import RegionManager from './core/content/RegionManager'
+import { DialogueController } from './core/DialogueController'
+import { EventBus } from './core/events'
+import { PlayerState } from './core/PlayerState'
+import { QuestJournal } from './core/QuestJournal'
+import { RegionProgression } from './core/RegionProgression'
+import type { GameSaveSnapshot } from './core/SaveManager'
+import { SaveSlots, type SlotId } from './core/SaveSlots'
+import { WorldSession } from './core/WorldSession'
+import loreData from './data/content/lore.json'
+import setData from './data/content/sets.json'
+import skillTree from './data/content/skills.json'
+import spellData from './data/content/spells.json'
+import type { DungeonData, DungeonInteractableData, ItemData, NpcData, RegionData, SetData, SkillData, SpellData } from './data/types'
+import { loadAssets } from './render/assets'
+import { CameraRig } from './render/CameraRig'
+import { Portraits } from './render/Portraits'
+import { SHADOW_REACH, Stage } from './render/Stage'
+import { WorldView } from './render/WorldView'
+import { Book, type LoreData } from './ui/Book'
+import { Hud } from './ui/Hud'
+import { Input } from './ui/Input'
+import { onSettings, settings } from './ui/settings'
+import { boardTalk, smallTalk } from './ui/smallTalk'
+import { Title } from './ui/Title'
+import { Effects } from './vfx/Effects'
+import { planDungeon, planRoom, type RoomData } from './world/Dungeon'
+import gameData from './data/content/game.json'
+import tales from './data/content/tales.json'
+import { Story, type Tale } from './ui/Story'
+import interiors from './data/content/worlds/interiors.json'
+import { worldLayout as layout, type Look } from './world/layout'
+import { Character } from './actors/Character'
+import { Physics } from './world/Physics'
+import { Weather } from './core/Weather'
+import weatherData from './data/content/weather.json'
+import { Terrain, UNDERGROUND_X, type Point } from './world/terrain'
+
+const TALK_RANGE = 2.8
+const TOUCH_RANGE = 2.6
+/** Content is balanced for the Babylon game, where foes swarm and rarely miss. */
+const FOE_DAMAGE = 2.4
+const EXPERIENCE_PER_HEALTH = 0.4
+const LORE_EXPERIENCE = 20
+const PICKUP_RANGE = 1.5
+const LANDMARK_RANGE = 48
+/** Health a second while resting by a fire with nothing hunting you. */
+const REST_HEALING = 9
+const REST_RANGE = 3.2
+const FALLEN_SECONDS = 3
+const AUTOSAVE_SECONDS = 30
+/** Real seconds for one hour of the day: a day lasts 24 minutes. */
+const HOUR_SECONDS = 60
+const START_HOUR = 9
+const CRITICAL = 1.5
+/** The light of a thing on the ground, and how many metres high it stands. */
+const RARITY = {
+  common: { color: 0x7a4a10, beam: 0 },
+  uncommon: { color: 0x7fae3c, beam: 0 },
+  rare: { color: 0x4f94e0, beam: 2.4 },
+  epic: { color: 0xb95fe0, beam: 4 },
+  legendary: { color: 0xffa02c, beam: 7 },
+}
+const LOAD_KEY = 'echoes_of_riftwar_three_load'
+const BUILDINGS = new Set(['cottage', 'longhouse', 'townhouse', 'inn', 'smithy', 'hut', 'lighthouse', 'ruin', 'barn', 'chapel', 'stilt_house', 'windmill', 'watermill', 'watchtower'])
+
+/** Let the browser paint the loading screen between heavy steps. */
+const breathe = () => new Promise((resolve) => setTimeout(resolve))
+const flat = (at: Point, to: THREE.Vector3) => Math.hypot(at[0] - to.x, at[1] - to.z)
+
+/** Something you can walk up to and use. */
+interface Thing {
+  at: Point
+  range: number
+  prompt: () => string | null
+  use: () => void
+}
+
+async function start(): Promise<void> {
+  const note = document.getElementById('load-note')!
+  const fill = document.getElementById('load-fill')!
+  const canvas = document.getElementById('game') as unknown as HTMLCanvasElement
+
+  // --- Content and rules
+  const [items, npcs, enemies, regions, quests, dungeons] = [new ItemManager(), new NPCManager(), new EnemyManager(), new RegionManager(), new QuestManager(), new DungeonContentManager()]
+  const models = [...Object.keys(layout.models).filter((id) => id !== 'hero'), 'man', 'woman', 'goblin', 'troll']
+  const [assets] = await Promise.all([
+    loadAssets(models, settings.quality === 'low', (fraction) => (fill.style.width = `${fraction * 80}%`)),
+    ...[items, npcs, enemies, regions, quests, dungeons].map((manager) => manager.load()),
+  ])
+
+  // --- World
+  note.textContent = 'Drawing the coastline'
+  await breathe()
+  const terrain = new Terrain(layout)
+  const physics = await Physics.create(terrain)
+  const stage = new Stage(canvas)
+  const { scene, camera } = stage
+  note.textContent = 'Planting the forest'
+  fill.style.width = '88%'
+  await breathe()
+  const world = new WorldView(scene, terrain, physics, assets, layout)
+  const spawnAt = new THREE.Vector3(layout.spawn.at[0], 0, layout.spawn.at[1])
+  world.settle(spawnAt)
+  const effects = new Effects(scene, terrain)
+  const sound = new Sound()
+  const fauna = new Fauna(scene, assets, terrain, layout.fauna)
+  const portraits = new Portraits(stage.renderer, assets)
+  const hudRoot = document.getElementById('hud')!
+  const hud = new Hud(hudRoot, spellData as SpellData[], terrain, layout.places.filter((place) => BUILDINGS.has(place.asset)).map((place) => place.at), (id) => {
+    const look = layout.looks[id] ?? layout.npcs[id]?.model
+    return look ? portraits.of(id, look) : null
+  })
+  fill.style.width = '96%'
+  await breathe()
+
+  // --- Session
+  const events = new EventBus()
+  const skills = skillTree as { branches: Array<{ id: string; name: string; description: string }>; skills: SkillData[] }
+  const lore = loreData as LoreData[]
+  const spells = spellData as SpellData[]
+  const state = new PlayerState(events, skills.skills, setData as SetData[])
+  const questJournal = new QuestJournal(quests, items, events)
+  const regionProgression = new RegionProgression(regions, events)
+  regionProgression.initialize(layout.regionId)
+  const saves = new SaveSlots('echoes_of_riftwar_three_save')
+  const shared = { itemManager: items, questJournal, regionProgression, onSaveRequested: () => void save() }
+  const dialogue = new DialogueController({ ...shared, uiManager: hud })
+  dialogue.setPlayer(state)
+  const session = new WorldSession({ ...shared, npcManager: npcs, dialogue, ui: hud, events, experienceFor: (enemy) => Math.round(enemy.stats.maxHealth * EXPERIENCE_PER_HEALTH) })
+
+  let phase: 'title' | 'create' | 'story' | 'play' = 'title'
+  let closeUp = false
+  let hero: HeroLook = { ...DEFAULT_HERO }
+  let heroName = 'Traveller'
+  let hour = START_HOUR
+  const weather = new Weather(weatherData)
+  /** Thunder on its way: seconds until it is heard, and how loud. */
+  const claps: Array<{ in: number; near: number }> = []
+  let playSeconds = 0
+  let tracked: string | null = null
+  let region: RegionData = regions.getRegionById(layout.regionId)!
+  /** The house you are in, if you are in one. */
+  let room: { name: string; back: Point; update: (delta: number) => void; close: () => void } | null = null
+  let delve: { data: DungeonData; toWorld: (position: { x: number; y: number }) => Point; close: () => void } | null = null
+  let saving = true
+
+  const player = new Player(scene, assets, composeHero(hero, []), state, physics, terrain, effects)
+  const spawnYaw = THREE.MathUtils.degToRad(layout.spawn.yaw)
+  player.place(...layout.spawn.at, spawnYaw)
+  player.onNoise = (noise) => sound.play(noise, player.position)
+  let worn = ''
+  /** Show the hero as they are dressed now, if that has changed. */
+  const redress = () => {
+    const look = composeHero(hero, Object.values(state.getEquipment()))
+    const key = JSON.stringify(look)
+    if (key === worn || state.isDead()) return
+    worn = key
+    player.wear(look)
+  }
+
+  const allNpcs = () => regions.getRegions().flatMap((entry) => session.getRegionNpcs(entry))
+  const people = new People(scene, assets, terrain, physics, layout, allNpcs())
+  people.remark = () => weather.remark()
+  /** Changes in the world bring new people to it. */
+  const arrivals = () => allNpcs().forEach((data) => people.addResident(data))
+  events.on('WorldStateChanged', arrivals)
+
+  function snapshot(): Omit<GameSaveSnapshot, 'version' | 'savedAtIso'> {
+    // A save made underground wakes at the way in.
+    const at = room ? room.back : delve ? layout.dungeons[delve.data.entryPoiId].back : [player.position.x, player.position.z]
+    return {
+      currentRegionId: region.id,
+      player: state.getSnapshot({ x: at[0], y: player.position.y, z: at[1] }),
+      questJournal: questJournal.getSnapshot(),
+      regionProgression: regionProgression.getSnapshot(),
+      world: { environmentMode: 'region', activeDungeon: null, dungeonAutoVisitedIds: [] },
+      extra: { name: heroName, look: hero, hour, playSeconds, trackedQuestId: tracked },
+    }
+  }
+  function save(slot: SlotId = 'auto'): boolean {
+    return phase === 'play' && saving && !state.isDead() && saves.save(slot, snapshot())
+  }
+  function restore(slot: SlotId): boolean {
+    const found = saves.load(slot)
+    if (found.status !== 'ok') return false
+    const { player: saved, questJournal: journal, regionProgression: progress, extra } = found.snapshot
+    state.restoreFromSnapshot(saved, (id) => items.getItem(id))
+    questJournal.restoreFromSnapshot(journal)
+    regionProgression.restoreFromSnapshot(progress)
+    if (extra) {
+      hero = { ...DEFAULT_HERO, ...(extra.look as Partial<HeroLook>) }
+      heroName = extra.name
+      hour = extra.hour
+      playSeconds = extra.playSeconds
+      tracked = extra.trackedQuestId
+    }
+    const { x, z } = saved.position
+    const { bounds } = layout
+    const inside = x > bounds.minX && x < bounds.maxX && z > bounds.minZ && z < bounds.maxZ
+    if (inside && terrain.waterLevel(x, z) < terrain.height(x, z)) player.place(x, z, spawnYaw)
+    arrivals()
+    return true
+  }
+
+  const foes = new Foes({
+    scene, assets, physics, terrain, effects, events, looks: layout.foes, scales: layout.models,
+    getEnemy: (id) => enemies.getEnemy(id),
+    noise: (noise, at) => sound.play(noise, at),
+    isActive: (id) => questJournal.hasActiveQuest(id) && !questJournal.hasCompletedQuest(id),
+  }, layout.encounters)
+
+  // --- Combat outcomes
+  let hitStop = 0
+  let fallenFor = 0
+  const chest = new THREE.Vector3()
+  const lean = new THREE.Vector3()
+  const rig = new CameraRig(camera, physics, terrain, player.yaw)
+  rig.snap(player.position)
+  const toScreen = (at: THREE.Vector3): [number, number] | null => {
+    const p = at.clone().project(camera)
+    return p.z > 1 ? null : [((p.x + 1) / 2) * window.innerWidth, ((1 - p.y) / 2) * window.innerHeight]
+  }
+  const number = (at: THREE.Vector3, text: string, kind: '' | 'big' | 'hurt' | 'heal') => {
+    const screen = toScreen(at)
+    if (screen) hud.popNumber(...screen, text, kind)
+  }
+
+  const bags: Array<{ mesh: THREE.Mesh; beam: THREE.Object3D | null; item: ItemData }> = []
+  const bagShape = new THREE.IcosahedronGeometry(0.2, 1).scale(1, 0.85, 1)
+  const bagCloth = Object.fromEntries(Object.entries(RARITY).map(([rarity, { color }]) => [rarity, new THREE.MeshStandardMaterial({ color: 0x9a7440, emissive: color, emissiveIntensity: 0.55, roughness: 1 })]))
+  /** Leave something on the ground. The rarer it is, the further off it can be seen. */
+  const drop = (item: ItemData, at: THREE.Vector3) => {
+    const mesh = new THREE.Mesh(bagShape, bagCloth[item.rarity])
+    mesh.castShadow = true
+    mesh.position.copy(at).add(new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.2, (Math.random() - 0.5) * 1.6))
+    scene.add(mesh)
+    const { color, beam } = RARITY[item.rarity]
+    bags.push({ mesh, beam: beam ? effects.beam(mesh.position, color, beam) : null, item })
+    if (beam >= RARITY.epic.beam) sound.play('treasure', at)
+  }
+  const strikeFoe = (foe: Foe, swing: { damage: number }) => {
+    const finisher = swing.damage > 1.5
+    const lucky = Math.random() < state.getSkillBonus('crit')
+    const bonus = 1 + (finisher ? state.getSkillBonus('finisher') : 0) + (player.justRolled > 0 ? state.getSkillBonus('counter') : 0)
+    const damage = Math.round(state.getDerivedStats().attack * swing.damage * bonus * (lucky ? CRITICAL : 1) * (0.9 + Math.random() * 0.2))
+    const power = state.getEquipment().weapon?.power
+    if (power?.kind === 'burn') foe.ignite(power.amount, 3)
+    else if (power?.kind === 'chill') foe.chilled = power.amount
+    else if (power?.kind === 'leech') state.heal(damage * power.amount)
+    foe.takeHit(damage, player.position, finisher)
+    chest.copy(foe.position).setY(foe.position.y + foe.character.height * 0.6)
+    lean.copy(foe.position).sub(player.position).setY(0).normalize()
+    effects.sparks(chest.addScaledVector(lean, -0.25), lean, finisher || lucky ? 1.5 : 1)
+    number(chest.setY(foe.position.y + foe.character.height), lucky ? `${damage}!` : String(damage), finisher || lucky ? 'big' : '')
+    sound.play('hit', foe.position)
+    if (!foe.look.beast) sound.play('clang', foe.position, finisher ? 1 : 0.6)
+    hitStop = finisher || !foe.isAlive() ? 0.085 : 0.055
+    rig.shake(finisher ? 0.5 : 0.28)
+    if (!foe.isAlive()) fell(foe)
+  }
+  /** A foe is down: what that gives you. */
+  const fell = (foe: Foe) => {
+    const breath = state.getSkillBonus('onKill')
+    if (breath) state.heal(breath)
+    const drops = session.defeatEnemy(foe.data, foe.key, state, () => Math.random() * (1 - state.getSkillBonus('luck')))
+    for (const item of drops) drop(item, foe.position)
+  }
+  const magic = new Magic({
+    effects, physics, terrain, state, player,
+    foes: () => foes.all,
+    noise: (noise, at) => sound.play(noise, at),
+    shake: (amount) => rig.shake(amount),
+    hurt: (foe, damage, from, heavy) => {
+      if (!foe.isAlive()) return
+      const dealt = Math.max(1, Math.round(damage))
+      foe.takeHit(dealt, from, heavy, from === foe.position)
+      number(chest.copy(foe.position).setY(foe.position.y + foe.character.height), String(dealt), heavy ? 'big' : '')
+      if (heavy) hitStop = 0.06
+      if (!foe.isAlive()) fell(foe)
+    },
+  })
+  const prey = {
+    position: player.position,
+    alive: true,
+    hit: (attack: number, from: THREE.Vector3, force: number) => {
+      const damage = state.takeDamage(attack * FOE_DAMAGE)
+      chest.copy(player.position).setY(player.position.y + 1.9)
+      if (!damage) return number(chest, state.isInvulnerable() ? 'dodged' : 'warded', '')
+      player.stagger(from, force)
+      number(chest, String(damage), 'hurt')
+      sound.play('hit', player.position)
+      sound.play('hurt', player.position)
+      effects.sparks(chest.setY(player.position.y + 1.1), lean.copy(player.position).sub(from).setY(0).normalize(), 0.7)
+      rig.shake(force > 6 ? 0.8 : 0.45)
+      hud.flashHurt()
+      hitStop = 0.05
+      if (state.isDead()) {
+        player.die()
+        magic.clear()
+        book.close()
+        hud.hideDialogue()
+        fallenFor = FALLEN_SECONDS
+        hud.setFallen(true)
+      }
+    },
+  }
+  events.on('PlayerLeveledUp', ({ level }) => {
+    sound.play('level')
+    hud.announcePlace(`Level ${level}`)
+    hud.showNotification(`You are now level ${level}, with a skill point to spend.`, 'success')
+    effects.heal(player.position.clone().setY(player.position.y + 1))
+  })
+  events.on('QuestStarted', ({ questId, title }) => {
+    hud.announcePlace(title)
+    sound.play('quest')
+    const following = questJournal.getViewState().find((quest) => quest.id === tracked)
+    if (!following || following.complete) tracked = questId
+  })
+  events.on('QuestCompleted', ({ questId }) => {
+    sound.play('complete')
+    if (questId === tracked) tracked = questJournal.getViewState().find((quest) => !quest.complete && quest.id !== questId)?.id ?? null
+    arrivals()
+  })
+
+  // --- Where a quest wants you
+  const whereIs = (type: string | undefined, target: string | undefined): Point | null => {
+    if (!target) return null
+    const { x, z } = player.position
+    if (type === 'visit') {
+      if (layout.pois[target]) return layout.pois[target].at
+      const home = dungeons.getDungeons().find((data) => data.interactables.some((entry) => entry.questVisitId === target))
+      if (!home) return null
+      const inside = home.interactables.find((entry) => entry.questVisitId === target)!
+      return delve?.data.id === home.id ? delve.toWorld(inside.position) : layout.dungeons[home.entryPoiId].at
+    }
+    if (type === 'kill') {
+      const live = foes.all.filter((foe) => foe.data.id === target && foe.isAlive()).map((foe): Point => [foe.position.x, foe.position.z])
+      const camps = layout.encounters.filter((camp) => camp.foes[target]).map((camp) => camp.at)
+      const lairs = dungeons.getDungeons().filter((data) => data.encounters.some((entry) => entry.enemyIds.includes(target))).map((data) => layout.dungeons[data.entryPoiId].at)
+      const special = regions.getRegions().flatMap((entry) => (entry.specialEncounters ?? []).filter((one) => one.enemyId === target).map((one) => layout.pois[one.poiId].at))
+      const options = live.length ? live : [...camps, ...special, ...lairs]
+      return options.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z))[0] ?? null
+    }
+    const someone = people.all.find((person) => person.data && (person.data.id === target || Object.values(person.data.dialogueTree).some((node) => node.options?.some((option) => option.actions?.includes(`talk:${target}`)))))
+    return someone ? [someone.position.x, someone.position.z] : null
+  }
+  const goal = (): Point | null => {
+    const quest = questJournal.getViewState().find((entry) => entry.id === tracked && !entry.complete)
+    const next = quest?.objectives.find((objective) => !objective.complete && objective.open)
+    return next ? whereIs(next.type, next.targetId) : null
+  }
+  const marksFor = new Map<Person, 'offer' | 'return' | null>()
+  const refreshMarks = () => people.all.forEach((person) => person.data && marksFor.set(person, dialogue.getQuestMark(person.data)))
+
+  // --- Conversation
+  let partner: Person | null = null
+  /** Seconds the partner's lips keep moving. */
+  let speech = 0
+  hud.onSpeech = (text) => (speech = 0.5 + text.length * 0.045)
+  const converse = (data: NpcData, person: Person | null) => {
+    partner = person
+    player.interact()
+    if (person) people.attend(person)
+    dialogue.startDialogue({
+      getData: () => data, getName: () => data.name, getRole: () => data.role, getDialogueTree: () => data.dialogueTree,
+      endConversation: () => {
+        if (person) people.release(person)
+        partner = null
+        refreshMarks()
+      },
+    })
+  }
+  const talkTo = (person: Person) => {
+    if (person.data) dialogue.applyQuestResult(questJournal.onTalk(person.data.id, state))
+    converse(person.data ?? smallTalk(person, layout, player.position), person)
+  }
+
+  // --- Things to use
+  const things: Thing[] = []
+  for (const entry of lore) {
+    const at = (layout.lore as Record<string, Point>)[entry.id]
+    if (at) things.push({
+      at, range: TOUCH_RANGE,
+      prompt: () => `Read ${entry.title}`,
+      use: () => {
+        const tag = `lore:${entry.id}`
+        if (!regionProgression.hasWorldStateTag(tag)) {
+          regionProgression.setWorldStateTag(tag)
+          state.addExperience(LORE_EXPERIENCE)
+        }
+        sound.play('page')
+        book.showLore(entry.id)
+      },
+    })
+  }
+  layout.chests.forEach(({ at, items: inside }, i) => things.push({
+    at, range: TOUCH_RANGE,
+    prompt: () => (regionProgression.hasWorldStateTag(`chest:${i}`) ? null : 'Open the chest'),
+    use: () => {
+      regionProgression.setWorldStateTag(`chest:${i}`)
+      sound.play('chest', player.position)
+      player.interact()
+      for (const id of inside) {
+        const item = items.getItem(id)
+        if (!item) continue
+        state.addToInventory(item)
+        hud.showNotification(`Found ${item.name}`, 'success')
+      }
+    },
+  }))
+  for (const board of layout.boards) things.push({
+    at: board.at, range: TOUCH_RANGE,
+    prompt: () => 'Read the notice board',
+    use: () => converse(boardTalk(board.bounties.flatMap((id) => (questJournal.hasActiveQuest(id) ? [] : [quests.getQuest(id)!]))), null),
+  })
+  for (const [poiId, { at }] of Object.entries(layout.dungeons)) things.push({
+    at, range: 6,
+    prompt: () => `Enter ${dungeons.getDungeons().find((data) => data.entryPoiId === poiId)?.name}`,
+    use: () => descend(dungeons.getDungeons().find((data) => data.entryPoiId === poiId)!),
+  })
+
+  // Every house can be entered. The room is put up when you go in and taken down when you leave.
+  for (const place of layout.places) {
+    const data = (interiors.houses as unknown as Record<string, RoomData>)[place.asset]
+    const front = Math.max(...(assets.colliders[place.asset] ?? []).map(([, , z, , , depth]) => z + depth))
+    if (!data || !Number.isFinite(front)) continue
+    const turn = THREE.MathUtils.degToRad(place.yaw ?? 0)
+    const step = (out: number): Point => [place.at[0] + Math.sin(turn) * (front + out), place.at[1] + Math.cos(turn) * (front + out)]
+    things.push({ at: step(0.3), range: 2, prompt: () => (delve || room ? null : interiors.prompt), use: () => visit(data, step(1.1), turn) })
+  }
+  function visit(data: RoomData, back: Point, yaw: number): void {
+    const plan = planRoom(data)
+    const lower = world.raise(plan.pieces, [])
+    const lights = data.goods.filter(({ asset }) => asset === 'candle_stand' || asset === 'hearth').map(({ asset, at }) => {
+      const [x, z] = plan.toWorld(at)
+      return { at: new THREE.Vector3(x, asset === 'hearth' ? 1.3 : 1.9, z + (asset === 'hearth' ? 1.3 : 0.2)), power: asset === 'hearth' ? 7 : 5, reach: 14, nightOnly: false }
+    })
+    const dim = world.kindle(lights)
+    const stands = plan.toWorld(data.stand)
+    // Whoever lives nearest is at home, if they have no story of their own.
+    const owner = people.all.filter((person) => !person.data && typeof person.look !== 'string').sort((a, b) => Math.hypot(a.position.x - back[0], a.position.z - back[1]) - Math.hypot(b.position.x - back[0], b.position.z - back[1]))[0]
+    const host = owner && new Character(assets, { ...(owner.look as Look), wear: (owner.look as Look).wear.filter((part) => !/^(held|off)_/.test(part)) })
+    if (host) {
+      host.guarded = false
+      host.root.position.set(stands[0], 0, stands[1])
+      stage.scene.add(host.root)
+    }
+    const bed = data.goods.find(({ asset }) => asset === 'bed')
+    const inside: Thing[] = [{ at: plan.door, range: 1.3, prompt: () => interiors.leave, use: () => leaveRoom() }]
+    if (host) inside.push({ at: stands, range: 2.2, prompt: () => `Talk to ${owner.name}`, use: () => converse(smallTalk(owner, layout, { x: back[0], z: back[1] }), null) })
+    if (bed) inside.push({
+      at: plan.toWorld(bed.at), range: 2, prompt: () => interiors.sleep,
+      use: () => {
+        hour = 7
+        state.heal(state.getMaxHealth())
+        hud.showNotification(interiors.slept, 'success')
+        save()
+      },
+    })
+    things.push(...inside)
+    room = {
+      name: data.name, back,
+      update: (delta) => {
+        if (!host) return
+        const gap = Math.atan2(player.position.x - stands[0], player.position.z - stands[1]) - host.root.rotation.y
+        host.root.rotation.y += Math.atan2(Math.sin(gap), Math.cos(gap)) * Math.min(1, delta * 3)
+        if (host.face) host.face.talking = hud.isTalking() && speech > 0
+        host.update(delta, 0)
+      },
+      close: () => {
+        lower()
+        dim()
+        host?.root.removeFromParent()
+        host?.dispose()
+        inside.forEach((thing) => things.splice(things.indexOf(thing), 1))
+        player.place(...back, yaw)
+      },
+    }
+    sound.play('door')
+    stage.indoors = rig.indoors = true
+    rig.zoom(9)
+    player.place(...plan.door, Math.PI)
+    rig.yaw = Math.PI
+    rig.snap(player.position)
+    hud.announcePlace(data.name)
+  }
+  function leaveRoom(): void {
+    if (!room) return
+    room.close()
+    room = null
+    stage.indoors = rig.indoors = false
+    sound.play('door')
+    world.settle(player.position)
+    rig.yaw = player.yaw
+    rig.snap(player.position)
+  }
+
+  function descend(data: DungeonData): void {
+    const plan = planDungeon(data)
+    const props = data.interactables.filter(({ kind }) => kind !== 'exit').map(({ position }) => ({ asset: 'chest', at: plan.toWorld(position), yaw: -90 }))
+    const lower = world.raise([
+      ...plan.floors.map((at) => ({ asset: 'delve_floor', at, yaw: 0 })),
+      ...plan.walls.map((wall) => ({ ...wall, asset: 'delve_wall' })),
+      ...props,
+    ], plan.torches)
+    const inside: Thing[] = data.interactables.filter(({ activation }) => activation === 'interact').map((entry) => ({
+      at: plan.toWorld(entry.position), range: TOUCH_RANGE,
+      prompt: () => (session.isInteractableResolved(entry.id) ? null : entry.kind === 'exit' ? 'Climb out' : `Search the ${entry.label}`),
+      use: () => useInside(entry),
+    }))
+    things.push(...inside)
+    const spawns = session.enterDungeon(data, state)
+    delve = {
+      data, toWorld: plan.toWorld,
+      close: () => {
+        lower()
+        foes.dismiss((foe) => foe.encounter === -2)
+        inside.forEach((thing) => things.splice(things.indexOf(thing), 1))
+      },
+    }
+    for (const { key, enemyId, position } of spawns) foes.spawn(enemyId, ...plan.toWorld(position), -2, key)
+    player.place(...plan.toWorld(data.startPosition), Math.PI / 2)
+    rig.yaw = player.yaw
+    rig.snap(player.position)
+    hud.announcePlace(data.name)
+  }
+  function surface(at?: Point): void {
+    if (!delve) return
+    const back = at ?? layout.dungeons[delve.data.entryPoiId].back
+    delve.close()
+    delve = null
+    session.enterRegion(region)
+    player.place(...back, 0)
+    world.settle(player.position)
+    rig.yaw = 0
+    rig.snap(player.position)
+  }
+  function useInside(entry: DungeonInteractableData): void {
+    player.interact()
+    if (session.useInteractable(entry, state) === 'exit') surface()
+  }
+
+  // --- Interface
+  const reload = (slot: SlotId | null) => {
+    saving = false
+    if (slot) sessionStorage.setItem(LOAD_KEY, slot)
+    location.reload()
+  }
+  const book = new Book(hudRoot, {
+    player: state, heroName: () => heroName, portrait: () => { const look = composeHero(hero, Object.values(state.getEquipment())); return portraits.of(`hero:${JSON.stringify(look)}`, look) }, quests: () => questJournal.getViewState(), tracked: () => tracked, track: (id) => (tracked = id), goal,
+    lore, hasRead: (id) => regionProgression.hasWorldStateTag(`lore:${id}`), skills,
+    map: hud.map, terrain, marks: layout.landmarks,
+    people: () => people.all.flatMap((person) => (person.data ? [{ at: [person.position.x, person.position.z] as Point, mark: marksFor.get(person) ?? null }] : [])),
+    where: () => (delve ? { x: layout.dungeons[delve.data.entryPoiId].at[0], z: layout.dungeons[delve.data.entryPoiId].at[1], yaw: player.yaw } : { x: player.position.x, z: player.position.z, yaw: player.yaw }),
+    saves, save, load: reload, quit: () => { save(); reload(null) },
+    notify: (message, type) => hud.showNotification(message, type),
+  })
+  const begin = () => {
+    phase = 'play'
+    stage.setShadowReach(SHADOW_REACH)
+    region = regions.getRegionById(terrain.zoneAt(player.position.x, player.position.z).region) ?? region
+    session.enterRegion(region)
+    redress()
+    refreshMarks()
+    world.settle(player.position)
+    rig.yaw = player.yaw
+    rig.snap(player.position)
+    hud.setVisible(true)
+    canvas.focus()
+  }
+  const story = new Story(document.body)
+  /** Show a tale: the camera goes where it says, and comes back when it is over. */
+  function tell(id: string, then: () => void): void {
+    const now = hour
+    phase = 'story'
+    hud.setVisible(false)
+    story.play((tales as unknown as Tale[]).find((tale) => tale.id === id)!, () => {
+      hour = now
+      weather.set('clear', 1, true)
+      then()
+    })
+  }
+  const title = new Title(document.body, saves, {
+    load: (slot) => {
+      if (!restore(slot)) hud.showNotification('That save could not be read, so this is a new game.', 'warning')
+      begin()
+    },
+    begin: (name, look, origin) => {
+      ;[hero, heroName] = [look, name]
+      for (const id of gameData.origins.find((entry) => entry.id === origin)?.items ?? []) {
+        const item = items.getItem(id)
+        if (item) state.addToInventory(item)
+      }
+      player.place(...(gameData.start.at as Point), THREE.MathUtils.degToRad(gameData.start.yaw))
+      tell('prologue', () => {
+        begin()
+        save()
+      })
+    },
+    tell: (id) => tell(id, () => title.show()),
+    preview: (look, close = false) => {
+      closeUp = close
+      if (look) player.place(...(gameData.start.at as Point), THREE.MathUtils.degToRad(gameData.start.yaw))
+      world.settle(player.position)
+      phase = look ? 'create' : 'title'
+      if (!look) return
+      hero = look
+      redress()
+    },
+  })
+  document.addEventListener('click', (event) => (event.target as HTMLElement).closest?.('button') && sound.play('tap'))
+  onSettings((settings) => {
+    sound.setVolumes(settings.volume, settings.music)
+    stage.setQuality(settings.quality)
+    world.reach = { low: 0.5, medium: 0.75, high: 1 }[settings.quality]
+    rig.speed = settings.cameraSpeed
+    rig.steady = !settings.shake
+    document.documentElement.style.setProperty('--text', String(settings.textSize))
+  })
+
+  // --- Loop
+  const input = new Input(canvas)
+  const caster = new THREE.Raycaster()
+  const aimPlane = new THREE.Plane()
+  const aimPoint = new THREE.Vector3()
+  const debug = new URLSearchParams(location.search).has('debug')
+  let here = ''
+  /** Seconds the sword stays up after a swing. */
+  let readied = 0
+  let autosave = AUTOSAVE_SECONDS
+  let marksDue = 0
+  let frames = 0
+  let framesSince = performance.now()
+
+  let around: Surroundings | null = null
+  let listenIn = 0
+  /** Work out, a few times a second, what can be heard from a place. */
+  function listen(real: number, at: THREE.Vector3): void {
+    if (!around || (listenIn -= real) < 0) {
+      listenIn = 0.3
+      const underground = delve !== null || room !== null
+      const zone = terrain.zoneAt(at.x, at.z)
+      const nearest = <T extends { x: number; z: number }>(spots: T[]): T | null => spots.reduce<T | null>((best, spot) => (!best || Math.hypot(spot.x - at.x, spot.z - at.z) < Math.hypot(best.x - at.x, best.z - at.z) ? spot : best), null)
+      const water: Array<{ x: number; z: number }> = []
+      for (const reach of underground ? [] : [0, 7, 15, 25]) {
+        for (let i = 0; i < (reach ? 8 : 1); i++) {
+          const [x, z] = [at.x + Math.cos(i * 0.785) * reach, at.z + Math.sin(i * 0.785) * reach]
+          if (terrain.waterLevel(x, z, true) > terrain.height(x, z)) water.push({ x, z })
+        }
+      }
+      const folk = underground ? [] : people.all.filter((person) => person.character && !person.indoors && person.position.distanceTo(at) < 30)
+      const middle = folk.reduce((sum, { position }) => ({ x: sum.x + position.x / folk.length, z: sum.z + position.z / folk.length }), { x: 0, z: 0 })
+      const shore = terrain.coastX(at.z)
+      around = {
+        underground, biome: zone.biome, night: stage.night,
+        wind: THREE.MathUtils.clamp(0.3 + at.y / 70 + (['moor', 'high', 'snow'].includes(zone.biome) ? 0.3 : 0), 0, 1),
+        rain: weather.air.rain, gale: THREE.MathUtils.clamp(weather.air.wind * 1.7 - 0.7, 0, 1),
+        leaves: underground ? 0 : terrain.coverAt(at.x, at.z).forest,
+        sea: underground || at.x - shore > 130 ? null : { x: Math.min(at.x, shore), z: at.z },
+        stream: nearest(water),
+        fire: nearest(world.fires.filter((fire) => fire.distanceTo(at) < 16)),
+        crowd: folk.length > 1 ? middle : null, crowdSize: folk.length,
+        anvil: underground ? null : people.all.find((person) => person.character && person.doing === 'Hammer' && !person.path.length && person.position.distanceTo(at) < 75)?.position ?? null,
+        animal: underground ? null : fauna.within(at, 55),
+        fighting: phase === 'play' && foes.all.some((foe) => foe.hunting && foe.isAlive() && foe.position.distanceTo(at) < 30),
+      }
+    }
+    sound.update(real, { x: at.x, z: at.z, yaw: phase === 'play' ? rig.yaw : 0 }, around)
+  }
+
+  /** Before play: a slow turn over a town, a tale, or a close look at the hero. */
+  function showcase(delta: number, time: number): void {
+    const creating = phase === 'create'
+    const told = phase === 'story' ? story.advance(delta) : null
+    if (phase === 'play') return
+    stage.setShadowReach(creating ? SHADOW_REACH : 95)
+    player.character.guarded = false
+    const at = player.position
+    if (told) {
+      const { eye: [from, to], aim, sky } = told.shot
+      const t = THREE.MathUtils.smootherstep(told.t, 0, 1)
+      const point = (out: THREE.Vector3, [x, z, up]: number[]) => out.set(x, Math.max(terrain.height(x, z), terrain.waterLevel(x, z)) + up, z)
+      if (weather.kind !== sky) weather.set(sky, 5, true)
+      weather.update(delta, 0, 'farm')
+      rig.hold(point(chest, from).lerp(point(lean, to), t), point(lean, aim))
+    } else if (creating) {
+      player.yaw += input.takeCamera(0).turn
+      player.character.update(delta, 0)
+      player.character.root.rotation.y = player.yaw + Math.sin(time * 0.35) * (closeUp ? 0.25 : 0.5)
+      const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)]
+      const [gap, side, eye, aim] = closeUp ? [1.15, 0.2, 1.68, 1.6] : [3.3, 0.55, 1.5, 1.02]
+      rig.hold(chest.set(at.x + sin * gap - cos * side, at.y + eye, at.z + cos * gap + sin * side), lean.set(at.x - cos * side, at.y + aim, at.z + sin * side))
+    } else {
+      const angle = time * 0.03 + 2.6
+      const { at: [x, z], reach, height } = gameData.titleScene
+      const ground = terrain.height(x, z)
+      rig.hold(chest.set(x + Math.sin(angle) * reach, ground + height, z + Math.cos(angle) * reach), lean.set(x, ground + 5, z))
+    }
+    const focus = creating ? at : lean
+    fauna.update(delta, time, focus)
+    people.update(delta, focus, stage.night, () => {})
+    for (const fire of world.fires) if (fire.distanceTo(focus) < 90) effects.fire(fire, delta)
+    world.update(time, focus, stage.night)
+    listen(delta, focus)
+    effects.update(delta, window.innerHeight * stage.renderer.getPixelRatio(), camera.fov)
+    stage.setHour(told ? told.shot.hour : creating ? 10 : gameData.titleScene.hour, false, told ? weather : null)
+    input.takeCamera(delta)
+    input.endFrame()
+  }
+
+  function step(real: number, time: number): void {
+    if (phase !== 'play') return showcase(real, time)
+    const paused = book.isOpen()
+    const talking = hud.isTalking()
+    hitStop = Math.max(0, hitStop - real)
+    const delta = paused ? 0 : hitStop > 0 ? real * 0.06 : real
+    playSeconds += delta
+    hour = (hour + delta / HOUR_SECONDS) % 24
+
+    if (talking) hud.dialogueKey((code) => input.wasPressed(code))
+    else if (!state.isDead()) {
+      if (input.wasPressed('KeyI', 'Tab', 'KeyK', 'KeyL', 'KeyM')) sound.play('page')
+      if (input.wasPressed('KeyI', 'Tab')) book.toggle('pack')
+      if (input.wasPressed('KeyK')) book.toggle('skills')
+      if (input.wasPressed('KeyL')) book.toggle('journal')
+      if (input.wasPressed('KeyM')) book.toggle('map')
+      if (input.wasPressed('Escape')) paused ? book.close() : book.show('menu')
+    }
+
+    speech -= delta
+    if (partner) partner.speaking = speech > 0
+    if (player.character.face) player.character.face.gaze = talking && partner ? lean.copy(partner.position).setY(partner.position.y + 1.62) : null
+    state.tick(delta)
+    prey.alive = !state.isDead()
+    if (input.wasPressed('KeyJ', 'Mouse0')) readied = 4
+    const asked = talking || paused ? undefined : spells.find((_, i) => input.wasPressed(`Digit${i + 1}`))
+    readied -= delta
+    player.character.guarded = readied > 0 || foes.all.some((foe) => foe.hunting && foe.isAlive())
+    redress()
+    aimPlane.set(THREE.Object3D.DEFAULT_UP, -player.position.y - 0.8)
+    caster.setFromCamera(input.mouse as THREE.Vector2, camera)
+    const aim = caster.ray.intersectPlane(aimPlane, aimPoint)
+    if (delta > 0) {
+      player.update(delta, talking || state.isDead() ? null : input, rig.yaw, aim, foes.all, (target, swing) => strikeFoe(target as Foe, swing))
+      foes.update(delta, prey)
+      if (asked) {
+        const answer = magic.cast(asked, aim)
+        if (answer === 'cast') readied = 4
+        else if (answer === 'tired') hud.showNotification('You have not the focus for that yet.', 'warning')
+        else if (answer === 'unknown') hud.showNotification(`You have not learned ${asked.name}. Press K to see The Quiet Art.`, 'info')
+      }
+      magic.update(delta)
+      room?.update(delta)
+      if (!delve && !room) {
+        fauna.update(delta, time, player.position)
+        people.update(delta, player.position, stage.night, (x, z) => player.nudge(x, z))
+      }
+    }
+
+    if (fallenFor > 0 && (fallenFor -= real) <= 0) {
+      state.revive()
+      player.revive()
+      leaveRoom()
+      // You are carried to the nearer of the two places that will have you.
+      const [castle, village] = [layout.spawn.at, gameData.start.at as Point]
+      const near = flat(village, player.position) < flat(castle, player.position)
+      surface([...castle])
+      player.place(...(near ? village : castle), spawnYaw)
+      world.settle(player.position)
+      rig.yaw = spawnYaw
+      rig.snap(player.position)
+      hud.setFallen(false)
+      hud.showNotification(near ? gameData.woke : 'The garrison carried you back to the castle.', 'info')
+    }
+
+    // The nearest person or thing answers to E.
+    const free = !talking && !paused && !state.isDead()
+    const person = free && !delve && !room ? people.nearest(player.position, TALK_RANGE) : null
+    let thing: Thing | null = null
+    let prompt: string | null = person ? `Talk to ${person.name}` : null
+    if (free) {
+      let range = person ? person.position.distanceTo(player.position) : Infinity
+      for (const candidate of things) {
+        const gap = flat(candidate.at, player.position)
+        if (gap > candidate.range || gap >= range) continue
+        const text = candidate.prompt()
+        if (text) [thing, range, prompt] = [candidate, gap, text]
+      }
+    }
+    hud.setPrompt(prompt)
+    if (free && input.wasPressed('KeyE')) {
+      if (thing) thing.use()
+      else if (person) talkTo(person)
+    }
+
+    for (let i = bags.length - 1; i >= 0; i--) {
+      const { mesh, beam, item } = bags[i]
+      mesh.position.y = terrain.height(mesh.position.x, mesh.position.z) + 0.24 + Math.sin(time * 3 + i) * 0.05
+      if (mesh.position.distanceTo(player.position) > PICKUP_RANGE || state.isDead()) continue
+      state.addToInventory(item)
+      hud.showNotification(`Picked up ${item.name}`, 'success')
+      if (item.rarity === 'legendary') hud.announcePlace(item.name)
+      sound.play('pickup')
+      mesh.removeFromParent()
+      if (beam instanceof THREE.Mesh) {
+        beam.removeFromParent()
+        beam.geometry.dispose()
+        beam.material.dispose()
+      }
+      bags.splice(i, 1)
+    }
+
+    if (delve) {
+      for (const entry of delve.data.interactables) {
+        if (entry.activation === 'auto' && flat(delve.toWorld(entry.position), player.position) < 5) session.approachInteractable(entry, state)
+      }
+    } else if (!room) explore()
+
+    for (const fire of world.fires) {
+      const gap = fire.distanceTo(player.position)
+      if (gap < 60) effects.fire(fire, delta)
+      if (gap > REST_RANGE || state.isDead() || state.getHealth() >= state.getMaxHealth() || foes.all.some((foe) => foe.hunting && foe.isAlive())) continue
+      state.heal(REST_HEALING * (1 + state.getSkillBonus('healing')) * delta)
+      if (Math.random() < delta * 1.5) effects.heal(chest.copy(player.position).setY(player.position.y + 0.8))
+    }
+    const struck = weather.update(delta, delta / HOUR_SECONDS, terrain.zoneAt(player.position.x, player.position.z).biome)
+    if (struck !== null) {
+      if (!delve && !room) stage.strike()
+      claps.push({ in: struck / 340, near: 1 - struck / 2700 })
+    }
+    for (let i = claps.length - 1; i >= 0; i--) {
+      if ((claps[i].in -= delta) > 0) continue
+      const [{ near }] = claps.splice(i, 1)
+      if (!delve) sound.play(room || near < 0.8 ? 'rumble' : 'thunder', undefined, (room ? 0.5 : 1) * (0.35 + near * 0.65)) // through walls, only the low part carries
+    }
+    stage.setHour(hour, delve !== null || room !== null, weather)
+    listen(real, player.position)
+    world.update(time, player.position, stage.night)
+    rig.update(real, player.position, player.velocity, input.takeCamera(real), time, talking && partner ? partner.position : null)
+    effects.update(delta, window.innerHeight * stage.renderer.getPixelRatio(), camera.fov)
+    overlay(real)
+    input.endFrame()
+    if ((autosave -= real) < 0) {
+      autosave = AUTOSAVE_SECONDS
+      save()
+    }
+  }
+
+  /** New regions, new places, and whatever waits in them. */
+  function explore(): void {
+    const { x, z } = player.position
+    const zone = terrain.zoneAt(x, z)
+    if (zone.region !== region.id) {
+      region = regions.getRegionById(zone.region)!
+      session.enterRegion(region)
+      regionProgression.setCurrentRegion(region.id)
+      hud.announcePlace(zone.name)
+      here = zone.name
+    }
+    for (const poi of region.pointsOfInterest) {
+      const place = layout.pois[poi.id]
+      if (!place || flat(place.at, player.position) > place.radius) continue
+      const encounter = session.visitPoi(poi, state)
+      if (encounter?.enemyId) foes.spawn(encounter.enemyId, ...place.at)
+    }
+    const mark = layout.landmarks.find(({ at }) => flat(at, player.position) < LANDMARK_RANGE)
+    if (mark && mark.name !== here) hud.announcePlace((here = mark.name))
+  }
+
+  /** Everything the HUD shows over the world this frame. */
+  function overlay(real: number): void {
+    if ((marksDue -= real) < 0) {
+      marksDue = 1
+      refreshMarks()
+    }
+    const target = goal()
+    const away = target && Math.round(flat(target, player.position))
+    const quest = target && questJournal.getViewState().find((entry) => entry.id === tracked)
+    hud.drawSpells(state)
+    hud.update(state, questJournal.getViewState(), tracked, (level) => PLAYER_SETTINGS.baseExperiencePerLevel * level)
+    hud.setClock(hour, room ? room.name : delve ? delve.data.name : terrain.zoneAt(player.position.x, player.position.z).name, quest && away !== null && !room ? (away < 12 ? `${quest.title}: here` : `${quest.title}: ${away} m`) : null)
+    const close = foes.all.filter((foe) => foe.isAlive() && foe.position.distanceTo(player.position) < 55)
+    hud.showFoes(
+      close.filter((foe) => foe.hunting && foe.position.distanceTo(player.position) < 22).flatMap((foe) => {
+        const screen = toScreen(chest.copy(foe.position).setY(foe.position.y + foe.character.height + 0.35))
+        return screen ? [{ key: foe, name: foe.data.name, health: foe.state.getHealth() / foe.data.stats.maxHealth, x: screen[0], y: screen[1] }] : []
+      }),
+    )
+    const above = (person: Person, lift: number) => toScreen(chest.copy(person.position).setY(person.position.y + lift))
+    const visible = people.all.filter((person) => person.character && person.position.distanceTo(player.position) < 45)
+    hud.showBubbles(hud.isTalking() || delve || room ? [] : [
+      ...people.speeches.filter(({ person }) => person.position.distanceTo(player.position) < 20).flatMap((speech) => {
+        const screen = above(speech.person, 2.15)
+        return screen ? [{ key: speech, text: speech.text, kind: 'speech' as const, x: screen[0], y: screen[1] }] : []
+      }),
+      ...visible.flatMap((person) => {
+        const mark = marksFor.get(person)
+        const screen = mark && !people.speeches.some((speech) => speech.person === person) ? above(person, 2.35) : null
+        return screen ? [{ key: person, text: mark === 'offer' ? '!' : '?', kind: 'mark' as const, x: screen[0], y: screen[1] }] : []
+      }),
+    ])
+    hud.drawMinimap(
+      player.position.x, player.position.z, player.yaw, close.map((foe): Point => [foe.position.x, foe.position.z]),
+      people.all.filter((person) => !person.indoors && person.position.distanceTo(player.position) < 70).map((person) => ({ at: [person.position.x, person.position.z], mark: marksFor.get(person) ?? null })),
+      target,
+    )
+  }
+
+  const timer = new THREE.Timer()
+  timer.connect(document)
+  stage.renderer.setAnimationLoop((now) => {
+    timer.update(now)
+    const delta = Math.min(0.05, timer.getDelta())
+    step(delta, timer.getElapsed())
+    stage.render(phase === 'title' ? lean : player.position, delta)
+    frames++
+    if (debug && now - framesSince > 500) {
+      const { render, memory } = stage.renderer.info
+      hud.setDebug(`${Math.round((frames * 1000) / (now - framesSince))} fps  ${render.calls} calls  ${(render.triangles / 1e6).toFixed(2)}M tris  ${memory.geometries} geometries  ${player.position.x.toFixed()},${player.position.z.toFixed()}`)
+      frames = 0
+      framesSince = now
+    }
+  })
+  window.addEventListener('pagehide', () => save())
+  if (import.meta.env.DEV) {
+    Object.assign(window, { game: {
+      player, foes, rig, stage, state, things, terrain, layout, questJournal, session, step, input, people, book, world, items, dialogue, sound, weather, magic, effects, spells, drop, UNDERGROUND_X,
+      setHour: (value: number) => (hour = value), getHour: () => hour, settle: () => world.settle(player.position), house: () => room?.name ?? null, descend: (id: string) => descend(dungeons.getDungeon(id)!), goal,
+    } })
+  }
+
+  hud.setVisible(false)
+  const wanted = sessionStorage.getItem(LOAD_KEY) as SlotId | null
+  sessionStorage.removeItem(LOAD_KEY)
+  if (wanted && restore(wanted)) begin()
+  else title.show()
+  document.getElementById('loading')!.classList.add('done')
+}
+
+start().catch((error: unknown) => {
+  console.error(error)
+  const note = document.getElementById('load-note')
+  if (note) note.textContent = `Could not start the game: ${error instanceof Error ? error.message : String(error)}`
+})

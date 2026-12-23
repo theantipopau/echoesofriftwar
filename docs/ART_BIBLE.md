@@ -1,0 +1,71 @@
+# Art bible
+
+What the Three.js version looks like, and what a new asset must meet. What things *are* (kit,
+peoples, places) is in [LORE_BIBLE.md](LORE_BIBLE.md); that document wins.
+
+## Look
+
+The aim is natural rather than cartoon: muted dyes, weathered timber and stone, thin grass, rough
+bark. Bright, flat colour is the fault to look for first. `src/render/detail.ts` gives each material
+its surface by **name** (`Tunic`, `Thatch`, `Hair`), so name new materials for what they are made of.
+
+`src/render/surfaces.ts` puts CC0 photographs on the ground, walls, roofs, rock and bark, also by name.
+`python scripts/surfaces.py` fetches and packs them; add a new one to its list.
+
+
+Low-to-mid poly shapes with detailed surfaces, under one warm low sun with a cool sky fill. Shapes are read
+from ten metres up, so silhouette and value matter more than surface detail.
+
+- **Land** is olive and straw, not emerald. Dirt is warm, rock is grey-brown, thatch is dull.
+- **Kingdom** colours are undyed wool, leather and brown. Gold is only for the Crydee gull.
+- **Tsurani** are the only saturated colour in the region: lacquer blue and orange.
+- **Goblins** are blue-green with yellow eyes. **Moredhel** are dark, plain and elven.
+- Orange on the ground always means a foe is about to strike. Use it for nothing else.
+
+## Numbers
+
+| Kind | Triangles | Size |
+|---|---|---|
+| Hero | up to 15,000 | 1.8 m |
+| People and foes | 5,000 to 11,000 | see `models` in `worlds/crydee.json` |
+| Buildings | up to 15,000 | doors 2.1 m |
+| Props and plants | up to 3,000 | real size |
+
+Frame budget: 60 fps at 1440 x 810, under 1,500 draw calls and 2 million triangles. All assets for
+a region load in under 20 MB.
+
+## An asset is finished when
+
+1. It is built by a script in `scripts/blender/three/`, so it can be rebuilt.
+2. Its pivot is at its base, +Y is up, and its front faces +Z in the `.glb`.
+3. Solid things have boxes in the matching `.json`, including overhead parts that would block the camera.
+4. Characters use the shared skeleton, so every clip in `clips.glb` works on them.
+5. It has been looked at in the game, near and at play distance.
+6. Anything not made here is in `public/assets/CREDITS.md`, with its licence.
+
+## Animation
+
+- A foot on the ground moves back at one speed. `WALK_STRIDE` and `RUN_STRIDE` in `Character.ts` are the
+  metres one cycle covers: change them if you change `WALK_FOOT` or `RUN_FOOT` in `poser.py`.
+- There are two sets of gaits. `Walk` and `Run` carry a drawn weapon; `Stroll` and `Jog` swing free arms,
+  and `March` carries a pole. Swords, axes and maces hang at the hip until there is a fight.
+- A weapon lies aslant in the fist (`SLANT`) and a wrist bends no further than `WRIST`. Past that the
+  blade gives way, not the arm. The forearm takes half of the hand's twist.
+
+- A clip is cut at the waist when it plays (`cut` in `Character.ts`). For the clips named in `ON_FOOT` the
+  legs keep walking under it, and the hips turn to the way the feet go.
+- Loose cloth hangs from the heights in `HANGS` (`wardrobe.ts`) and is swung in the vertex shader.
+- A four-legged foe is one `animal(...)` in `build_country.py`: `body`, `head` and `leg0` onwards, each with
+  its hinge. Its feet belong at Z 0.
+
+Clips are at 30 fps and play in place; code moves the body. `clips.json` holds each clip's length
+and the seconds in which its blow can land. Change timing in `scripts/blender/three/poser.py` and
+rebuild `clips`: the game reads the manifest, so nothing else has to change.
+
+## Bodies and rooms
+
+- Goblins and trolls are the man's body reshaped by `swell` in `build_people.py`, with their own entry in `KINDS`
+  for eyes and features. They share the skeleton and the clips.
+- Rooms are laid out in `worlds/interiors.json` from the `indoors` group of `build_country.py`. Their walls face
+  inward only, so the camera can look in from outside.
+- `scripts/record-tales.mjs` records the story clips for the website.

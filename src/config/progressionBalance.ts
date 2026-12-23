@@ -89,7 +89,7 @@ export const MERCHANT_BALANCE_BY_NPC_ID: Record<string, MerchantBalanceProfile> 
 
 export const TRAINER_BALANCE_BY_NPC_ID: Record<string, TrainerBalanceProfile> = {
   apprentice_mage: {
-    focus: 'rift discipline',
+    focus: 'Lesser Path discipline',
     tier: 1,
     recommendedLevel: 1,
     baseXp: 42,
@@ -99,7 +99,7 @@ export const TRAINER_BALANCE_BY_NPC_ID: Record<string, TrainerBalanceProfile> = 
     belowLevelBonus: 0.08,
   },
   elira_voss: {
-    focus: 'arcane handling',
+    focus: 'herbs and healing',
     tier: 1,
     recommendedLevel: 2,
     baseXp: 46,

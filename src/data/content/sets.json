@@ -1,0 +1,163 @@
+[
+  {
+    "id": "passwarden",
+    "name": "Passwarden of Whitefell",
+    "pieces": [
+      "passwarden_coif",
+      "passwarden_mantle",
+      "passwarden_coat",
+      "passwarden_greaves"
+    ],
+    "bonuses": [
+      {
+        "count": 2,
+        "stats": {
+          "maxHealth": 20
+        },
+        "text": "20 more health"
+      },
+      {
+        "count": 4,
+        "stats": {
+          "defense": 4,
+          "maxMana": 20
+        },
+        "text": "4 more defence and 20 more stamina"
+      }
+    ]
+  },
+  {
+    "id": "hedgewarden",
+    "name": "Hedgewarden of Thornwood",
+    "pieces": [
+      "hedgewarden_hood",
+      "hedgewarden_jerkin",
+      "hedgewarden_gloves",
+      "hedgewarden_cloak"
+    ],
+    "bonuses": [
+      {
+        "count": 2,
+        "stats": {
+          "focus": 20
+        },
+        "text": "20 more focus"
+      },
+      {
+        "count": 4,
+        "stats": {
+          "spellPower": 0.2,
+          "maxHealth": 25
+        },
+        "text": "spells 20% stronger and 25 more health"
+      }
+    ]
+  },
+  {
+    "id": "lists",
+    "name": "The Hartsvale Lists",
+    "pieces": [
+      "lists_helm",
+      "lists_plates",
+      "lists_gauntlets",
+      "lists_greaves"
+    ],
+    "bonuses": [
+      {
+        "count": 2,
+        "stats": {
+          "attack": 3
+        },
+        "text": "3 more attack"
+      },
+      {
+        "count": 4,
+        "stats": {
+          "attack": 4,
+          "defense": 5
+        },
+        "text": "4 more attack and 5 more defence"
+      }
+    ]
+  },
+  {
+    "id": "drowned",
+    "name": "The Drowned Court",
+    "pieces": [
+      "drowned_hood",
+      "drowned_robe",
+      "drowned_gloves",
+      "drowned_cloak"
+    ],
+    "bonuses": [
+      {
+        "count": 2,
+        "stats": {
+          "focus": 25
+        },
+        "text": "25 more focus"
+      },
+      {
+        "count": 4,
+        "stats": {
+          "spellPower": 0.35
+        },
+        "text": "spells 35% stronger"
+      }
+    ]
+  },
+  {
+    "id": "lamplighter",
+    "name": "Lamplighter of Lanternbough",
+    "pieces": [
+      "lamplighter_hood",
+      "lamplighter_robe",
+      "lamplighter_gloves",
+      "lamplighter_cloak"
+    ],
+    "bonuses": [
+      {
+        "count": 2,
+        "stats": {
+          "focus": 25
+        },
+        "text": "25 more focus"
+      },
+      {
+        "count": 4,
+        "stats": {
+          "spellPower": 0.25,
+          "maxMana": 20
+        },
+        "text": "spells 25% stronger and 20 more stamina"
+      }
+    ]
+  },
+  {
+    "id": "founder",
+    "name": "Founder of Anneal",
+    "pieces": [
+      "founders_coif",
+      "founders_plates",
+      "founders_gloves",
+      "founders_greaves"
+    ],
+    "bonuses": [
+      {
+        "count": 2,
+        "stats": {
+          "maxHealth": 30
+        },
+        "text": "30 more health"
+      },
+      {
+        "count": 4,
+        "stats": {
+          "defense": 5,
+          "attack": 3
+        },
+        "text": "5 more defence and 3 more attack"
+      }
+    ]
+  }
+]

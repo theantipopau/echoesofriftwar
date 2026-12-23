@@ -1,0 +1,222 @@
+{
+  "branches": [
+    {
+      "id": "blade",
+      "name": "The Blade",
+      "description": "Hitting things, and hitting them properly."
+    },
+    {
+      "id": "road",
+      "name": "The Road",
+      "description": "Moving, enduring, and not being there."
+    },
+    {
+      "id": "hearth",
+      "name": "The Hearth",
+      "description": "Wits, luck and what other people teach you."
+    },
+    {
+      "id": "quiet",
+      "name": "The Quiet Art",
+      "description": "Small workings, learned from hedges, weather and patient people."
+    }
+  ],
+  "skills": [
+    {
+      "id": "strong_arm",
+      "branch": "blade",
+      "name": "Strong Arm",
+      "ranks": 5,
+      "description": "Your blows do 6% more damage.",
+      "effects": {
+        "attackPercent": 0.06
+      }
+    },
+    {
+      "id": "keen_eye",
+      "branch": "blade",
+      "name": "Keen Eye",
+      "ranks": 4,
+      "description": "5% more chance of a telling blow, for half as much again.",
+      "effects": {
+        "crit": 0.05
+      },
+      "requires": "strong_arm"
+    },
+    {
+      "id": "follow_through",
+      "branch": "blade",
+      "name": "Follow Through",
+      "ranks": 3,
+      "description": "The third blow of a run does 15% more.",
+      "effects": {
+        "finisher": 0.15
+      },
+      "requires": "strong_arm"
+    },
+    {
+      "id": "answer_back",
+      "branch": "blade",
+      "name": "Answer Back",
+      "ranks": 3,
+      "description": "After a roll, your next blow does 20% more.",
+      "effects": {
+        "counter": 0.2
+      },
+      "requires": "follow_through"
+    },
+    {
+      "id": "thick_skin",
+      "branch": "road",
+      "name": "Thick Skin",
+      "ranks": 5,
+      "description": "10 more health.",
+      "effects": {
+        "maxHealth": 10
+      }
+    },
+    {
+      "id": "long_wind",
+      "branch": "road",
+      "name": "Long Wind",
+      "ranks": 4,
+      "description": "8 more stamina.",
+      "effects": {
+        "maxMana": 8
+      }
+    },
+    {
+      "id": "light_feet",
+      "branch": "road",
+      "name": "Light Feet",
+      "ranks": 3,
+      "description": "Rolling and sprinting cost 12% less.",
+      "effects": {
+        "effort": 0.12
+      },
+      "requires": "long_wind"
+    },
+    {
+      "id": "stand_fast",
+      "branch": "road",
+      "name": "Stand Fast",
+      "ranks": 3,
+      "description": "1 more defence.",
+      "effects": {
+        "defense": 1
+      },
+      "requires": "thick_skin"
+    },
+    {
+      "id": "quick_study",
+      "branch": "hearth",
+      "name": "Quick Study",
+      "ranks": 4,
+      "description": "You learn 6% more from everything.",
+      "effects": {
+        "experience": 0.06
+      }
+    },
+    {
+      "id": "good_table",
+      "branch": "hearth",
+      "name": "Good Table",
+      "ranks": 3,
+      "description": "Food and rest heal you 25% more.",
+      "effects": {
+        "healing": 0.25
+      }
+    },
+    {
+      "id": "sharp_nose",
+      "branch": "hearth",
+      "name": "Sharp Nose",
+      "ranks": 3,
+      "description": "12% more chance that the fallen leave something useful.",
+      "effects": {
+        "luck": 0.12
+      },
+      "requires": "quick_study"
+    },
+    {
+      "id": "second_breath",
+      "branch": "hearth",
+      "name": "Second Breath",
+      "ranks": 3,
+      "description": "Each foe you fell gives back 4 health.",
+      "effects": {
+        "onKill": 4
+      },
+      "requires": "good_table"
+    },
+    {
+      "id": "emberdart_art",
+      "branch": "quiet",
+      "name": "Emberdart",
+      "ranks": 3,
+      "description": "A spark thrown hard. It bursts on whatever it meets, and what it meets goes on burning.",
+      "effects": {},
+      "spell": "emberdart"
+    },
+    {
+      "id": "rimebreath_art",
+      "branch": "quiet",
+      "name": "Rimebreath",
+      "ranks": 3,
+      "description": "A winter breathed out all at once. It bites everyone before you, and slows them.",
+      "effects": {},
+      "spell": "rimebreath",
+      "requires": "emberdart_art"
+    },
+    {
+      "id": "stoneward_art",
+      "branch": "quiet",
+      "name": "Stoneward",
+      "ranks": 3,
+      "description": "The ground lends you some of its patience. Blows break on it before they reach you.",
+      "effects": {},
+      "spell": "stoneward"
+    },
+    {
+      "id": "hedgesnare_art",
+      "branch": "quiet",
+      "name": "Hedgesnare",
+      "ranks": 3,
+      "description": "Old roots come up where you point and hold whoever is standing there.",
+      "effects": {},
+      "spell": "hedgesnare",
+      "requires": "stoneward_art"
+    },
+    {
+      "id": "greenmend_art",
+      "branch": "quiet",
+      "name": "Greenmend",
+      "ranks": 3,
+      "description": "What makes the spring come up does as much for you, a little at a time.",
+      "effects": {},
+      "spell": "greenmend",
+      "requires": "stoneward_art"
+    },
+    {
+      "id": "skyspite_art",
+      "branch": "quiet",
+      "name": "Skyspite",
+      "ranks": 3,
+      "description": "You ask the weather a rude question. It answers where you point.",
+      "effects": {},
+      "spell": "skyspite",
+      "requires": "rimebreath_art"
+    },
+    {
+      "id": "deep_well",
+      "branch": "quiet",
+      "name": "Deep Well",
+      "ranks": 4,
+      "description": "10 more focus, and spells 5% stronger.",
+      "effects": {
+        "focus": 10,
+        "spellPower": 0.05
+      }
+    }
+  ]
+}

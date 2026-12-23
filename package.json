@@ -5,16 +5,36 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "typecheck": "tsc --noEmit",
+    "validate:content": "node scripts/validate-content.mjs",
+    "optimize:textures": "node scripts/blender.mjs --background --python scripts/optimize_textures.py --",
+    "generate:creatures": "node scripts/blender.mjs --background --python scripts/blender/generate_creatures.py --",
+    "generate:npcs": "node scripts/blender.mjs --background --python scripts/blender/generate_npcs.py --",
+    "generate:player": "node scripts/blender.mjs --background --python scripts/blender/generate_player.py --",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview",
+    "generate:props": "node scripts/blender.mjs --background --python scripts/blender/generate_props.py --",
+    "generate:ui-icons": "node scripts/blender.mjs --background --python scripts/blender/generate_ui_icons.py --",
+    "assets:characters": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_characters.py --",
+    "assets:people": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_people.py --",
+    "assets:country": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_country.py --",
+    "assets:world": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_world.py --",
+    "playtest": "node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^6.37.0",
     "@babylonjs/loaders": "^6.49.0",
-    "@babylonjs/materials": "^6.49.0"
+    "@babylonjs/materials": "^6.49.0",
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^5.0.0",
-    "vite": "^4.0.0"
+    "vite": "^4.0.0",
+    "vitest": "^1.6.1"
   }
 }

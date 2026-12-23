@@ -1,83 +1,126 @@
 [
   {
     "id": "bronze_sword",
-    "name": "Bronze Sword",
+    "name": "Garrison Sword",
     "type": "weapon",
     "rarity": "common",
-    "stats": { "attack": 2 },
-    "description": "A simple blade forged in Crydee. Reliable for a new adventurer.",
-    "loreText": "A sword used by frontier guards. It has seen skirmishes with bandits and slavers.",
-    "visual": { "spriteKey": "item_bronze_sword", "layer": "weapon" }
+    "stats": {
+      "attack": 2
+    },
+    "description": "A plain one-handed arming sword from the Crydee armoury. Reliable for a new recruit.",
+    "loreText": "Issued to the men of the castle garrison. It has seen goblin raids and coastal brigands.",
+    "visual": {
+      "spriteKey": "item_bronze_sword",
+      "layer": "weapon",
+      "part": "held_sword"
+    }
   },
   {
     "id": "leather_armor",
-    "name": "Leather Armor",
+    "name": "Padded Gambeson",
     "type": "armor",
     "rarity": "common",
-    "stats": { "defense": 1 },
-    "description": "Light armor that allows freedom of movement.",
-    "loreText": "Made from cured hides in the western woods, it offers little protection against magic.",
-    "visual": { "spriteKey": "item_leather_armor", "layer": "armor" }
+    "stats": {
+      "defense": 1
+    },
+    "description": "A quilted linen coat, worn alone or under mail. Light enough to run in.",
+    "loreText": "Stitched in the castle town and stuffed with tow. Every man of the garrison owns one, and most complain about it in summer.",
+    "visual": {
+      "spriteKey": "item_leather_armor",
+      "layer": "armor",
+      "part": "kit_gambeson"
+    }
   },
   {
     "id": "healing_potion",
     "name": "Healing Potion",
     "type": "consumable",
     "rarity": "common",
-    "stats": { "maxHealth": 20 },
+    "stats": {
+      "maxHealth": 20
+    },
     "description": "A small vial of restorative liquid.",
     "loreText": "Brewed by apothecaries around Crydee, it restores vitality in a pinch.",
-    "visual": { "spriteKey": "item_healing_potion" }
+    "visual": {
+      "spriteKey": "item_healing_potion"
+    }
   },
   {
     "id": "iron_dagger",
-    "name": "Iron Dagger",
+    "name": "Rondel Dagger",
     "type": "weapon",
     "rarity": "uncommon",
-    "stats": { "attack": 4, "speed": 10 },
-    "description": "A sharper blade favored by scouts and rogues.",
+    "stats": {
+      "attack": 4,
+      "speed": 10
+    },
+    "description": "A stiff, narrow blade made to find the gaps in mail.",
     "loreText": "Crafted by a Krondor smith, its edge holds longer than common iron.",
-    "visual": { "spriteKey": "item_iron_dagger", "layer": "weapon" }
+    "visual": {
+      "spriteKey": "item_iron_dagger",
+      "layer": "weapon",
+      "part": "held_dagger"
+    }
   },
   {
     "id": "sturdy_shield",
-    "name": "Sturdy Shield",
+    "name": "Heater Shield",
     "type": "armor",
     "rarity": "uncommon",
-    "stats": { "defense": 2 },
-    "description": "A reinforced wooden shield, good for defense.",
-    "loreText": "Used by Crydee guards to hold the line against raiders.",
-    "visual": { "spriteKey": "item_sturdy_shield", "layer": "accessory" }
+    "stats": {
+      "defense": 2
+    },
+    "description": "A limewood shield faced with hide and painted with the gold gull of Crydee.",
+    "loreText": "Carried by the garrison to hold a line on the wall or the road.",
+    "visual": {
+      "spriteKey": "item_sturdy_shield",
+      "layer": "accessory",
+      "part": "kit_shield"
+    },
+    "slot": "offhand"
   },
   {
     "id": "tattered_cloak",
     "name": "Tattered Cloak",
     "type": "armor",
     "rarity": "common",
-    "stats": { "defense": 0 },
+    "stats": {
+      "defense": 0
+    },
     "description": "A worn cloak that guards against wind and cold.",
     "loreText": "Many refugees wear similar cloaks after fleeing the battle-scarred countryside.",
-    "visual": { "spriteKey": "item_tattered_cloak", "layer": "armor" }
+    "visual": {
+      "spriteKey": "item_tattered_cloak",
+      "layer": "armor",
+      "part": "kit_cloak"
+    },
+    "slot": "accessory"
   },
   {
     "id": "ritual_dust",
-    "name": "Ritual Dust",
+    "name": "Pine Resin",
     "type": "material",
     "rarity": "rare",
     "stats": {},
-    "description": "A vial of powder used in arcane rituals.",
-    "loreText": "Rumored to be harvested from the ruins where rifts appear.",
-    "visual": { "spriteKey": "item_ritual_dust" }
+    "description": "Sticky amber lumps, wrapped in a leaf.",
+    "loreText": "Fletchers want it, healers want it, and the outlanders patch their armour with it. The forest is being bled for it.",
+    "visual": {
+      "spriteKey": "item_ritual_dust"
+    }
   },
   {
     "id": "traveler_rations",
     "name": "Traveler Rations",
     "type": "consumable",
     "rarity": "common",
-    "stats": { "maxHealth": 10 },
+    "stats": {
+      "maxHealth": 10
+    },
     "description": "Simple dried food to stave off hunger.",
     "loreText": "Carried by every caravan on the road to Crydee.",
-    "visual": { "spriteKey": "item_traveler_rations" }
+    "visual": {
+      "spriteKey": "item_traveler_rations"
+    }
   },
   {
     "id": "old_ring",
@@ -86,8 +129,10 @@
     "rarity": "uncommon",
     "stats": {},
     "description": "A ring inscribed with a forgotten name.",
-    "loreText": "Found at the edge of the forest ruins, it hums faintly when rifts are near.",
-    "visual": { "spriteKey": "item_old_ring" }
+    "loreText": "Found at the edge of the Keshian ruin. Whoever wore it was here before the Kingdom was.",
+    "visual": {
+      "spriteKey": "item_old_ring"
+    }
   },
   {
     "id": "tarnished_medallion",
@@ -95,88 +140,1370 @@
     "type": "quest",
     "rarity": "rare",
     "stats": {},
-    "description": "An ancient medallion marked with a strange symbol.",
-    "loreText": "Sealed in the ruins for a time long forgotten; it resonates with the Rift.",
-    "visual": { "spriteKey": "item_tarnished_medallion" }
+    "description": "An ancient medallion marked with a worn symbol.",
+    "loreText": "Barrow silver, robbed from a grave and carried by people who should have known better.",
+    "visual": {
+      "spriteKey": "item_tarnished_medallion"
+    }
   },
   {
     "id": "crydee_horse",
     "name": "Crydee Horse",
     "type": "mount",
     "rarity": "uncommon",
-    "stats": { "speed": 20 },
+    "stats": {
+      "speed": 20
+    },
     "description": "A sturdy mount bred in Crydee, good for covering ground quickly.",
     "loreText": "Used by scouts and messengers to traverse the frontier swiftly.",
-    "visual": { "spriteKey": "mount_crydee_horse" }
+    "visual": {
+      "spriteKey": "mount_crydee_horse"
+    }
   },
   {
     "id": "pack_mule",
     "name": "Pack Mule",
     "type": "mount",
     "rarity": "common",
-    "stats": { "speed": 10 },
+    "stats": {
+      "speed": 10
+    },
     "description": "A reliable beast of burden, slow but able to carry supplies.",
     "loreText": "Merchants rely on pack mules to move goods between duchies.",
-    "visual": { "spriteKey": "mount_pack_mule" }
+    "visual": {
+      "spriteKey": "mount_pack_mule"
+    }
   },
   {
     "id": "rift_crystal",
-    "name": "Rift Crystal",
+    "name": "Lacquered Tally",
     "type": "relic",
     "rarity": "rare",
     "stats": {},
-    "description": "A shard of concentrated Rift energy.",
-    "loreText": "Rumoured to be a piece of the world before the Rift, it pulses with power.",
-    "visual": { "spriteKey": "relic_rift_crystal" }
+    "description": "A slip of painted wood, carved with marks nobody in Crydee can read.",
+    "loreText": "The outlanders carry these. Some say it counts men, some say days.",
+    "visual": {
+      "spriteKey": "relic_rift_crystal"
+    }
   },
   {
     "id": "lesser_path_grimoire",
-    "name": "Lesser Path Grimoire",
+    "name": "Magician's Daybook",
     "type": "relic",
     "rarity": "epic",
     "stats": {},
-    "description": "A tome bound in shifting leather, containing lesser path secrets.",
-    "loreText": "Crafted by a master of the Lesser Path, it offers insight into disciplined magic.",
-    "visual": { "spriteKey": "relic_lessser_path_grimoire" }
+    "description": "A travelling magician's notes: weather, recipes, and a few small spells.",
+    "loreText": "The Lesser Path is learned by doing. Most of these pages are about what went wrong.",
+    "visual": {
+      "spriteKey": "relic_lessser_path_grimoire"
+    }
   },
   {
     "id": "trench_knife",
-    "name": "Trench Knife",
+    "name": "Falchion",
     "type": "weapon",
     "rarity": "uncommon",
-    "stats": { "attack": 5, "speed": 6 },
-    "description": "A brutal close-quarters blade carried by warfront raiders.",
-    "loreText": "Its guard is wrapped in old banner cloth from a road company that never reached Krondor.",
-    "visual": { "spriteKey": "item_trench_knife", "layer": "weapon" }
+    "stats": {
+      "attack": 5,
+      "speed": 6
+    },
+    "description": "A heavy single-edged blade carried by raiders who want a cleaver and a sword in one.",
+    "loreText": "Its guard is wrapped in old banner cloth from a road company that never reached Jonril.",
+    "visual": {
+      "spriteKey": "item_trench_knife",
+      "layer": "weapon",
+      "part": "held_falchion"
+    }
   },
   {
     "id": "wardens_seal",
-    "name": "Warden's Seal",
+    "name": "Serjeant's Seal",
     "type": "relic",
     "rarity": "rare",
-    "stats": { "defense": 1, "maxHealth": 15 },
-    "description": "A battered seal-ring worn by the road wardens guarding the approaches inland.",
-    "loreText": "The seal bears a faded road mark pointing toward Krondor, a promise of safer lands farther east.",
-    "visual": { "spriteKey": "relic_wardens_seal", "layer": "accessory" }
+    "stats": {
+      "defense": 1,
+      "maxHealth": 15
+    },
+    "description": "A battered seal-ring that passes its bearer through any gate on the inland road.",
+    "loreText": "It bears the mark of the Jonril garrison, worn nearly smooth.",
+    "visual": {
+      "spriteKey": "relic_wardens_seal",
+      "layer": "accessory"
+    }
   },
   {
     "id": "krondor_dispatches",
-    "name": "Krondor Dispatches",
+    "name": "Jonril Dispatches",
     "type": "quest",
     "rarity": "rare",
     "stats": {},
-    "description": "A sealed dispatch satchel recovered from the Culvert Breach cache.",
-    "loreText": "The roadwarden reports inside detail broken routes, failed signal relays, and a desperate plan to reopen the Krondor road before the warfront collapses entirely.",
-    "visual": { "spriteKey": "quest_krondor_dispatches" }
+    "description": "A sealed satchel recovered from the goblins' plunder in the Old Drain.",
+    "loreText": "Lists of grain, bolts and the dead, and a question written at the foot of every page: is anyone there?",
+    "visual": {
+      "spriteKey": "quest_krondor_dispatches"
+    }
   },
   {
     "id": "roadwarden_relay",
-    "name": "Roadwarden Relay",
+    "name": "Courier's Badge",
     "type": "relic",
     "rarity": "epic",
-    "stats": { "attack": 3, "defense": 2, "maxHealth": 20 },
-    "description": "A reclaimed signal relay shard that still carries a low war-hum beneath the Rift static.",
-    "loreText": "Recovered from the heart of the Culvert Breach, the relay is proof that the war and the Rift are now fused into the same failing infrastructure.",
-    "visual": { "spriteKey": "relic_roadwarden_relay", "layer": "accessory" }
+    "stats": {
+      "attack": 3,
+      "defense": 2,
+      "maxHealth": 20
+    },
+    "description": "A bronze badge worn by the riders who carry word between garrisons.",
+    "loreText": "It was pinned inside the satchel, where the goblins never thought to look.",
+    "visual": {
+      "spriteKey": "relic_roadwarden_relay",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "tsurani_blade",
+    "name": "Tsurani Broadsword",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 7
+    },
+    "description": "Layers of cured hide and resin, pressed hard and honed. There is no metal in it anywhere.",
+    "loreText": "Lighter than steel and nearly as keen. The garrison smith turned it over for an hour and had no idea how it was made.",
+    "visual": {
+      "spriteKey": "item_tsurani_blade",
+      "layer": "weapon",
+      "part": "held_longsword"
+    }
+  },
+  {
+    "id": "peat_axe",
+    "name": "Peat Axe",
+    "type": "weapon",
+    "rarity": "uncommon",
+    "stats": {
+      "attack": 5
+    },
+    "description": "A broad iron head on an ash haft. Made for turf, good for worse.",
+    "loreText": "Every house on Harrow Moor has one by the door.",
+    "visual": {
+      "spriteKey": "item_peat_axe",
+      "layer": "weapon",
+      "part": "held_axe"
+    }
+  },
+  {
+    "id": "fen_spear",
+    "name": "Eel Spear",
+    "type": "weapon",
+    "rarity": "uncommon",
+    "stats": {
+      "attack": 5,
+      "speed": 4
+    },
+    "description": "Long, light and barbed.",
+    "loreText": "The fenfolk stand on one leg for an hour and strike once.",
+    "visual": {
+      "spriteKey": "item_fen_spear",
+      "layer": "weapon",
+      "part": "held_spear"
+    }
+  },
+  {
+    "id": "watchman_mace",
+    "name": "Watchman's Mace",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 8
+    },
+    "description": "Six iron flanges and a loop for the wrist.",
+    "loreText": "It hung by the beacon stair at High Watch for thirty years.",
+    "visual": {
+      "spriteKey": "item_watchman_mace",
+      "layer": "weapon",
+      "part": "held_mace"
+    }
+  },
+  {
+    "id": "long_sword",
+    "name": "Long Sword",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 9
+    },
+    "description": "Two hands on the grip, and room for them.",
+    "loreText": "No maker's mark. The edge says enough.",
+    "visual": {
+      "spriteKey": "item_long_sword",
+      "layer": "weapon",
+      "part": "held_longsword"
+    }
+  },
+  {
+    "id": "quilted_coat",
+    "name": "Quilted Coat",
+    "type": "armor",
+    "rarity": "common",
+    "stats": {
+      "defense": 2
+    },
+    "description": "Eighteen layers of linen, stitched in rows.",
+    "loreText": "Hot in summer. Nobody has ever complained of that in a fight.",
+    "visual": {
+      "spriteKey": "item_quilted_coat",
+      "layer": "armor",
+      "part": "kit_gambeson"
+    }
+  },
+  {
+    "id": "mail_shirt",
+    "name": "Mail Shirt",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 4
+    },
+    "description": "Riveted rings to the elbow and the thigh.",
+    "loreText": "Rolled in a barrel of sand each week, or it rusts.",
+    "visual": {
+      "spriteKey": "item_mail_shirt",
+      "layer": "armor",
+      "part": "kit_mail"
+    }
+  },
+  {
+    "id": "moor_cloak",
+    "name": "Heather Cloak",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 1,
+      "maxHealth": 10
+    },
+    "description": "Thick wool, dyed with heather and worn on one shoulder.",
+    "loreText": "It smells of sheep in the rain. So does everyone on the moor.",
+    "visual": {
+      "spriteKey": "item_moor_cloak",
+      "layer": "accessory",
+      "part": "kit_cloak"
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "round_shield",
+    "name": "Round Shield",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 3
+    },
+    "description": "Limewood boards, an iron rim and a boss to punch with.",
+    "loreText": "The face is left plain for its owner to paint.",
+    "visual": {
+      "spriteKey": "item_round_shield",
+      "layer": "accessory",
+      "part": "kit_shield"
+    },
+    "slot": "offhand"
+  },
+  {
+    "id": "honey_cake",
+    "name": "Honey Cake",
+    "type": "consumable",
+    "rarity": "common",
+    "stats": {
+      "maxHealth": 25
+    },
+    "description": "Oats, honey and a little salt.",
+    "loreText": "Agnes Wheatley says it cures most things. She may be right.",
+    "visual": {
+      "spriteKey": "item_honey_cake"
+    }
+  },
+  {
+    "id": "smiths_sword",
+    "name": "Jory's Sword",
+    "type": "weapon",
+    "rarity": "epic",
+    "stats": {
+      "attack": 11
+    },
+    "description": "Plain, true and heavy in the right place.",
+    "loreText": "A small gate is stamped below the guard. It is the only sword that Jory Slate ever made.",
+    "visual": {
+      "spriteKey": "item_smiths_sword",
+      "layer": "weapon",
+      "part": "held_sword"
+    }
+  },
+  {
+    "id": "wardens_cord",
+    "name": "Warden's Cord",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "maxHealth": 20,
+      "maxMana": 15
+    },
+    "description": "Nine knots, evenly spaced. The tenth has been cut away.",
+    "loreText": "Somebody has to count.",
+    "visual": {
+      "spriteKey": "item_wardens_cord",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "sailors_falchion",
+    "name": "Sailor's Falchion",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 10
+    },
+    "description": "Short, broad and hard to drop.",
+    "loreText": "Kept on the harbour wall at Merrowquay, until it was wanted.",
+    "visual": {
+      "spriteKey": "item_sailors_falchion",
+      "layer": "weapon",
+      "part": "held_falchion"
+    }
+  },
+  {
+    "id": "fell_axe",
+    "name": "Fell Axe",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 11
+    },
+    "description": "Balanced for a long day.",
+    "loreText": "There is an owl cut in the haft.",
+    "visual": {
+      "spriteKey": "item_fell_axe",
+      "layer": "weapon",
+      "part": "held_axe"
+    }
+  },
+  {
+    "id": "ash_staff",
+    "name": "Ash Staff",
+    "type": "weapon",
+    "rarity": "uncommon",
+    "stats": {
+      "attack": 8,
+      "maxMana": 15
+    },
+    "description": "Grey, straight and smooth from other hands.",
+    "loreText": "Sunniva Marsh leaned on it for ten winters.",
+    "visual": {
+      "spriteKey": "item_ash_staff",
+      "layer": "weapon",
+      "part": "held_staff"
+    }
+  },
+  {
+    "id": "keen_dagger",
+    "name": "Keen Dagger",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 9,
+      "speed": 8
+    },
+    "description": "Thin as a reed and quicker.",
+    "loreText": "It has never been used on anything that it did not mean to be.",
+    "visual": {
+      "spriteKey": "item_keen_dagger",
+      "layer": "weapon",
+      "part": "held_dagger"
+    }
+  },
+  {
+    "id": "abbey_mace",
+    "name": "Abbey Mace",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 12
+    },
+    "description": "Iron, plain and very old.",
+    "loreText": "It was used for knocking on the abbey door. The door is gone.",
+    "visual": {
+      "spriteKey": "item_abbey_mace",
+      "layer": "weapon",
+      "part": "held_mace"
+    }
+  },
+  {
+    "id": "wardens_blade",
+    "name": "The Unpaid Sword",
+    "type": "weapon",
+    "rarity": "epic",
+    "stats": {
+      "attack": 14
+    },
+    "description": "A fine long blade that has never been drawn.",
+    "loreText": "It hung over a clerk's chair for twenty years. It was wasted there.",
+    "visual": {
+      "spriteKey": "item_wardens_blade",
+      "layer": "weapon",
+      "part": "held_longsword"
+    }
+  },
+  {
+    "id": "foxfur_cloak",
+    "name": "Fox Fur Cloak",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxHealth": 15
+    },
+    "description": "Red fur outside, wool within.",
+    "loreText": "Warmer than most houses.",
+    "visual": {
+      "spriteKey": "item_foxfur_cloak",
+      "layer": "accessory",
+      "part": "kit_cloak"
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "keepers_coat",
+    "name": "Lightkeeper's Coat",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 5
+    },
+    "description": "Waxed, quilted and salt-white at the seams.",
+    "loreText": "It has stood in every storm since before you were born.",
+    "visual": {
+      "spriteKey": "item_keepers_coat",
+      "layer": "armor",
+      "part": "kit_gambeson"
+    }
+  },
+  {
+    "id": "miners_mail",
+    "name": "Miner's Mail",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 6
+    },
+    "description": "Skarne iron, in small close rings.",
+    "loreText": "It rings when you walk. Miners like to be heard.",
+    "visual": {
+      "spriteKey": "item_miners_mail",
+      "layer": "armor",
+      "part": "kit_mail"
+    }
+  },
+  {
+    "id": "brigandine",
+    "name": "Constable's Coat of Plates",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 7
+    },
+    "description": "Small iron plates, riveted inside good cloth.",
+    "loreText": "Made for a bigger constable.",
+    "visual": {
+      "spriteKey": "item_brigandine",
+      "layer": "armor",
+      "part": "kit_gambeson"
+    }
+  },
+  {
+    "id": "saffron_loaf",
+    "name": "Saffron Loaf",
+    "type": "consumable",
+    "rarity": "uncommon",
+    "stats": {
+      "maxHealth": 45
+    },
+    "description": "Yellow, sweet and heavy.",
+    "loreText": "Bettany Crook's own. Nobody has the receipt.",
+    "visual": {
+      "spriteKey": "item_saffron_loaf"
+    }
+  },
+  {
+    "id": "salt_charm",
+    "name": "Salt Charm",
+    "type": "relic",
+    "rarity": "uncommon",
+    "stats": {
+      "maxHealth": 18,
+      "defense": 1
+    },
+    "description": "A lump of clean salt on a cord.",
+    "loreText": "It does not do anything. They all come home.",
+    "visual": {
+      "spriteKey": "item_salt_charm",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "tallymans_scale",
+    "name": "The Tallyman's Scale",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "attack": 2,
+      "maxMana": 20,
+      "maxHealth": 15
+    },
+    "description": "A small brass scale. One pan has been bent.",
+    "loreText": "It never did weigh true.",
+    "visual": {
+      "spriteKey": "item_tallymans_scale",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "clerks_ring",
+    "name": "Clerk's Ring",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "maxHealth": 30,
+      "defense": 2
+    },
+    "description": "Plain silver, stained with ink.",
+    "loreText": "Came when asked.",
+    "visual": {
+      "spriteKey": "item_clerks_ring",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "courts_cup",
+    "name": "The Steward's Cup",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "maxHealth": 25,
+      "maxMana": 25
+    },
+    "description": "Green silver, always cold.",
+    "loreText": "It was still laid for guests.",
+    "visual": {
+      "spriteKey": "item_courts_cup",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "passwarden_coif",
+    "name": "Passwarden Coif",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxHealth": 10
+    },
+    "description": "Mail over wool. The wool is what matters above the snowline.",
+    "visual": {
+      "spriteKey": "passwarden_coif",
+      "part": "hat_mail",
+      "colors": {
+        "Fur": "#d8d4cc",
+        "Mail": "#c3ccd6",
+        "Harness": "#7f8a96",
+        "Plates": "#3f5468"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "passwarden_mantle",
+    "name": "Passwarden Mantle",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxHealth": 15
+    },
+    "description": "White wolf, taken fairly.",
+    "visual": {
+      "spriteKey": "passwarden_mantle",
+      "part": "kit_mantle",
+      "colors": {
+        "Fur": "#d8d4cc",
+        "Mail": "#c3ccd6",
+        "Harness": "#7f8a96",
+        "Plates": "#3f5468"
+      }
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "passwarden_coat",
+    "name": "Passwarden Coat of Plates",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 7,
+      "maxHealth": 10
+    },
+    "description": "Skarne blue, with thirty plates sewn inside and a repair for every winter.",
+    "visual": {
+      "spriteKey": "passwarden_coat",
+      "part": "kit_plates",
+      "colors": {
+        "Fur": "#d8d4cc",
+        "Mail": "#c3ccd6",
+        "Harness": "#7f8a96",
+        "Plates": "#3f5468"
+      }
+    },
+    "slot": "chest"
+  },
+  {
+    "id": "passwarden_greaves",
+    "name": "Passwarden Greaves",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 3
+    },
+    "description": "Good against wolves, better against ice.",
+    "visual": {
+      "spriteKey": "passwarden_greaves",
+      "part": "kit_greaves",
+      "colors": {
+        "Fur": "#d8d4cc",
+        "Mail": "#c3ccd6",
+        "Harness": "#7f8a96",
+        "Plates": "#3f5468"
+      }
+    },
+    "slot": "legs"
+  },
+  {
+    "id": "hedgewarden_hood",
+    "name": "Hedgewarden Hood",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 1,
+      "focus": 12
+    },
+    "description": "It smells of rain whether or not there has been any.",
+    "visual": {
+      "spriteKey": "hedgewarden_hood",
+      "part": "hat_hood",
+      "colors": {
+        "Hat": "#33452c",
+        "Jerkin": "#4c5a34",
+        "Cloak": "#2c3a26",
+        "Harness": "#7c6a44",
+        "Glove": "#3d3a26"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "hedgewarden_jerkin",
+    "name": "Hedgewarden Jerkin",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 5,
+      "focus": 15,
+      "spellPower": 0.08
+    },
+    "description": "Laced with green bark that has not yet been told it is dead.",
+    "visual": {
+      "spriteKey": "hedgewarden_jerkin",
+      "part": "kit_jerkin",
+      "colors": {
+        "Hat": "#33452c",
+        "Jerkin": "#4c5a34",
+        "Cloak": "#2c3a26",
+        "Harness": "#7c6a44",
+        "Glove": "#3d3a26"
+      }
+    },
+    "slot": "chest"
+  },
+  {
+    "id": "hedgewarden_gloves",
+    "name": "Hedgewarden Gloves",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 1,
+      "spellPower": 0.08
+    },
+    "description": "The fingertips are worn through from asking roots to move.",
+    "visual": {
+      "spriteKey": "hedgewarden_gloves",
+      "part": "kit_gloves",
+      "colors": {
+        "Hat": "#33452c",
+        "Jerkin": "#4c5a34",
+        "Cloak": "#2c3a26",
+        "Harness": "#7c6a44",
+        "Glove": "#3d3a26"
+      }
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "hedgewarden_cloak",
+    "name": "Hedgewarden Cloak",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 1,
+      "focus": 10
+    },
+    "description": "Stand still in it and birds forget you.",
+    "visual": {
+      "spriteKey": "hedgewarden_cloak",
+      "part": "kit_cloak",
+      "colors": {
+        "Hat": "#33452c",
+        "Jerkin": "#4c5a34",
+        "Cloak": "#2c3a26",
+        "Harness": "#7c6a44",
+        "Glove": "#3d3a26"
+      }
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "lists_helm",
+    "name": "Helm of the Hartsvale Lists",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 5
+    },
+    "description": "You see one slit of the world at a time. It is the slit that counts.",
+    "visual": {
+      "spriteKey": "lists_helm",
+      "part": "hat_helm",
+      "colors": {
+        "Harness": "#a09d95",
+        "Plates": "#7a2430",
+        "Jerkin": "#5a2a26",
+        "Glove": "#4a2420"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "lists_plates",
+    "name": "Coat of the Hartsvale Lists",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 9
+    },
+    "description": "Wine-red velvet over iron, and a dent the crowd still talks about.",
+    "visual": {
+      "spriteKey": "lists_plates",
+      "part": "kit_plates",
+      "colors": {
+        "Harness": "#a09d95",
+        "Plates": "#7a2430",
+        "Jerkin": "#5a2a26",
+        "Glove": "#4a2420"
+      }
+    },
+    "slot": "chest"
+  },
+  {
+    "id": "lists_gauntlets",
+    "name": "Gloves of the Hartsvale Lists",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "attack": 2
+    },
+    "description": "Stitched for holding on.",
+    "visual": {
+      "spriteKey": "lists_gauntlets",
+      "part": "kit_gloves",
+      "colors": {
+        "Harness": "#a09d95",
+        "Plates": "#7a2430",
+        "Jerkin": "#5a2a26",
+        "Glove": "#4a2420"
+      }
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "lists_greaves",
+    "name": "Greaves of the Hartsvale Lists",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 4
+    },
+    "description": "Polished by a squire who had other plans.",
+    "visual": {
+      "spriteKey": "lists_greaves",
+      "part": "kit_greaves",
+      "colors": {
+        "Harness": "#a09d95",
+        "Plates": "#7a2430",
+        "Jerkin": "#5a2a26",
+        "Glove": "#4a2420"
+      }
+    },
+    "slot": "legs"
+  },
+  {
+    "id": "drowned_hood",
+    "name": "Hood of the Drowned Court",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 2,
+      "focus": 15
+    },
+    "description": "It dries in the sun and is damp again by evening.",
+    "visual": {
+      "spriteKey": "drowned_hood",
+      "part": "hat_hood",
+      "colors": {
+        "Robe": "#1f3b44",
+        "Hat": "#17303a",
+        "Cloak": "#122730",
+        "Jerkin": "#24444a",
+        "Glove": "#1c3238"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "drowned_robe",
+    "name": "Robe of the Drowned Court",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 4,
+      "focus": 25,
+      "spellPower": 0.1
+    },
+    "description": "The hem still moves with a tide that went out long ago.",
+    "visual": {
+      "spriteKey": "drowned_robe",
+      "part": "kit_robe",
+      "colors": {
+        "Robe": "#1f3b44",
+        "Hat": "#17303a",
+        "Cloak": "#122730",
+        "Jerkin": "#24444a",
+        "Glove": "#1c3238"
+      }
+    },
+    "slot": "chest"
+  },
+  {
+    "id": "drowned_gloves",
+    "name": "Gloves of the Drowned Court",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 1,
+      "spellPower": 0.12
+    },
+    "description": "Somebody signed a great deal in these.",
+    "visual": {
+      "spriteKey": "drowned_gloves",
+      "part": "kit_gloves",
+      "colors": {
+        "Robe": "#1f3b44",
+        "Hat": "#17303a",
+        "Cloak": "#122730",
+        "Jerkin": "#24444a",
+        "Glove": "#1c3238"
+      }
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "drowned_cloak",
+    "name": "Cloak of the Drowned Court",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 2,
+      "focus": 15
+    },
+    "description": "Heavier than it looks, like most promises.",
+    "visual": {
+      "spriteKey": "drowned_cloak",
+      "part": "kit_cloak",
+      "colors": {
+        "Robe": "#1f3b44",
+        "Hat": "#17303a",
+        "Cloak": "#122730",
+        "Jerkin": "#24444a",
+        "Glove": "#1c3238"
+      }
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "iron_cap",
+    "name": "Nasal Helm",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 2
+    },
+    "description": "An old pattern. Noses have not changed.",
+    "visual": {
+      "spriteKey": "iron_cap",
+      "part": "hat_nasal"
+    },
+    "slot": "head"
+  },
+  {
+    "id": "mail_hood",
+    "name": "Mail Hood",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 2
+    },
+    "description": "Catches hair. Also swords.",
+    "visual": {
+      "spriteKey": "mail_hood",
+      "part": "hat_mail"
+    },
+    "slot": "head"
+  },
+  {
+    "id": "riding_gloves",
+    "name": "Riding Gloves",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 1
+    },
+    "description": "Soft, brown and somebody else's.",
+    "visual": {
+      "spriteKey": "riding_gloves",
+      "part": "kit_gloves"
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "shin_plates",
+    "name": "Shin Plates",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 2
+    },
+    "description": "The first thing you miss when you have not got them.",
+    "visual": {
+      "spriteKey": "shin_plates",
+      "part": "kit_greaves"
+    },
+    "slot": "legs"
+  },
+  {
+    "id": "cinderlick",
+    "name": "Cinderlick",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 15
+    },
+    "description": "Pulled from a forge that had been cold for a year. The blade had not noticed.",
+    "visual": {
+      "spriteKey": "cinderlick",
+      "part": "held_sword",
+      "colors": {
+        "Steel": "#c9a48c"
+      },
+      "glow": "#ff6a1c"
+    },
+    "slot": "weapon",
+    "power": {
+      "kind": "burn",
+      "amount": 7,
+      "text": "What it cuts burns for three seconds."
+    }
+  },
+  {
+    "id": "first_frost",
+    "name": "First Frost",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 16
+    },
+    "description": "A mace found upright in a drift, with no footprints near it.",
+    "visual": {
+      "spriteKey": "first_frost",
+      "part": "held_mace",
+      "colors": {
+        "Iron": "#a9cfe6"
+      },
+      "glow": "#7fd0ff"
+    },
+    "slot": "weapon",
+    "power": {
+      "kind": "chill",
+      "amount": 3,
+      "text": "What it strikes is slowed for three seconds."
+    }
+  },
+  {
+    "id": "gallows_thanks",
+    "name": "Gallows Thanks",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 16
+    },
+    "description": "An axe that was never paid for its last work, and has been collecting since.",
+    "visual": {
+      "spriteKey": "gallows_thanks",
+      "part": "held_axe",
+      "colors": {
+        "Steel": "#8c6a72"
+      },
+      "glow": "#c2213a"
+    },
+    "slot": "weapon",
+    "power": {
+      "kind": "leech",
+      "amount": 0.12,
+      "text": "An eighth of each blow comes back to you as health."
+    }
+  },
+  {
+    "id": "lantern_staff",
+    "name": "The Unlit Lantern",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 11,
+      "focus": 30,
+      "spellPower": 0.25
+    },
+    "description": "A keeper's staff. It gives no light at all, but things are easier to see near it.",
+    "visual": {
+      "spriteKey": "lantern_staff",
+      "part": "held_staff",
+      "colors": {
+        "Wood": "#6f7f86"
+      },
+      "glow": "#8fe0d0"
+    },
+    "slot": "weapon"
+  },
+  {
+    "id": "millstone_ring",
+    "name": "Millstone Ring",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "defense": 3,
+      "focus": 10
+    },
+    "description": "Cut from the eye of a broken millstone. Whatever goes round comes to you.",
+    "visual": {
+      "spriteKey": "millstone_ring"
+    }
+  },
+  {
+    "id": "seed_bread",
+    "name": "Seed Bread",
+    "type": "consumable",
+    "rarity": "uncommon",
+    "stats": {
+      "maxHealth": 45
+    },
+    "description": "Dense, dark, and still faintly warm in the middle.",
+    "loreText": "The Iven bake one seed whole in every loaf. Whoever finds it must plant it.",
+    "visual": {
+      "spriteKey": "seed_bread"
+    }
+  },
+  {
+    "id": "lamplighter_hood",
+    "name": "Lamplighter Hood",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "focus": 14
+    },
+    "description": "It has one small scorch mark, on the left.",
+    "visual": {
+      "spriteKey": "lamplighter_hood",
+      "part": "hat_hood",
+      "colors": {
+        "Hat": "#3c4a4e",
+        "Robe": "#50636a",
+        "Cloak": "#2b3a40",
+        "Glove": "#4a4438"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "lamplighter_robe",
+    "name": "Lamplighter Robe",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 6,
+      "focus": 18,
+      "spellPower": 0.1
+    },
+    "description": "Woven from nettle and spider silk. Moths admire it.",
+    "visual": {
+      "spriteKey": "lamplighter_robe",
+      "part": "kit_robe",
+      "colors": {
+        "Hat": "#3c4a4e",
+        "Robe": "#50636a",
+        "Cloak": "#2b3a40",
+        "Glove": "#4a4438"
+      }
+    },
+    "slot": "chest"
+  },
+  {
+    "id": "lamplighter_gloves",
+    "name": "Lamplighter Gloves",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 1,
+      "spellPower": 0.1
+    },
+    "description": "The fingers do not feel heat. They do not feel much else either.",
+    "visual": {
+      "spriteKey": "lamplighter_gloves",
+      "part": "kit_gloves",
+      "colors": {
+        "Hat": "#3c4a4e",
+        "Robe": "#50636a",
+        "Cloak": "#2b3a40",
+        "Glove": "#4a4438"
+      }
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "lamplighter_cloak",
+    "name": "Lamplighter Cloak",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "focus": 12
+    },
+    "description": "Its shadow falls the wrong way at dusk.",
+    "visual": {
+      "spriteKey": "lamplighter_cloak",
+      "part": "kit_cloak",
+      "colors": {
+        "Hat": "#3c4a4e",
+        "Robe": "#50636a",
+        "Cloak": "#2b3a40",
+        "Glove": "#4a4438"
+      }
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "founders_coif",
+    "name": "Founder's Coif",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 3
+    },
+    "description": "Quilted, singed, and quilted again.",
+    "visual": {
+      "spriteKey": "founders_coif",
+      "part": "hat_coif",
+      "colors": {
+        "Hat": "#4a3630",
+        "Plates": "#6a3424",
+        "Harness": "#8a7a6a",
+        "Glove": "#3a2a22",
+        "Mail": "#8a8884"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "founders_plates",
+    "name": "Founder's Coat",
+    "type": "armor",
+    "rarity": "epic",
+    "stats": {
+      "defense": 10
+    },
+    "description": "Leather over iron over leather, against the breath of the furnace.",
+    "visual": {
+      "spriteKey": "founders_plates",
+      "part": "kit_plates",
+      "colors": {
+        "Hat": "#4a3630",
+        "Plates": "#6a3424",
+        "Harness": "#8a7a6a",
+        "Glove": "#3a2a22",
+        "Mail": "#8a8884"
+      }
+    },
+    "slot": "chest"
+  },
+  {
+    "id": "founders_gloves",
+    "name": "Founder's Gloves",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxHealth": 10
+    },
+    "description": "They stand up by themselves.",
+    "visual": {
+      "spriteKey": "founders_gloves",
+      "part": "kit_gloves",
+      "colors": {
+        "Hat": "#4a3630",
+        "Plates": "#6a3424",
+        "Harness": "#8a7a6a",
+        "Glove": "#3a2a22",
+        "Mail": "#8a8884"
+      }
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "founders_greaves",
+    "name": "Founder's Greaves",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 3
+    },
+    "description": "Small bright beads of glass have set all down the front.",
+    "visual": {
+      "spriteKey": "founders_greaves",
+      "part": "kit_greaves",
+      "colors": {
+        "Hat": "#4a3630",
+        "Plates": "#6a3424",
+        "Harness": "#8a7a6a",
+        "Glove": "#3a2a22",
+        "Mail": "#8a8884"
+      }
+    },
+    "slot": "legs"
+  },
+  {
+    "id": "hartwood_spear",
+    "name": "Hartwood Spear",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 16,
+      "focus": 15
+    },
+    "description": "Shed, not cut. In spring it puts out one leaf.",
+    "visual": {
+      "spriteKey": "hartwood_spear",
+      "part": "held_spear",
+      "colors": {
+        "Wood": "#b9ad98"
+      },
+      "glow": "#ffcf7a"
+    },
+    "slot": "weapon"
+  },
+  {
+    "id": "green_edge",
+    "name": "Green Edge",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 18
+    },
+    "description": "The edge is glass, and has never chipped. Nobody will say what it was cooled in.",
+    "visual": {
+      "spriteKey": "green_edge",
+      "part": "held_longsword",
+      "colors": {
+        "Steel": "#7fc4a8"
+      },
+      "glow": "#3fd09a"
+    },
+    "slot": "weapon"
+  },
+  {
+    "id": "last_wick",
+    "name": "The Last Wick",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 12,
+      "focus": 35,
+      "spellPower": 0.3
+    },
+    "description": "A staff that was once a lamp post. It misses the road.",
+    "visual": {
+      "spriteKey": "last_wick",
+      "part": "held_staff",
+      "colors": {
+        "Wood": "#c4c6bd"
+      },
+      "glow": "#ffd890"
+    },
+    "slot": "weapon"
+  },
+  {
+    "id": "glass_bead",
+    "name": "Anneal Bead",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "maxHealth": 22,
+      "maxMana": 12
+    },
+    "description": "Clear, with one bubble. The bubble moves.",
+    "loreText": "Every child in Anneal makes one and gives it away.",
+    "visual": {
+      "spriteKey": "glass_bead",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "seedlight",
+    "name": "A Seedlight",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "focus": 25,
+      "maxHealth": 20
+    },
+    "description": "Warm as a hand. It dims when you lie.",
+    "loreText": "It was lit from the first lamp, or so everyone who gives one says.",
+    "visual": {
+      "spriteKey": "seedlight",
+      "layer": "accessory"
+    }
   }
 ]

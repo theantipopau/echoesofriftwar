@@ -1,0 +1,114 @@
+import country from '../data/content/worlds/country.json'
+import crydee from '../data/content/worlds/crydee.json'
+import type { Point, WorldLayout } from './terrain'
+
+export interface PlaceData {
+  asset: string
+  at: Point
+  yaw?: number
+  /** Fixed height. Omitted: stands on the ground. */
+  y?: number
+  level?: boolean
+  bob?: boolean
+  fire?: boolean
+  light?: boolean
+  /** Half length of a deck whose ends must meet the land. */
+  deck?: number
+}
+
+/** What a person is made of: parts of the file named by `body`, tinted by material. */
+export interface Look {
+  body: 'man' | 'woman' | 'goblin' | 'troll'
+  wear: string[]
+  skin: string
+  hair: string
+  colors?: Record<string, string>
+  /** Device painted on the tabard and shield. */
+  emblem?: string
+  /** Light that clings to what they hold. */
+  glow?: string
+  /** Which face. Left out, it follows from the rest of the look. 0 is the plain one. */
+  face?: number
+}
+
+/** One stop on a person's round: where, what they do there, and for how long. */
+export interface Spot {
+  at: Point
+  do: string
+  seconds: number
+  yaw?: number
+}
+
+export interface FoeLook {
+  model?: string
+  look?: Look
+  /** Several outfits, dealt out at random. */
+  looks?: Look[]
+  beast?: string
+  scale?: [number, number, number]
+  /** Metres at which the blow lands. */
+  reach: number
+  attack?: string
+  ranged?: boolean
+  /** The colour of what it throws, if that is no arrow. */
+  bolt?: string
+  /** Shrugs off everything but a finisher. */
+  heavy?: boolean
+}
+
+export interface EncounterData {
+  at: Point
+  radius: number
+  foes: Record<string, number>
+}
+
+export interface HerdData {
+  kind: string
+  at: Point
+  radius: number
+  count: number
+}
+
+export interface GameLayout extends WorldLayout {
+  places: PlaceData[]
+  fences: Point[][]
+  npcs: Record<string, { model: string; at: Point; yaw: number }>
+  looks: Record<string, Look>
+  routines: Record<string, Spot[]>
+  townsfolk: Array<{ name: string; region: string; look: Look; routine: Spot[] }>
+  chatter: Record<string, { greet: string[]; talk: string[] }>
+  pois: Record<string, { at: Point; radius: number }>
+  landmarks: Array<{ at: Point; name: string }>
+  models: Record<string, { scale?: [number, number, number] }>
+  foes: Record<string, FoeLook>
+  encounters: EncounterData[]
+  fauna: HerdData[]
+  dungeons: Record<string, { at: Point; back: Point }>
+  lore: Record<string, Point>
+  chests: Array<{ at: Point; items: string[] }>
+  boards: Array<{ at: Point; bounties: string[] }>
+  /** Templates for what townsfolk say to strangers. */
+  smallTalk: { news: string; directions: string; back: string; leave: string; way: string; notes: string[]; distances: string[]; directions8: string[] }
+}
+
+const herds: HerdData[] = [
+  { kind: 'sheep', ...crydee.fauna.sheep, at: crydee.fauna.sheep.at as Point },
+  ...crydee.fauna.deer.map((at) => ({ kind: 'deer', at: at as Point, radius: 6, count: 3 })),
+  ...crydee.fauna.gulls.map((at) => ({ kind: 'gull', at: at as Point, radius: 10, count: 5 })),
+]
+
+/** The coast and the country behind it, as one map. */
+export const worldLayout = {
+  ...crydee,
+  ...country,
+  flats: [...crydee.flats, ...country.flats],
+  roads: [...crydee.roads, ...country.roads],
+  coastRoads: crydee.roads.length,
+  places: [...crydee.places, ...country.places],
+  fences: [...crydee.fences, ...country.fences],
+  pois: { ...crydee.pois, ...country.pois },
+  landmarks: [...crydee.landmarks, ...country.landmarks],
+  foes: { ...crydee.foes, ...country.foes },
+  encounters: [...crydee.encounters, ...country.encounters],
+  fauna: [...herds, ...(country.fauna as HerdData[])],
+} as unknown as GameLayout

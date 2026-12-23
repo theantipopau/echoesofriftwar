@@ -1,6 +1,8 @@
-import type { DialogueViewState, InventoryViewState, QuestViewState, RegionProgressViewState } from './uiTypes'
+import type { DialogueViewState, InteractionPromptViewState, InventoryViewState, NavigationViewState, QuestViewState, RegionProgressViewState, TutorialViewState, WorldMapViewState } from './uiTypes'
 import type { InventoryPanelHandlers } from './panels/renderInventoryPanel'
 import { assetPath } from '../../utils/assetPaths'
+import type { InputManager } from '../input/InputManager'
+import { createUiIcon, poiIcon } from './uiIcons'
 
 type NotificationType = 'info' | 'warning' | 'error' | 'success'
 
@@ -8,17 +10,28 @@ export class UIManager {
   private readonly baseAssetPath = assetPath('')
   private container: HTMLDivElement
   private hud: HTMLDivElement
+  private tutorialShell: HTMLDivElement
   private questTracker: HTMLDivElement
+  private navigationShell: HTMLDivElement
   private overlayMount: HTMLDivElement
+  private interactionPrompt: HTMLDivElement
   private inventoryMount: HTMLDivElement
   private dialogueMount: HTMLDivElement
+  private worldMapMount: HTMLDivElement
   private questState: QuestViewState[] = []
   private regionState: RegionProgressViewState | null = null
+  private navigationState: NavigationViewState | null = null
+  private worldMapState: WorldMapViewState | null = null
+  private lastNavigationRenderMs = 0
   private healthBarFill: HTMLElement | null = null
   private manaBarFill: HTMLElement | null = null
   private inventoryState: InventoryViewState | null = null
   private inventoryHandlers: InventoryPanelHandlers | null = null
   private inventoryOpen = false
+  private worldMapOpen = false
+  private dialogueOpen = false
+  private input: InputManager | null = null
+  private inputSuspended = false
   private inventoryRendererPromise: Promise<typeof import('./panels/renderInventoryPanel')> | null = null
   private dialogueRendererPromise: Promise<typeof import('./panels/renderDialoguePanel')> | null = null
 
@@ -28,24 +41,60 @@ export class UIManager {
     this.container.className = 'ui-root'
     this.hud = document.createElement('div')
     this.hud.className = 'hud-shell'
+    this.tutorialShell = document.createElement('div')
+    this.tutorialShell.className = 'tutorial-shell hidden'
     this.questTracker = document.createElement('div')
     this.questTracker.className = 'quest-shell'
+    this.navigationShell = document.createElement('div')
+    this.navigationShell.className = 'navigation-shell'
     this.overlayMount = document.createElement('div')
     this.overlayMount.className = 'overlay-mount'
+    this.interactionPrompt = document.createElement('div')
+    this.interactionPrompt.className = 'interaction-prompt hidden'
     this.inventoryMount = document.createElement('div')
     this.inventoryMount.className = 'modal-mount hidden'
     this.dialogueMount = document.createElement('div')
     this.dialogueMount.className = 'modal-mount hidden'
+    this.worldMapMount = document.createElement('div')
+    this.worldMapMount.className = 'modal-mount hidden'
 
     this.injectStyles()
-    this.container.append(this.hud, this.questTracker, this.overlayMount, this.inventoryMount, this.dialogueMount)
+    this.container.append(this.hud, this.tutorialShell, this.questTracker, this.navigationShell, this.interactionPrompt, this.overlayMount, this.inventoryMount, this.dialogueMount, this.worldMapMount)
     document.body.appendChild(this.container)
     this.createHUD()
     this.renderQuestShell()
+    this.renderNavigationShell()
   }
 
   public setInventoryHandlers(handlers: InventoryPanelHandlers): void {
     this.inventoryHandlers = handlers
+  }
+
+  /**
+   * The UIManager is constructed before WorldManager owns the InputManager, so
+   * it is handed in afterwards. Modal panels take the keyboard away from the
+   * world while they are up; see syncInputFocus.
+   */
+  public setInputManager(input: InputManager): void {
+    this.input = input
+    this.syncInputFocus()
+  }
+
+  /**
+   * One place decides whether the world gets the keyboard.
+   *
+   * Any modal up means the player should not be walking around behind it, and
+   * a key held at the moment the panel opened must not carry on. Suspending
+   * clears the held keys and stops the listeners recording, which is also why
+   * resuming cannot race a key that was down the whole time back on.
+   */
+  private syncInputFocus(): void {
+    const modalOpen = this.inventoryOpen || this.worldMapOpen || this.dialogueOpen
+    if (modalOpen === this.inputSuspended) {
+      return
+    }
+    this.inputSuspended = modalOpen
+    this.input?.setSuspended(modalOpen)
   }
 
   public updateInventoryState(state: InventoryViewState): void {
@@ -58,6 +107,7 @@ export class UIManager {
   public async toggleInventory(): Promise<void> {
     this.inventoryOpen = !this.inventoryOpen
     this.inventoryMount.classList.toggle('hidden', !this.inventoryOpen)
+    this.syncInputFocus()
     if (this.inventoryOpen) {
       await this.renderInventory()
     }
@@ -73,10 +123,191 @@ export class UIManager {
     this.renderQuestShell()
   }
 
+  public toggleWorldMap(): void {
+    this.worldMapOpen = !this.worldMapOpen
+    this.worldMapMount.classList.toggle('hidden', !this.worldMapOpen)
+    this.syncInputFocus()
+    if (this.worldMapOpen) {
+      this.renderWorldMap()
+    }
+  }
+
+  public updateNavigationState(state: NavigationViewState): void {
+    this.navigationState = state
+    const now = performance.now()
+    if (now - this.lastNavigationRenderMs < 180) {
+      return
+    }
+    this.lastNavigationRenderMs = now
+    this.renderNavigationShell()
+  }
+
+  public updateInteractionPrompt(state: InteractionPromptViewState): void {
+    this.interactionPrompt.classList.toggle('hidden', !state.visible)
+    if (!state.visible) {
+      this.interactionPrompt.innerHTML = ''
+      return
+    }
+
+    this.interactionPrompt.innerHTML = `
+      <span class="interaction-key">${state.action ?? 'E'}</span>
+      <span class="interaction-copy">
+        <strong>${state.label ?? 'Interact'}</strong>
+        ${state.detail ? `<small>${state.detail}</small>` : ''}
+      </span>
+    `
+  }
+
+  public updateTutorial(state: TutorialViewState): void {
+    this.tutorialShell.classList.toggle('hidden', !state.visible)
+    if (!state.visible) {
+      this.tutorialShell.innerHTML = ''
+      return
+    }
+
+    this.tutorialShell.innerHTML = `
+      <div class="panel-title panel-title--compact">${state.title}</div>
+      <div class="tutorial-steps">
+        ${state.steps.map((step) => `
+          <div class="tutorial-step ${step.complete ? 'complete' : ''} ${step.active ? 'active' : ''}">
+            <span>${step.complete ? '✓' : step.active ? '›' : '•'}</span>
+            <strong>${step.label}</strong>
+          </div>
+        `).join('')}
+      </div>
+    `
+  }
+
+  public updateWorldMapState(state: WorldMapViewState): void {
+    this.worldMapState = state
+    if (this.worldMapOpen) {
+      this.renderWorldMap()
+    }
+  }
+
+  private renderWorldMap(): void {
+    const state = this.worldMapState
+    if (!state) {
+      this.worldMapMount.innerHTML = '<div class="worldmap-shell"><div class="panel-title">World Map</div><div class="quest-empty">Charting routes...</div></div>'
+      return
+    }
+
+    const regionById = new Map(state.regions.map((region) => [region.id, region]))
+    const routeLines: string[] = []
+    state.regions.forEach((region) => {
+      region.routes.forEach((targetId) => {
+        const target = regionById.get(targetId)
+        if (!target || region.id >= target.id) {
+          return
+        }
+
+        const dx = target.x - region.x
+        const dy = target.y - region.y
+        const length = Math.hypot(dx, dy)
+        const angle = Math.atan2(dy, dx)
+        const locked = !region.unlocked || !target.unlocked
+        routeLines.push(`<span class="worldmap-route ${locked ? 'worldmap-route--locked' : ''}" style="left:${region.x}%; top:${region.y}%; width:${length}%; transform: rotate(${angle}rad);"></span>`)
+      })
+    })
+
+    this.worldMapMount.innerHTML = `
+      <div class="worldmap-shell">
+        <div class="worldmap-header">
+          <div>
+            <div class="panel-title">World Map</div>
+            <div class="worldmap-subtitle">Routes, danger, and secured frontiers</div>
+          </div>
+          <button type="button" class="dialogue-close worldmap-close">Close</button>
+        </div>
+        <div class="worldmap-canvas">
+          ${routeLines.join('')}
+          ${state.regions.map((region) => `
+            <button
+              type="button"
+              class="worldmap-node worldmap-node--${region.biome} ${region.unlocked ? 'worldmap-node--open' : 'worldmap-node--locked'} ${region.current ? 'worldmap-node--current' : ''}"
+              style="left:${region.x}%; top:${region.y}%;"
+              title="${region.description}"
+            >
+              <span class="worldmap-node__name">${region.name}</span>
+              <span class="worldmap-node__meta">${region.unlocked ? `Danger ${region.dangerLevel}` : 'Locked'}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `
+
+    this.worldMapMount.querySelector('.worldmap-close')?.addEventListener('click', () => this.toggleWorldMap())
+  }
+
+  private renderNavigationShell(): void {
+    const state = this.navigationState
+    if (!state) {
+      this.navigationShell.innerHTML = `
+        <div class="panel-title panel-title--compact">Field Map</div>
+        <div class="nav-map nav-map--empty">Locating...</div>
+      `
+      return
+    }
+
+    const radius = state.scanRadius
+    const toPercent = (value: number): number => Math.max(6, Math.min(94, 50 + (value / radius) * 44))
+    const visiblePois = state.pois.filter((poi) => poi.distance <= radius)
+    const visibleEnemies = state.enemies.filter((enemy) => enemy.distance <= radius)
+    const routePois = state.pois.filter((poi) => poi.routeLabel)
+    const nearest = state.nearestPoi
+    const facingAngle = Math.atan2(state.player.facingX, state.player.facingZ)
+
+    this.navigationShell.innerHTML = `
+      <div class="panel-title panel-title--compact">Field Map</div>
+      <div class="nav-map" aria-label="Nearby field map">
+        <span class="nav-player" style="left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(${facingAngle}rad);"></span>
+        ${visiblePois.map((poi) => `
+          <span
+            class="nav-dot nav-dot--${poi.type} ${poi.discovered ? 'nav-dot--known' : ''} ${poi.routeLabel ? 'nav-dot--route' : ''}"
+            title="${poi.name}"
+            data-poi-icon="${poi.type}"
+            style="left: ${toPercent(poi.x - state.player.x)}%; top: ${toPercent(poi.z - state.player.z)}%;"
+          ></span>
+        `).join('')}
+        ${visibleEnemies.map((enemy) => `
+          <span
+            class="nav-enemy ${enemy.elite ? 'nav-enemy--elite' : ''}"
+            title="${enemy.name}"
+            data-enemy-icon="${enemy.elite ? 'elite' : 'hostile'}"
+            style="left: ${toPercent(enemy.x - state.player.x)}%; top: ${toPercent(enemy.z - state.player.z)}%;"
+          ></span>
+        `).join('')}
+      </div>
+      <div class="nav-readout">
+        <div><strong>${state.mode === 'dungeon' ? 'Dungeon' : state.regionName}</strong></div>
+        <div>${nearest ? `${nearest.name} - ${Math.round(nearest.distance)}m` : 'No nearby landmarks'}</div>
+        <div>${visibleEnemies.length} hostile${visibleEnemies.length === 1 ? '' : 's'} in range</div>
+      </div>
+      ${routePois.length > 0 ? `<div class="nav-routes">${routePois.map((poi) => `<span>${poi.routeLabel}</span>`).join('')}</div>` : ''}
+    `
+
+    // The coloured dot stays put underneath, so a marker whose icon will not
+    // load degrades to exactly the map this game shipped with.
+    this.navigationShell.querySelectorAll<HTMLElement>('[data-poi-icon]').forEach((dot) => {
+      const key = poiIcon(dot.dataset.poiIcon ?? '')
+      if (key) {
+        dot.appendChild(createUiIcon(key, 'ui-icon--marker'))
+      }
+    })
+    this.navigationShell.querySelectorAll<HTMLElement>('[data-enemy-icon]').forEach((dot) => {
+      dot.appendChild(createUiIcon(dot.dataset.enemyIcon === 'elite' ? 'marker-elite' : 'marker-hostile', 'ui-icon--marker'))
+    })
+  }
+
   private renderQuestShell(): void {
     this.questTracker.innerHTML = `
-      <div class="panel-title"><img src="${assetPath('icons/quest.svg')}" alt="Quests" /> Frontier Journal</div>
+      <div class="panel-title"><span class="panel-title__icon" data-quest-icon></span> Frontier Journal</div>
     `
+
+    const questIconSlot = this.questTracker.querySelector('[data-quest-icon]')
+    if (questIconSlot) {
+      questIconSlot.appendChild(createUiIcon('quest-panel', 'ui-icon--panel'))
+    }
 
     if (this.regionState?.currentRegion) {
       const regionCard = document.createElement('div')
@@ -85,7 +316,7 @@ export class UIManager {
         <div class="region-card__eyebrow">Current Region</div>
         <div class="region-card__title">${this.regionState.currentRegion.name}</div>
         <div class="region-card__text">${this.regionState.currentRegion.description}</div>
-        <div class="region-card__meta">Danger ${this.regionState.currentRegion.dangerLevel} • Recommended Level ${this.regionState.currentRegion.recommendedLevel ?? this.regionState.currentRegion.dangerLevel}</div>
+        <div class="region-card__meta">Danger ${this.regionState.currentRegion.dangerLevel} / Recommended Level ${this.regionState.currentRegion.recommendedLevel ?? this.regionState.currentRegion.dangerLevel}</div>
       `
       this.questTracker.appendChild(regionCard)
 
@@ -106,7 +337,7 @@ export class UIManager {
           routeCard.innerHTML = `
             <div class="route-card__title">${route.name}</div>
             <div class="route-card__text">${route.description}</div>
-            <div class="route-card__meta">${routeState} • Danger ${route.dangerLevel} • Level ${route.recommendedLevel ?? route.dangerLevel}</div>
+            <div class="route-card__meta">${routeState} / Danger ${route.dangerLevel} / Level ${route.recommendedLevel ?? route.dangerLevel}</div>
           `
           this.questTracker.appendChild(routeCard)
         })
@@ -133,7 +364,13 @@ export class UIManager {
       quest.objectives.forEach((objective) => {
         const line = document.createElement('div')
         line.className = `quest-card__objective ${objective.complete ? 'complete' : ''}`
-        line.textContent = `${objective.description} (${objective.current}/${objective.target})`
+        const marker = document.createElement('span')
+        marker.className = 'quest-card__marker'
+        marker.appendChild(createUiIcon(objective.complete ? 'objective-complete' : 'objective-pending'))
+        const text = document.createElement('span')
+        text.textContent = `${objective.description} (${objective.current}/${objective.target})`
+        line.appendChild(marker)
+        line.appendChild(text)
         card.appendChild(line)
       })
       this.questTracker.appendChild(card)
@@ -167,12 +404,16 @@ export class UIManager {
   }
 
   public async showDialogue(dialogue: DialogueViewState, onSelect: (optionId: string) => void, onClose: () => void): Promise<void> {
+    this.dialogueOpen = true
+    this.syncInputFocus()
     this.dialogueMount.classList.remove('hidden')
     const renderer = await this.ensureDialogueRenderer()
     renderer.renderDialoguePanel(this.dialogueMount, dialogue, onSelect, onClose)
   }
 
   public hideDialogue(): void {
+    this.dialogueOpen = false
+    this.syncInputFocus()
     this.dialogueMount.classList.add('hidden')
     this.dialogueMount.innerHTML = ''
   }
@@ -224,7 +465,11 @@ export class UIManager {
         <div>EXP <strong id="exp-text">0</strong></div>
       </div>
       <div class="hud-status">Combat: <strong id="combat-status-text">Free target</strong></div>
-      <div class="hud-controls">WASD move • Q lock • V dodge • Space attack • E talk • I inventory • F5 save • F9 load</div>
+      <div class="hud-next-step">
+        <strong>First step</strong>
+        Face a named character until the <span>E</span> prompt appears, then talk to begin.
+      </div>
+      <div class="hud-controls">WASD move / Q lock / V dodge / Space attack / E talk / I inventory / M map / F5 save / F9 load</div>
     `
 
     this.healthBarFill = this.hud.querySelector('#health-fill')
@@ -300,7 +545,7 @@ export class UIManager {
       }
 
       /* ─── Shared panel shell ─────────────────────────────────── */
-      .hud-shell, .quest-shell {
+      .hud-shell, .quest-shell, .navigation-shell {
         position: absolute;
         backdrop-filter: blur(14px) saturate(1.1);
         background:
@@ -316,7 +561,7 @@ export class UIManager {
       }
 
       /* Decorative corner notch using outline + clip-path */
-      .hud-shell::before, .quest-shell::before {
+      .hud-shell::before, .quest-shell::before, .navigation-shell::before {
         content: '';
         position: absolute;
         inset: -1px;
@@ -326,7 +571,10 @@ export class UIManager {
       }
 
       .hud-shell  { top: 16px; left: 16px;  width: 290px; padding: 16px 18px; }
+      .tutorial-shell { left: 16px; top: 254px; width: 290px; padding: 14px; }
       .quest-shell { top: 16px; right: 16px; width: 310px; padding: 16px 18px; max-height: calc(100vh - 80px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-gold) transparent; }
+      .navigation-shell { left: 16px; bottom: 16px; width: 290px; padding: 14px; }
+      .tutorial-shell.hidden { display: none; }
 
       /* ─── Panel title ────────────────────────────────────────── */
       .panel-title {
@@ -353,6 +601,7 @@ export class UIManager {
         padding-bottom: 0;
         margin-bottom: 6px;
       }
+      .panel-title--compact { margin-bottom: 9px; padding-bottom: 7px; }
 
       /* ─── HUD — bars ─────────────────────────────────────────── */
       .hud-block { margin-bottom: 10px; }
@@ -400,12 +649,163 @@ export class UIManager {
       }
       .hud-status strong { color: var(--ui-gold-bright); }
 
+      .hud-next-step {
+        margin-top: 10px;
+        padding: 9px 10px;
+        border: 1px solid rgba(226,188,94,0.22);
+        border-left-color: rgba(226,188,94,0.62);
+        background: rgba(226,188,94,0.07);
+        color: var(--ui-text);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .hud-next-step strong {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--ui-gold-bright);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 10px;
+      }
+      .hud-next-step span {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        border: 1px solid rgba(240,210,120,0.48);
+        border-radius: 2px;
+        background: rgba(226,188,94,0.12);
+        color: #f6dc90;
+        font-weight: 800;
+      }
+
       .hud-controls {
         margin-top: 10px;
         font-size: 10px;
         color: rgba(154,142,118,0.55);
         letter-spacing: 0.02em;
         line-height: 1.6;
+      }
+
+      .tutorial-steps {
+        display: grid;
+        gap: 7px;
+      }
+      .tutorial-step {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        padding: 6px 8px;
+        border: 1px solid rgba(180,148,72,0.12);
+        background: rgba(0,0,0,0.18);
+        color: var(--ui-muted);
+        font-size: 11px;
+      }
+      .tutorial-step span {
+        display: grid;
+        place-items: center;
+        color: rgba(226,188,94,0.7);
+        font-size: 15px;
+        line-height: 1;
+      }
+      .tutorial-step strong {
+        font-weight: 600;
+        color: inherit;
+      }
+      .tutorial-step.active {
+        border-color: rgba(226,188,94,0.5);
+        background: rgba(226,188,94,0.08);
+        color: var(--ui-text);
+      }
+      .tutorial-step.complete {
+        border-color: rgba(110,220,150,0.3);
+        color: var(--ui-green);
+        background: rgba(110,220,150,0.055);
+      }
+
+      .nav-map {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        min-height: 190px;
+        overflow: hidden;
+        border-radius: 3px;
+        border: 1px solid var(--ui-border-dim);
+        background:
+          radial-gradient(circle at 50% 50%, rgba(230, 190, 90, 0.12), transparent 31%),
+          linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
+          rgba(5, 8, 14, 0.76);
+        background-size: auto, 32px 32px, 32px 32px, auto;
+      }
+      .nav-map::after {
+        content: '';
+        position: absolute;
+        inset: 18%;
+        border: 1px dashed rgba(230, 190, 90, 0.18);
+        border-radius: 50%;
+      }
+      .nav-map--empty {
+        display: grid;
+        place-items: center;
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
+      .nav-player {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-bottom: 18px solid var(--ui-gold-bright);
+        filter: drop-shadow(0 0 8px rgba(240, 210, 96, 0.5));
+        z-index: 3;
+      }
+      .nav-dot, .nav-enemy {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.55);
+        z-index: 2;
+      }
+      .nav-dot { background: #b8c6d8; box-shadow: 0 0 8px rgba(184, 198, 216, 0.35); }
+      .nav-dot--town { background: #76b5d6; }
+      .nav-dot--camp { background: #e5a74f; }
+      .nav-dot--fort { background: #cb7652; }
+      .nav-dot--road { background: #d9d48a; }
+      .nav-dot--dungeon { background: #9d84d6; }
+      .nav-dot--rift { background: #c157e8; box-shadow: 0 0 12px rgba(193, 87, 232, 0.6); }
+      .nav-dot--route { outline: 2px solid rgba(125, 232, 168, 0.7); }
+      .nav-dot--known { width: 12px; height: 12px; }
+      .nav-enemy { background: #d94a42; box-shadow: 0 0 9px rgba(217, 74, 66, 0.55); }
+      .nav-enemy--elite { width: 13px; height: 13px; background: #f0d060; }
+      .nav-readout {
+        display: grid;
+        gap: 3px;
+        margin-top: 10px;
+        font-size: 11px;
+        line-height: 1.45;
+        color: var(--ui-muted);
+      }
+      .nav-readout strong { color: var(--ui-text-bright); }
+      .nav-routes {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .nav-routes span {
+        border: 1px solid rgba(125, 232, 168, 0.28);
+        color: #8fe8ae;
+        background: rgba(48, 120, 78, 0.12);
+        border-radius: 3px;
+        padding: 3px 6px;
+        font-size: 10px;
+        letter-spacing: 0.04em;
       }
 
       /* ─── Region & route cards ───────────────────────────────── */
@@ -474,6 +874,37 @@ export class UIManager {
       }
       .quest-empty { color: var(--ui-muted); font-size: 12px; margin-top: 8px; }
 
+      /* ─── Generated icon set ───────────────────────────────────
+         Icons sit on top of information that is already present --
+         objective text and counts, the map's coloured dots -- so a
+         missing file costs the picture and nothing else. */
+      .ui-icon {
+        display: block;
+        flex: none;
+        object-fit: contain;
+        image-rendering: auto;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      .ui-icon--missing { display: none; }
+      .ui-icon--panel { width: 18px; height: 18px; }
+      .ui-icon--marker { width: 100%; height: 100%; }
+      .panel-title__icon, .quest-card__marker, .inventory-card__icon, .equipment-row__slot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .panel-title__icon { width: 18px; height: 18px; }
+      .quest-card__objective {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .quest-card__marker { width: 12px; height: 12px; margin-top: 5px; }
+      .quest-card__marker .ui-icon { width: 12px; height: 12px; }
+      .nav-dot, .nav-enemy { overflow: hidden; }
+
       /* ─── Overlay / toasts ───────────────────────────────────── */
       .overlay-mount { position: absolute; inset: 0; pointer-events: none; }
 
@@ -510,6 +941,49 @@ export class UIManager {
       .world-popup--warning { color: #f0d060; }
       .world-popup--error   { color: #ff8080; }
       .world-popup--info    { color: #c0dcff; }
+
+      .interaction-prompt {
+        position: absolute;
+        left: 50%;
+        bottom: 92px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: min(520px, calc(100vw - 32px));
+        padding: 10px 14px;
+        border: 1px solid rgba(226, 188, 94, 0.46);
+        border-radius: 4px;
+        background: rgba(5, 8, 14, 0.88);
+        box-shadow: 0 14px 36px rgba(0,0,0,0.36);
+        pointer-events: none;
+      }
+      .interaction-prompt.hidden { display: none; }
+      .interaction-key {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 3px;
+        border: 1px solid rgba(240, 210, 120, 0.62);
+        background: rgba(226, 188, 94, 0.14);
+        color: #f6dc90;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .interaction-copy {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .interaction-copy strong {
+        font-size: 14px;
+        color: var(--ui-text);
+      }
+      .interaction-copy small {
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
 
       /* ─── Modal backdrop ─────────────────────────────────────── */
       .modal-mount {
@@ -582,6 +1056,103 @@ export class UIManager {
       }
       .dialogue-close:hover { background: rgba(220,60,60,0.15); border-color: rgba(220,60,60,0.40); color: #ff9090; }
 
+      .worldmap-shell {
+        width: min(980px, calc(100vw - 70px));
+        height: min(680px, calc(100vh - 70px));
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        border-radius: 4px;
+        background:
+          linear-gradient(160deg, rgba(17, 14, 10, 0.98), rgba(7, 11, 20, 0.99)),
+          url('${this.baseAssetPath}art/rift-lines.svg');
+        background-size: cover, 280px 280px;
+        border: 1px solid var(--ui-border);
+        box-shadow: var(--ui-shadow);
+        overflow: hidden;
+      }
+      .worldmap-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 20px 22px 12px;
+        border-bottom: 1px solid var(--ui-border-dim);
+        background: rgba(0, 0, 0, 0.22);
+      }
+      .worldmap-header .panel-title { margin-bottom: 4px; }
+      .worldmap-subtitle {
+        color: var(--ui-muted);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .worldmap-canvas {
+        position: relative;
+        margin: 20px;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid rgba(180, 148, 72, 0.2);
+        background:
+          radial-gradient(circle at 18% 35%, rgba(76, 119, 144, 0.16), transparent 22%),
+          radial-gradient(circle at 70% 42%, rgba(104, 72, 132, 0.16), transparent 24%),
+          linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+          rgba(4, 8, 14, 0.72);
+        background-size: auto, auto, 48px 48px, 48px 48px, auto;
+      }
+      .worldmap-route {
+        position: absolute;
+        height: 2px;
+        transform-origin: left center;
+        background: linear-gradient(90deg, rgba(224, 185, 88, 0.18), rgba(224, 185, 88, 0.78), rgba(224, 185, 88, 0.18));
+        z-index: 1;
+      }
+      .worldmap-route--locked {
+        opacity: 0.32;
+        filter: grayscale(1);
+      }
+      .worldmap-node {
+        position: absolute;
+        width: 148px;
+        min-height: 58px;
+        transform: translate(-50%, -50%);
+        display: grid;
+        gap: 3px;
+        align-content: center;
+        border-radius: 4px;
+        border: 1px solid var(--ui-border);
+        background: rgba(9, 14, 24, 0.94);
+        color: var(--ui-text);
+        font: inherit;
+        text-align: center;
+        padding: 8px 10px;
+        z-index: 2;
+      }
+      .worldmap-node--current {
+        border-color: rgba(240, 210, 96, 0.95);
+        box-shadow: 0 0 24px rgba(240, 210, 96, 0.18);
+      }
+      .worldmap-node--locked {
+        opacity: 0.42;
+      }
+      .worldmap-node--coast { background: linear-gradient(160deg, rgba(21, 55, 70, 0.94), rgba(10, 17, 26, 0.96)); }
+      .worldmap-node--forest { background: linear-gradient(160deg, rgba(24, 62, 38, 0.94), rgba(10, 17, 26, 0.96)); }
+      .worldmap-node--warfront { background: linear-gradient(160deg, rgba(76, 45, 30, 0.94), rgba(10, 17, 26, 0.96)); }
+      .worldmap-node--wilderness { background: linear-gradient(160deg, rgba(62, 58, 35, 0.94), rgba(10, 17, 26, 0.96)); }
+      .worldmap-node__name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ui-text-bright);
+      }
+      .worldmap-node__meta {
+        color: var(--ui-muted);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .inventory-card__head { display: flex; align-items: center; gap: 9px; }
+      .inventory-card__icon { width: 26px; height: 26px; }
+      .inventory-card__icon .ui-icon { width: 26px; height: 26px; }
       .inventory-card__name { font-weight: 700; color: var(--ui-text-bright); margin-bottom: 4px; }
       .inventory-card__meta, .inventory-card__stats, .inventory-card__desc {
         font-size: 11px;
@@ -612,7 +1183,9 @@ export class UIManager {
         width: 100%;
       }
       .equipment-row:disabled { cursor: default; opacity: 0.55; }
-      .equipment-row__slot { text-transform: capitalize; color: var(--ui-muted); font-size: 12px; }
+      .equipment-row__slot { width: 22px; height: 22px; }
+      .equipment-row__slot .ui-icon { width: 22px; height: 22px; }
+      .equipment-row__label { text-transform: capitalize; color: var(--ui-muted); font-size: 12px; }
       .stats-card {
         padding: 12px 14px;
         border-radius: 3px;
@@ -696,7 +1269,7 @@ export class UIManager {
         text-align: left;
       }
       .dialogue-option::before {
-        content: '▶ ';
+        content: '> ';
         font-size: 9px;
         color: var(--ui-gold);
         vertical-align: middle;
@@ -722,6 +1295,7 @@ export class UIManager {
         .inventory-shell { grid-template-columns: 1fr; }
         .inventory-column--narrow { border-left: 0; padding-top: 0; border-top: 1px solid var(--ui-border-dim); }
         .quest-shell { width: 270px; }
+        .navigation-shell { width: 240px; }
         .dialogue-portrait-frame { width: 64px; height: 64px; }
         .dialogue-npc-name { font-size: 17px; }
       }

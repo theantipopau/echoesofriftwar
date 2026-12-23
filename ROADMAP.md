@@ -1,61 +1,31 @@
-# Echoes of the Riftwar Roadmap
+# Roadmap: the Three.js rebuild
 
-This roadmap reflects the current Babylon.js project state as of March 31, 2026.
+The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 
-## Current State
+| Milestone | State |
+|---|---|
+| M0 Foundation: project, docs, empty scene | Done locally. Not deployed: Pages publishes from `main` |
+| M1 Core: rules separated from the renderer, headless campaign tests | Done |
+| M2 Movement: camera, controller, animation, physics | Built. Needs a person to judge the feel |
+| M3 Combat: hit windows, hit-stop, telegraphs, foes | Built. Needs a person to judge the feel |
+| M4 Crydee: castle, town, harbour, river, forest, UI | Built |
+| M4b Open country: fourteen regions, ten new towns, 91 quests, five dungeons, levels, skills, journal, lore, saves, character creator | Built. Needs a person to judge the pace |
+| M4c Spells, focus, armour sets, one-of-a-kind weapons, visible loot | Built. Needs a person to judge the balance |
+| M4d Weather, running strikes, swaying cloth, Ivenwood and the Cinderlow, ten new foes | Built. Needs a person to judge the feel and the sound |
+| M4e New opening in Millbrook, title screen, stepped character creator, story clips, rooms inside every house, new goblin, troll and brigand bodies, website page | Built. The website is not published. Needs a person to judge the opening |
+| M5 Remove Babylon | Not started. Play the old campaign through in the new game first |
+| M6 Polish: sound, gamepad, touch, load size | Sound and moving faces built. The rest not started |
 
-- Core loop is playable: exploration, melee combat, quests, region unlocking, dungeon flow, inventory, equipment stats, save/load, and world-state progression.
-- Outer Roads to Krondor is already playable and functions as the current chapter endpoint.
-- The biggest gaps are no longer engine migration or core RPG scaffolding. They are system depth, asset replacement, and post-chapter content density.
+## Known gaps
 
-## Priority Order
-
-### 1. Finish the obvious placeholders
-
-- Replace merchant and trainer placeholder dialogue responses with real interaction flows.
-- Expand environmental props and named-character presentation so the world stops leaning on primitive geometry.
-- Reduce production bundle size by splitting heavy Babylon/runtime chunks where practical.
-
-### 2. Deepen the combat layer
-
-- Add at least one active player ability branch beyond dodge and basic melee.
-- Introduce status effects that matter mechanically and read clearly in the UI.
-- Improve elite/boss encounters with bespoke behavior instead of pure stat inflation.
-
-### 3. Strengthen regional reactivity
-
-- Add more world-state variants after major quest completions so regions feel transformed, not merely unlocked.
-- Give settlements more ambient dialogue, bark logic, and visible recovery/decline states.
-- Make roads, relay posts, and checkpoints visibly evolve as the player secures them.
-
-### 4. Expand content eastward
-
-- Build the Eastern Passage into the next playable sector rather than leaving it as a narrative edge.
-- Introduce the first inland stronghold or trade enclave as the next chapter hub.
-- Use that expansion to establish the next faction layer: relay corps, merchant syndicates, garrison command, and Rift scholars in tension with each other.
-
-## Visual Asset Priorities
-
-- Replace placeholder props first: crates, banners, braziers, wagons, relay fixtures, barricades.
-- Add portraits for named NPCs who anchor quest chains and world-state milestones.
-- Improve player and elite-enemy silhouettes so combat readability survives at a distance.
-- Add more region-specific decals and sky/atmosphere accents before attempting broad high-cost model replacement.
-
-## Lore And Worldbuilding Priorities
-
-- Build out the roadwarden relay network as a recurring institution, not just a quest wrapper.
-- Treat reopened trade roads as political events, not just traversal unlocks.
-- Establish three inland pressures in dialogue and quests: supply scarcity, Rift instability, and competing war aims.
-- Seed future regions through survivors, dispatch logs, signal officers, clergy, and merchants instead of exposition dumps.
-
-## NPC Expansion Targets
-
-- Crydee: add more grounded civilian voices so the frontier feels lived in before it feels threatened.
-- Warfront Approach: add command, logistics, and survivor perspectives to balance combat-heavy storytelling.
-- Outer Roads: use post-ritual NPCs to foreshadow the inland chapter and show recovery in progress.
-- Future hubs: build NPC clusters around institutions, not isolated quest givers.
-
-## Do Not Treat As Current
-
-- `CODEBASE_ANALYSIS.md` is a Phaser-era artifact.
-- `docs/world_design.md`, `docs/GUI_IMPROVEMENTS.md`, and `docs/VISUAL_TRANSFORMATION.md` contain useful ideas, but not an accurate implementation snapshot.
+- Every sound is synthesised. Nobody has yet judged them by ear.
+- Cloth sways by a sum and not by true cloth physics, so it can pass through a scabbard or a raised knee.
+- Rain falls through roofs and awnings, villagers do not shelter from it, and a save does not keep the weather.
+- Moredhel and Tsurani still use the older, plainer bodies.
+- Tunics and cloaks are flat: their folds are painted on in even stripes. LP-01 in `docs/riftwar/ROADMAP.md` is the first step on this.
+- A busy town view draws about 4.5 million triangles, passes for shadow and shading included, which is over the budget in `docs/ART_BIBLE.md`.
+- Every quest is finished by a rules test (`tests/everyQuest.test.ts`), and parts of the game are played by script. Nobody has played it from start to end by hand.
+- Foes walk straight at you and slide round obstacles. Villagers do find paths.
+- Merchants hand over their stock, as in the Babylon game. There is no money.
+- Ground, walls, roofs, bark and rock are photographed. Leaves, animals and people's skin and hair are still drawn.
+- Faces blink, look and speak, but lips follow the length of the words and not their sounds.

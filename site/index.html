@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Echoes of the Lantern Road</title>
+<meta name="description" content="A single-player role-playing game that runs in your browser. The lamps are going out along the road, and somebody has to walk it." />
+<link rel="icon" type="image/svg+xml" href="./emblem.svg" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<header class="hero">
+  <video src="./media/prologue.webm" poster="./media/prologue.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="hero-words">
+    <img src="./emblem.svg" alt="" width="84" height="84" />
+    <h1>Echoes of the Lantern Road</h1>
+    <p>The lamps are going out along the road. Somebody has to walk it.</p>
+    <a class="play" href="../three.html">Play in your browser</a>
+  </div>
+</header>
+<main>
+  <section class="stop">
+    <h2>There was a lit road before there was anywhere for it to go.</h2>
+    <p>The Iven hung one lamp for each of their dead, so that nobody they loved would ever stop being useful. Villages grew up beside the lamps and forgot who had lit them. This autumn, in Long Acre, somebody has begun to put them out.</p>
+  </section>
+
+  <section class="stop place">
+    <video data-src="./media/iven.webm" poster="./media/iven.jpg" muted loop playsinline aria-label="Lanternbough at dusk, its houses grown from living trees"></video>
+    <div><h2>Ivenwood</h2><p>An Iven house is planted, and argued with, and after sixty years somebody may move in. Lanternbough stands round the oldest of them. Bring a promise only if you mean to keep it: they have a pool for the others.</p></div>
+  </section>
+  <section class="stop place">
+    <video data-src="./media/anneal.webm" poster="./media/anneal.jpg" muted loop playsinline aria-label="The great furnace at Anneal by night"></video>
+    <div><h2>The Cinderlow</h2><p>Black sand over a slow fire. The glassmakers of Anneal have kept one furnace alight for two hundred years. It was started with forty trees that were not theirs, and the wood has not forgotten the number.</p></div>
+  </section>
+  <section class="stop place">
+    <video data-src="./media/quiet.webm" poster="./media/quiet.jpg" muted loop playsinline aria-label="Standing stones in mist on Harrow Moor"></video>
+    <div><h2>Harrow Moor</h2><p>Nine stones, and a man whose work it is to count them. One morning there were ten. He wrote down nine, because he was frightened.</p></div>
+  </section>
+  <section class="stop place">
+    <video data-src="./media/toll.webm" poster="./media/toll.jpg" muted loop playsinline aria-label="The harbour town of Merrowquay"></video>
+    <div><h2>The Sallow Coast</h2><p>Ships arrive at Merrowquay that nobody has seen. The Penny Company takes a penny to use the road, and two if you ask who owns it.</p></div>
+  </section>
+
+  <section class="stop">
+    <h2>Things you will meet after dark</h2>
+    <ul class="foes">
+      <li><img src="./media/candle_hart.jpg" alt="A stag of bare wood with lit candles on its antlers" loading="lazy" /><strong>The Candle Hart</strong><span>Carries other people’s lights. Will not say where.</span></li>
+      <li><img src="./media/slagback.jpg" alt="A heavy beast armoured in cooled slag" loading="lazy" /><strong>Slagback</strong><span>Sleeps in the vents, and wakes up hot.</span></li>
+      <li><img src="./media/rime_bear.jpg" alt="A white bear with ice along its spine" loading="lazy" /><strong>Rime bear</strong><span>The ice on its back is older than the bear.</span></li>
+      <li><img src="./media/goblin.jpg" alt="Two long-eared goblins with shields and maces" loading="lazy" /><strong>Marsh goblins</strong><span>All ears. They heard you some time ago.</span></li>
+      <li><img src="./media/mountain_troll.jpg" alt="Two broad trolls with moss on their heads and stone on their backs" loading="lazy" /><strong>Hill troll</strong><span>Half gone back to stone, and cross about it.</span></li>
+      <li><img src="./media/unlit_blade.jpg" alt="Two pale swordfighters with long ears" loading="lazy" /><strong>The Unlit</strong><span>Iven who broke their own lamps.</span></li>
+    </ul>
+  </section>
+
+  <section class="stop place">
+    <img src="./media/inn.jpg" alt="Inside an inn, with a fire, a counter and tables" loading="lazy" />
+    <div><h2>Every door opens</h2><p>Go in, sit by the fire, talk to whoever lives there, and sleep until morning. Outside, the weather turns as it likes. The villagers will tell you what they think of it.</p></div>
+  </section>
+
+  <section class="stop last">
+    <h2>One of the lamps is still lit.</h2>
+    <p>Fourteen regions, ninety-two quests and five places under the ground. No download and no account. You need a computer with a keyboard and a recent browser.</p>
+    <a class="play" href="../three.html">Play in your browser</a>
+  </section>
+</main>
+<footer><p>A private work in progress. The places and people on this page were made for this game. Other parts of it are still set in the world of Raymond E. Feist’s novels, and it is not connected with or endorsed by the author.</p></footer>
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (calm) document.querySelector('.hero video').pause()
+  // Each stop lights its lamp as it is reached. Clips load and run only while they can be seen.
+  const lamps = new IntersectionObserver((seen) => seen.forEach(({ target, isIntersecting }) => isIntersecting && target.classList.add('lit')), { rootMargin: '0px 0px -35% 0px' })
+  document.querySelectorAll('.stop').forEach((stop) => lamps.observe(stop))
+  const clips = new IntersectionObserver((seen) => seen.forEach(({ target, isIntersecting }) => {
+    if (!isIntersecting || calm) return target.pause()
+    if (!target.src) target.src = target.dataset.src
+    target.play().catch(() => {})
+  }))
+  document.querySelectorAll('video[data-src]').forEach((clip) => clips.observe(clip))
+</script>
+</body>
+</html>

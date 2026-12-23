@@ -18,19 +18,12 @@ export type DungeonInteractableRuntime = {
   resolved: boolean
 }
 
-export interface DungeonRuntimeSnapshot {
-  dungeonId: string
-  clearedEncounterIds: string[]
-  resolvedInteractableIds: string[]
-}
-
 export default class DungeonManager {
   private activeDungeon: DungeonData | null = null
   private roots: Node[] = []
   private lights: PointLight[] = []
   private animatedNodes: TransformNode[] = []
   private interactables = new Map<string, DungeonInteractableRuntime>()
-  private clearedEncounterIds = new Set<string>()
 
   constructor(private readonly scene: Scene) {}
 
@@ -59,16 +52,7 @@ export default class DungeonManager {
     this.lights.forEach((light) => light.dispose())
     this.roots = []
     this.lights = []
-    this.clearedEncounterIds.clear()
     this.activeDungeon = null
-  }
-
-  public isActive(): boolean {
-    return Boolean(this.activeDungeon)
-  }
-
-  public getActiveDungeon(): DungeonData | null {
-    return this.activeDungeon
   }
 
   public getSpawnPosition(): Vector3 {
@@ -77,29 +61,6 @@ export default class DungeonManager {
     }
 
     return new Vector3(this.activeDungeon.startPosition.x, 1.2, this.activeDungeon.startPosition.y)
-  }
-
-  public getEnemySpawnDefinitions(): Array<{ id: string; encounterId: string; enemyId: string; position: Vector3 }> {
-    if (!this.activeDungeon) {
-      return []
-    }
-
-    return this.activeDungeon.encounters.flatMap((encounter) =>
-      encounter.enemyIds.map((enemyId, index) => {
-        const angle = (Math.PI * 2 * index) / Math.max(1, encounter.enemyIds.length)
-        const radius = encounter.enemyIds.length > 1 ? 4.5 : 0
-        return {
-          id: `${encounter.id}_${index}`,
-          encounterId: encounter.id,
-          enemyId,
-          position: new Vector3(
-            encounter.position.x + Math.cos(angle) * radius,
-            1.2,
-            encounter.position.y + Math.sin(angle) * radius,
-          ),
-        }
-      }),
-    )
   }
 
   public getInteractablesByActivation(activation: DungeonInteractableData['activation']): DungeonInteractableRuntime[] {
@@ -114,45 +75,6 @@ export default class DungeonManager {
 
     runtime.resolved = true
     runtime.root.setEnabled(false)
-  }
-
-  public markEncounterCleared(encounterId: string): void {
-    this.clearedEncounterIds.add(encounterId)
-  }
-
-  public isEncounterCleared(encounterId: string): boolean {
-    return this.clearedEncounterIds.has(encounterId)
-  }
-
-  public getSnapshot(): DungeonRuntimeSnapshot | null {
-    if (!this.activeDungeon) {
-      return null
-    }
-
-    return {
-      dungeonId: this.activeDungeon.id,
-      clearedEncounterIds: Array.from(this.clearedEncounterIds),
-      resolvedInteractableIds: Array.from(this.interactables.values())
-        .filter((runtime) => runtime.resolved)
-        .map((runtime) => runtime.data.id),
-    }
-  }
-
-  public restoreFromSnapshot(snapshot: DungeonRuntimeSnapshot): void {
-    if (!this.activeDungeon || snapshot.dungeonId !== this.activeDungeon.id) {
-      return
-    }
-
-    this.clearedEncounterIds = new Set(snapshot.clearedEncounterIds ?? [])
-    const resolvedInteractableIds = new Set(snapshot.resolvedInteractableIds ?? [])
-    this.interactables.forEach((runtime, interactableId) => {
-      if (!resolvedInteractableIds.has(interactableId)) {
-        return
-      }
-
-      runtime.resolved = true
-      runtime.root.setEnabled(false)
-    })
   }
 
   public getNearestInteractable(position: Vector3, range: number, activation: DungeonInteractableData['activation']): DungeonInteractableRuntime | null {

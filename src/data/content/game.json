@@ -1,0 +1,72 @@
+{
+  "title": "Echoes of the Lantern Road",
+  "tagline": "The lamps are going out along the road. Somebody has to walk it.",
+  "loading": "Trimming the wicks",
+  "titleScene": {
+    "at": [
+      800,
+      1250
+    ],
+    "reach": 52,
+    "height": 17,
+    "hour": 18.35,
+    "sky": "clear"
+  },
+  "start": {
+    "at": [
+      646,
+      418
+    ],
+    "yaw": 200
+  },
+  "quest": "quest_dark_lamps",
+  "woke": "Millbrook folk found you on the road and carried you in.",
+  "origins": [
+    {
+      "id": "mill",
+      "name": "Miller’s child",
+      "text": "You grew up under the Standing Mill and can carry a sack in each hand.",
+      "items": [
+        "honey_cake",
+        "honey_cake",
+        "iron_cap"
+      ]
+    },
+    {
+      "id": "fen",
+      "name": "Fen wader",
+      "text": "The Saltfen taught you to test the ground before you trust it.",
+      "items": [
+        "fen_spear",
+        "honey_cake"
+      ]
+    },
+    {
+      "id": "moor",
+      "name": "Moor shepherd",
+      "text": "Nine winters on Harrow Moor, and only the sheep to talk to.",
+      "items": [
+        "moor_cloak",
+        "honey_cake"
+      ]
+    },
+    {
+      "id": "iven",
+      "name": "Raised by the Iven",
+      "text": "They found you by a lit road as a baby. They have never told you whose light it was.",
+      "items": [
+        "ash_staff",
+        "seed_bread"
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "Furnace runaway",
+      "text": "You left Anneal by night with burnt hands and somebody else’s gloves.",
+      "items": [
+        "riding_gloves",
+        "iron_dagger"
+      ]
+    }
+  ]
+}

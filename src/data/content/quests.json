@@ -1,173 +1,3197 @@
 [
   {
-    "id": "quest_rift_rumor",
-    "title": "Whispers of the Rift",
-    "description": "Investigate the strange rift activity near Crydee and report back.",
+    "id": "quest_hollow_choir",
+    "title": "The Hollow Choir",
+    "description": "Something in the silent clearing knocks like bones when the wind blows. The birds have left, spiders have moved in, and wolves sit round the edge and listen. Myla wants it found and pulled down.",
     "objectives": [
-      { "id": "find_rift", "description": "Find the rift site near the forest ruins.", "type": "visit", "targetId": "rift_site" }
+      {
+        "id": "reach_rift_crystal",
+        "description": "Find the silent clearing in the Outskirts.",
+        "type": "visit",
+        "targetId": "rift_crystal"
+      },
+      {
+        "id": "clear_hives",
+        "description": "Clear out the spiders nesting in the clearing.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 3
+      },
+      {
+        "id": "break_the_call",
+        "description": "Kill the pack leaders at the edge of the trees.",
+        "type": "kill",
+        "targetId": "rift_hound",
+        "count": 2
+      },
+      {
+        "id": "report_to_myla",
+        "description": "Tell Myla what was hanging in the trees.",
+        "type": "talk",
+        "targetId": "herbalist_myla_return",
+        "requiredObjectiveIds": [
+          "break_the_call"
+        ]
+      }
     ],
     "rewards": [
-      { "experience": 50 },
-      { "itemId": "healing_potion" }
+      {
+        "experience": 180
+      },
+      {
+        "itemId": "ritual_dust"
+      },
+      {
+        "itemId": "traveler_rations"
+      }
     ],
-    "linkedNpcs": ["beren_thal"],
+    "linkedNpcs": [
+      "herbalist_myla"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_wolves_memory",
+    "title": "What the Wolves Kept",
+    "description": "A pack has settled at the north palisade and will not leave it, though there is no game left there. Myla wants to know what the wolves are standing over.",
+    "objectives": [
+      {
+        "id": "reach_palisade",
+        "description": "Reach the North Palisade on the forest road.",
+        "type": "visit",
+        "targetId": "north_palisade"
+      },
+      {
+        "id": "cull_the_pack",
+        "description": "Drive the wolves off the palisade.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 4,
+        "requiredObjectiveIds": [
+          "reach_palisade"
+        ]
+      },
+      {
+        "id": "return_to_camp",
+        "description": "Go back to the foresters' post.",
+        "type": "visit",
+        "targetId": "ranger_post",
+        "requiredObjectiveIds": [
+          "cull_the_pack"
+        ]
+      },
+      {
+        "id": "report_findings",
+        "description": "Tell Myla what the wolves were guarding.",
+        "type": "talk",
+        "targetId": "herbalist_myla_findings",
+        "requiredObjectiveIds": [
+          "return_to_camp"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "rift_crystal"
+      },
+      {
+        "itemId": "lesser_path_grimoire"
+      }
+    ],
+    "linkedNpcs": [
+      "herbalist_myla"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_rift_rumor",
+    "title": "Smoke Across the River",
+    "description": "Smoke has been seen north of the river, east of the bridge, where nobody lives. Find out who lit the fires.",
+    "objectives": [
+      {
+        "id": "find_rift",
+        "description": "Find the camp in the forest north of the river.",
+        "type": "visit",
+        "targetId": "rift_site"
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 50
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "beren_thal"
+    ],
     "branching": false
   },
   {
     "id": "quest_guardians_help",
-    "title": "Aid the Crydee Guard",
-    "description": "Help defend the frontier by clearing out nearby bandit camps.",
+    "title": "The Carse Road",
+    "description": "Brigands have camped beside the road south to Carse and are robbing refugees. Break them up.",
     "objectives": [
-      { "id": "kill_bandits", "description": "Defeat 3 bandits near the western trail.", "type": "kill", "targetId": "bandit", "count": 3 }
+      {
+        "id": "kill_bandits",
+        "description": "Defeat 3 brigands on the Carse road.",
+        "type": "kill",
+        "targetId": "bandit",
+        "count": 3
+      }
     ],
     "rewards": [
-      { "experience": 80 },
-      { "itemId": "sturdy_shield" }
+      {
+        "experience": 80
+      },
+      {
+        "itemId": "sturdy_shield"
+      }
     ],
-    "linkedNpcs": ["beren_thal"],
+    "linkedNpcs": [
+      "beren_thal"
+    ],
     "branching": false
   },
   {
     "id": "quest_forest_clear",
     "title": "Clear the Outskirts",
-    "description": "Scouts have reported corrupted wolves roaming the forest. Eliminate the threat.",
+    "description": "Hungry wolves have come down from the hills behind the armies, and the foresters cannot move. Thin the packs.",
     "objectives": [
-      { "id": "kill_wolves", "description": "Defeat 3 corrupted wolves in the Forest Outskirts.", "type": "kill", "targetId": "corrupted_wolf", "count": 3 }
+      {
+        "id": "kill_wolves",
+        "description": "Kill 3 grey wolves in the Forest Outskirts.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 3
+      }
     ],
     "rewards": [
-      { "experience": 120 },
-      { "itemId": "rift_crystal" }
+      {
+        "experience": 120
+      },
+      {
+        "itemId": "rift_crystal"
+      }
     ],
-    "linkedNpcs": ["lost_scout"],
+    "linkedNpcs": [
+      "lost_scout"
+    ],
     "branching": false
   },
   {
     "id": "quest_rift_site",
-    "title": "Beneath the Corrupted Grove",
-    "description": "Enter the Rift site and destroy the guardian within.",
+    "title": "Men Without Iron",
+    "description": "The camp across the river belongs to the outlanders: a scouting party, close enough to count the castle's windows. Bring down its leader before a report goes back over the mountains.",
     "objectives": [
-      { "id": "visit_rift", "description": "Approach the Rift site in the forest.", "type": "visit", "targetId": "rift_site" },
-      { "id": "slay_guardian", "description": "Defeat the Rift Guardian inside.", "type": "kill", "targetId": "rift_guardian", "count": 1 }
+      {
+        "id": "visit_rift",
+        "description": "Return to the outlanders' camp.",
+        "type": "visit",
+        "targetId": "rift_site"
+      },
+      {
+        "id": "slay_guardian",
+        "description": "Defeat the Tsurani Strike Leader.",
+        "type": "kill",
+        "targetId": "tsurani_strike_leader",
+        "count": 1
+      }
     ],
     "rewards": [
-      { "experience": 220 },
-      { "itemId": "lesser_path_grimoire" }
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "lesser_path_grimoire"
+      }
     ],
-    "linkedNpcs": ["lost_scout"],
+    "linkedNpcs": [
+      "lost_scout"
+    ],
     "branching": false
   },
   {
     "id": "quest_warfront_patrol",
     "title": "Mud and Iron",
-    "description": "Captain Rennic needs the approach stabilized before more refugees can move east. Secure the Ashfall Redoubt and break the raider line around it.",
+    "description": "Tsurani raiders come at the Ashfall palisade every dusk. Break the next party so that Captain Rennic can move the refugees east.",
     "objectives": [
-      { "id": "visit_redoubt", "description": "Reach Ashfall Redoubt.", "type": "visit", "targetId": "ashfall_redoubt" },
-      { "id": "kill_raiders", "description": "Defeat 2 Trench Raiders near the redoubt.", "type": "kill", "targetId": "trench_raider", "count": 2 }
+      {
+        "id": "visit_redoubt",
+        "description": "Reach the Ashfall Palisade.",
+        "type": "visit",
+        "targetId": "ashfall_redoubt"
+      },
+      {
+        "id": "kill_raiders",
+        "description": "Defeat 2 Tsurani raiders near the palisade.",
+        "type": "kill",
+        "targetId": "trench_raider",
+        "count": 2
+      }
     ],
     "rewards": [
-      { "experience": 180 },
-      { "itemId": "trench_knife" }
+      {
+        "experience": 180
+      },
+      {
+        "itemId": "trench_knife"
+      }
     ],
-    "linkedNpcs": ["captain_rennic"],
+    "linkedNpcs": [
+      "captain_rennic"
+    ],
     "branching": false
   },
   {
     "id": "quest_signal_road",
-    "title": "Signals for Krondor",
-    "description": "Scout Tavia wants the road signs and signal points checked before the next convoy attempts the inland route.",
+    "title": "Beacons for Jonril",
+    "description": "The beacons along the inland road went dark in a single night. Scout Tavia wants to know which can be lit again.",
     "objectives": [
-      { "id": "visit_signal_tower", "description": "Inspect the Broken Signal Tower.", "type": "visit", "targetId": "broken_signal_tower" },
-      { "id": "visit_milestone", "description": "Reach the Krondor Mileway marker.", "type": "visit", "targetId": "krondor_milestone" }
+      {
+        "id": "visit_signal_tower",
+        "description": "Inspect the Burnt Beacon.",
+        "type": "visit",
+        "targetId": "broken_signal_tower"
+      },
+      {
+        "id": "visit_milestone",
+        "description": "Reach the Jonril Milestone.",
+        "type": "visit",
+        "targetId": "krondor_milestone"
+      }
     ],
     "rewards": [
-      { "experience": 220 },
-      { "itemId": "wardens_seal" }
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "wardens_seal"
+      }
     ],
-    "linkedNpcs": ["scout_tavia"],
+    "linkedNpcs": [
+      "scout_tavia"
+    ],
     "branching": false
   },
   {
     "id": "quest_culvert_breach",
     "title": "Under the War Road",
-    "description": "Investigate the Culvert Breach, destroy the corruption source below, and recover anything that explains what happened to the roadwardens posted there.",
+    "description": "A courier went to ground in the old Keshian drain beneath the road, and goblins hold it now. Go down and recover the Jonril dispatches.",
     "objectives": [
-      { "id": "reach_breach", "description": "Reach the Culvert Breach in Warfront Approach.", "type": "visit", "targetId": "culvert_breach" },
-      { "id": "find_heart", "description": "Locate the Rift heart inside the breach.", "type": "visit", "targetId": "culvert_heart" },
-      { "id": "kill_overseer", "description": "Defeat the Culvert Overseer.", "type": "kill", "targetId": "culvert_overseer", "count": 1 },
-      { "id": "recover_dispatches", "description": "Recover the roadwarden dispatch cache.", "type": "visit", "targetId": "culvert_dispatch_cache" },
-      { "id": "report_rennic", "description": "Bring the dispatches back to Captain Rennic.", "type": "talk", "targetId": "captain_rennic_return", "requiredObjectiveIds": ["recover_dispatches"] }
+      {
+        "id": "reach_breach",
+        "description": "Reach the Old Drain on the Grey Tower Road.",
+        "type": "visit",
+        "targetId": "culvert_breach"
+      },
+      {
+        "id": "find_heart",
+        "description": "Find where the goblins keep their plunder.",
+        "type": "visit",
+        "targetId": "culvert_heart"
+      },
+      {
+        "id": "kill_overseer",
+        "description": "Defeat the Goblin Chieftain.",
+        "type": "kill",
+        "targetId": "culvert_overseer",
+        "count": 1
+      },
+      {
+        "id": "recover_dispatches",
+        "description": "Recover the courier's satchel.",
+        "type": "visit",
+        "targetId": "culvert_dispatch_cache"
+      },
+      {
+        "id": "report_rennic",
+        "description": "Bring the dispatches back to Captain Rennic.",
+        "type": "talk",
+        "targetId": "captain_rennic_return",
+        "requiredObjectiveIds": [
+          "recover_dispatches"
+        ]
+      }
     ],
     "rewards": [
-      { "experience": 320 },
-      { "itemId": "roadwarden_relay" }
+      {
+        "experience": 320
+      },
+      {
+        "itemId": "roadwarden_relay"
+      }
     ],
-    "linkedNpcs": ["captain_rennic"],
+    "linkedNpcs": [
+      "captain_rennic"
+    ],
     "branching": false
   },
   {
     "id": "quest_outer_roads_patrol",
-    "title": "Secure the Mileway",
-    "description": "Roadwarden Serik needs the western checkpoint, staging yard, and eastern gate held long enough for regular Krondor traffic to begin moving again. The inland city has been starved of western support long enough.",
+    "title": "Walk the Road",
+    "description": "Serjeant Serik will not send wagons out until someone has walked the road from the western gate to the eastern passage and come back to say so.",
     "objectives": [
-      { "id": "reach_gate", "description": "Reach Roadwarden Gate.", "type": "visit", "targetId": "roadwarden_gate" },
-      { "id": "survey_staging", "description": "Inspect the Caravan Staging Yard.", "type": "visit", "targetId": "caravan_staging" },
-      { "id": "break_raider_screen", "description": "Defeat 2 Road Reavers along the main road.", "type": "kill", "targetId": "road_reaver", "count": 2 },
-      { "id": "reach_passage", "description": "Reach the Eastern Passage checkpoint.", "type": "visit", "targetId": "eastern_passage" },
-      { "id": "report_serik", "description": "Report back to Roadwarden Serik.", "type": "talk", "targetId": "roadwarden_serik_return", "requiredObjectiveIds": ["reach_passage"] }
+      {
+        "id": "reach_gate",
+        "description": "Reach the Western Gate.",
+        "type": "visit",
+        "targetId": "roadwarden_gate"
+      },
+      {
+        "id": "survey_staging",
+        "description": "Look in at the Caravan Staging Yard.",
+        "type": "visit",
+        "targetId": "caravan_staging"
+      },
+      {
+        "id": "break_raider_screen",
+        "description": "Defeat 2 road brigands along the way.",
+        "type": "kill",
+        "targetId": "road_reaver",
+        "count": 2
+      },
+      {
+        "id": "reach_passage",
+        "description": "Reach the Eastern Passage.",
+        "type": "visit",
+        "targetId": "eastern_passage"
+      },
+      {
+        "id": "report_serik",
+        "description": "Report back to Serjeant Serik.",
+        "type": "talk",
+        "targetId": "roadwarden_serik_return",
+        "requiredObjectiveIds": [
+          "reach_passage"
+        ]
+      }
     ],
     "rewards": [
-      { "experience": 300 }
+      {
+        "experience": 300
+      }
     ],
-    "linkedNpcs": ["roadwarden_serik"],
+    "linkedNpcs": [
+      "roadwarden_serik"
+    ],
     "branching": false
   },
   {
     "id": "quest_broken_caravan",
-    "title": "Ledger at the Tollhouse",
-    "description": "A supply convoy destined for Krondor never reached the eastern gate. Find out what happened at the broken tollhouse and bring back word before panic spreads down the supply chain.",
+    "title": "Three Wagons",
+    "description": "Three of Lysa's wagons went out by the old tollhouse and never came back. Find out what happened, and tell her plainly.",
     "objectives": [
-      { "id": "inspect_tollhouse", "description": "Investigate the Broken Tollhouse.", "type": "visit", "targetId": "broken_tollhouse" },
-      { "id": "clear_reavers", "description": "Defeat 2 raiders around the wreckage.", "type": "kill", "targetId": "road_reaver", "count": 2 },
-      { "id": "report_lysa", "description": "Report the caravan's fate to Caravan Handler Lysa.", "type": "talk", "targetId": "caravan_handler_lysa_return", "requiredObjectiveIds": ["clear_reavers"] }
+      {
+        "id": "inspect_tollhouse",
+        "description": "Search the Broken Tollhouse.",
+        "type": "visit",
+        "targetId": "broken_tollhouse"
+      },
+      {
+        "id": "clear_reavers",
+        "description": "Defeat 2 road brigands around the wreckage.",
+        "type": "kill",
+        "targetId": "road_reaver",
+        "count": 2
+      },
+      {
+        "id": "report_lysa",
+        "description": "Tell Lysa what became of the wagons.",
+        "type": "talk",
+        "targetId": "caravan_handler_lysa_return",
+        "requiredObjectiveIds": [
+          "clear_reavers"
+        ]
+      }
     ],
     "rewards": [
-      { "experience": 260 },
-      { "itemId": "pack_mule" }
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "pack_mule"
+      }
     ],
-    "linkedNpcs": ["caravan_handler_lysa"],
+    "linkedNpcs": [
+      "caravan_handler_lysa"
+    ],
     "branching": false
   },
   {
     "id": "quest_outer_roads_relay",
-    "title": "Relay Under Stone",
-    "description": "The road can be patrolled without a live relay, but it cannot be trusted. Restore the buried station beneath the North Relay and bring the signal back online—Krondor's garrisons depend on knowing the western corridor still stands.",
+    "title": "The Dark Hill",
+    "description": "A renegade captain holds the oil cellar beneath the north beacon and has kept the hill dark all summer. Take the cellar back so that Miren can light the fire.",
     "objectives": [
-      { "id": "reach_relay", "description": "Reach the North Relay Station.", "type": "visit", "targetId": "north_relay_station" },
-      { "id": "clear_saboteur", "description": "Defeat the Relay Saboteur below the station.", "type": "kill", "targetId": "relay_saboteur", "count": 1 },
-      { "id": "stabilize_core", "description": "Stabilize the buried relay core.", "type": "visit", "targetId": "relay_core_console", "requiredObjectiveIds": ["clear_saboteur"] },
-      { "id": "report_miren", "description": "Report to Scout Miren when the relay is lit.", "type": "talk", "targetId": "relay_scout_miren_return", "requiredObjectiveIds": ["stabilize_core"] }
+      {
+        "id": "reach_relay",
+        "description": "Reach the North Beacon.",
+        "type": "visit",
+        "targetId": "north_relay_station"
+      },
+      {
+        "id": "clear_saboteur",
+        "description": "Defeat the Renegade Captain in the cellar.",
+        "type": "kill",
+        "targetId": "relay_saboteur",
+        "count": 1
+      },
+      {
+        "id": "stabilize_core",
+        "description": "Open the oil store.",
+        "type": "visit",
+        "targetId": "relay_core_console",
+        "requiredObjectiveIds": [
+          "clear_saboteur"
+        ]
+      },
+      {
+        "id": "report_miren",
+        "description": "Tell Miren the oil is safe.",
+        "type": "talk",
+        "targetId": "relay_scout_miren_return",
+        "requiredObjectiveIds": [
+          "stabilize_core"
+        ]
+      }
     ],
     "rewards": [
-      { "experience": 360 },
-      { "itemId": "wardens_seal" }
+      {
+        "experience": 360
+      },
+      {
+        "itemId": "wardens_seal"
+      }
     ],
-    "linkedNpcs": ["relay_scout_miren"],
+    "linkedNpcs": [
+      "relay_scout_miren"
+    ],
     "branching": false
   },
   {
     "id": "quest_rift_ritual",
-    "title": "The Sealed Nexus",
-    "description": "Even with the road restored, a quiet knot of Rift pressure persists near the eastern passage. Break the ritual forming there before Krondor feels the strain—the city has little strength left to spare for new threats.",
+    "title": "What Stood in the Doorway",
+    "description": "The renegade's men broke open an old barrow beside the eastern road, looking for gold. The horses will not pass it now. Put whatever they woke back to rest.",
     "objectives": [
-      { "id": "approach_nexus", "description": "Reach the Sealed Nexus.", "type": "visit", "targetId": "sealed_nexus" },
-      { "id": "slay_harbinger", "description": "Defeat the Rift Harbinger.", "type": "kill", "targetId": "rift_harbinger", "count": 1 },
-      { "id": "return_alive", "description": "Return to report the ritual's end.", "type": "talk", "targetId": "dispatcher_galt_return", "requiredObjectiveIds": ["slay_harbinger"] }
+      {
+        "id": "approach_nexus",
+        "description": "Go to the Old Barrow.",
+        "type": "visit",
+        "targetId": "sealed_nexus"
+      },
+      {
+        "id": "slay_harbinger",
+        "description": "Lay the Barrow Wraith to rest.",
+        "type": "kill",
+        "targetId": "rift_harbinger",
+        "count": 1
+      },
+      {
+        "id": "return_alive",
+        "description": "Tell Galt that the barrow is quiet.",
+        "type": "talk",
+        "targetId": "dispatcher_galt_return",
+        "requiredObjectiveIds": [
+          "slay_harbinger"
+        ]
+      }
     ],
     "rewards": [
-      { "experience": 400 },
-      { "itemId": "tarnished_medallion" }
+      {
+        "experience": 400
+      },
+      {
+        "itemId": "tarnished_medallion"
+      }
     ],
-    "linkedNpcs": ["dispatcher_galt"],
+    "linkedNpcs": [
+      "dispatcher_galt"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_counting_stones",
+    "title": "The Ninth Stone",
+    "description": "Nine stones stand on Harrow Moor. Ysolde Crane has counted them every morning of her life, and for a week she has made it ten.",
+    "objectives": [
+      {
+        "id": "reach_ring",
+        "description": "Go up to the Ring of Nine.",
+        "type": "visit",
+        "targetId": "ring_of_nine"
+      },
+      {
+        "id": "clear_ring",
+        "description": "Drive the wolves from the ring.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 4
+      },
+      {
+        "id": "tell_ysolde",
+        "description": "Tell Ysolde what the tenth stone was.",
+        "type": "talk",
+        "targetId": "ysolde_crane_return",
+        "requiredObjectiveIds": [
+          "clear_ring"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 140
+      },
+      {
+        "itemId": "moor_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "ysolde_crane"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_high_fold",
+    "title": "The Empty Fold",
+    "description": "Dunstan Pike left sixty sheep at High Fold and found eleven. The gate was tied shut again afterwards, and wolves do not tie knots.",
+    "objectives": [
+      {
+        "id": "reach_fold",
+        "description": "Search High Fold.",
+        "type": "visit",
+        "targetId": "shepherds_fold"
+      },
+      {
+        "id": "kill_rustlers",
+        "description": "Deal with the sheep thieves.",
+        "type": "kill",
+        "targetId": "bandit",
+        "count": 3
+      },
+      {
+        "id": "tell_dunstan",
+        "description": "Go back to Dunstan Pike.",
+        "type": "talk",
+        "targetId": "dunstan_pike_return",
+        "requiredObjectiveIds": [
+          "kill_rustlers"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 130
+      },
+      {
+        "itemId": "peat_axe"
+      }
+    ],
+    "linkedNpcs": [
+      "dunstan_pike"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_dark_beacon",
+    "title": "A Light for the Boats",
+    "description": "High Watch has not been lit for a month. Two boats have been lost since, and the keeper has not come down for his bread.",
+    "objectives": [
+      {
+        "id": "reach_watch",
+        "description": "Climb to High Watch.",
+        "type": "visit",
+        "targetId": "high_watch"
+      },
+      {
+        "id": "clear_watch",
+        "description": "Clear the spiders out of the watch.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 4
+      },
+      {
+        "id": "tell_osric",
+        "description": "Tell Osric Fenn that the beacon can burn.",
+        "type": "talk",
+        "targetId": "osric_fenn_return",
+        "requiredObjectiveIds": [
+          "clear_watch"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 190
+      },
+      {
+        "itemId": "watchman_mace"
+      }
+    ],
+    "linkedNpcs": [
+      "osric_fenn"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_leaning_chapel",
+    "title": "Bells Under the Reeds",
+    "description": "The old chapel has been sinking for a hundred years. Its bell was taken away in Tamsin's grandmother's day. This week it rang.",
+    "objectives": [
+      {
+        "id": "reach_chapel",
+        "description": "Follow the boards to the Leaning Chapel.",
+        "type": "visit",
+        "targetId": "leaning_chapel"
+      },
+      {
+        "id": "clear_chapel",
+        "description": "Clear out whatever is ringing it.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 4
+      },
+      {
+        "id": "tell_tamsin",
+        "description": "Tell Tamsin Rook about the bell.",
+        "type": "talk",
+        "targetId": "tamsin_rook_return",
+        "requiredObjectiveIds": [
+          "clear_chapel"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 140
+      },
+      {
+        "itemId": "fen_spear"
+      }
+    ],
+    "linkedNpcs": [
+      "tamsin_rook"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_idle_mill",
+    "title": "The Idle Mill",
+    "description": "There is corn in every barn and no flour in Millbrook. The mill has wind, sails and stones. What it lacks is a miller willing to go inside.",
+    "objectives": [
+      {
+        "id": "reach_mill",
+        "description": "Go to the Standing Mill.",
+        "type": "visit",
+        "targetId": "standing_mill"
+      },
+      {
+        "id": "clear_mill",
+        "description": "Clear the thieves from the mill.",
+        "type": "kill",
+        "targetId": "bandit",
+        "count": 3
+      },
+      {
+        "id": "tell_hob",
+        "description": "Tell Hob Garland that he can go home.",
+        "type": "talk",
+        "targetId": "hob_garland_return",
+        "requiredObjectiveIds": [
+          "clear_mill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 110
+      },
+      {
+        "itemId": "round_shield"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "hob_garland"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_ashdown",
+    "title": "What Burned at Ashdown",
+    "description": "Jory Slate shod a horse for the family at Ashdown on a market day. By the next one the farm was gone, and nobody has walked over to ask why.",
+    "objectives": [
+      {
+        "id": "reach_ashdown",
+        "description": "Look over Ashdown Farm.",
+        "type": "visit",
+        "targetId": "burnt_farm"
+      },
+      {
+        "id": "clear_ashdown",
+        "description": "Kill the goblins picking through the ash.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 4
+      },
+      {
+        "id": "tell_jory",
+        "description": "Tell Jory Slate what you found.",
+        "type": "talk",
+        "targetId": "jory_slate_return",
+        "requiredObjectiveIds": [
+          "clear_ashdown"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 120
+      },
+      {
+        "itemId": "quilted_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "jory_slate"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_knotted_cord",
+    "title": "The Knotted Cord",
+    "description": "The man at the ring dropped a cord with nine knots in it, and a tenth begun. Ysolde wants somebody who understands rope.",
+    "objectives": [
+      {
+        "id": "ask_corbin",
+        "description": "Show the cord to Corbin Saltmarsh in Reedholm.",
+        "type": "talk",
+        "targetId": "corbin_saltmarsh"
+      },
+      {
+        "id": "return",
+        "description": "Tell Ysolde what the cord is for.",
+        "type": "talk",
+        "targetId": "ysolde_crane_return",
+        "requiredObjectiveIds": [
+          "ask_corbin"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 160
+      }
+    ],
+    "linkedNpcs": [
+      "ysolde_crane",
+      "corbin_saltmarsh"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_drowned_orchard",
+    "title": "Lights in the Orchard",
+    "description": "With the beacon burning again, Osric can see the far shore at night. He wishes that he could not.",
+    "objectives": [
+      {
+        "id": "reach_orchard",
+        "description": "Search the Drowned Orchard.",
+        "type": "visit",
+        "targetId": "drowned_orchard"
+      },
+      {
+        "id": "clear_orchard",
+        "description": "Kill the wolves that guard it.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Osric what stands in the orchard.",
+        "type": "talk",
+        "targetId": "osric_fenn_return",
+        "requiredObjectiveIds": [
+          "clear_orchard"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "mail_shirt"
+      }
+    ],
+    "linkedNpcs": [
+      "osric_fenn"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_eel_stakes",
+    "title": "What the Eels Will Not Pass",
+    "description": "The eels have stopped coming up the western channel. Something has been put in the water there, and it was not put there by Reedholm.",
+    "objectives": [
+      {
+        "id": "reach_stakes",
+        "description": "Look at the Eel Stakes.",
+        "type": "visit",
+        "targetId": "eel_stakes"
+      },
+      {
+        "id": "clear_stakes",
+        "description": "Kill the spiders nesting on the stakes.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 2
+      },
+      {
+        "id": "return",
+        "description": "Tell Tamsin about the tenth stake.",
+        "type": "talk",
+        "targetId": "tamsin_rook_return",
+        "requiredObjectiveIds": [
+          "clear_stakes"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 200
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "tamsin_rook"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_quiet_men",
+    "title": "The Quiet Men",
+    "description": "A stone on the moor, a stake by the lake, a stake in the fen. Ysolde has drawn the lines, and they cross at a barrow beside the eastern road.",
+    "objectives": [
+      {
+        "id": "reach_barrow",
+        "description": "Go to the barrow by the eastern road.",
+        "type": "visit",
+        "targetId": "sealed_nexus"
+      },
+      {
+        "id": "kill_surveyor",
+        "description": "Stop the Quiet Man before he ties the tenth knot.",
+        "type": "kill",
+        "targetId": "quiet_man",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Ysolde that the count is over.",
+        "type": "talk",
+        "targetId": "ysolde_crane_return",
+        "requiredObjectiveIds": [
+          "kill_surveyor"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 420
+      },
+      {
+        "itemId": "long_sword"
+      },
+      {
+        "itemId": "wardens_cord"
+      }
+    ],
+    "linkedNpcs": [
+      "ysolde_crane"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_long_winter",
+    "title": "Before the Snow",
+    "description": "The wolves are coming down early. Dunstan wants the packs thinned before the ewes are heavy.",
+    "objectives": [
+      {
+        "id": "thin_wolves",
+        "description": "Kill grey wolves.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 7
+      },
+      {
+        "id": "return",
+        "description": "Tell Dunstan that the packs are smaller.",
+        "type": "talk",
+        "targetId": "dunstan_pike_return",
+        "requiredObjectiveIds": [
+          "thin_wolves"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 190
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "dunstan_pike"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_wool",
+    "title": "Wool for Tarnside",
+    "description": "A bale of good wool is no use on a moor full of sheep. It is wanted by the lake.",
+    "objectives": [
+      {
+        "id": "see_maud",
+        "description": "Take the bale to Maud Astley in Tarnside.",
+        "type": "talk",
+        "targetId": "maud_astley"
+      },
+      {
+        "id": "return",
+        "description": "Bring Maud's answer back to Wenna.",
+        "type": "talk",
+        "targetId": "wenna_cobb_return",
+        "requiredObjectiveIds": [
+          "see_maud"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 110
+      },
+      {
+        "itemId": "quilted_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "wenna_cobb",
+      "maud_astley"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_apples",
+    "title": "Apples from the Lake",
+    "description": "Perrin has never been allowed across the water. You are not Perrin.",
+    "objectives": [
+      {
+        "id": "reach_orchard",
+        "description": "Go to the Drowned Orchard.",
+        "type": "visit",
+        "targetId": "drowned_orchard"
+      },
+      {
+        "id": "return",
+        "description": "Tell Perrin what is there.",
+        "type": "talk",
+        "targetId": "perrin_hollis_return",
+        "requiredObjectiveIds": [
+          "reach_orchard"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 90
+      }
+    ],
+    "linkedNpcs": [
+      "perrin_hollis"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_webs",
+    "title": "Mending the Path",
+    "description": "The path through the pines has webs across it as thick as sailcloth.",
+    "objectives": [
+      {
+        "id": "kill_spiders",
+        "description": "Kill forest spiders.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 6
+      },
+      {
+        "id": "return",
+        "description": "Tell Maud that the path is open.",
+        "type": "talk",
+        "targetId": "maud_astley_return",
+        "requiredObjectiveIds": [
+          "kill_spiders"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 210
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "maud_astley"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_stolen_boat",
+    "title": "The Boat That Went Straight",
+    "description": "For once in his life Corbin built a boat that steered true. It was stolen the same night.",
+    "objectives": [
+      {
+        "id": "kill_thieves",
+        "description": "Deal with the thieves on the western shore.",
+        "type": "kill",
+        "targetId": "bandit",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Corbin what became of his boat.",
+        "type": "talk",
+        "targetId": "corbin_saltmarsh_return",
+        "requiredObjectiveIds": [
+          "kill_thieves"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 150
+      },
+      {
+        "itemId": "round_shield"
+      }
+    ],
+    "linkedNpcs": [
+      "corbin_saltmarsh"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_travelling_hive",
+    "title": "The Travelling Hive",
+    "description": "One of Linnet's swarms has gone off on its own. She wants to know where bees go for a holiday.",
+    "objectives": [
+      {
+        "id": "look_chapel",
+        "description": "Look for the swarm at the Leaning Chapel.",
+        "type": "visit",
+        "targetId": "leaning_chapel"
+      },
+      {
+        "id": "look_stakes",
+        "description": "Look for the swarm at the Eel Stakes.",
+        "type": "visit",
+        "targetId": "eel_stakes"
+      },
+      {
+        "id": "return",
+        "description": "Tell Linnet where the bees went.",
+        "type": "talk",
+        "targetId": "linnet_hay_return",
+        "requiredObjectiveIds": [
+          "look_chapel",
+          "look_stakes"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 100
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "linnet_hay"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_nine_cakes",
+    "title": "Three Honey Cakes",
+    "description": "Agnes bakes for people who cannot come to her. This week she has nobody to carry the basket.",
+    "objectives": [
+      {
+        "id": "cake_dunstan",
+        "description": "Take a cake to Dunstan Pike in Cairnhollow.",
+        "type": "talk",
+        "targetId": "dunstan_pike"
+      },
+      {
+        "id": "cake_osric",
+        "description": "Take a cake to Osric Fenn in Tarnside.",
+        "type": "talk",
+        "targetId": "osric_fenn"
+      },
+      {
+        "id": "cake_linnet",
+        "description": "Take a cake to Linnet Hay in Reedholm.",
+        "type": "talk",
+        "targetId": "linnet_hay"
+      },
+      {
+        "id": "return",
+        "description": "Bring the basket back to Agnes.",
+        "type": "talk",
+        "targetId": "agnes_wheatley_return",
+        "requiredObjectiveIds": [
+          "cake_dunstan",
+          "cake_osric",
+          "cake_linnet"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "moor_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "agnes_wheatley"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_flour_road",
+    "title": "The Flour Road",
+    "description": "There is flour in Millbrook again, more than Millbrook can eat, and hungry people at the end of a bad road.",
+    "objectives": [
+      {
+        "id": "see_lysa",
+        "description": "Speak to the caravan handler at the Wagon Yard.",
+        "type": "talk",
+        "targetId": "caravan_handler_lysa"
+      },
+      {
+        "id": "return",
+        "description": "Tell Hob that the wagons are coming.",
+        "type": "talk",
+        "targetId": "hob_garland_return",
+        "requiredObjectiveIds": [
+          "see_lysa"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 170
+      }
+    ],
+    "linkedNpcs": [
+      "hob_garland",
+      "caravan_handler_lysa"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_one_sword",
+    "title": "One Sword",
+    "description": "Jory Slate has never made a sword. He has started one.",
+    "objectives": [
+      {
+        "id": "kill_goblins",
+        "description": "Drive the goblins out of Long Acre.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 8
+      },
+      {
+        "id": "return",
+        "description": "Go back to the smithy.",
+        "type": "talk",
+        "targetId": "jory_slate_return",
+        "requiredObjectiveIds": [
+          "kill_goblins"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 240
+      },
+      {
+        "itemId": "smiths_sword"
+      }
+    ],
+    "linkedNpcs": [
+      "jory_slate"
+    ],
+    "branching": false
+  },
+  {
+    "id": "bounty_wolves_moor",
+    "title": "Wolves on Harrow Moor",
+    "description": "Three pence a tail. No dogs, please. We can tell.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Wolves on Harrow Moor.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 110
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_hounds_moor",
+    "title": "The Pack Leaders",
+    "description": "Two of them hunt together above High Fold. The shepherds will pay double.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "The Pack Leaders.",
+        "type": "kill",
+        "targetId": "rift_hound",
+        "count": 2
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 150
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_spiders_pines",
+    "title": "Spiders in the Pines",
+    "description": "Bring no proof. We believe you. Please do not bring proof.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Spiders in the Pines.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 140
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_thieves_lake",
+    "title": "Thieves on the North Shore",
+    "description": "They took the ferry bell. We would like it to be the last thing that they take.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Thieves on the North Shore.",
+        "type": "kill",
+        "targetId": "bandit",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 130
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_goblins_fen",
+    "title": "Goblins in the Reeds",
+    "description": "They have learned to swim. It is not fair, and it must stop.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Goblins in the Reeds.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 6
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 120
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_goblins_farm",
+    "title": "Goblins in the Corn",
+    "description": "Payment in bread, ale or coin. The bread is better.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Goblins in the Corn.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 7
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 130
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_wolves_farm",
+    "title": "Wolves by the Tarn",
+    "description": "Last seen at Low Tarn, looking at the cows.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Wolves by the Tarn.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 110
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_dogs_road",
+    "title": "Masterless Dogs",
+    "description": "Somebody trained them, and somebody left them. They can not be let near the wagons.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Masterless Dogs.",
+        "type": "kill",
+        "targetId": "siege_hound",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 190
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_reavers_road",
+    "title": "The Toll Takers",
+    "description": "There is no toll on this road. Explain that to them.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "The Toll Takers.",
+        "type": "kill",
+        "targetId": "road_reaver",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 240
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "quest_paper_ships",
+    "title": "Paper Ships",
+    "description": "Three ships are written in the harbour book at Merrowquay, with cargo, crew and dues paid. Nobody on the quay ever saw them.",
+    "objectives": [
+      {
+        "id": "reach_wreck",
+        "description": "Search the wreck of the Patient Anne.",
+        "type": "visit",
+        "targetId": "patient_anne"
+      },
+      {
+        "id": "clear_wreck",
+        "description": "Drive off the smugglers.",
+        "type": "kill",
+        "targetId": "smuggler",
+        "count": 4
+      },
+      {
+        "id": "tell",
+        "description": "Tell Marget Vane what the hold was full of.",
+        "type": "talk",
+        "targetId": "marget_vane_return",
+        "requiredObjectiveIds": [
+          "clear_wreck"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "sailors_falchion"
+      }
+    ],
+    "linkedNpcs": [
+      "marget_vane"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_quiet_room",
+    "title": "The Quiet Room",
+    "description": "Bettany Crook keeps one room at the inn that is never let. She wants something set down in it.",
+    "objectives": [
+      {
+        "id": "see_ruald",
+        "description": "Ask Ruald Stane in Skarne for a small bell.",
+        "type": "talk",
+        "targetId": "ruald_stane"
+      },
+      {
+        "id": "return",
+        "description": "Bring the bell to Bettany.",
+        "type": "talk",
+        "targetId": "bettany_crook_return",
+        "requiredObjectiveIds": [
+          "see_ruald"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 230
+      },
+      {
+        "itemId": "saffron_loaf"
+      },
+      {
+        "itemId": "saffron_loaf"
+      }
+    ],
+    "linkedNpcs": [
+      "bettany_crook",
+      "ruald_stane"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_sail",
+    "title": "A Sail for a Small Boat",
+    "description": "Ferris Loam has one sail left in him, and has decided whose it will be.",
+    "objectives": [
+      {
+        "id": "see_corbin",
+        "description": "Ask Corbin Saltmarsh in Reedholm for the measure of his next boat.",
+        "type": "talk",
+        "targetId": "corbin_saltmarsh"
+      },
+      {
+        "id": "return",
+        "description": "Take the measure back to Ferris.",
+        "type": "talk",
+        "targetId": "ferris_loam_return",
+        "requiredObjectiveIds": [
+          "see_corbin"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 200
+      },
+      {
+        "itemId": "foxfur_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "ferris_loam",
+      "corbin_saltmarsh"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_salt",
+    "title": "Salt and Spiders",
+    "description": "Something has been drinking from the brine pans, and it has more legs than Nell Tansy is content with.",
+    "objectives": [
+      {
+        "id": "reach_pans",
+        "description": "Go to the Salt Pans.",
+        "type": "visit",
+        "targetId": "salt_pans"
+      },
+      {
+        "id": "clear_pans",
+        "description": "Kill the spiders at the pans.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 5
+      },
+      {
+        "id": "return",
+        "description": "Tell Nell that she can light the fires.",
+        "type": "talk",
+        "targetId": "nell_tansy_return",
+        "requiredObjectiveIds": [
+          "clear_pans"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 230
+      },
+      {
+        "itemId": "salt_charm"
+      }
+    ],
+    "linkedNpcs": [
+      "nell_tansy"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_two_lights",
+    "title": "Two Lights",
+    "description": "There is a second light on the coast some nights. It burns where there are rocks.",
+    "objectives": [
+      {
+        "id": "reach_hollow",
+        "description": "Search Fiddler's Hollow for the false light.",
+        "type": "visit",
+        "targetId": "fiddlers_hollow"
+      },
+      {
+        "id": "kill_wrecker",
+        "description": "Stop the wrecker.",
+        "type": "kill",
+        "targetId": "false_keeper",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Ambrose Kell that there is one light again.",
+        "type": "talk",
+        "targetId": "ambrose_kell_return",
+        "requiredObjectiveIds": [
+          "kill_wrecker"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 380
+      },
+      {
+        "itemId": "keepers_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "ambrose_kell"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_longest_rope",
+    "title": "The Longest Rope",
+    "description": "Pip Arrow has heard that you go everywhere, and has some questions.",
+    "objectives": [
+      {
+        "id": "see_mere",
+        "description": "Find out if the Hollow Oak is really hollow.",
+        "type": "visit",
+        "targetId": "hollow_oak"
+      },
+      {
+        "id": "see_stair",
+        "description": "Find out where the Long Stair goes.",
+        "type": "visit",
+        "targetId": "long_stair"
+      },
+      {
+        "id": "return",
+        "description": "Tell Pip everything.",
+        "type": "talk",
+        "targetId": "pip_arrow_return",
+        "requiredObjectiveIds": [
+          "see_mere",
+          "see_stair"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 240
+      }
+    ],
+    "linkedNpcs": [
+      "pip_arrow"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_unordered_timber",
+    "title": "Timber for Nobody",
+    "description": "Forty oaks have been felled in the Thornwood, trimmed, and paid for in good silver. Corwin Beck never sold them.",
+    "objectives": [
+      {
+        "id": "reach_charcoal",
+        "description": "Search the charcoal camp.",
+        "type": "visit",
+        "targetId": "charcoal_camp"
+      },
+      {
+        "id": "clear_poachers",
+        "description": "Drive out the timber thieves.",
+        "type": "kill",
+        "targetId": "poacher",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Corwin what the timber was cut for.",
+        "type": "talk",
+        "targetId": "corwin_beck_return",
+        "requiredObjectiveIds": [
+          "clear_poachers"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 300
+      },
+      {
+        "itemId": "fell_axe"
+      }
+    ],
+    "linkedNpcs": [
+      "corwin_beck"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_brood",
+    "title": "The Old Mother",
+    "description": "Garrick Shaw has hunted everything in the Thornwood but one, and she is hunting him.",
+    "objectives": [
+      {
+        "id": "kill_brood",
+        "description": "Kill the Old Mother, near the Hollow Oak.",
+        "type": "kill",
+        "targetId": "brood_mother",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Garrick that he can sleep.",
+        "type": "talk",
+        "targetId": "garrick_shaw_return",
+        "requiredObjectiveIds": [
+          "kill_brood"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 360
+      },
+      {
+        "itemId": "keen_dagger"
+      }
+    ],
+    "linkedNpcs": [
+      "garrick_shaw"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_feverwort",
+    "title": "Three Kinds of Fever",
+    "description": "There is fever in Eavesholt. Sunniva Marsh knows the cure, and it does not grow here.",
+    "objectives": [
+      {
+        "id": "see_myla",
+        "description": "Ask Myla at the Foresters' Post for bitterbark.",
+        "type": "talk",
+        "targetId": "herbalist_myla"
+      },
+      {
+        "id": "see_linnet",
+        "description": "Ask Linnet Hay in Reedholm for clean wax.",
+        "type": "talk",
+        "targetId": "linnet_hay"
+      },
+      {
+        "id": "return",
+        "description": "Bring both to Sunniva.",
+        "type": "talk",
+        "targetId": "sunniva_marsh_return",
+        "requiredObjectiveIds": [
+          "see_myla",
+          "see_linnet"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 330
+      },
+      {
+        "itemId": "healing_potion"
+      },
+      {
+        "itemId": "healing_potion"
+      },
+      {
+        "itemId": "ash_staff"
+      }
+    ],
+    "linkedNpcs": [
+      "sunniva_marsh",
+      "herbalist_myla",
+      "linnet_hay"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_oak_lamp",
+    "title": "The Lamp in the Oak",
+    "description": "Somebody lights a lamp in the Hollow Oak each night. Edda Rowntree carved the shrine there, and it was not her.",
+    "objectives": [
+      {
+        "id": "reach_oak",
+        "description": "Look inside the Hollow Oak.",
+        "type": "visit",
+        "targetId": "hollow_oak"
+      },
+      {
+        "id": "return",
+        "description": "Tell Edda who has been there.",
+        "type": "talk",
+        "targetId": "edda_rowntree_return",
+        "requiredObjectiveIds": [
+          "reach_oak"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 200
+      },
+      {
+        "itemId": "saffron_loaf"
+      }
+    ],
+    "linkedNpcs": [
+      "edda_rowntree"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_night_shift",
+    "title": "The Night Shift",
+    "description": "The Old Adit has been closed for thirty years. At night there are picks at work in it.",
+    "objectives": [
+      {
+        "id": "reach_adit",
+        "description": "Find the Old Adit.",
+        "type": "visit",
+        "targetId": "old_adit"
+      },
+      {
+        "id": "kill_foreman",
+        "description": "Deal with the foreman of the night shift.",
+        "type": "kill",
+        "targetId": "night_foreman",
+        "count": 1
+      },
+      {
+        "id": "find_roll",
+        "description": "Find the roll of workers in the adit.",
+        "type": "visit",
+        "targetId": "adit_roll"
+      },
+      {
+        "id": "return",
+        "description": "Tell Hesper who was digging.",
+        "type": "talk",
+        "targetId": "hesper_dunn_return",
+        "requiredObjectiveIds": [
+          "kill_foreman",
+          "find_roll"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 460
+      },
+      {
+        "itemId": "miners_mail"
+      }
+    ],
+    "linkedNpcs": [
+      "hesper_dunn"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_bell",
+    "title": "A Bell for Brannock",
+    "description": "Brannock Tew has a bell on the cairn at the pass. He would like it taken down, as he is not dead.",
+    "objectives": [
+      {
+        "id": "reach_cairn",
+        "description": "Take the bell down from Bell Cairn.",
+        "type": "visit",
+        "targetId": "bell_cairn"
+      },
+      {
+        "id": "clear_cairn",
+        "description": "Kill the snow wolves about it.",
+        "type": "kill",
+        "targetId": "snow_wolf",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Brannock that he is alive again.",
+        "type": "talk",
+        "targetId": "brannock_tew_return",
+        "requiredObjectiveIds": [
+          "clear_cairn"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      },
+      {
+        "itemId": "fell_axe"
+      }
+    ],
+    "linkedNpcs": [
+      "brannock_tew"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_warm_bread",
+    "title": "Bread Up the Mountain",
+    "description": "Ottoline Frey bakes for the whole of Skarne, and has not got enough flour for a mouse.",
+    "objectives": [
+      {
+        "id": "see_hob",
+        "description": "Ask Hob Garland in Millbrook for flour.",
+        "type": "talk",
+        "targetId": "hob_garland"
+      },
+      {
+        "id": "return",
+        "description": "Tell Ottoline that it is on its way.",
+        "type": "talk",
+        "targetId": "ottoline_frey_return",
+        "requiredObjectiveIds": [
+          "see_hob"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "saffron_loaf"
+      },
+      {
+        "itemId": "saffron_loaf"
+      }
+    ],
+    "linkedNpcs": [
+      "ottoline_frey",
+      "hob_garland"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_dead_wages",
+    "title": "Dead Men's Wages",
+    "description": "The counting-house at Hartwell pays two hundred and twelve people each week. Tobias Quill has begun to wonder why none of them ever comes in.",
+    "objectives": [
+      {
+        "id": "reach_abbey",
+        "description": "Search the ruined abbey for the second ledger.",
+        "type": "visit",
+        "targetId": "quiet_abbey"
+      },
+      {
+        "id": "clear_abbey",
+        "description": "Deal with the men guarding it.",
+        "type": "kill",
+        "targetId": "ashbound_deserter",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Bring the ledger to Tobias.",
+        "type": "talk",
+        "targetId": "tobias_quill_return",
+        "requiredObjectiveIds": [
+          "clear_abbey"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 420
+      },
+      {
+        "itemId": "abbey_mace"
+      }
+    ],
+    "linkedNpcs": [
+      "tobias_quill"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_vintage",
+    "title": "The Vintage of a Bad Year",
+    "description": "Piers Amble has made one good wine in his life. The barrel is in the wrong hands.",
+    "objectives": [
+      {
+        "id": "kill_thieves",
+        "description": "Take the barrel back from the brigands.",
+        "type": "kill",
+        "targetId": "road_reaver",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Piers that the wine is safe.",
+        "type": "talk",
+        "targetId": "piers_amble_return",
+        "requiredObjectiveIds": [
+          "kill_thieves"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 320
+      },
+      {
+        "itemId": "saffron_loaf"
+      },
+      {
+        "itemId": "mail_shirt"
+      }
+    ],
+    "linkedNpcs": [
+      "piers_amble"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_school",
+    "title": "What the Slate Said",
+    "description": "Wilmot Cray teaches nine children to read. Eight have stopped coming.",
+    "objectives": [
+      {
+        "id": "see_agnes",
+        "description": "Ask Agnes Wheatley in Millbrook what would bring children to a school.",
+        "type": "talk",
+        "targetId": "agnes_wheatley"
+      },
+      {
+        "id": "see_perrin",
+        "description": "Ask Perrin Hollis in Tarnside the same thing.",
+        "type": "talk",
+        "targetId": "perrin_hollis"
+      },
+      {
+        "id": "return",
+        "description": "Tell Wilmot what they said.",
+        "type": "talk",
+        "targetId": "wilmot_cray_return",
+        "requiredObjectiveIds": [
+          "see_agnes",
+          "see_perrin"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 300
+      }
+    ],
+    "linkedNpcs": [
+      "wilmot_cray",
+      "agnes_wheatley",
+      "perrin_hollis"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_toll",
+    "title": "Order on the Vale Road",
+    "description": "Constable Hild Farrow has nine miles of road, one horse, and a bad knee.",
+    "objectives": [
+      {
+        "id": "kill_reavers",
+        "description": "Clear brigands from the vale.",
+        "type": "kill",
+        "targetId": "road_reaver",
+        "count": 5
+      },
+      {
+        "id": "kill_dogs",
+        "description": "Put down the masterless dogs.",
+        "type": "kill",
+        "targetId": "siege_hound",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Report to Hild Farrow.",
+        "type": "talk",
+        "targetId": "hild_farrow_return",
+        "requiredObjectiveIds": [
+          "kill_reavers",
+          "kill_dogs"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 400
+      },
+      {
+        "itemId": "brigandine"
+      }
+    ],
+    "linkedNpcs": [
+      "hild_farrow"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_candles",
+    "title": "A Light for Every Window",
+    "description": "Mother Aske makes the candles for the longest night. She is short of a wick, some wax and an excuse to see her friends.",
+    "objectives": [
+      {
+        "id": "see_bettany",
+        "description": "Take a candle to Bettany Crook in Merrowquay.",
+        "type": "talk",
+        "targetId": "bettany_crook"
+      },
+      {
+        "id": "see_ottoline",
+        "description": "Take a candle to Ottoline Frey in Skarne.",
+        "type": "talk",
+        "targetId": "ottoline_frey"
+      },
+      {
+        "id": "see_josceline",
+        "description": "Take a candle to Josceline Marr in Hartwell.",
+        "type": "talk",
+        "targetId": "josceline_marr"
+      },
+      {
+        "id": "return",
+        "description": "Tell Mother Aske that the windows are lit.",
+        "type": "talk",
+        "targetId": "mother_aske_return",
+        "requiredObjectiveIds": [
+          "see_bettany",
+          "see_ottoline",
+          "see_josceline"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 360
+      },
+      {
+        "itemId": "foxfur_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "mother_aske",
+      "bettany_crook",
+      "ottoline_frey",
+      "josceline_marr"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_net_song",
+    "title": "The Song With a Hole In It",
+    "description": "Lorcan Weir knows a net-hauling tune with a verse missing. He is sure that somebody has the rest.",
+    "objectives": [
+      {
+        "id": "see_ferris",
+        "description": "Ask Ferris Loam in Merrowquay about the tune.",
+        "type": "talk",
+        "targetId": "ferris_loam"
+      },
+      {
+        "id": "return",
+        "description": "Tell Lorcan how it ends.",
+        "type": "talk",
+        "targetId": "lorcan_weir_return",
+        "requiredObjectiveIds": [
+          "see_ferris"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "lorcan_weir",
+      "ferris_loam"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_fen_doctor",
+    "title": "A Cure for Hiccups",
+    "description": "Sib Fennimore has had the hiccups since the new moon. She wishes to hear no more suggestions, except one.",
+    "objectives": [
+      {
+        "id": "see_sunniva",
+        "description": "Ask Sunniva Marsh in Eavesholt for a cure.",
+        "type": "talk",
+        "targetId": "sunniva_marsh"
+      },
+      {
+        "id": "return",
+        "description": "Take the cure to Sib.",
+        "type": "talk",
+        "targetId": "sib_fennimore_return",
+        "requiredObjectiveIds": [
+          "see_sunniva"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "keen_dagger"
+      }
+    ],
+    "linkedNpcs": [
+      "sib_fennimore",
+      "sunniva_marsh"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_harvest_ale",
+    "title": "The Harvest Ale",
+    "description": "Constance Ivery's ale has won at the Hartwell fair for six years. This year somebody has drunk it on the road.",
+    "objectives": [
+      {
+        "id": "see_hild",
+        "description": "Ask Hild Farrow in Hartwell about a missing cart.",
+        "type": "talk",
+        "targetId": "hild_farrow"
+      },
+      {
+        "id": "find_goblins",
+        "description": "Deal with the goblins of Long Acre.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 6
+      },
+      {
+        "id": "return",
+        "description": "Tell Constance what became of the ale.",
+        "type": "talk",
+        "targetId": "constance_ivery_return",
+        "requiredObjectiveIds": [
+          "see_hild",
+          "find_goblins"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "round_shield"
+      }
+    ],
+    "linkedNpcs": [
+      "constance_ivery",
+      "hild_farrow"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_empty_ledger",
+    "title": "The Empty Ledger",
+    "description": "Aubrey Sallow has emptied the counting-house and gone to the old quarry, with his guards and his scales. He is waiting for a cart that will not come.",
+    "objectives": [
+      {
+        "id": "reach_quarry",
+        "description": "Go to Sallow's Quarry.",
+        "type": "visit",
+        "targetId": "sallow_quarry"
+      },
+      {
+        "id": "kill_tallyman",
+        "description": "Bring the Tallyman to account.",
+        "type": "kill",
+        "targetId": "tallyman",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Tobias that the account is closed.",
+        "type": "talk",
+        "targetId": "tobias_quill_return",
+        "requiredObjectiveIds": [
+          "kill_tallyman"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 700
+      },
+      {
+        "itemId": "tallymans_scale"
+      },
+      {
+        "itemId": "wardens_blade"
+      }
+    ],
+    "linkedNpcs": [
+      "tobias_quill"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_right_names",
+    "title": "Reading the Names",
+    "description": "Two hundred and twelve people were written down as dead. Somebody has to write them down again.",
+    "objectives": [
+      {
+        "id": "tell_hesper",
+        "description": "Take the true roll to Hesper Dunn in Skarne.",
+        "type": "talk",
+        "targetId": "hesper_dunn"
+      },
+      {
+        "id": "tell_corwin",
+        "description": "Take it to Corwin Beck in Eavesholt.",
+        "type": "talk",
+        "targetId": "corwin_beck"
+      },
+      {
+        "id": "tell_marget",
+        "description": "Take it to Marget Vane in Merrowquay.",
+        "type": "talk",
+        "targetId": "marget_vane"
+      },
+      {
+        "id": "return",
+        "description": "Come back to Tobias.",
+        "type": "talk",
+        "targetId": "tobias_quill_return",
+        "requiredObjectiveIds": [
+          "tell_hesper",
+          "tell_corwin",
+          "tell_marget"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      },
+      {
+        "itemId": "clerks_ring"
+      }
+    ],
+    "linkedNpcs": [
+      "tobias_quill",
+      "hesper_dunn",
+      "corwin_beck",
+      "marget_vane"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_sunken_court",
+    "title": "The Feast Below",
+    "description": "There is a hall under the Thornwood. Edda Rowntree has the invitation. Her family has had it for two hundred years.",
+    "objectives": [
+      {
+        "id": "reach_court",
+        "description": "Find the Sunken Court.",
+        "type": "visit",
+        "targetId": "sunken_court"
+      },
+      {
+        "id": "kill_steward",
+        "description": "Lay the Steward to rest.",
+        "type": "kill",
+        "targetId": "sunken_steward",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Edda that somebody came.",
+        "type": "talk",
+        "targetId": "edda_rowntree_return",
+        "requiredObjectiveIds": [
+          "kill_steward"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 540
+      },
+      {
+        "itemId": "saffron_loaf"
+      },
+      {
+        "itemId": "saffron_loaf"
+      }
+    ],
+    "linkedNpcs": [
+      "edda_rowntree"
+    ],
+    "branching": false
+  },
+  {
+    "id": "bounty_smugglers_coast",
+    "title": "Smugglers on the Sallow Coast",
+    "description": "The Quay will pay by the head. The heads may stay on.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Smugglers on the Sallow Coast.",
+        "type": "kill",
+        "targetId": "smuggler",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 240
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_spiders_coast",
+    "title": "Too Many Legs",
+    "description": "The pans again. N. Tansy will shout the details.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Too Many Legs.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_thieves_coast",
+    "title": "Cliff Thieves",
+    "description": "They steal sheep. We do not know what they want with so many sheep.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Cliff Thieves.",
+        "type": "kill",
+        "targetId": "bandit",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 200
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_reavers_vale",
+    "title": "Brigands in the Vale",
+    "description": "Payment on proof. The constable will know if you are lying.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Brigands in the Vale.",
+        "type": "kill",
+        "targetId": "road_reaver",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 300
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_dogs_vale",
+    "title": "War Dogs Loose",
+    "description": "They were good dogs once. Be quick about it.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "War Dogs Loose.",
+        "type": "kill",
+        "targetId": "siege_hound",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_deserters_vale",
+    "title": "Deserters at the Abbey",
+    "description": "They were asked to leave. They were asked nicely.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Deserters at the Abbey.",
+        "type": "kill",
+        "targetId": "ashbound_deserter",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 290
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_wolves_fell",
+    "title": "Snow Wolves",
+    "description": "You will not see them. You will see where the snow is looking at you.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Snow Wolves.",
+        "type": "kill",
+        "targetId": "snow_wolf",
+        "count": 6
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 320
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_guards_fell",
+    "title": "The Men Who Do Not Sing",
+    "description": "Armed strangers near the Old Adit. Not ours.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "The Men Who Do Not Sing.",
+        "type": "kill",
+        "targetId": "claim_jumper",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 340
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_poachers_wood",
+    "title": "Timber Thieves",
+    "description": "They pay for what they steal. It is very confusing. Stop them.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Timber Thieves.",
+        "type": "kill",
+        "targetId": "poacher",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 310
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_spiders_wood",
+    "title": "Webs on the North Path",
+    "description": "Edda's owls are not frightening them.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Webs on the North Path.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 6
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_shades_wood",
+    "title": "Lights Under the Ground",
+    "description": "Do not dance with them.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Lights Under the Ground.",
+        "type": "kill",
+        "targetId": "court_shade",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 360
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "quest_dimming",
+    "title": "The Dimming",
+    "description": "A hamlet of the Iven went dark in one night. Its lamps were not broken. They were emptied.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Dimming.",
+        "type": "visit",
+        "targetId": "the_dimming"
+      },
+      {
+        "id": "clear",
+        "description": "Put the lamp wights to rest.",
+        "type": "kill",
+        "targetId": "lamp_wight",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Tell Ilvane Threering what you saw.",
+        "type": "talk",
+        "targetId": "ilvane_threering_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      },
+      {
+        "itemId": "lamplighter_hood"
+      }
+    ],
+    "linkedNpcs": [
+      "ilvane_threering"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_root_halls",
+    "title": "What Snuffs the Lamp",
+    "description": "Under the oldest roots are the halls where the Iven kept their first lights. Somebody has been living there, in the dark, on purpose.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Find the door of the Root Halls.",
+        "type": "visit",
+        "targetId": "root_halls"
+      },
+      {
+        "id": "slay",
+        "description": "Defeat the Snuffer.",
+        "type": "kill",
+        "targetId": "the_snuffer",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Take the news to Tirrel.",
+        "type": "talk",
+        "targetId": "tirrel_stair_return",
+        "requiredObjectiveIds": [
+          "slay"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 760
+      },
+      {
+        "itemId": "seedlight"
+      }
+    ],
+    "linkedNpcs": [
+      "tirrel_stair"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_hart",
+    "title": "The Candle Hart",
+    "description": "A great stag of bare wood walks at the First Ring. It carries the lights that nobody came to claim, and there are too many.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go up to the First Ring.",
+        "type": "visit",
+        "targetId": "first_ring"
+      },
+      {
+        "id": "hart",
+        "description": "Bring down the Candle Hart.",
+        "type": "kill",
+        "targetId": "candle_hart",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Yewin that the lights are free.",
+        "type": "talk",
+        "targetId": "yewin_palelight_return",
+        "requiredObjectiveIds": [
+          "hart"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 900
+      },
+      {
+        "itemId": "lamplighter_cloak"
+      },
+      {
+        "itemId": "seed_bread"
+      }
+    ],
+    "linkedNpcs": [
+      "yewin_palelight"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_hedge",
+    "title": "A Hedge with Opinions",
+    "description": "Osk planted a hedge to keep the deer out. It has got up and left, and taken some friends.",
+    "objectives": [
+      {
+        "id": "kill",
+        "description": "Cut back the thornlings.",
+        "type": "kill",
+        "targetId": "thornling",
+        "count": 6
+      },
+      {
+        "id": "return",
+        "description": "Tell Osk that the hedge is seen to.",
+        "type": "talk",
+        "targetId": "osk_mosswright_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 430
+      },
+      {
+        "itemId": "lamplighter_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "osk_mosswright"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_bridge_of_glass",
+    "title": "Two Towns, One Lamp",
+    "description": "The Iven do not speak to the glass folk. Sennet would like to know whether they might begin.",
+    "objectives": [
+      {
+        "id": "see",
+        "description": "Take Sennet's seed to Agna Brightwell in Anneal.",
+        "type": "talk",
+        "targetId": "agna_brightwell"
+      },
+      {
+        "id": "return",
+        "description": "Bring Agna's answer to Sennet.",
+        "type": "talk",
+        "targetId": "sennet_lowbough_return",
+        "requiredObjectiveIds": [
+          "see"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 480
+      },
+      {
+        "itemId": "seed_bread"
+      },
+      {
+        "itemId": "seed_bread"
+      }
+    ],
+    "linkedNpcs": [
+      "sennet_lowbough",
+      "agna_brightwell"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_cold_furnace",
+    "title": "The Cold Furnace",
+    "description": "There were two furnaces once. The man who let the second go out wants the first one too.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Cold Furnace.",
+        "type": "visit",
+        "targetId": "cold_furnace"
+      },
+      {
+        "id": "slay",
+        "description": "Defeat Odrun Slake.",
+        "type": "kill",
+        "targetId": "cold_founder",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Agna that the fire is safe.",
+        "type": "talk",
+        "targetId": "agna_brightwell_return",
+        "requiredObjectiveIds": [
+          "slay"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 780
+      },
+      {
+        "itemId": "founders_plates"
+      }
+    ],
+    "linkedNpcs": [
+      "agna_brightwell"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_teeth",
+    "title": "The Glass Teeth",
+    "description": "The best sand in the Cinderlow lies under the worst lizards.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Glass Teeth.",
+        "type": "visit",
+        "targetId": "glass_teeth"
+      },
+      {
+        "id": "kill",
+        "description": "Clear out the shard lizards.",
+        "type": "kill",
+        "targetId": "shard_lizard",
+        "count": 5
+      },
+      {
+        "id": "return",
+        "description": "Tell Marl that he may dig.",
+        "type": "talk",
+        "targetId": "marl_fennick_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 440
+      },
+      {
+        "itemId": "glass_bead"
+      }
+    ],
+    "linkedNpcs": [
+      "marl_fennick"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_sump",
+    "title": "What Sleeps in the Sump",
+    "description": "Slagbacks are gentle, when they are asleep. Something has been waking them.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Sump.",
+        "type": "visit",
+        "targetId": "the_sump"
+      },
+      {
+        "id": "kill",
+        "description": "Stop the slagbacks.",
+        "type": "kill",
+        "targetId": "slagback",
+        "count": 2
+      },
+      {
+        "id": "return",
+        "description": "Tell Dorrit that the road is open.",
+        "type": "talk",
+        "targetId": "dorrit_vane_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 470
+      },
+      {
+        "itemId": "founders_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "dorrit_vane"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_strand",
+    "title": "Glass on the Tide",
+    "description": "Bottles have been coming ashore on the Black Strand, each with a light in it. Hobb would like to know who is sending them.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Search the Black Strand.",
+        "type": "visit",
+        "targetId": "black_strand"
+      },
+      {
+        "id": "kill",
+        "description": "Drive the reavers from the wreck.",
+        "type": "kill",
+        "targetId": "cinder_reaver",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Hobb what was in the bottles.",
+        "type": "talk",
+        "targetId": "hobb_scantling_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 480
+      },
+      {
+        "itemId": "founders_greaves"
+      }
+    ],
+    "linkedNpcs": [
+      "hobb_scantling"
+    ],
+    "branching": false
+  },
+  {
+    "id": "bounty_thorns_wood",
+    "title": "Cut Back the Thorns",
+    "description": "Please be thorough. They remember. O. Mosswright.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Cut Back the Thorns.",
+        "type": "kill",
+        "targetId": "thornling",
+        "count": 6
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 460
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_wights_wood",
+    "title": "Lights That Went Out",
+    "description": "Be gentle, if you can. Be quick, if you cannot.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Lights That Went Out.",
+        "type": "kill",
+        "targetId": "lamp_wight",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_slag_low",
+    "title": "Hills on the Road",
+    "description": "If it is warm and it is moving, it is not a hill.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Hills on the Road.",
+        "type": "kill",
+        "targetId": "slagback",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_reavers_low",
+    "title": "Slake's People",
+    "description": "They may come home if they put the knives down. They will not put the knives down.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Slake's People.",
+        "type": "kill",
+        "targetId": "cinder_reaver",
+        "count": 6
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 500
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_gulpers_fen",
+    "title": "Something in the Reeds",
+    "description": "It ate the notice that was here before. It ate the post as well. T. Rook.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Something in the Reeds.",
+        "type": "kill",
+        "targetId": "fen_gulper",
+        "count": 5
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_bears_fell",
+    "title": "The White Bears",
+    "description": "They have come down below the cairns. Nobody knows what frightened them.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "The White Bears.",
+        "type": "kill",
+        "targetId": "rime_bear",
+        "count": 2
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 480
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "quest_dark_lamps",
+    "title": "Eleven Lamps",
+    "description": "Somebody has been putting out the road lamps of Long Acre, one each night, and taking the wicks.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go up the lane to the Standing Mill.",
+        "type": "visit",
+        "targetId": "standing_mill"
+      },
+      {
+        "id": "clear",
+        "description": "Take the wicks back from the goblins.",
+        "type": "kill",
+        "targetId": "goblin",
+        "count": 3
+      },
+      {
+        "id": "tell",
+        "description": "Bring the wicks to Wilmot Reave.",
+        "type": "talk",
+        "targetId": "wilmot_reave_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 90
+      },
+      {
+        "itemId": "quilted_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "wilmot_reave"
+    ],
     "branching": false
   }
 ]

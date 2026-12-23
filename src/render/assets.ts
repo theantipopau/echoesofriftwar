@@ -1,0 +1,79 @@
+import * as THREE from 'three'
+import { detailModel } from './detail'
+import { loadSurfaces, wearSurface } from './surfaces'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+
+export const assetUrl = (path: string): string => `${import.meta.env.BASE_URL}assets/${path}`
+
+/** Box collider in the asset's own space: centre, half extents, yaw. */
+export type ColliderBox = [number, number, number, number, number, number, number]
+
+export interface ClipInfo {
+  duration: number
+  loop: boolean
+  /** Seconds during which the blade can hit. */
+  hit: [number, number] | null
+}
+
+export interface GameAssets {
+  characters: Map<string, THREE.Object3D>
+  clips: Map<string, THREE.AnimationClip>
+  clipInfo: Record<string, ClipInfo>
+  env: Map<string, THREE.Object3D>
+  colliders: Record<string, ColliderBox[]>
+}
+
+const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors']
+
+async function json<T>(path: string): Promise<T> {
+  const response = await fetch(assetUrl(path))
+  if (!response.ok) throw new Error(`${path}: ${response.status}`)
+  return response.json() as Promise<T>
+}
+
+export async function loadAssets(characterIds: string[], small: boolean, onProgress: (fraction: number) => void): Promise<GameAssets> {
+  const loader = new GLTFLoader()
+  let done = 0
+  const total = characterIds.length + ENV_GROUPS.length + 1
+  const load = async (path: string) => {
+    const gltf = await loader.loadAsync(assetUrl(path))
+    onProgress(++done / total)
+    return gltf
+  }
+
+  const [clips, clipInfo, characters, groups, boxes] = await Promise.all([
+    load('characters/clips.glb'),
+    json<Record<string, ClipInfo>>('characters/clips.json'),
+    Promise.all(characterIds.map((id) => load(`characters/${id}.glb`))),
+    Promise.all(ENV_GROUPS.map((group) => load(`env/${group}.glb`))),
+    Promise.all(ENV_GROUPS.map((group) => json<Record<string, ColliderBox[]>>(`env/${group}.json`))),
+    loadSurfaces(small),
+  ])
+
+  const env = new Map<string, THREE.Object3D>()
+  for (const [i, { scene }] of groups.entries()) {
+    const group = ENV_GROUPS[i]
+    for (const child of [...scene.children]) {
+      child.traverse((node) => {
+        node.castShadow = node.receiveShadow = true
+        if (!(node instanceof THREE.Mesh)) return
+        // Pines and oaks share one bark in the file, and need one each.
+        if (child.name.startsWith('pine')) node.material = (node.material as THREE.Material).clone()
+        // The walls of a room are seen from inside only.
+        if (child.name.startsWith('room_wall')) (node.material = (node.material as THREE.Material).clone()).side = THREE.FrontSide
+        wearSurface(node.material as THREE.MeshStandardMaterial, child.name)
+      })
+      detailModel(child, group === 'beasts' || group === 'fauna')
+      env.set(child.name, child)
+    }
+  }
+  characters.forEach(({ scene }) => detailModel(scene, true))
+  return {
+    characters: new Map(characterIds.map((id, i) => [id, characters[i].scene])),
+    // A mixer plays each clip once, so standing about needs its own copy to blend with one-shots.
+    clips: new Map([...clips.animations.map((clip): [string, THREE.AnimationClip] => [clip.name, clip]), ['AtEase', clips.animations.find((clip) => clip.name === 'Stand')!.clone()]]),
+    clipInfo,
+    env,
+    colliders: Object.assign({}, ...boxes),
+  }
+}

@@ -30,7 +30,7 @@ export class RegionalSoundscape {
     if (this.initialized) return
 
     try {
-      const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!Ctx) return
 
       this.audioContext = new Ctx()
@@ -49,6 +49,10 @@ export class RegionalSoundscape {
       this.riftGain = this.audioContext.createGain()
       this.riftGain.gain.value = 0
       this.riftGain.connect(this.masterGain)
+
+      if (this.audioContext.state === 'suspended') {
+        await this.audioContext.resume()
+      }
 
       this.droneOsc = this.audioContext.createOscillator()
       this.droneOsc.type = 'triangle'
@@ -73,10 +77,6 @@ export class RegionalSoundscape {
       this.hissSource.loop = true
       this.hissSource.connect(this.hissGain)
       this.hissSource.start()
-
-      if (this.audioContext.state === 'suspended') {
-        await this.audioContext.resume()
-      }
 
       this.initialized = true
     } catch {

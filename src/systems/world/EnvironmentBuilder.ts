@@ -5,15 +5,17 @@ import { SceneLoader } from '@babylonjs/core/Loading/sceneLoader'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
-import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { assetPath } from '../../utils/assetPaths'
+import { createTrackedTexture, reportAssetFailure, type AssetLoadContext } from '../../utils/assetDiagnostics'
+import { isPropKind, placeProp } from './PropModelRegistry'
 
 export interface BuildingSpec {
   model: string
   position: Vector3
   rotation?: Vector3
   scale?: number
+  assetContext?: AssetLoadContext
 }
 
 export interface PropSpec {
@@ -26,6 +28,7 @@ export interface PropSpec {
 const BUILDING_MODELS_FOLDER = 'models/buildings/'
 const templateCache = new Map<string, TransformNode>()
 const loadingCache = new Map<string, Promise<TransformNode | null>>()
+const failedModelKeys = new Set<string>()
 const vegetationMaterialCache = new Map<string, StandardMaterial>()
 
 function getVegetationMaterial(scene: Scene, key: string, texturePath: string, emissive: Color3): StandardMaterial {
@@ -35,8 +38,11 @@ function getVegetationMaterial(scene: Scene, key: string, texturePath: string, e
     return existing
   }
 
-  const texture = new Texture(assetPath(texturePath), scene)
-  texture.hasAlpha = true
+  const texture = createTrackedTexture(scene, texturePath, {
+    requirement: 'optional',
+    fallback: 'billboard without vegetation texture',
+    ownerId: `vegetation:${key}`,
+  }, { hasAlpha: true })
   texture.anisotropicFilteringLevel = 8
 
   const material = new StandardMaterial(`veg_mat_${key}_${scene.uid}`, scene)
@@ -53,12 +59,23 @@ function getVegetationMaterial(scene: Scene, key: string, texturePath: string, e
 /**
  * Load and cache a building model template from the Medieval Village MegaKit
  */
-async function loadBuildingTemplate(scene: Scene, modelFile: string): Promise<TransformNode | null> {
+async function loadBuildingTemplate(scene: Scene, modelFile: string, context?: AssetLoadContext): Promise<TransformNode | null> {
   const cacheKey = `building_${modelFile}`
   
   const existing = templateCache.get(cacheKey)
   if (existing) {
     return existing
+  }
+
+  if (failedModelKeys.has(cacheKey)) {
+    if (context) {
+      reportAssetFailure(
+        context,
+        `${assetPath(BUILDING_MODELS_FOLDER)}${modelFile}`,
+        'previously failed; cached failure uses the configured fallback',
+      )
+    }
+    return null
   }
 
   const inFlight = loadingCache.get(cacheKey)
@@ -88,7 +105,14 @@ async function loadBuildingTemplate(scene: Scene, modelFile: string): Promise<Tr
       templateCache.set(cacheKey, root)
       return root
     } catch (error) {
-      console.warn(`Failed to load building model: ${modelFile}`, error)
+      failedModelKeys.add(cacheKey)
+      if (context) {
+        reportAssetFailure(
+          context,
+          `${assetPath(BUILDING_MODELS_FOLDER)}${modelFile}`,
+          error instanceof Error ? error.message : 'load or decode failure',
+        )
+      }
       return null
     } finally {
       loadingCache.delete(cacheKey)
@@ -107,7 +131,7 @@ export async function placeBuilding(
   spec: BuildingSpec,
   name: string
 ): Promise<TransformNode | null> {
-  const template = await loadBuildingTemplate(scene, spec.model)
+  const template = await loadBuildingTemplate(scene, spec.model, spec.assetContext)
   if (!template) {
     return null
   }
@@ -148,13 +172,26 @@ export function createFenceSegment(
 }
 
 /**
- * Create terrain vegetation markers (trees, grass, etc.)
+ * Create terrain vegetation (trees, grass, etc).
+ *
+ * Prefers the generated geometry and falls back to the original billboard, which
+ * stays the only path for `grass` and the only thing standing in when a model
+ * file is missing. The billboard is never created alongside a model, so a
+ * vegetation marker is one body, not two.
  */
-export function createVegetationMarker(
+export async function createVegetationMarker(
   scene: Scene,
   position: Vector3,
-  type: 'tree' | 'bush' | 'grass'
-): TransformNode {
+  type: 'tree' | 'bush' | 'grass' | 'fallen_log',
+  variantSeed: number = 0
+): Promise<TransformNode> {
+  if (isPropKind(type)) {
+    const model = await placeProp(scene, type, variantSeed, `vegetation_${type}`, position, 0, 1)
+    if (model) {
+      return model
+    }
+  }
+
   const veg = new TransformNode(`vegetation_${type}`, scene)
   veg.position = position
 
@@ -167,6 +204,10 @@ export function createVegetationMarker(
     plane.position.y = 2.1
     plane.scaling.setAll(2.4)
     plane.material = getVegetationMaterial(scene, 'tree_cluster', 'vegetation/treesandlog.png', new Color3(0.16, 0.2, 0.14))
+  } else if (type === 'fallen_log') {
+    plane.position.y = 0.55
+    plane.scaling = new Vector3(1.8, 0.85, 1)
+    plane.material = getVegetationMaterial(scene, 'fallen_log_cluster', 'vegetation/treesandlog.png', new Color3(0.17, 0.13, 0.08))
   } else if (type === 'grass') {
     plane.position.y = 0.48
     plane.scaling = new Vector3(1.3, 0.95, 1)
@@ -186,8 +227,12 @@ export function createVegetationMarker(
 /**
  * Batch load multiple building models for a region
  */
-export async function preloadBuildingModels(scene: Scene, modelFiles: string[]): Promise<void> {
-  await Promise.all(modelFiles.map((file) => loadBuildingTemplate(scene, file)))
+export async function preloadBuildingModels(scene: Scene, modelFiles: string[], context?: AssetLoadContext): Promise<void> {
+  await Promise.all(modelFiles.map((file) => loadBuildingTemplate(
+    scene,
+    file,
+    undefined,
+  )))
 }
 
 /**
@@ -197,6 +242,7 @@ export function clearModelCache(): void {
   templateCache.forEach((template) => template.dispose())
   templateCache.clear()
   loadingCache.clear()
+  failedModelKeys.clear()
 }
 
 /**

@@ -1,0 +1,1500 @@
+{
+  "regionId": "crydee",
+  "bounds": {
+    "minX": -260,
+    "maxX": 340,
+    "minZ": -300,
+    "maxZ": 300
+  },
+  "spawn": {
+    "at": [
+      103,
+      3
+    ],
+    "yaw": -90
+  },
+  "coast": {
+    "x": -118,
+    "bayDepth": 38,
+    "bayCentreZ": 25,
+    "bayHalfWidth": 62,
+    "headland": 30
+  },
+  "flats": [
+    {
+      "name": "Castle hill",
+      "at": [
+        125,
+        0
+      ],
+      "radius": 45,
+      "falloff": 62,
+      "height": 24,
+      "square": true
+    },
+    {
+      "name": "Crydee town",
+      "at": [
+        -38,
+        24
+      ],
+      "radius": 46,
+      "falloff": 34,
+      "height": 1.7
+    },
+    {
+      "name": "Fishing village",
+      "at": [
+        -66,
+        90
+      ],
+      "radius": 16,
+      "falloff": 16,
+      "height": 1.9
+    },
+    {
+      "name": "Tsurani camp",
+      "at": [
+        226,
+        -138
+      ],
+      "radius": 17,
+      "falloff": 22,
+      "height": 15
+    },
+    {
+      "name": "Keshian ruin",
+      "at": [
+        178,
+        150
+      ],
+      "radius": 13,
+      "falloff": 18,
+      "height": 12
+    }
+  ],
+  "causeway": {
+    "path": [
+      [
+        -108,
+        -62
+      ],
+      [
+        -140,
+        -57
+      ],
+      [
+        -178,
+        -60
+      ]
+    ],
+    "halfWidth": 3.6,
+    "height": 2.4
+  },
+  "island": {
+    "at": [
+      -190,
+      -58
+    ],
+    "radius": 17,
+    "height": 4.6
+  },
+  "river": {
+    "path": [
+      [
+        360,
+        -270
+      ],
+      [
+        285,
+        -225
+      ],
+      [
+        215,
+        -192
+      ],
+      [
+        150,
+        -160
+      ],
+      [
+        92,
+        -132
+      ],
+      [
+        20,
+        -118
+      ],
+      [
+        -52,
+        -112
+      ],
+      [
+        -105,
+        -122
+      ],
+      [
+        -150,
+        -132
+      ]
+    ],
+    "halfWidth": 7.5,
+    "depth": 2.4,
+    "sourceLevel": 9
+  },
+  "roads": [
+    [
+      [
+        -78,
+        20
+      ],
+      [
+        -40,
+        20
+      ],
+      [
+        0,
+        20
+      ],
+      [
+        30,
+        22
+      ],
+      [
+        62,
+        10
+      ],
+      [
+        88,
+        0
+      ],
+      [
+        104,
+        0
+      ]
+    ],
+    [
+      [
+        30,
+        22
+      ],
+      [
+        58,
+        66
+      ],
+      [
+        112,
+        92
+      ],
+      [
+        172,
+        90
+      ],
+      [
+        232,
+        74
+      ],
+      [
+        340,
+        62
+      ]
+    ],
+    [
+      [
+        -20,
+        20
+      ],
+      [
+        -22,
+        60
+      ],
+      [
+        -38,
+        112
+      ],
+      [
+        -62,
+        172
+      ],
+      [
+        -70,
+        300
+      ]
+    ],
+    [
+      [
+        0,
+        20
+      ],
+      [
+        6,
+        -24
+      ],
+      [
+        20,
+        -72
+      ],
+      [
+        20,
+        -106
+      ]
+    ],
+    [
+      [
+        20,
+        -130
+      ],
+      [
+        38,
+        -168
+      ],
+      [
+        88,
+        -206
+      ],
+      [
+        160,
+        -232
+      ],
+      [
+        230,
+        -300
+      ]
+    ],
+    [
+      [
+        -60,
+        20
+      ],
+      [
+        -64,
+        60
+      ],
+      [
+        -68,
+        96
+      ]
+    ]
+  ],
+  "forest": {
+    "edges": {
+      "east": 196,
+      "south": 142,
+      "north": -150
+    },
+    "clearings": [
+      {
+        "at": [
+          125,
+          0
+        ],
+        "radius": 88
+      },
+      {
+        "at": [
+          -38,
+          24
+        ],
+        "radius": 86
+      },
+      {
+        "at": [
+          -66,
+          90
+        ],
+        "radius": 34
+      },
+      {
+        "at": [
+          226,
+          -138
+        ],
+        "radius": 17
+      },
+      {
+        "at": [
+          178,
+          150
+        ],
+        "radius": 12
+      },
+      {
+        "at": [
+          56,
+          48
+        ],
+        "radius": 36
+      },
+      {
+        "at": [
+          70,
+          -182
+        ],
+        "radius": 13
+      }
+    ]
+  },
+  "places": [
+    {
+      "asset": "castle",
+      "at": [
+        125,
+        0
+      ],
+      "level": true
+    },
+    {
+      "asset": "longhouse",
+      "at": [
+        113,
+        -24
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "smithy",
+      "at": [
+        110,
+        25
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "hut",
+      "at": [
+        130,
+        24
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "well",
+      "at": [
+        107,
+        -9
+      ]
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        104,
+        21
+      ]
+    },
+    {
+      "asset": "crates",
+      "at": [
+        103,
+        -19
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        99,
+        14
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        121,
+        27
+      ]
+    },
+    {
+      "asset": "inn",
+      "at": [
+        -60,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "townhouse",
+      "at": [
+        -48,
+        8.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -22,
+        8
+      ],
+      "yaw": 6
+    },
+    {
+      "asset": "townhouse",
+      "at": [
+        -13,
+        8.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "longhouse",
+      "at": [
+        -3,
+        6
+      ],
+      "yaw": -8
+    },
+    {
+      "asset": "townhouse",
+      "at": [
+        -54,
+        32
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "longhouse",
+      "at": [
+        -44,
+        33.5
+      ],
+      "yaw": 176
+    },
+    {
+      "asset": "townhouse",
+      "at": [
+        -31,
+        32
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -11,
+        32
+      ],
+      "yaw": 184
+    },
+    {
+      "asset": "smithy",
+      "at": [
+        -2,
+        34
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -52,
+        -10
+      ],
+      "yaw": 14
+    },
+    {
+      "asset": "longhouse",
+      "at": [
+        -40,
+        -12
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -28,
+        -9
+      ],
+      "yaw": -8
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -14,
+        -11
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -50,
+        50
+      ],
+      "yaw": -100
+    },
+    {
+      "asset": "longhouse",
+      "at": [
+        -35,
+        52
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -9,
+        52
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        -10,
+        64
+      ],
+      "yaw": -100
+    },
+    {
+      "asset": "well",
+      "at": [
+        -36,
+        17
+      ]
+    },
+    {
+      "asset": "stall",
+      "at": [
+        -41,
+        12.5
+      ]
+    },
+    {
+      "asset": "stall",
+      "at": [
+        -35.5,
+        11.5
+      ],
+      "yaw": 8
+    },
+    {
+      "asset": "stall",
+      "at": [
+        -30,
+        12.8
+      ],
+      "yaw": -14
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        -24,
+        24
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        -66,
+        14
+      ]
+    },
+    {
+      "asset": "crates",
+      "at": [
+        -74,
+        27
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        -74,
+        12
+      ]
+    },
+    {
+      "asset": "crates",
+      "at": [
+        -73,
+        34
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "quay",
+      "at": [
+        -81,
+        0
+      ],
+      "yaw": -90,
+      "y": 0.62
+    },
+    {
+      "asset": "quay",
+      "at": [
+        -81,
+        10
+      ],
+      "yaw": -90,
+      "y": 0.62
+    },
+    {
+      "asset": "quay",
+      "at": [
+        -81,
+        20
+      ],
+      "yaw": -90,
+      "y": 0.62
+    },
+    {
+      "asset": "quay",
+      "at": [
+        -81,
+        30
+      ],
+      "yaw": -90,
+      "y": 0.62
+    },
+    {
+      "asset": "quay",
+      "at": [
+        -81,
+        40
+      ],
+      "yaw": -90,
+      "y": 0.62
+    },
+    {
+      "asset": "cog",
+      "at": [
+        -88.5,
+        9
+      ],
+      "y": -1.35,
+      "bob": true
+    },
+    {
+      "asset": "cog",
+      "at": [
+        -88.5,
+        33
+      ],
+      "yaw": 180,
+      "y": -1.35,
+      "bob": true
+    },
+    {
+      "asset": "jetty",
+      "at": [
+        -84,
+        82
+      ],
+      "yaw": 90,
+      "y": 1.2
+    },
+    {
+      "asset": "jetty",
+      "at": [
+        -86,
+        95
+      ],
+      "yaw": 90,
+      "y": 1.2
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        -88,
+        79
+      ],
+      "yaw": 76,
+      "y": -0.22,
+      "bob": true
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        -89,
+        91.5
+      ],
+      "yaw": 100,
+      "y": -0.22,
+      "bob": true
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        -75,
+        104
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "hut",
+      "at": [
+        -70,
+        78
+      ],
+      "yaw": -80
+    },
+    {
+      "asset": "hut",
+      "at": [
+        -60,
+        84
+      ],
+      "yaw": -100
+    },
+    {
+      "asset": "hut",
+      "at": [
+        -60,
+        95
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "hut",
+      "at": [
+        -64,
+        105
+      ],
+      "yaw": -130
+    },
+    {
+      "asset": "nets",
+      "at": [
+        -74,
+        88
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "nets",
+      "at": [
+        -72,
+        97
+      ],
+      "yaw": 110
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        -76,
+        84
+      ]
+    },
+    {
+      "asset": "lighthouse",
+      "at": [
+        -192,
+        -58
+      ],
+      "yaw": 90,
+      "light": true
+    },
+    {
+      "asset": "sailors_grief",
+      "at": [
+        -166,
+        214
+      ],
+      "y": -1
+    },
+    {
+      "asset": "bridge",
+      "at": [
+        20,
+        -118
+      ],
+      "deck": 10
+    },
+    {
+      "asset": "ruin",
+      "at": [
+        178,
+        150
+      ],
+      "yaw": 25
+    },
+    {
+      "asset": "tsurani_tent",
+      "at": [
+        218,
+        -144
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "tsurani_tent",
+      "at": [
+        226,
+        -149
+      ],
+      "yaw": 5
+    },
+    {
+      "asset": "tsurani_tent",
+      "at": [
+        235,
+        -144
+      ],
+      "yaw": -40
+    },
+    {
+      "asset": "tsurani_banner",
+      "at": [
+        220,
+        -134
+      ]
+    },
+    {
+      "asset": "tsurani_banner",
+      "at": [
+        232,
+        -134
+      ]
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        226,
+        -138
+      ],
+      "fire": true
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        70,
+        -182
+      ],
+      "fire": true
+    },
+    {
+      "asset": "fallen_log",
+      "at": [
+        73,
+        -180
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        -47,
+        152
+      ],
+      "fire": true
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        250,
+        78
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        250.6,
+        81.4
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        249,
+        62
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        248.4,
+        58.6
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "hut",
+      "at": [
+        240,
+        84
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        72,
+        58
+      ]
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        40,
+        62
+      ]
+    }
+  ],
+  "fences": [
+    [
+      [
+        42,
+        38
+      ],
+      [
+        70,
+        36
+      ],
+      [
+        80,
+        56
+      ]
+    ],
+    [
+      [
+        38,
+        42
+      ],
+      [
+        34,
+        58
+      ]
+    ]
+  ],
+  "npcs": {
+    "crydee_guard": {
+      "model": "guard",
+      "at": [
+        97,
+        5
+      ],
+      "yaw": -70
+    },
+    "beren_thal": {
+      "model": "forester",
+      "at": [
+        108,
+        8
+      ],
+      "yaw": -110
+    },
+    "apprentice_mage": {
+      "model": "villager",
+      "at": [
+        116,
+        -14
+      ],
+      "yaw": 180
+    },
+    "elira_voss": {
+      "model": "goodwife",
+      "at": [
+        112,
+        -13
+      ],
+      "yaw": 140
+    },
+    "torvin_hale": {
+      "model": "villager",
+      "at": [
+        108,
+        21
+      ],
+      "yaw": 180
+    },
+    "mara_kethryn": {
+      "model": "goodwife",
+      "at": [
+        -35.5,
+        14.6
+      ],
+      "yaw": 0
+    },
+    "village_elder": {
+      "model": "villager",
+      "at": [
+        -43,
+        22
+      ],
+      "yaw": 30
+    },
+    "brother_caldus": {
+      "model": "villager",
+      "at": [
+        -26,
+        18
+      ],
+      "yaw": -40
+    }
+  },
+  "extras": [
+    {
+      "model": "guard",
+      "at": [
+        90.5,
+        7.5
+      ],
+      "yaw": -90
+    },
+    {
+      "model": "guard",
+      "at": [
+        90.5,
+        -7.5
+      ],
+      "yaw": -90
+    },
+    {
+      "model": "villager",
+      "at": [
+        -72,
+        22
+      ],
+      "yaw": -90
+    },
+    {
+      "model": "goodwife",
+      "at": [
+        -41,
+        15
+      ],
+      "yaw": 0
+    },
+    {
+      "model": "villager",
+      "at": [
+        -30,
+        15.2
+      ],
+      "yaw": 170
+    },
+    {
+      "model": "villager",
+      "at": [
+        -71,
+        86
+      ],
+      "yaw": -90
+    },
+    {
+      "model": "goodwife",
+      "at": [
+        -37.5,
+        18.6
+      ],
+      "yaw": 120
+    },
+    {
+      "model": "guard",
+      "at": [
+        -66,
+        18
+      ],
+      "yaw": -90
+    }
+  ],
+  "pois": {
+    "crydee_keep": {
+      "at": [
+        108,
+        0
+      ],
+      "radius": 16
+    },
+    "forest_ruins": {
+      "at": [
+        178,
+        150
+      ],
+      "radius": 14
+    },
+    "rift_site": {
+      "at": [
+        226,
+        -142
+      ],
+      "radius": 14
+    },
+    "east_watch_road": {
+      "at": [
+        252,
+        70
+      ],
+      "radius": 10
+    }
+  },
+  "landmarks": [
+    {
+      "name": "Crydee",
+      "at": [
+        -38,
+        24
+      ]
+    },
+    {
+      "name": "Castle Crydee",
+      "at": [
+        125,
+        0
+      ]
+    },
+    {
+      "name": "Longpoint",
+      "at": [
+        -190,
+        -58
+      ]
+    },
+    {
+      "name": "Sailor's Grief",
+      "at": [
+        -166,
+        214
+      ]
+    },
+    {
+      "name": "River Crydee",
+      "at": [
+        92,
+        -132
+      ]
+    },
+    {
+      "name": "The Green Heart",
+      "at": [
+        250,
+        210
+      ]
+    },
+    {
+      "name": "Road to Carse",
+      "at": [
+        -68,
+        270
+      ]
+    }
+  ],
+  "models": {
+    "hero": {},
+    "guard": {},
+    "villager": {},
+    "goodwife": {
+      "scale": [
+        0.95,
+        0.94,
+        0.95
+      ]
+    },
+    "forester": {},
+    "moredhel": {
+      "scale": [
+        0.95,
+        1.03,
+        0.95
+      ]
+    },
+    "tsurani": {
+      "scale": [
+        0.95,
+        0.92,
+        0.95
+      ]
+    },
+    "strike_leader": {
+      "scale": [
+        1.02,
+        0.97,
+        1.02
+      ]
+    }
+  },
+  "foes": {
+    "goblin": {
+      "looks": [
+        {
+          "body": "goblin",
+          "wear": [
+            "ears_long",
+            "hair_quills",
+            "kit_teeth",
+            "kit_jerkin",
+            "held_falchion"
+          ],
+          "skin": "#8a7a4e",
+          "hair": "#2a2018",
+          "colors": {
+            "Jerkin": "#4a3a28"
+          }
+        },
+        {
+          "body": "goblin",
+          "wear": [
+            "ears_long",
+            "hair_quills",
+            "kit_teeth",
+            "kit_belt",
+            "held_spear"
+          ],
+          "skin": "#76704a",
+          "hair": "#4a3420",
+          "colors": {
+            "MI_Peasant": "#5a4a34"
+          }
+        },
+        {
+          "body": "goblin",
+          "wear": [
+            "ears_long",
+            "hair_quills",
+            "kit_teeth",
+            "kit_jerkin",
+            "kit_shield",
+            "held_mace"
+          ],
+          "skin": "#94804f",
+          "hair": "#1d1814",
+          "colors": {
+            "Jerkin": "#3c3a2a",
+            "Shield": "#54442c"
+          }
+        }
+      ],
+      "scale": [
+        0.86,
+        0.78,
+        0.86
+      ],
+      "reach": 1.9
+    },
+    "bandit": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "beard_short",
+            "kit_jerkin",
+            "held_falchion"
+          ],
+          "skin": "#c99b78",
+          "hair": "#2e1f16",
+          "colors": {
+            "Hat": "#4a3a28",
+            "Jerkin": "#4a3524"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hair_curly",
+            "beard_full",
+            "kit_gambeson",
+            "held_axe"
+          ],
+          "skin": "#b98563",
+          "hair": "#1b1512",
+          "colors": {
+            "Gambeson": "#6a5a42"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hair_tied",
+            "kit_jerkin",
+            "kit_cloak",
+            "held_dagger"
+          ],
+          "skin": "#d9ae8e",
+          "hair": "#6b4526",
+          "colors": {
+            "Jerkin": "#3a3024",
+            "Cloak": "#4a4434"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_cap",
+            "beard_moustache",
+            "kit_tunic",
+            "kit_belt",
+            "held_mace"
+          ],
+          "skin": "#8f6042",
+          "hair": "#1b1512",
+          "colors": {
+            "Hat": "#5a2a22",
+            "Tunic": "#5a5038"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_gambeson",
+            "held_falchion"
+          ],
+          "skin": "#a06f4c",
+          "hair": "#1b1512",
+          "colors": {
+            "Hat": "#33382c",
+            "Gambeson": "#54503c"
+          }
+        }
+      ],
+      "reach": 2.0
+    },
+    "moredhel_archer": {
+      "model": "moredhel",
+      "reach": 17,
+      "ranged": true
+    },
+    "mountain_troll": {
+      "look": {
+        "body": "troll",
+        "wear": [
+          "hair_moss",
+          "kit_teeth",
+          "kit_slabs",
+          "kit_jerkin",
+          "held_club"
+        ],
+        "skin": "#7d7a6c",
+        "hair": "#3a4a24",
+        "colors": {
+          "Jerkin": "#3e3426"
+        }
+      },
+      "scale": [
+        1.28,
+        1.18,
+        1.28
+      ],
+      "reach": 2.9,
+      "attack": "Attack3",
+      "heavy": true
+    },
+    "tsurani_warrior": {
+      "model": "tsurani",
+      "reach": 2.3,
+      "attack": "Attack2"
+    },
+    "tsurani_strike_leader": {
+      "model": "strike_leader",
+      "reach": 2.6,
+      "attack": "Attack3",
+      "heavy": true
+    }
+  },
+  "encounters": [
+    {
+      "at": [
+        -46,
+        156
+      ],
+      "radius": 9,
+      "foes": {
+        "bandit": 4
+      }
+    },
+    {
+      "at": [
+        70,
+        -182
+      ],
+      "radius": 9,
+      "foes": {
+        "goblin": 5
+      }
+    },
+    {
+      "at": [
+        150,
+        108
+      ],
+      "radius": 10,
+      "foes": {
+        "goblin": 3
+      }
+    },
+    {
+      "at": [
+        178,
+        150
+      ],
+      "radius": 11,
+      "foes": {
+        "moredhel_archer": 3,
+        "goblin": 2
+      }
+    },
+    {
+      "at": [
+        262,
+        -30
+      ],
+      "radius": 10,
+      "foes": {
+        "mountain_troll": 1,
+        "goblin": 2
+      }
+    },
+    {
+      "at": [
+        226,
+        -140
+      ],
+      "radius": 12,
+      "foes": {
+        "tsurani_warrior": 5
+      }
+    }
+  ],
+  "fauna": {
+    "sheep": {
+      "at": [
+        55,
+        48
+      ],
+      "radius": 13,
+      "count": 9
+    },
+    "deer": [
+      [
+        70,
+        118
+      ],
+      [
+        172,
+        60
+      ],
+      [
+        -10,
+        -165
+      ],
+      [
+        20,
+        200
+      ]
+    ],
+    "gulls": [
+      [
+        -92,
+        20
+      ],
+      [
+        -185,
+        -55
+      ],
+      [
+        -150,
+        205
+      ]
+    ]
+  }
+}

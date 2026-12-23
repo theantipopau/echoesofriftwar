@@ -1,8 +1,21 @@
 node_modules
 dist
+pages
+.deploy-gh-pages
+play
 .env
 
 # Local raw asset packs (large binary/OBJ folders — not tracked in source control)
 src/assets/Medieval Village MegaKit*/
 src/assets/Modular Character Outfits*/
 src/assets/groundlayer-circle.png
+
+# Playtest screenshots and logs
+build/logs/
+
+# Other people's pictures, kept for looking at only. Never publish them
+docs/ref_images/
+
+# Local tools and settings
+.claude/skills/
+.claude/settings.local.json

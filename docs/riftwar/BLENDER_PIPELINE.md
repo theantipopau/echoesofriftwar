@@ -1,0 +1,34 @@
+# Blender MCP and Three.js asset operations
+
+**First proof:** Audit the current rig, GLB path, material slots and preview tools before changing asset contracts. Use `LOCAL_REFERENCE_WORKFLOW.md` to select actual images from `docs/ref_images`. Start with flat-grey silhouette, material swatches in two lighting conditions, in-engine evidence and a reversible asset comparison. Do not import the reference folder into any Blender export collection or Vite asset path.
+
+## Roles and capability check
+
+Use the strongest approved Opus model available in your Claude Code account if helpful; do not hardcode an unverified model alias or rely on a particular model version. Claude writes briefs, Blender Python, export checks, animation mappings, shaders and tests. Blender performs geometry, rigging and baking when the configured MCP actually exposes those operations. Neither model access nor a connected MCP implies that high-quality characters or motions are generated automatically. Use original, commissioned or appropriately licensed base meshes and animations; track the terms for source vs runtime redistribution.
+
+Run `claude mcp list` and inspect `/mcp` in the actual Claude session; [CLI MCP documentation](https://code.claude.com/docs/en/mcp). Confirm server identity, known version, available tool names and the target Blender instance/file before writing anything. Re-use Matt's existing trusted connector rather than installing a random one. Use a disposable `.blend` scene first, with one metres-scale beveled and UV-mapped prototype and collision proxy. Save to the art worktree, export one GLB, load in the current Three.js preview, screenshot and inspect axes, scale, UV, collision and material. If unavailable, report which operation failed and continue with a reviewable Blender Python script where appropriate; do not claim exports or renders that did not happen.
+
+## Asset contract
+
+- Follow the existing repo paths/conventions if present. Proposed: source `.blend` and export scripts outside runtime, deployed GLBs in the project's public asset tree. Large authoring binaries can live in LFS or separate shared storage if the hosting budget and pipeline support it. Never deploy LFS pointers as GLBs. Keep a reproducible pipeline with pinned Blender/export versions and script hashes.
+- Units: 1 engine unit = 1 m proposed. Blender Z-up authoring, standard glTF Y-up export; define facing with visible front marker and asset-specific forward contract for controller imports. Do not assume all GLBs face -Z. Use a meter block and a front/hand marker; rotate once in the appropriate importer/authoring step, not in three different layers. Ground-contact pivots for props; snap origin for modules; documented root for characters. Do not blindly apply transforms to already rigged assets.
+- Prefixes/examples: `cry_wall_straight_4m`, `harbour_net_rack_a`, `tsu_patrol_a`, `sock_hand_r`, `collider_gate_frame`. Require `assetId`, `sourcePath`, `exportPath`, version/hash, size, bounds, triangle count, slots, texture sizes, clip list, provenance reference and licensed usage note. Gameplay markers/colliders may have a sidecar when export extras aren't reliable. Portal IDs and quest flags remain in authored data, not Blender object names alone.
+- Materials: export supported Principled PBR channels, bake nonportable nodes, use a shared channel convention for ORM textures. Paint values deliberately; compare skin, wood and metal under identical lighting. Trim sheets and palette reuse before material proliferation. See [Blender 4.5 glTF manual](https://docs.blender.org/manual/en/4.5/addons/import_export/scene_gltf2.html).
+- Export plain GLB first and verify with a glTF validator and [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader). Add one geometry compression path only if beneficial; KTX2 requires the proper loader, transcoder and renderer support setup. Verify the actual Vite base, worker paths and low-tier device support. Declare extensions used; save a no-compression baseline so a missing decoder doesn't become an untraceable geometry issue.
+- Animations: define one canonical rig/retarget pose; export clearly named actions like `idle`, `walk`, `run`, `interact`, `attack_a`, `hit_front`, `death`; verify clips in the imported animation array, blend and loop. Check 0%, 50% and final pose, including sockets and deformation. Keep footstep/hit markers in an explicit animation event sidecar or deliver matching runtime event mapping; export them only through a verified custom pipeline. Three.js [animation system](https://threejs.org/manual/pages/animation-system.html) handles mixer playback, not game logic.
+
+## Proposed browser budgets, then profile and adjust
+
+| Budget | Initial planning ceiling or test |
+|---|---|
+| First playable transfer | Aim <=20 MB cold transfer to playable Crydee, excluding delayed/optional regions; log same network conditions. Individual kit assets typically <=0.25-1 MB after proof, hero GLB <=3 MB starting target. |
+| Geometry | Player 15-25k triangles, named humanoid 8-15k, crowd 3-8k, troll 12-22k, common props 0.3-2k, modular bays 1-5k. Distant LODs after screen-space testing, not automatic decimation of silhouettes. |
+| Textures | 512 for small props when adequate, 1K shared tiles/atlases, 2K reserved for hero/large visible surfaces. Track compressed transfer and decoded memory separately. |
+| Scene | Start with <=200 typical opaque+transparent draw calls at the published camera on the reference route; record total including shadow/pass cost separately. Start with one main shadow light, capped alpha FX; profile actual GPU time. |
+| Frame pacing | 60 FPS target on named developer reference hardware, 30 FPS low preset on an agreed lower-tier device. Compare p95 frame time to roughly 16.7 ms / 33.3 ms budgets; measure rather than infer from one counter. |
+
+Profile cold/ warm separately at fixed resolution/settings, repeat route three times, distinguish shader warm-up, idle, combat, and boundary transitions. Escalate budgets only with evidence and an explicit trade-off. Never put an 8K source texture into the runtime just because the upstream download provides it.
+
+## Practical approval and rights gates
+
+Per asset: intent and reference IDs -> source and reuse evidence -> editable file -> GLB validation -> renderer check -> collider/anchor/animation QA -> budget report -> human visual signoff. Keep public art, comics, map exports and TV concepts as links. Rights to a historical museum photo, rights to an adapted design, rights to the named setting, and rights to an individual runtime asset are separate checks. Free release does not automatically clear any of them. Mark `pending`, `reference-only`, `cleared`, or `rejected` for each item; do not distribute pending content. Check settings/restrictions at the original source. The pack itself does not grant permission to reproduce or adapt any of the materials.

@@ -11,22 +11,26 @@ import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { SkyMaterial } from '@babylonjs/materials/sky'
+import { GlowLayer } from '@babylonjs/core/Layers/glowLayer'
+import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { applyRegionAtmosphere, getRegionAtmosphere } from '../visual/RegionAtmosphere'
 import { createWarAshEffect, createDustEffect, type RiftParticleHandle } from '../visual/RiftParticleEffects'
 import { RegionalSoundscape } from '../visual/RegionalSoundscape'
 import WorldManager from '../world/WorldManager'
-import ItemManager from '../content/ItemManager'
-import NPCManager from '../content/NPCManager'
-import EnemyManager from '../content/EnemyManager'
-import RegionManager from '../content/RegionManager'
-import QuestManager from '../content/QuestManager'
-import DungeonContentManager from '../content/DungeonContentManager'
+import ItemManager from '../../core/content/ItemManager'
+import NPCManager from '../../core/content/NPCManager'
+import EnemyManager from '../../core/content/EnemyManager'
+import RegionManager from '../../core/content/RegionManager'
+import QuestManager from '../../core/content/QuestManager'
+import DungeonContentManager from '../../core/content/DungeonContentManager'
 import { UIManager } from '../ui/UIManager'
-import { QuestJournal } from './QuestJournal'
-import { RegionProgression } from './RegionProgression'
-import SaveManager from './SaveManager'
+import { EventBus } from '../../core/events'
+import { QuestJournal } from '../../core/QuestJournal'
+import { RegionProgression } from '../../core/RegionProgression'
+import SaveManager from '../../core/SaveManager'
 import type { InventoryViewState } from '../ui/uiTypes'
+import type { WorldMapViewState } from '../ui/uiTypes'
 import type { ItemData, ItemStats } from '../../data/types'
 import { assetPath } from '../../utils/assetPaths'
 
@@ -44,6 +48,7 @@ export default class GameManager {
   private config: GameConfig
   private worldManager: WorldManager
   private uiManager: UIManager
+  private readonly events = new EventBus()
   private questJournal: QuestJournal
   private regionProgression: RegionProgression
   private saveManager: SaveManager
@@ -53,6 +58,10 @@ export default class GameManager {
   private skyMaterial: SkyMaterial | null = null
   private skyOverlayMaterial: StandardMaterial | null = null
   private skyOverlayTexturePath: string | null = null
+  /** Cache of per-biome sky overlay textures, so region revisits reuse them instead of reloading. */
+  private skyOverlayTextureCache = new Map<string, Texture>()
+  private glowLayer: GlowLayer | null = null
+  private renderingPipeline: DefaultRenderingPipeline | null = null
   private ambientEffects: RiftParticleHandle[] = []
   private regionalSoundscape: RegionalSoundscape
   private lastShadowCasterRefreshMs = 0
@@ -71,6 +80,7 @@ export default class GameManager {
     this.engine = config.engine
     this.scene = new Scene(this.engine)
     this.scene.collisionsEnabled = true
+    this.scene.clearColor.set(0.025, 0.035, 0.055, 1)
 
     // Initialize UI
     this.uiManager = new UIManager()
@@ -82,8 +92,8 @@ export default class GameManager {
     this.regionManager = new RegionManager()
     this.questManager = new QuestManager()
     this.dungeonContentManager = new DungeonContentManager()
-    this.questJournal = new QuestJournal(this.questManager, this.itemManager)
-    this.regionProgression = new RegionProgression(this.regionManager)
+    this.questJournal = new QuestJournal(this.questManager, this.itemManager, this.events)
+    this.regionProgression = new RegionProgression(this.regionManager, this.events)
     this.saveManager = new SaveManager()
     this.regionalSoundscape = new RegionalSoundscape()
 
@@ -93,21 +103,21 @@ export default class GameManager {
         if (!player) {
           return
         }
-        this.uiManager.showNotification(player.equipFromInventory(itemId), 'info')
+        this.uiManager.showNotification(player.state.equipFromInventory(itemId), 'info')
       },
       onConsume: (itemId) => {
         const player = this.worldManager.getPlayer()
         if (!player) {
           return
         }
-        this.uiManager.showNotification(player.consumeItem(itemId), 'success')
+        this.uiManager.showNotification(player.state.consumeItem(itemId), 'success')
       },
       onUnequip: (slot) => {
         const player = this.worldManager.getPlayer()
         if (!player) {
           return
         }
-        this.uiManager.showNotification(player.unequipToInventory(slot), 'info')
+        this.uiManager.showNotification(player.state.unequipToInventory(slot), 'info')
       },
     })
 
@@ -120,6 +130,7 @@ export default class GameManager {
       regionProgression: this.regionProgression,
       dungeonContentManager: this.dungeonContentManager,
       uiManager: this.uiManager,
+      events: this.events,
       onTravelToRegion: (regionId: string) => this.travelToRegion(regionId),
       onSaveRequested: (reason, source) => {
         this.saveGame(reason, source)
@@ -127,6 +138,13 @@ export default class GameManager {
     })
 
     this.setupScene()
+    // Wheel-zoom and drag-orbit. The controller owns the camera, so it owns the
+    // gestures; GameManager only supplies the canvas because that is the one
+    // thing it has and the controller does not.
+    this.worldManager.getCameraController().attachControls(this.config.canvas)
+    // The UIManager exists before the InputManager does, so the panels get the
+    // keyboard handed to them here rather than through the constructor.
+    this.uiManager.setInputManager(this.worldManager.getInputManager())
     this.setupPersistenceShortcuts()
   }
 
@@ -146,6 +164,7 @@ export default class GameManager {
     this.shadowGenerator.bias = 0.0008
     this.shadowGenerator.normalBias = 0.02
     this.shadowGenerator.darkness = 0.35
+    this.shadowGenerator.transparencyShadow = true
 
     // High quality procedural sky and atmospheric fog
     const skybox = CreateBox('skybox', { size: 5000 }, this.scene)
@@ -186,10 +205,32 @@ export default class GameManager {
     const curves = new ColorCurves()
     curves.globalSaturation = 65        // slightly desaturated / gritty
     curves.highlightsHue = 215          // cool blue-purple highlights
-    curves.highlightsWeight = 0.25
     curves.shadowsHue = 220             // blue-purple shadows
     curves.shadowsDensity = 0.4
     imgProc.colorCurves = curves
+
+    const glow = new GlowLayer('riftGlow', this.scene, {
+      mainTextureFixedSize: 1024,
+      blurKernelSize: 48,
+    })
+    glow.intensity = 0.32
+    this.glowLayer = glow
+
+    const pipeline = new DefaultRenderingPipeline('riftPipeline', true, this.scene)
+    pipeline.samples = 4
+    pipeline.fxaaEnabled = true
+    pipeline.bloomEnabled = true
+    pipeline.bloomThreshold = 0.56
+    pipeline.bloomWeight = 0.18
+    pipeline.bloomKernel = 48
+    pipeline.imageProcessingEnabled = true
+    pipeline.chromaticAberrationEnabled = true
+    pipeline.chromaticAberration.aberrationAmount = 4
+    pipeline.chromaticAberration.radialIntensity = 0.24
+    pipeline.grainEnabled = true
+    pipeline.grain.intensity = 4.5
+    pipeline.grain.animated = true
+    this.renderingPipeline = pipeline
   }
 
   async start(mode: 'continue' | 'new' = 'new'): Promise<void> {
@@ -234,14 +275,19 @@ export default class GameManager {
     // Update UI with player stats
     const player = this.worldManager.getPlayer()
     if (player) {
-      this.uiManager.updateHealth(player.getHealth(), player.getMaxHealth())
-      this.uiManager.updateMana(player.getMana(), player.getMaxMana())
-      this.uiManager.updateLevel(player.getLevel(), player.getExperience())
+      this.uiManager.updateHealth(player.state.getHealth(), player.state.getMaxHealth())
+      this.uiManager.updateMana(player.state.getMana(), player.state.getMaxMana())
+      this.uiManager.updateLevel(player.state.getLevel(), player.state.getExperience())
       this.uiManager.updateInventoryState(this.buildInventoryState(player))
     }
 
     this.uiManager.updateQuestTracker(this.questJournal.getViewState())
     this.uiManager.updateRegionProgress(this.regionProgression.getViewState())
+    const navigationState = this.worldManager.getNavigationState()
+    if (navigationState) {
+      this.uiManager.updateNavigationState(navigationState)
+    }
+    this.uiManager.updateWorldMapState(this.buildWorldMapState())
   }
 
   public getScene(): Scene {
@@ -372,6 +418,15 @@ export default class GameManager {
 
     this.updateSkyOverlay(regionId, biome, atmosphere.hazeFactor, atmosphere.riftInfluence)
 
+    if (this.glowLayer) {
+      this.glowLayer.intensity = 0.22 + atmosphere.riftInfluence * 0.22
+    }
+
+    if (this.renderingPipeline) {
+      this.renderingPipeline.bloomWeight = 0.13 + atmosphere.riftInfluence * 0.13
+      this.renderingPipeline.chromaticAberration.aberrationAmount = 2 + atmosphere.riftInfluence * 5
+    }
+
     // Spawn ambient particle effects per biome
     const centre = new Vector3(0, 0, 0)
     if (biome === 'warfront') {
@@ -386,10 +441,10 @@ export default class GameManager {
     }
 
     const texturePathByBiome: Partial<Record<NonNullable<typeof biome>, string>> = {
-      coast: 'art/sky-coast.svg',
-      forest: 'art/sky-forest.svg',
-      wilderness: 'art/sky-wilderness.svg',
-      warfront: 'art/sky-warfront.svg',
+      coast: 'art/sky-coast.png',
+      forest: 'art/sky-forest.png',
+      wilderness: 'art/sky-wilderness.png',
+      warfront: 'art/sky-warfront.png',
     }
 
     const texturePath = regionId === 'culvert_breach' ? null : (biome ? texturePathByBiome[biome] ?? null : null)
@@ -402,9 +457,13 @@ export default class GameManager {
     }
 
     if (this.skyOverlayTexturePath !== texturePath) {
-      const texture = new Texture(assetPath(texturePath), this.scene)
-      texture.hasAlpha = true
-      texture.anisotropicFilteringLevel = 4
+      let texture = this.skyOverlayTextureCache.get(texturePath)
+      if (!texture) {
+        texture = new Texture(assetPath(texturePath), this.scene)
+        texture.hasAlpha = true
+        texture.anisotropicFilteringLevel = 4
+        this.skyOverlayTextureCache.set(texturePath, texture)
+      }
       this.skyOverlayMaterial.diffuseTexture = texture
       this.skyOverlayMaterial.opacityTexture = texture
       this.skyOverlayMaterial.useAlphaFromDiffuseTexture = true
@@ -447,11 +506,11 @@ export default class GameManager {
     starterItems.forEach((itemId) => {
       const item = this.itemManager.getItem(itemId)
       if (item) {
-        player.addToInventory(item)
+        player.state.addToInventory(item)
       }
     })
-    player.equipFromInventory('bronze_sword')
-    player.equipFromInventory('leather_armor')
+    player.state.equipFromInventory('bronze_sword')
+    player.state.equipFromInventory('leather_armor')
     this.saveGame('checkpoint', 'new-game')
   }
 
@@ -540,7 +599,7 @@ export default class GameManager {
 
   private buildInventoryState(player: import('../../entities/Player3D').Player3D): InventoryViewState {
     return {
-      items: player.getInventory().map((item) => ({
+      items: player.state.getInventory().map((item) => ({
         id: item.id,
         name: item.name,
         type: item.type,
@@ -549,13 +608,48 @@ export default class GameManager {
         stats: this.normalizeStats(item.stats),
       })),
       equipment: ['weapon', 'chest', 'accessory'].map((slot) => {
-        const item = player.getEquipment()[slot as keyof ReturnType<typeof player.getEquipment>] ?? null
+        const item = player.state.getEquipment()[slot as keyof ReturnType<typeof player.state.getEquipment>] ?? null
         return {
           slot,
           item: item ? this.mapInventoryItem(item) : null,
         }
       }),
-      stats: player.getDerivedStats(),
+      stats: player.state.getDerivedStats(),
+    }
+  }
+
+  private buildWorldMapState(): WorldMapViewState {
+    const layout: Record<string, { x: number; y: number }> = {
+      crydee: { x: 18, y: 56 },
+      forest_outskirts: { x: 38, y: 38 },
+      warfront_approach: { x: 58, y: 55 },
+      outer_roads_to_krondor: { x: 80, y: 38 },
+    }
+
+    const currentRegionId = this.regionProgression.getCurrentRegionId()
+    return {
+      currentRegionId,
+      regions: this.regionManager.getRegions().map((region, index) => {
+        const point = layout[region.id] ?? {
+          x: 18 + (index % 4) * 20,
+          y: 24 + Math.floor(index / 4) * 22,
+        }
+
+        return {
+          id: region.id,
+          name: region.name,
+          description: region.description,
+          biome: region.biome,
+          dangerLevel: region.dangerLevel,
+          recommendedLevel: region.recommendedLevel,
+          unlocked: this.regionProgression.isRegionUnlocked(region.id),
+          current: region.id === currentRegionId,
+          playable: region.playable ?? true,
+          x: point.x,
+          y: point.y,
+          routes: region.connectedRegionIds,
+        }
+      }),
     }
   }
 

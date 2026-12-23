@@ -1,0 +1,1095 @@
+"""Build the two people everyone is made from: `man` and `woman`.
+
+    npm run assets:people
+
+Each file holds one body and a whole wardrobe: heads, hair, beards, hats,
+clothes, armour, weapons and tools, each a separate mesh on the shared skeleton.
+The game keeps the parts a person wears and tints them, so the hero's looks and
+a village of different faces come from the same two files.
+"""
+
+import math
+import os
+import random
+import sys
+
+import bpy
+import bmesh
+from mathutils import Matrix, Vector, noise
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from build_characters import (OUT, IRON, LEATHER, LINEN, STEEL, WOOD, Tailor, belt, bind, box, blade, export, hold,  # noqa: E402
+                              image_material, join, kit_mail, load_body, mail_material, material, rod, slab, solid,
+                              triangles, weapon_broadsword, weapon_bow, weapon_falchion, weapon_spear, weapon_sword)
+
+CENTRE = Vector((0, 0.0, 1.725))
+AROUND, UP = 46, 38
+WHITE = (1, 1, 1)
+
+
+def ease(a, b, x):
+    t = max(0, min(1, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def paint(obj, shade):
+    """Vertex colours, multiplied into the material: blush, lips, irises."""
+    layer = obj.data.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
+    for v, c in zip(obj.data.vertices, layer.data):
+        c.color = (*shade(v.co), 1)
+    return obj
+
+
+# --- the face -----------------------------------------------------------------------------
+# A point is found from a direction, so hair, beards and hats can be cut from the
+# same surface and will always fit it.
+
+def features(woman):
+    """(direction, spread x, spread z, push). Directions are on a unit head facing -Y."""
+    w = 1 if woman else 0
+    return [
+        ((0.36, -0.90, 0.25), 0.26, 0.09, (0, -0.0055 + 0.003 * w, 0)),      # brow
+        ((0.39, -0.90, 0.10), 0.16, 0.10, (0, 0.0135, 0)),                   # eye socket
+        ((0.0, -1.0, 0.07), 0.080, 0.13, (0, -0.0105, 0)),                   # bridge
+        ((0.0, -1.0, -0.10), 0.078, 0.10, (0, -0.0140 + 0.002 * w, 0)),      # length of the nose
+        ((0.0, -1.0, -0.205), 0.088, 0.062, (0, -0.0170 + 0.004 * w, 0.001 + 0.001 * w)),  # tip
+        ((0.115, -0.99, -0.235), 0.052, 0.045, (0.0015, -0.0105 + 0.002 * w, 0)),  # wings
+        ((0.0, -0.97, -0.300), 0.120, 0.028, (0, 0.0050, 0)),                # under the nose
+        ((0.60, -0.78, -0.06), 0.24, 0.17, (0.004, -0.0050, 0)),             # cheekbone
+        ((0.62, -0.72, -0.42), 0.24, 0.20, (-0.0035 - 0.003 * w, 0.003, 0)),  # hollow
+        ((0.28, -0.94, -0.33), 0.050, 0.090, (0, 0.0018 - 0.0008 * w, 0)),   # fold beside the mouth
+        ((0.0, -0.96, -0.430), 0.270, 0.150, (0, -0.0050, 0)),               # the mouth stands forward
+        ((0.0, -0.97, -0.340), 0.030, 0.040, (0, 0.0016, 0)),                # groove above the lip
+        ((0.0, -0.97, -0.402), 0.165, 0.026, (0, -0.0046 - 0.0012 * w, 0)),  # upper lip
+        ((0.0, -0.96, -0.446), 0.210, 0.017, (0, 0.0056, 0)),                # between them
+        ((0.0, -0.95, -0.492), 0.135, 0.034, (0, -0.0058 - 0.0015 * w, 0)),  # lower lip
+        ((0.0, -0.94, -0.570), 0.160, 0.036, (0, 0.0042, 0)),                # below it
+        ((0.0, -0.84, -0.760), 0.19 - 0.04 * w, 0.15, (0, -0.0105 + 0.003 * w, 0)),  # chin
+        ((0.66, -0.25, -0.62), 0.24, 0.20, (0.0075 - 0.0055 * w, 0, 0)),     # corner of the jaw
+        ((0.86, -0.45, 0.28), 0.20, 0.20, (-0.0035, 0, 0)),                  # temple
+        ((0.0, 0.92, 0.25), 0.60, 0.50, (0, 0.0100, 0)),                     # back of the skull
+    ]
+
+
+# How one face differs from the next. The game mixes these, more or less than none,
+# before a person is first seen, so no two need look alike.
+VARIANTS = {
+    'wide': [((0.66, -0.25, -0.62), 0.30, 0.25, (0.0050, 0, 0)), ((0.60, -0.78, -0.06), 0.24, 0.17, (0.0032, -0.001, 0))],
+    'chin': [((0.0, -0.84, -0.760), 0.18, 0.15, (0, -0.0060, -0.0050))],
+    'nose': [((0.0, -1.0, -0.205), 0.090, 0.070, (0, -0.0050, -0.0015)), ((0.115, -0.99, -0.235), 0.060, 0.050, (0.0022, -0.0020, 0))],
+    'hook': [((0.0, -1.0, 0.0), 0.070, 0.090, (0, -0.0046, 0)), ((0.0, -1.0, -0.22), 0.080, 0.050, (0, 0.0010, -0.0028))],
+    'gaunt': [((0.62, -0.72, -0.42), 0.24, 0.20, (-0.0040, 0.0032, 0)), ((0.60, -0.78, -0.06), 0.20, 0.12, (0.0020, -0.0022, 0)), ((0.28, -0.94, -0.33), 0.045, 0.090, (0, 0.0016, 0))],
+    'lips': [((0.0, -0.97, -0.402), 0.170, 0.028, (0, -0.0022, 0)), ((0.0, -0.95, -0.492), 0.140, 0.034, (0, -0.0028, 0))],
+    'ridge': [((0.30, -0.90, 0.25), 0.30, 0.080, (0, -0.0042, -0.0010))],
+    'apart': [((0.39, -0.90, 0.10), 0.17, 0.16, (0.0028, 0, 0))],
+}
+LIPS_MEET = -0.0553
+
+
+# Two peoples of our own, made from the same head and body. `features` are added to a man's;
+# `swell` says how a point of the body or its clothes moves outwards.
+KINDS = {
+    # Marsh goblins: all eyes, ears and hands, with quills for hair.
+    'goblin': dict(eye=0.0225, iris=(0.62, 0.36, 0.04), features=[
+        ((0.0, -1.0, -0.15), 0.085, 0.16, (0, -0.0170, -0.0060)),            # a long nose, drooping
+        ((0.0, -0.84, -0.760), 0.22, 0.17, (0, 0.0120, 0.0060)),             # hardly a chin
+        ((0.0, -0.96, -0.430), 0.34, 0.12, (0, -0.0060, 0)),                 # a wide mouth, well forward
+        ((0.62, -0.72, -0.42), 0.26, 0.24, (-0.0090, 0.0050, 0)),            # hollow cheeks
+        ((0.39, -0.90, 0.10), 0.20, 0.14, (0.0040, 0.0040, 0)),              # sockets apart and deep
+        ((0.0, 0.92, 0.25), 0.70, 0.60, (0, 0.0220, 0.0080)),                # a long skull
+    ]),
+    # Hill trolls: slow, heavy, and half gone back to stone.
+    'troll': dict(eye=0.0095, iris=(0.10, 0.30, 0.26), features=[
+        ((0.0, -0.92, 0.30), 0.80, 0.13, (0, -0.0190, -0.0040)),             # one long shelf of brow
+        ((0.0, -1.0, -0.15), 0.150, 0.14, (0, -0.0110, 0)),                  # a broad nose
+        ((0.0, -0.90, -0.62), 0.46, 0.24, (0, -0.0230, 0.0020)),             # an underjaw like a doorstep
+        ((0.66, -0.25, -0.62), 0.40, 0.34, (0.0230, 0, 0)),
+        ((0.60, -0.78, -0.06), 0.30, 0.18, (0.0110, -0.0060, 0)),
+        ((0.0, 0.10, 0.95), 0.60, 0.30, (0, 0, -0.0200)),                    # a flat crown
+    ]),
+}
+
+
+class Face:
+    def __init__(self, woman, extra=(), kind=None):
+        self.woman, self.kind = woman, kind
+        self.features = [*features(woman), *(KINDS[kind]['features'] if kind else ()), *extra]
+        self.eye, self.iris = (KINDS[kind]['eye'], KINDS[kind]['iris']) if kind else (0.0128, (0.085, 0.060, 0.038))
+
+    def at(self, d, lift=0.0):
+        """Surface point in direction `d` (unit), raised by `lift`."""
+        size = Vector((0.077, 0.098, 0.120)) if self.woman else Vector((0.081, 0.102, 0.124))
+        p = Vector((d.x * size.x, d.y * size.y, d.z * size.z))
+        low = max(0, -d.z)
+        p.x *= 1 - (0.34 if self.woman else 0.25) * low ** 1.7
+        p.y = p.y * (1 - 0.10 * low) - 0.018 * low * max(0, -d.y)
+        if d.y > 0:  # the nape comes in under the skull
+            p.y *= 1 - 0.30 * low
+        for (fx, fy, fz), sx, sz, push in self.features:
+            if d.y * fy <= 0 and abs(fy) > 0.3:
+                continue
+            gx = math.exp(-((abs(d.x) - fx) / sx) ** 2 - ((d.z - fz) / sz) ** 2)
+            p += Vector((push[0] * (1 if d.x >= 0 else -1), push[1], push[2])) * gx
+        return CENTRE + p + d * lift
+
+
+def _rows(steps=400):
+    """Heights from chin to crown, closer together about the nose and mouth."""
+    fine = [math.pi * (k / 4000 - 0.5) for k in range(4001)]
+    total, run = [0.0], 0.0
+    for e in fine[1:]:
+        run += 1 + 2.6 * math.exp(-((e + 0.28) / 0.42) ** 2) + 5 * math.exp(-((e + 0.465) / 0.045) ** 2)
+        total.append(run)
+    out, k = [], 0
+    for n in range(steps + 1):
+        while k < 4000 and total[k] < run * n / steps:
+            k += 1
+        out.append(fine[k])
+    return out
+
+
+ROWS = _rows()
+
+
+def direction(i, j, around=AROUND, up=UP):
+    """Grid of directions, closer together towards the face."""
+    t = 2 * i / around - 1
+    a = math.pi * math.copysign(abs(t) ** 1.45, t)
+    e = math.pi * (j / up - 0.5) if up < 70 else ROWS[min(j, up) * 400 // up]
+    return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+
+
+def skull(name, face, mat, thickness, around=AROUND, up=UP):
+    """A cap cut from the head's own surface wherever `thickness(d)` is positive."""
+    def build(bm):
+        grid = {}
+        for j in range(1, up):
+            for i in range(around):
+                d = direction(i, j, around, up)
+                t = thickness(d)
+                grid[i, j] = (bm.verts.new(face.at(d, max(t, -0.004))), t)
+        for j in range(1, up - 1):
+            for i in range(around):
+                quad = [grid[i, j], grid[(i + 1) % around, j], grid[(i + 1) % around, j + 1], grid[i, j + 1]]
+                if any(t > 0 for _, t in quad):
+                    bm.faces.new([v for v, _ in quad])
+        top = [grid[i, up - 1] for i in range(around)]
+        if all(t > 0 for _, t in top):
+            bm.faces.new([v for v, _ in top])
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    return solid(name, build, mat)
+
+
+def azimuth(d):
+    """0 at the nose, pi at the nape."""
+    return math.atan2(abs(d.x), -d.y)
+
+
+def head(face):
+    woman = face.woman
+    skin = material('Skin', WHITE, rough=0.58)
+    base = skull('head', face, skin, lambda d: 0.0001, 80, 92)
+
+    def blush(co):
+        d = co - CENTRE
+        x, z = abs(d.x), d.z
+        front = ease(-0.05, -0.08, d.y)
+        lip = front * ease(0.0235, 0.0195, x) * ease(-0.0655, -0.0635, z) * ease(-0.0455 - 0.0035 * min(1, x / 0.02) - 0.0012 * math.exp(-(x / 0.003) ** 2), -0.0480 - 0.0035 * min(1, x / 0.02), z)
+        cheek = front * math.exp(-((x - 0.046) / 0.018) ** 2 - ((z + 0.020) / 0.020) ** 2)
+        socket = front * math.exp(-((x - 0.031) / 0.018) ** 2 - ((z - 0.014) / 0.013) ** 2)
+        red = lip * (0.50 if woman else 0.36) + cheek * 0.20 + front * math.exp(-(x / 0.014) ** 2 - ((z + 0.017) / 0.012) ** 2) * 0.10
+        gap = front * math.exp(-(x / 0.020) ** 4 - ((z - LIPS_MEET) / 0.0011) ** 2)
+        nostril = front * math.exp(-((x - 0.0058) / 0.0030) ** 2 - ((z + 0.0335) / 0.0022) ** 2)
+        dark = (1 - 0.16 * socket - 0.10 * lip) * (1 - 0.84 * gap) * (1 - 0.75 * nostril)
+        return dark, dark * (1 - red), dark * (1 - red * 0.95)
+    parts = [paint(base, blush)]
+    parts.append(paint(rod((0, 0.028, 1.485), (0, 0.018, 1.665), 0.055 if woman else 0.105 if face.kind == 'troll' else 0.066, 0.041 if woman else 0.084 if face.kind == 'troll' else 0.051, skin, 24), lambda co: (0.94, 0.90, 0.88)))
+    for s in (-1, 1):
+        if face.kind == 'goblin':
+            parts += eye(s, face)
+            continue
+        ear = ball_at((s * 0.0835 if not woman else s * 0.079, 0.012, 1.722), (0.011, 0.019, 0.031), skin, 18)
+        for v in ear.data.vertices:  # hollow the shell inside its rim, and narrow the lobe
+            off = v.co - Vector((s * 0.0835 if not woman else s * 0.079, 0.012, 1.722))
+            away = math.hypot(off.y / 0.019, off.z / 0.031)
+            v.co.x -= s * 0.0085 * math.exp(-((away - 0.10) / 0.52) ** 2) * (off.x * s > 0)
+            v.co.y += 0.006 * off.z / 0.031 - (off.y * 0.35 if off.z < -0.012 else 0)
+        ear.data.transform(Matrix.Translation((s * 0.004, 0, 0)))
+        parts.append(paint(ear, lambda co: (0.95, 0.84, 0.82)))
+        parts += eye(s, face)
+    return join(parts, 'head')
+
+
+def ball_at(at, size, mat, segments=12):
+    def build(bm):
+        bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=max(6, segments * 2 // 3), radius=1)
+        for v in bm.verts:
+            v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2])) + Vector(at)
+    return solid('ball', build, mat)
+
+
+def eye(side, face):
+    """White, iris and pupil in rings round the line of sight, between two lids."""
+    skin = material('Skin', WHITE, rough=0.58)
+    r = face.eye
+    seat = face.at(Vector((side * 0.392, -math.sqrt(1 - 0.392 ** 2 - 0.105 ** 2), 0.105)))
+    centre = seat + Vector((0, r * 0.50, 0))
+
+    def build(bm):
+        bmesh.ops.create_uvsphere(bm, u_segments=22, v_segments=24, radius=r)
+        bm.transform(Matrix.Translation(centre) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    white = solid('eye', build, material('Eye', WHITE, rough=0.12))
+
+    def shade(co):
+        d = (co - centre).normalized()
+        off = math.degrees(math.acos(max(-1, min(1, -d.y))))
+        return (0.012, 0.011, 0.012) if off < 12 else face.iris if off < 25 else (0.025, 0.02, 0.018) if off < 31 else (0.60, 0.55, 0.52)
+    paint(white, shade)
+
+    def lid(edge, far):
+        """From the edge of the opening back into the socket. The two edges meet at the corners."""
+        def build(bm):
+            rows = []
+            for k in range(8):
+                row = []
+                for i in range(17):
+                    a = (i / 16 - 0.5) * 2.5
+                    start = edge * (1 - (a / 1.25) ** 2) - 0.05 * a * side * -1
+                    e = start + (far - start) * k / 7
+                    reach = r * (1.13 if k else 1.06)
+                    row.append(bm.verts.new(centre + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * reach))
+                rows.append(row)
+            for one, two in zip(rows, rows[1:]):
+                for i in range(16):
+                    bm.faces.new((one[i], one[i + 1], two[i + 1], two[i]))
+        return solid('lid', build, skin)
+
+    def lashes(depth):
+        def tone(co):
+            d = (co - centre).length
+            return (0.20, 0.13, 0.11) if d < r * 1.08 and depth else (0.88, 0.76, 0.73)
+        return tone
+    upper, lower = paint(lid(0.36, 1.45), lashes(True)), paint(lid(-0.27, -1.45), lashes(False))
+    for part, kind in ((white, 1), (upper, 2), (lower, 3)):
+        mark(part, side * kind)
+    return [white, upper, lower]
+
+
+def mark(part, kind):
+    """Remember which vertices are eyeball (1), upper lid (2) and lower lid (3), negative on the left, through a join."""
+    layer = part.data.attributes.new('organ', 'INT', 'POINT')
+    for entry in layer.data:
+        entry.value = kind
+
+
+def eye_centre(face, side):
+    return face.at(Vector((side * 0.392, -math.sqrt(1 - 0.392 ** 2 - 0.105 ** 2), 0.105))) + Vector((0, face.eye * 0.5, 0))
+
+
+def expressions(face):
+    """Ways a face moves: name -> function of (place on the head, organ) giving a shift."""
+    def front(p):
+        return ease(0.035, -0.045, p.y)
+
+    def blink(p, organ):
+        if abs(organ) != 2:
+            return Vector()
+        side = 1 if organ > 0 else -1
+        centre = eye_centre(face, side) - CENTRE
+        q = p - centre
+        r = q.length
+        a, e = math.atan2(q.x, -q.y), math.asin(max(-1, min(1, q.z / r)))
+        slope = 0.05 * a * side
+        open_at = 0.36 * (1 - (a / 1.25) ** 2) + slope
+        shut_at = -0.29 * (1 - (a / 1.25) ** 2) + slope
+        e = 1.45 + (e - 1.45) * (1.45 - shut_at) / max(0.05, 1.45 - open_at)
+        return centre + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * r * 1.015 - p
+
+    def jaw(p, organ):
+        if organ:
+            return Vector()
+        # Sharp between the lips, and spread over the cheek beyond their corners.
+        soft = 0.0007 + 0.022 * ease(0.017, 0.040, abs(p.x))
+        w = ease(LIPS_MEET + soft, LIPS_MEET - soft, p.z) * front(p) * ease(0.082, 0.045, abs(p.x))
+        hinge = Vector((0, 0.012, -0.018))
+        q = p - hinge
+        turned = Vector((q.x, q.y * math.cos(0.13) - q.z * math.sin(0.13), q.z * math.cos(0.13) + q.y * math.sin(0.13)))
+        return (turned - q) * w
+
+    def smile(p, organ):
+        if organ:
+            return Vector()
+        side = 1 if p.x > 0 else -1
+        corner = math.exp(-((abs(p.x) - 0.024) / 0.013) ** 2 - ((p.z - LIPS_MEET) / 0.013) ** 2) * front(p)
+        cheek = math.exp(-((abs(p.x) - 0.042) / 0.016) ** 2 - ((p.z + 0.026) / 0.016) ** 2) * front(p)
+        return Vector((side * 0.0036, 0.0012, 0.0040)) * corner + Vector((0, -0.0020, 0.0026)) * cheek
+
+    def purse(p, organ):
+        if organ:
+            return Vector()
+        w = math.exp(-((p.x) / 0.026) ** 4 - ((p.z - LIPS_MEET) / 0.014) ** 2) * front(p)
+        return Vector((-p.x * 0.30, -0.0042, 0)) * w
+
+    def raise_brow(p, organ):
+        if organ:
+            return Vector()
+        return Vector((0, 0, 0.0048)) * math.exp(-((abs(p.x) - 0.028) / 0.026) ** 2 - ((p.z - 0.031) / 0.013) ** 2) * front(p)
+
+    def frown(p, organ):
+        if organ:
+            return Vector()
+        side = 1 if p.x > 0 else -1
+        return Vector((-side * 0.0022, -0.0008, -0.0040)) * math.exp(-((abs(p.x) - 0.015) / 0.014) ** 2 - ((p.z - 0.029) / 0.012) ** 2) * front(p) * min(1, abs(p.x) / 0.004)
+    return {'blink': blink, 'jaw': jaw, 'smile': smile, 'purse': purse, 'raise': raise_brow, 'frown': frown}
+
+
+def animate(obj, face):
+    """Give a part of the face its shape keys, leaving out those that do not touch it."""
+    mesh = obj.data
+    organs = [entry.value for entry in mesh.attributes['organ'].data] if 'organ' in mesh.attributes else [0] * len(mesh.vertices)
+    rest = [v.co.copy() for v in mesh.vertices]
+    moves = {}
+    for name, extra in VARIANTS.items():
+        other = Face(face.woman, extra, face.kind)
+        seats = {side: eye_centre(other, side) - eye_centre(face, side) for side in (-1, 1)}
+
+        def shift(p, organ, other=other, seats=seats):
+            if organ:  # an eye moves whole, with its lids
+                return seats[1 if organ > 0 else -1]
+            d = p.normalized()
+            return other.at(d) - face.at(d)
+        moves[name] = shift
+    moves.update(expressions(face))
+    obj.shape_key_add(name='Basis', from_mix=False)
+    for name, move in moves.items():
+        shifts = [move(co - CENTRE, organ) for co, organ in zip(rest, organs)]
+        if max(s.length for s in shifts) < 0.0003:
+            continue
+        key = obj.shape_key_add(name=name, from_mix=False)
+        for point, co, s in zip(key.data, rest, shifts):
+            point.co = co + (s if s.length > 0.00002 else Vector())
+    if 'organ' in mesh.attributes:
+        mesh.attributes.remove(mesh.attributes['organ'])
+
+
+def brow(face):
+    hair = material('Hair', WHITE, rough=0.85)
+    thick = 0.0038 if face.woman else 0.0044
+
+    def ridge(d):
+        x = abs(d.x)
+        if d.y > 0 or not 0.12 < x < 0.68:
+            return -0.004
+        line = 0.225 + 0.045 * math.sin((x - 0.12) / 0.56 * math.pi * 0.85)
+        wide = (0.026 if face.woman else 0.030) * ease(0.72, 0.40, x)
+        t = thick * math.exp(-((d.z - line) / max(wide, 0.004)) ** 2) * ease(0.12, 0.20, x) - 0.0009
+        return t if t > 0 else -0.004
+    return paint(skull('brows', face, hair, ridge, 120, 120), lambda co: (0.85, 0.85, 0.85))
+
+
+# --- hair ------------------------------------------------------------------------------------
+
+def hairline(d, front=0.60):
+    a = azimuth(d)
+    line = front + 0.05 * math.cos(a * 3)
+    line -= ease(0.75, 1.15, a) * (front - 0.16)       # temples
+    line -= ease(1.20, 1.38, a) * 0.10                 # in front of the ear
+    line -= ease(1.75, 2.10, a) * 0.72                 # behind it, down to the nape
+    return line
+
+
+def strands(d, seed, scale=1.0):
+    a = math.atan2(d.x, -d.y)
+    return noise.noise(Vector((a * 9 * scale, d.z * 1.6 + a, seed))) * 0.6 + noise.noise(Vector((a * 21 * scale, d.z * 2.5, seed + 4))) * 0.4
+
+
+def shaded(obj, seed):
+    """Lighter and darker locks, darker at the roots."""
+    def shade(co):
+        d = (co - CENTRE).normalized()
+        k = 0.92 + 0.42 * strands(d, seed, 1.4)
+        return k, k, k
+    return paint(obj, shade)
+
+
+def cap(face, name, depth, front=0.60, rough=0.35, seed=1, soft=0.13, top=0.0):
+    hair = material('Hair', WHITE, rough=0.85)
+
+    def thickness(d):
+        over = d.z - hairline(d, front)
+        if over <= 0:
+            return -0.004
+        return depth * ease(0, soft, over) * (1 + rough * strands(d, seed)) + top * max(0, d.z) ** 2
+    return shaded(skull(name, face, hair, thickness, 92, 58), seed)
+
+
+def locks(face, name, count, length, lift, seed, front=0.60, wide=0.0085, curl=0.0):
+    """Tapered locks combed from the crown outwards. They break up the cap's surface and hide its cut edge."""
+    hair = material('Hair', WHITE, rough=0.85)
+    dice = random.Random(seed)
+    crown = Vector((0.10, 0.42, 0.90)).normalized()
+    roots = []
+    for n in range(count * 6):  # an even scatter over the sphere, kept where hair grows
+        z = 1 - 2 * (n + 0.5) / (count * 6)
+        a = n * 2.399963 + dice.uniform(-0.2, 0.2)
+        d = Vector((math.sin(a) * math.sqrt(1 - z * z), -math.cos(a) * math.sqrt(1 - z * z), z))
+        if d.z - hairline(d, front) > 0.015 and d.angle(crown) > 0.10:
+            roots.append(d)
+    dice.shuffle(roots)
+
+    def build(bm):
+        for d in roots[:count]:
+            away = (d - crown * d.dot(crown)).normalized()
+            axis = d.cross(away).normalized()
+            long, sweep = length * dice.uniform(0.75, 1.2), dice.uniform(-0.35, 0.35) * (1 if curl else 0.4)
+            girth, rise = wide * dice.uniform(0.7, 1.3), lift + dice.uniform(-0.0012, 0.0022)
+            rows = []
+            for k in range(5):
+                t = k / 4
+                bend = Matrix.Rotation(long * t, 3, axis)
+                q = (bend @ d + axis * (sweep * long * t * t + curl * math.sin(t * 7 + n_of(d) * 9))).normalized()
+                over = q.z - hairline(q, front)
+                if over < -0.16:  # never down over the eyes
+                    q = (q + Vector((0, 0, -0.16 - over))).normalized()
+                centre = face.at(q, rise * (0.75 + 0.55 * math.sin(math.pi * min(1, t * 1.1))) * (1 - 0.55 * t * t) if curl else rise - 0.0035 * (1 - t) ** 3 - 0.0042 * t ** 3)
+                half = girth * (0.55 + 0.75 * math.sin(math.pi * (0.18 + 0.62 * t))) * (1 - t ** 3) + 0.0004
+                rows.append([bm.verts.new(centre - axis * half - q * 0.003), bm.verts.new(centre + q * half * (0.42 if curl else 0.24)), bm.verts.new(centre + axis * half - q * 0.003)])
+            for one, two in zip(rows, rows[1:]):
+                for i in range(2):
+                    bm.faces.new((one[i], two[i], two[i + 1], one[i + 1]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        for f in bm.faces:  # open strips have no inside: face them all away from the head
+            if f.normal.dot(f.calc_center_median() - CENTRE) < 0:
+                f.normal_flip()
+
+    def shade(co):
+        k = 0.86 + 0.34 * n_of((co - CENTRE).normalized() * 3)
+        return k, k, k
+    return paint(solid(name, build, hair), shade)
+
+
+def n_of(d):
+    return noise.noise(Vector((d.x * 5.1, d.y * 5.1, d.z * 5.1))) * 0.5 + 0.5
+
+
+def fall(face, name, length, spread, seed, front=70, thick=0.016):
+    """A curtain of hair from the crown to `length` below the ear."""
+    hair = material('Hair', WHITE, rough=0.85)
+
+    def build(bm):
+        rows, sides = 9, 40
+        grid = []
+        for r in range(rows + 1):
+            t = r / rows
+            row = []
+            for i in range(sides + 1):
+                a = math.radians(front + (360 - 2 * front) * i / sides)
+                side = min(i, sides - i) / sides * 2
+                z = 1.785 - t * (0.06 + length * (0.80 + 0.20 * ease(0, 0.5, side)))
+                wave = noise.noise(Vector((i * 0.55, t * 2.2, seed))) * 0.011 + noise.noise(Vector((i * 1.3, t, seed + 3))) * 0.006
+                out = 0.004 + thick + wave * (0.4 + t) + spread * math.sin(t * math.pi * 0.62)
+                down = max(0, 1.70 - z)
+                neck = ease(0, 0.16, down) * (0.016 - 0.030 * ease(0.16, 0.30, down))
+                x, y = math.sin(a), -math.cos(a)
+                row.append(bm.verts.new((x * (0.082 + out - neck), 0.006 + y * (0.098 + out - neck * 1.2) + 0.016 * ease(0.1, 0.3, down) * max(0, y), z)))
+            grid.append(row)
+        for a, b in zip(grid, grid[1:]):
+            for i in range(sides):
+                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.012)
+    return shaded(solid(name, build, hair), seed)
+
+
+def bun(face, at, size, seed):
+    hair = material('Hair', WHITE, rough=0.85)
+    lump = ball_at(at, size, hair, 14)
+    for v in lump.data.vertices:
+        v.co += (v.co - Vector(at)).normalized() * noise.noise(v.co * 60) * 0.004
+    return paint(lump, lambda co: (0.86, 0.86, 0.86))
+
+
+def plait(points, radius):
+    """Overlapping knots along a line."""
+    hair = material('Hair', WHITE, rough=0.85)
+    parts = []
+    for a, b in zip(points, points[1:]):
+        a, b = Vector(a), Vector(b)
+        n = max(2, round((b - a).length / 0.030))
+        for i in range(n):
+            p = a.lerp(b, i / n) + Vector(((-1) ** i * radius * 0.28, 0, 0))
+            parts.append(paint(ball_at(p, (radius, radius * 0.86, radius * 1.25), hair, 8), lambda co: (0.92, 0.92, 0.92)))
+    return parts
+
+
+def hair_styles(face):
+    def make(name, *parts):
+        return join(list(parts), name)
+    styles = [
+        make('hair_cropped', cap(face, 'c', 0.0040, 0.62, 0.20, 2, 0.08), locks(face, 'k', 260, 0.34, 0.0056, 2, 0.62, 0.0050)),
+        make('hair_short', cap(face, 'c', 0.0125, 0.60, 0.45, 5, 0.16, 0.006), locks(face, 'k', 230, 0.80, 0.0175, 5, 0.60, 0.0085)),
+        make('hair_swept', cap(face, 'c', 0.0190, 0.66, 0.60, 9, 0.10, 0.012), locks(face, 'k', 210, 0.95, 0.0195, 9, 0.66, 0.0090), fall(face, 'f', 0.085, 0.004, 4, 104, 0.008)),
+        make('hair_long', cap(face, 'c', 0.0140, 0.62, 0.40, 7, 0.12, 0.004), locks(face, 'k', 210, 1.10, 0.0185, 7, 0.62, 0.0090), fall(face, 'f', 0.255, 0.012, 7, 82)),
+        make('hair_tied', cap(face, 'c', 0.0090, 0.64, 0.30, 3, 0.10), locks(face, 'k', 220, 0.85, 0.0115, 3, 0.64, 0.0070), bun(face, (0, 0.122, 1.752), (0.026, 0.024, 0.026), 1),
+             *plait([(0, 0.142, 1.74), (0, 0.150, 1.66), (0, 0.128, 1.54)], 0.016)),
+        make('hair_bun', cap(face, 'c', 0.0105, 0.62, 0.30, 8, 0.10), locks(face, 'k', 220, 0.85, 0.0130, 8, 0.62, 0.0070), bun(face, (0, 0.118, 1.800), (0.044, 0.038, 0.040), 2)),
+        make('hair_plaits', cap(face, 'c', 0.0100, 0.62, 0.30, 6, 0.10), locks(face, 'k', 220, 0.85, 0.0125, 6, 0.62, 0.0070),
+             *[k for s in (-1, 1) for k in plait([(s * 0.086, 0.030, 1.72), (s * 0.098, 0.012, 1.60), (s * 0.096, -0.066, 1.46)], 0.017)]),
+    ]
+    curls = cap(face, 'c', 0.0240, 0.58, 0.2, 11, 0.12, 0.004)
+    for v in curls.data.vertices:
+        d = (v.co - CENTRE).normalized()
+        if v.co.z > 1.66:
+            v.co += d * (abs(noise.noise(v.co * 42)) * 0.026 - 0.004)
+    curls.name = curls.data.name = 'hair_curly'
+    styles.append(join([curls, locks(face, 'k', 190, 0.34, 0.0330, 11, 0.58, 0.0100, 0.10)], 'hair_curly'))
+    return styles
+
+
+def leaf_ears(woman):
+    """The long ears of the Iven: a leaf swept up and back, over the common ear."""
+    skin, tips = material('Skin', WHITE, rough=0.58), []
+    for s in (-1, 1):
+        ear = ball_at((0, 0, 0), (0.0065, 0.017, 0.052), skin, 18)
+        for v in ear.data.vertices:
+            t = max(0.0, v.co.z / 0.052)
+            v.co.y = v.co.y * (1 - t * 0.55) + t * t * 0.022
+            v.co.x = v.co.x * (1 - t * 0.5) + s * t * 0.012 - s * 0.0035 * max(0.0, 1 - (v.co.y / 0.012) ** 2) * (1 if v.co.x * s > 0 else 0)
+        x = 0.0835 if not woman else 0.079
+        ear.data.transform(Matrix.Translation((s * (x + 0.007), 0.018, 1.752)) @ Matrix.Rotation(-0.30, 4, 'X') @ Matrix.Rotation(s * 0.24, 4, 'Y'))
+        tips.append(ear)
+    return join(tips, 'ears_leaf')
+
+
+def wild_parts(face):
+    """What only a goblin or a troll wears: ears, quills and teeth, or moss and stone."""
+    skin, hair, bone = material('Skin', WHITE, rough=0.58), material('Hair', WHITE, rough=0.85), material('Tusk', (0.62, 0.53, 0.36), rough=0.5)
+    chance = random.Random(7)
+    if face.kind == 'goblin':
+        ears = []
+        for s in (-1, 1):  # long as a hare's, held out and drooping at the tip
+            def build(bm, s=s):
+                rows = []
+                for k in range(13):
+                    t = k / 12
+                    wide = 0.034 * math.sin(math.pi * min(1, t * 0.93 + 0.12)) ** 0.8 + 0.002
+                    mid = Vector((s * (0.078 + 0.175 * t), 0.012 + 0.050 * t, 1.738 + 0.050 * math.sin(t * 2.5) - 0.045 * t * t))
+                    rows.append([bm.verts.new(mid + Vector((0, math.cos(a) * 0.010 - 0.010 * (math.sin(a) ** 2 < 0.4 and math.cos(a) < 0), math.sin(a) * wide))) for a in (2 * math.pi * i / 12 for i in range(12))])
+                for a, b in zip(rows, rows[1:]):
+                    for i in range(12):
+                        bm.faces.new((a[i], a[(i + 1) % 12], b[(i + 1) % 12], b[i]))
+                bm.faces.new(rows[-1])
+                bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            ears.append(paint(solid('ear', build, skin), lambda co: (0.95 - 1.3 * max(0, abs(co.x) - 0.09), 0.84 - 1.3 * max(0, abs(co.x) - 0.09), 0.80 - 1.3 * max(0, abs(co.x) - 0.09))))
+        quills = []
+        for _ in range(120):
+            a, e = chance.uniform(1.3, math.pi) * chance.choice((-1, 1)), chance.uniform(-0.25, 1.45)
+            if e > 0.75:
+                a = chance.uniform(-math.pi, math.pi)
+            d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+            if d.y < -0.42:
+                continue
+            root = face.at(d, -0.004)
+            quills.append(rod(root, root + (d * 0.6 + Vector((0, 0.9, 0.25))).normalized() * chance.uniform(0.045, 0.105), 0.0034, 0.0006, hair, 5))
+        teeth = []
+        for x in (-0.017, -0.009, 0.010, 0.018):
+            root = face.at(Vector((x / 0.075, -0.95, -0.47)).normalized(), -0.002)
+            teeth.append(rod(root, root + Vector((0, -0.004, 0.012)), 0.0026, 0.0005, bone, 6))
+        return [join(ears, 'ears_long'), join(quills, 'hair_quills'), join(teeth, 'kit_teeth')], []
+    moss, stone = material('Moss', (0.10, 0.16, 0.04), rough=1), material('Slab', (0.16, 0.155, 0.14), rough=0.95)
+    teeth = []
+    for s in (-1, 1):
+        root = face.at(Vector((s * 0.30, -0.90, -0.50)).normalized(), -0.004)
+        teeth.append(rod(root, root + Vector((s * 0.006, -0.012, 0.034)), 0.0075, 0.0012, bone, 8))
+
+    def growth(d):
+        t = 0.016 * ease(0.18, 0.50, d.z + 0.30 * noise.noise(d * 5) - (0.25 if d.y < -0.4 else 0)) * (1 + 0.9 * noise.noise(d * 14))
+        return t if t > 0.001 else -0.004
+
+    def slabs(places):
+        made = []
+        for k, (at, size) in enumerate(places):
+            def build(bm, at=at, size=size, k=k):
+                bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1)
+                for v in bm.verts:
+                    n = noise.noise(v.co * 1.7 + Vector((k * 5.1, 0, 0)))
+                    v.co *= 1 + 0.35 * n
+                    v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2])) + Vector(at)
+            made.append(solid('slab', build, stone))
+        return made
+    back = slabs([((0, 0.19, 1.42), (0.15, 0.07, 0.10)), ((-0.17, 0.13, 1.50), (0.11, 0.09, 0.07)), ((0.17, 0.13, 1.50), (0.11, 0.09, 0.07)),
+                  ((-0.10, 0.20, 1.26), (0.10, 0.06, 0.09)), ((0.11, 0.20, 1.24), (0.10, 0.06, 0.09)), ((0, 0.19, 1.10), (0.12, 0.06, 0.08))])
+    tufts = []
+    for _ in range(26):
+        x, z = chance.uniform(-0.22, 0.22), chance.uniform(1.08, 1.56)
+        tufts.append(ball_at((x, 0.235 - 0.35 * abs(x) ** 1.4, z), (chance.uniform(0.02, 0.05), 0.016, chance.uniform(0.015, 0.035)), moss, 8))
+    return [join(teeth, 'kit_teeth'), join([skull('moss', face, moss, growth, 72, 52)], 'hair_moss')], [join(back + tufts, 'kit_slabs')]
+
+
+def swell(kind, armature):
+    """Reshape a man's body and clothes: big hands and feet for a goblin, bulk for a troll."""
+    place = lambda bone: armature.matrix_world @ armature.data.bones[bone].head_local
+    palms = {s: place(f'middle_01_{k}').lerp(place(f'hand_{k}'), 0.35) for s, k in ((1, 'l'), (-1, 'r'))}
+    palms = {(1 if p.x > 0 else -1): p for p in palms.values()}
+    arm_at = palms[1]
+
+    def move(co):
+        side, x = (1 if co.x > 0 else -1), abs(co.x)
+        p = co.copy()
+        hand = ease(arm_at.x - 0.13, arm_at.x - 0.05, x)
+        foot = ease(0.16, 0.06, co.z)
+        limb = ease(0.22, 0.32, x) * (1 - hand)
+        torso = ease(0.30, 0.18, x) * ease(0.86, 1.05, co.z)
+        legs = ease(1.00, 0.80, co.z) * (1 - foot) if x < 0.4 else 0
+        grow, thick, belly, stout, big = (1.38, 0.86, (0.88, 0.94), 0.86, 1.32) if kind == 'goblin' else (1.42, 1.60, (1.24, 1.34), 1.34, 1.35)
+        palm = palms[side]
+        p = p.lerp(palm + (co - palm) * grow, hand)
+        axis = Vector((co.x, arm_at.y, 1.44 + (arm_at.z - 1.44) * ease(0.2, arm_at.x, x)))
+        p = p.lerp(axis + (co - axis) * thick, limb)
+        round_ = 1 + (0.22 * math.exp(-((co.z - 1.05) / 0.16) ** 2) if kind == 'troll' else 0.10 * math.exp(-((co.z - 1.02) / 0.10) ** 2) if co.y < 0 else 0)
+        p = p.lerp(Vector((co.x * belly[0], co.y * belly[1] * round_, co.z)), torso)
+        mid = Vector((side * 0.105, 0.02, co.z))
+        p = p.lerp(mid + (co - mid) * stout, legs * (0 if x > 0.30 else 1))
+        ankle = Vector((side * 0.11, 0.03, 0))
+        return p.lerp(Vector((ankle.x + (co.x - ankle.x) * big, ankle.y + (co.y - ankle.y) * big, co.z)), foot)
+    return move
+
+
+def beards(face):
+    hair = material('Hair', WHITE, rough=0.85)
+
+    def shape(depth, long=0.0, stubble=False):
+        def thickness(d):
+            a = azimuth(d)
+            top = -0.30 - 0.14 * math.exp(-(a / 0.42) ** 2) + ease(0.75, 1.25, a) * 0.36
+            if d.z > top or a > 1.42 or d.z < -0.93:
+                return -0.004
+            mouth = math.exp(-(a / 0.24) ** 2 - ((d.z + 0.455) / 0.075) ** 2)
+            edge = ease(0, 0.14, top - d.z) * ease(1.42, 1.22, a)
+            t = depth * edge * (1 + 0.5 * strands(d, 3)) * (1 - mouth * 1.5) + long * ease(-0.55, -0.85, d.z) * ease(0.9, 0.2, a)
+            return t if t > 0.0006 else -0.004
+        return thickness
+
+    def lip(d):
+        a = azimuth(d)
+        t = 0.0085 * math.exp(-((d.z + 0.350 + 0.16 * max(0, a - 0.12)) / 0.052) ** 2) * ease(0.50, 0.30, a) - 0.0022
+        return t if t > 0 else -0.004
+
+    def tache():
+        return shaded(skull('m', face, hair, lip, 90, 64), 5)
+    out = [join([tache()], 'beard_moustache'),
+           join([tache(), shaded(skull('b', face, hair, shape(0.0095), 72, 52), 3)], 'beard_short')]
+    full = shaded(skull('b', face, hair, shape(0.017, 0.030), 72, 52), 6)
+    for v in full.data.vertices:  # weigh it down
+        if v.co.z < 1.655:
+            v.co.z -= (1.655 - v.co.z) * 0.55
+            v.co.y -= (1.655 - v.co.z) * 0.10
+    return out + [join([tache(), full], 'beard_full')]
+
+
+# --- hats ----------------------------------------------------------------------------------------
+
+def hats(face):
+    cloth = material('Hat', WHITE, rough=1)
+    linen = material('Linen', LINEN, rough=1)
+    iron = material('Iron', IRON, 0.9, 0.42)
+
+    def dome(name, mat, lift, line, back=None, flop=0.0):
+        def thickness(d):
+            low = line if back is None else line + (back - line) * ease(0.9, 1.9, azimuth(d))
+            # Rising out of the skin over a finger's width, so the edge is a line and not a stair.
+            return -0.004 + (lift + 0.004 + flop * max(0, d.z) * max(0, d.y + 0.5)) * ease(-0.05, 0.05, d.z - low)
+        return skull(name, face, mat, thickness, 72, 56)
+
+    def brim(inner, outer, z0, z1, mat, lift=0.0):
+        def build(bm):
+            rows = []
+            for radius, z in ((inner, z0), ((inner + outer) / 2, (z0 + z1) / 2 + 0.004), (outer, z1)):
+                rows.append([bm.verts.new((math.sin(a) * radius * 0.94, 0.006 - math.cos(a) * radius * 1.10, z + lift * abs(math.sin(a)) ** 2)) for a in (2 * math.pi * i / 32 for i in range(32))])
+            for a, b in zip(rows, rows[1:]):
+                for i in range(32):
+                    bm.faces.new((a[i], a[(i + 1) % 32], b[(i + 1) % 32], b[i]))
+            bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.005)
+        return solid('brim', build, mat)
+
+    def weave(np, u, v):
+        k = 0.72 + 0.28 * np.abs(np.sin(u * 170) * np.sin(v * 170))
+        return k[..., None] * np.array([0.60, 0.45, 0.20])
+    straw = image_material('Straw', 128, weave, 1)
+    hood = [draped(0.215, 1.470, cloth, 50, 0.004)]
+    veil = [draped(0.165, 1.455, linen, 62)]
+    coif = [dome('d', linen, 0.0125, 0.52, -0.72), ]
+    kettle = [dome('d', iron, 0.020, 0.30), brim(0.098, 0.172, 1.772, 1.742, iron)]
+    # A flat-topped helm, with a cross on the face to stiffen it and a slit to see through.
+    harness, dark = material('Harness', (0.34, 0.35, 0.37), 0.9, 0.46), material('Dark', (0.01, 0.01, 0.01), rough=1)
+
+    def barrel(bm):
+        rows = []
+        for z, wide, deep in ((1.560, 0.118, 0.142), (1.640, 0.120, 0.146), (1.730, 0.119, 0.142), (1.815, 0.112, 0.132), (1.862, 0.098, 0.116), (1.874, 0.070, 0.084)):
+            rows.append([bm.verts.new((math.sin(a) * wide, 0.010 - math.cos(a) * deep * (1.05 if math.cos(a) > 0.92 else 1), z)) for a in (2 * math.pi * i / 36 for i in range(36))])
+        for a, b in zip(rows, rows[1:]):
+            for i in range(36):
+                bm.faces.new((a[i], a[(i + 1) % 36], b[(i + 1) % 36], b[i]))
+        bm.faces.new(rows[-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    helm = [solid('barrel', barrel, harness)]
+    for s in (-1, 1):
+        helm.append(box((s * 0.050, -0.128, 1.728), (0.068, 0.030, 0.011), dark, turn=Matrix.Rotation(s * 0.42, 4, 'Z')))
+        for i in range(8):
+            helm.append(ball_at((s * (0.026 + 0.016 * (i % 4)), -0.142 + 0.007 * (i % 4), 1.655 - 0.022 * (i // 4)), (0.0045, 0.0045, 0.0045), dark, 6))
+    brass = material('Brass', (0.55, 0.36, 0.10), 0.8, 0.35)
+    helm += [box((0, -0.150, 1.705), (0.016, 0.012, 0.250), brass), box((0, -0.138, 1.752), (0.150, 0.016, 0.012), brass)]
+    nasal = [dome('d', harness, 0.022, 0.34), box((0, -0.139, 1.715), (0.020, 0.008, 0.105), harness), rod((0, 0.0, 1.862), (0, 0.0, 1.885), 0.014, 0.002, harness, 8)]
+    return [
+        join(helm, 'hat_helm'), join(nasal + [draped(0.165, 1.478, mail_material(), 58, 0.002)], 'hat_nasal'), join([draped(0.190, 1.462, mail_material(), 52, 0.006)], 'hat_mail'),
+        join(hood, 'hat_hood'), join(veil, 'hat_veil'), join(coif, 'hat_coif'), join(kettle, 'hat_kettle'),
+        join([dome('d', straw, 0.018, 0.40), brim(0.096, 0.215, 1.782, 1.758, straw, 0.012)], 'hat_straw'),
+        join([dome('d', cloth, 0.021, 0.44, 0.10, 0.020), brim(0.096, 0.112, 1.786, 1.796, cloth)], 'hat_cap'),
+    ]
+
+
+def draped(low, z1, mat, front, ease_=0.0):
+    """One piece of cloth over the crown, open at the face and falling to the shoulders."""
+    def build(bm):
+        over, under, sides = 9, 9, 44
+        width, depth, height, mid = 0.101 + ease_, 0.124 + ease_, 0.128 + ease_, 1.722
+        grid = []
+        for r in range(1, over + under + 1):
+            if r <= over:  # over the skull
+                e = math.pi / 2 * r / over
+                z, wide, deep = mid + math.cos(e) * height, math.sin(e) ** 0.72 * width, math.sin(e) ** 0.72 * depth
+            else:          # in to the neck, then out over the shoulders
+                t = (r - over) / under
+                z = mid + (z1 - mid) * t
+                neck, flare = -0.010 * math.sin(math.pi * min(1, t * 1.6)), (low - width) * ease(0.35, 1, t)
+                wide, deep = width + neck + flare, depth + neck + (low * 0.80 - depth) * ease(0.35, 1, t)
+            open_ = front * ease(1.800, 1.750, z) * (1 - 0.80 * ease(1.62, 1.52, z))
+            row = []
+            for i in range(sides + 1):
+                a = math.radians(open_ + (360 - 2 * open_) * i / sides)
+                fold = 0.007 * math.sin(i * 1.15) * ease(1.66, z1, z) + 0.003 * noise.noise(Vector((i * 0.4, z * 18, low)))
+                row.append(bm.verts.new((math.sin(a) * (wide + fold), 0.012 - math.cos(a) * (deep + fold), z)))
+            grid.append(row)
+        top = bm.verts.new((0, 0.012, mid + height))
+        for i in range(sides):
+            bm.faces.new((top, grid[0][i + 1], grid[0][i]))
+        for a, b in zip(grid, grid[1:]):
+            for i in range(sides):
+                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0004)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.006)
+        layer = bm.loops.layers.uv.verify()
+        for face in bm.faces:
+            for loop in face.loops:  # the seam falls at the open face
+                x, y, z = loop.vert.co
+                loop[layer].uv = (math.atan2(x, y) / (2 * math.pi) * 2, z * 3)
+    return solid('cloth', build, mat)
+
+
+# --- clothes -----------------------------------------------------------------------------------------
+
+def cloth_material(name, folds=0.0, seam=0.0):
+    """Undyed weave, tinted in the game."""
+    def weave(np, u, v):
+        thread = 0.90 + 0.06 * np.sin(u * 420) * np.sin(v * 420)
+        blotch = 0.05 * np.sin(u * 17 + np.sin(v * 11) * 2) * np.sin(v * 13)
+        shade = thread + blotch + folds * np.sin(u * 2 * np.pi * 7 + 0.8 * np.sin(v * 6))
+        return np.repeat(np.clip(shade, 0.2, 1)[..., None], 3, axis=2)
+    return image_material(name, 256, weave, 1)
+
+
+def quilt_material():
+    def quilt(np, u, v):
+        rows = np.abs(np.sin(u * np.pi * 10))
+        return np.repeat((0.42 + 0.50 * rows ** 0.5 + 0.04 * np.sin(v * 300))[..., None], 3, axis=2)
+    return image_material('Gambeson', 256, quilt, 1)
+
+
+def leather_material():
+    def hide(np, u, v):
+        grain = 0.80 + 0.10 * np.sin(u * 60 + 3 * np.sin(v * 31)) * np.sin(v * 53 + 2 * np.sin(u * 23))
+        lace = np.exp(-((np.abs(u * 3 % 1 - 0.5) - 0.02) / 0.012) ** 2) * (np.sin(v * 120) > 0)
+        return np.repeat(np.clip(grain - 0.45 * lace, 0.1, 1)[..., None], 3, axis=2)
+    return image_material('Jerkin', 256, hide, 0.72)
+
+
+TOP = [(1.535, -0.090, 0.85), (1.505, -0.033, 1), (1.45, 0.010, 1), (1.32, 0.014, 1), (1.18, 0.013, 1), (1.05, 0.015, 1)]
+
+
+def clothes(tailor, woman):
+    leather = material('Leather', LEATHER, rough=0.85)
+    out = {
+        'kit_mail': kit_mail(tailor, True),
+        'kit_shield': round_shield(tailor),
+        'kit_belt': [belt(tailor, 1.05, 0.020, leather)],
+    }
+    # Plain cloth, with UVs laid flat from the front: the game paints a device on it.
+    sides = lambda a, z: min(abs(a - t) for t in (0, 180, 360)) < (34 if z > 1.30 else 24)
+    out['kit_tabard'] = [tailor.shell('tabard', [(1.545, -0.075, 0.9), (1.515, -0.022, 1), (1.46, 0.020, 1), (1.34, 0.024, 1), (1.20, 0.022, 1), (1.05, 0.020, 1),
+                                                 (0.95, 0.032, 1.03), (0.82, 0.040, 1.10), (0.68, 0.046, 1.19), (0.52, 0.050, 1.28)], material('Tabard', WHITE, rough=0.95), sides, 'front'),
+                         belt(tailor, 1.05, 0.022, leather)]
+    quilt = quilt_material()
+    out['kit_gambeson'] = [tailor.shell('g', TOP + [(0.94, 0.046, 1.05), (0.82, 0.062, 1.13), (0.68, 0.066, 1.22)], quilt)] + [
+        tailor.sleeve('s', s, 0.115, 0.66, 0.016, quilt, 14, 18, 0.94) for s in 'lr'] + [belt(tailor, 1.05, 0.026, leather)]
+    jerkin = leather_material()
+    sides = lambda a, z: z < 0.98 and min(abs(a - t) for t in (0, 180, 360)) < 14
+    out['kit_jerkin'] = [tailor.shell('j', TOP + [(0.94, 0.044, 1.05), (0.80, 0.060, 1.14)], jerkin, sides), belt(tailor, 1.05, 0.024, leather)] + [
+        tailor.sleeve('b', s, 0.48, 0.66, 0.012, jerkin, 3, 10) for s in 'lr']
+    robe = cloth_material('Robe', 0.10)
+    out['kit_robe'] = [tailor.shell('r', TOP + [(0.92, 0.036, 1.08), (0.70, 0.060, 1.24), (0.42, 0.060, 1.34), (0.13, 0.066, 1.44)], robe)] + [
+        tailor.sleeve('s', s, 0.115, 0.64, 0.020, robe, 14, 18, 1.35) for s in 'lr'] + [belt(tailor, 1.06, 0.022, material('Cord', LINEN, rough=1))]
+    tunic = cloth_material('Tunic', 0.05)
+    out['kit_tunic'] = [tailor.shell('t', TOP + [(0.94, 0.048, 1.06), (0.80, 0.066, 1.17), (0.64, 0.070, 1.28)], tunic)] + [
+        tailor.sleeve('s', s, 0.115, 0.60, 0.013, tunic, 14, 18, 1.0) for s in 'lr'] + [belt(tailor, 1.05, 0.024, leather)]
+    out['kit_skirt'] = [tailor.shell('k', [(1.12, 0.010, 1), (1.02, 0.017, 1), (0.92, 0.042, 1.10), (0.72, 0.075, 1.32), (0.45, 0.060, 1.38), (0.14, 0.070, 1.54)], cloth_material('Skirt', 0.13))]
+    apron = cloth_material('Apron', 0.04)
+    front = lambda a, z: abs(a - 270) > (40 if z > 1.10 else 58)
+    flare = 1.30 if woman else 1.12
+    out['kit_apron'] = [tailor.shell('a', [(1.40, 0.018, 1), (1.20, 0.020, 1), (1.04, 0.026, 1.01), (0.90, 0.052 if woman else 0.030, 1.10 if woman else 1.04), (0.52, 0.066 if woman else 0.040, flare)], apron, front),
+                        belt(tailor, 1.06, 0.024, apron)]
+    cloak = cloth_material('Cloak', 0.12)
+    back = lambda a, z: abs(a - 270) < (24 if z > 1.44 else 74 if z > 1.1 else 82)
+    out['kit_cloak'] = [tailor.shell('c', [(1.555, -0.060, 0.92), (1.525, 0.000, 1.08), (1.49, 0.026, 1.20), (1.43, 0.044, 1.31), (1.25, 0.060, 1.33), (1.00, 0.070, 1.33), (0.70, 0.076, 1.42), (0.36, 0.086, 1.52)], cloak, back, sides=56),
+                        ball_at((0.070, -0.115, 1.475), (0.016, 0.010, 0.016), material('Brass', (0.55, 0.36, 0.10), 0.8, 0.35), 10)]
+    bind(out['kit_cloak'][1], tailor.armature, 'spine_03')
+    out.update(armour(tailor, belt(tailor, 1.05, 0.034, leather)))
+    return out
+
+
+
+def plates_material():
+    """Cloth over iron: rows of rivet heads show where each hidden plate is held."""
+    def cover(np, u, v):
+        x, y = (u * 9) % 1 - 0.5, (v * 14) % 1 - 0.5
+        rivet = np.exp(-(np.hypot(x, y * 0.7) / 0.10) ** 2)
+        seam = np.exp(-(((v * 14) % 1 - 0.02) / 0.05) ** 2)
+        weave = 0.62 + 0.05 * np.sin(u * 700) * np.sin(v * 700)
+        return np.clip(weave - 0.28 * seam + 0.5 * rivet, 0.05, 1)[..., None] * np.ones(3)
+    return image_material('Plates', 512, cover, 0.7, 0.15)
+
+
+def fur_material():
+    def pelt(np, u, v):
+        tufts = np.sin(u * 190 + 4 * np.sin(v * 40)) * np.sin(v * 90 + 3 * np.sin(u * 60))
+        return np.clip(0.62 + 0.30 * tufts, 0.1, 1)[..., None] * np.ones(3)
+    return image_material('Fur', 256, pelt, 1)
+
+
+def greave(tailor, side, iron, strap):
+    """A plate over the shin, open behind, with a cup over the knee."""
+    bones = tailor.armature.data.bones
+    knee, ankle = (tailor.armature.matrix_world @ bones[f'{b}_{side}'].head_local for b in ('calf', 'foot'))
+    near = [p for p, w in zip(tailor.points, tailor.weights) if w.get(f'calf_{side}', 0) > 0.4]
+    grid = []
+    for r in range(8):
+        centre = knee.lerp(ankle, 0.10 + 0.72 * r / 7)
+        ring = [math.hypot(p.x - centre.x, p.y - centre.y) for p in near if abs(p.z - centre.z) < 0.03]
+        radius = min(0.088, sorted(ring)[int(len(ring) * 0.80)] if ring else 0.07) + 0.012
+        grid.append((centre, radius))
+
+    def shin(bm):
+        rows = []
+        for centre, radius in grid:
+            row = []
+            for i in range(13):
+                a = math.radians(-105 + 210 * i / 12)
+                ridge = 0.010 * max(0, math.cos(a * 1.8)) ** 3
+                row.append(bm.verts.new((centre.x + math.sin(a) * radius, centre.y - math.cos(a) * (radius + ridge), centre.z)))
+            rows.append(row)
+        for a, b in zip(rows, rows[1:]):
+            for i in range(12):
+                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.004)
+    parts = [solid('shin', shin, iron), ball_at((knee.x, knee.y - 0.046, knee.z + 0.005), (0.080, 0.066, 0.078), iron, 18)]
+    for r in (1, 5):
+        centre, radius = grid[r]
+        ring = [centre + Vector((math.sin(a) * (radius + 0.004), -math.cos(a) * (radius + 0.004), 0)) for a in (2 * math.pi * i / 14 for i in range(15))]
+        parts += [rod(a, b, 0.006, 0.006, strap, 5) for a, b in zip(ring, ring[1:])]
+    whole = join(parts, 'greave')
+    bind(whole, tailor.armature, f'calf_{side}')
+    return whole
+
+
+def armour(tailor, girdle):
+    """Pieces worn over the clothes. Each is one slot of a set, and takes its colour in the game."""
+    iron, strap = material('Harness', (0.34, 0.35, 0.37), 0.9, 0.46), material('Leather', LEATHER, rough=0.85)
+    fur = fur_material()
+    mail = kit_mail(tailor, True)
+    glove = image_material('Glove', 256, lambda np, u, v: np.repeat((0.80 + 0.10 * np.sin(u * 60 + 3 * np.sin(v * 31)) * np.sin(v * 53))[..., None], 3, axis=2), 0.72)
+    out = {
+        'kit_plates': [*mail, tailor.shell('p', [(1.500, 0.000, 0.98), (1.45, 0.024, 1), (1.32, 0.030, 1), (1.18, 0.028, 1), (1.05, 0.026, 1), (0.94, 0.044, 1.04), (0.86, 0.054, 1.08)], plates_material()), girdle],
+        'kit_greaves': [greave(tailor, s, iron, strap) for s in 'lr'],
+        'kit_mantle': [tailor.shell('m', [(1.560, -0.076, 0.90), (1.550, -0.040, 0.98), (1.520, 0.008, 1.10), (1.47, 0.030, 1.20), (1.40, 0.036, 1.26), (1.375, 0.020, 1.24)], fur, sides=48)],
+        'kit_gloves': [tailor.sleeve('c', s, 0.555, 0.660, 0.018, glove, 3, 14, 0.86) for s in 'lr'],
+        'kit_shoulders': [tailor.sleeve('d', s, 0.150 + i * 0.050, 0.215 + i * 0.050, 0.034 - i * 0.005, iron, 2, 16, 1.10) for s in 'lr' for i in range(3)],
+    }
+    return out
+
+
+def round_shield(tailor):
+    """A domed round shield on the left forearm. Its face carries the wearer's device."""
+    centre, radius = Vector((0.56, 0.05, 1.560)), 0.30
+
+    def disc(bm, r=radius, lift=0.0, rings=5, sides=28):
+        layer = bm.loops.layers.uv.verify()
+        rows = [[bm.verts.new(centre + Vector((math.cos(a) * r * k / rings, math.sin(a) * r * k / rings, lift - 0.055 * (k / rings) ** 2)))
+                 for a in (2 * math.pi * i / sides for i in range(sides))] for k in range(1, rings + 1)]
+        hub = bm.verts.new(centre + Vector((0, 0, lift)))
+        for i in range(sides):
+            bm.faces.new((hub, rows[0][i], rows[0][(i + 1) % sides]))
+            for a, b in zip(rows, rows[1:]):
+                bm.faces.new((a[i], b[i], b[(i + 1) % sides], a[(i + 1) % sides]))
+        for face in bm.faces:
+            for loop in face.loops:
+                d = loop.vert.co - centre
+                loop[layer].uv = (0.5 + d.x / (2 * radius), 0.5 - d.y / (2 * radius))
+    iron = material('Iron', IRON, 0.9, 0.42)
+    points = [centre + Vector((math.cos(a) * radius, math.sin(a) * radius, -0.055)) for a in (2 * math.pi * i / 20 for i in range(21))]
+    parts = [solid('face', disc, material('Shield', WHITE, rough=0.75)), solid('back', lambda bm: disc(bm, radius, -0.012), material('Wood', WOOD, rough=0.9)),
+             ball_at(centre, (0.062, 0.062, 0.030), iron, 14)] + [rod(a, b, 0.010, 0.010, iron, 6) for a, b in zip(points, points[1:])]
+    shield = join(parts, 'shield')
+    bind(shield, tailor.armature, 'lowerarm_l')
+    return [shield]
+
+
+# --- in the hand ---------------------------------------------------------------------------------------
+
+def in_hand():
+    steel, wood, leather = material('Steel', STEEL, 0.9, 0.26), material('Wood', WOOD, rough=0.9), material('Leather', LEATHER, rough=0.85)
+    iron = material('Iron', IRON, 0.9, 0.42)
+    straw = material('Broom', (0.45, 0.33, 0.13), rough=1)
+    basket = material('Wicker', (0.36, 0.24, 0.11), rough=1)
+    axe = [rod((0, -0.22, 0), (0, 0.62, 0), 0.016, 0.014, wood, 8),
+           slab([(-0.015, 0.50), (0.035, 0.52), (0.115, 0.42), (0.135, 0.55), (0.110, 0.68), (0.035, 0.60), (-0.030, 0.60)], 0.008, steel)]
+    mace = [rod((0, -0.14, 0), (0, 0.50, 0), 0.014, 0.014, wood, 8), rod((0, 0.48, 0), (0, 0.66, 0), 0.026, 0.022, iron, 8), rod((0, 0.66, 0), (0, 0.70, 0), 0.022, 0.004, iron, 8)]
+    for i in range(6):
+        t = Matrix.Rotation(i * math.pi / 3, 4, 'Y')
+        flange = slab([(0.018, 0.49), (0.058, 0.54), (0.058, 0.61), (0.018, 0.66)], 0.005, iron)
+        flange.data.transform(t)
+        mace.append(flange)
+    dagger = [blade(0.42, 0.016, 0.005, steel, 0.07, 0.10), rod((0, -0.06, 0), (0, 0.07, 0), 0.013, 0.013, leather, 8),
+              rod((0, 0.066, 0), (0, 0.076, 0), 0.030, 0.030, steel, 12), rod((0, -0.072, 0), (0, -0.060, 0), 0.026, 0.026, steel, 12)]
+    long_sword = [blade(1.12, 0.026, 0.007, steel, 0.14, 0.20), rod((0, -0.17, 0), (0, 0.13, 0), 0.015, 0.015, leather, 8),
+                  box((0, 0.136, 0), (0.24, 0.018, 0.016), steel), ball_at((0, -0.185, 0), (0.024, 0.026, 0.018), steel, 10)]
+    right = {
+        'held_sword': weapon_sword(), 'held_longsword': long_sword, 'held_falchion': weapon_falchion(), 'held_spear': weapon_spear(),
+        'held_broadsword': weapon_broadsword(), 'held_axe': axe, 'held_mace': mace, 'held_dagger': dagger,
+        'held_hammer': [rod((0, -0.10, 0), (0, 0.28, 0), 0.013, 0.013, wood, 7), box((0.01, 0.29, 0), (0.12, 0.045, 0.045), iron)],
+        'held_hoe': [rod((0, -0.35, 0), (0, 1.12, 0), 0.014, 0.014, wood, 7), box((0.06, 1.11, 0), (0.15, 0.012, 0.12), iron)],
+        'held_broom': [rod((0, -0.35, 0), (0, 0.85, 0), 0.013, 0.013, wood, 7), rod((0, 0.80, 0), (0, 1.16, 0), 0.026, 0.085, straw, 9)],
+        'held_club': [],
+        'held_staff': [rod((0, -0.95, 0), (0, 0.85, 0), 0.016, 0.018, wood, 8), rod((0, 0.85, 0), (0.05, 0.98, 0), 0.020, 0.012, wood, 7)],
+    }
+    left = {
+        'off_bow': weapon_bow(),
+        'off_basket': [rod((0.0, 0, -0.34), (0.0, 0, -0.14), 0.12, 0.165, basket, 14), rod((-0.15, 0, -0.14), (-0.10, 0, -0.01), 0.010, 0.010, basket, 5),
+                       rod((-0.10, 0, -0.01), (0.10, 0, -0.01), 0.010, 0.010, basket, 5), rod((0.10, 0, -0.01), (0.15, 0, -0.14), 0.010, 0.010, basket, 5)],
+    }
+    return right, left
+
+
+def whiten(obj):
+    """Every mesh in the file carries the attribute, so no part is multiplied by black."""
+    if 'Color' not in obj.data.color_attributes:
+        paint(obj, lambda co: WHITE)
+
+
+def build(name, body_name, woman, kind=None):
+    armature, body = load_body(body_name)
+    for image in bpy.data.images:
+        if image.size[0] > 1024:
+            image.scale(1024, 1024)
+    limit = min(1, 7500 / triangles(body))
+    for obj in body:
+        bpy.context.view_layer.objects.active = obj
+        reduce = obj.modifiers.new('Reduce', 'DECIMATE')
+        reduce.ratio = limit
+        bpy.ops.object.modifier_move_to_index(modifier='Reduce', index=0)
+        bpy.ops.object.modifier_apply(modifier='Reduce')
+        obj.name = obj.data.name = 'body_' + obj.name.split('_')[-1].lower()
+
+    tailor = Tailor(body, armature)
+    arms = next(o for o in body if o.name == 'body_arms')
+    bpy.ops.object.select_all(action='DESELECT')
+    arms.select_set(True)
+    bpy.context.view_layer.objects.active = arms
+    for poly in arms.data.polygons:
+        poly.select = abs(sum((arms.matrix_world @ arms.data.vertices[i].co).x for i in poly.vertices) / len(poly.vertices)) < 0.53
+    bpy.context.tool_settings.mesh_select_mode = (False, False, True)  # by face, or every vertex counts as chosen
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.separate(type='SELECTED')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    if woman:  # her hands come gloved; make them bare
+        arms.data.materials.append(material('Skin', WHITE, rough=0.58))
+        for poly in arms.data.polygons:
+            if abs(sum((arms.matrix_world @ arms.data.vertices[i].co).x for i in poly.vertices) / len(poly.vertices)) > 0.625:
+                poly.material_index = len(arms.data.materials) - 1
+    sleeves = next(o for o in bpy.context.selected_objects if o != arms)
+    # Rounder fingers: the hands are looked at more closely than anything but the face.
+    bpy.context.view_layer.objects.active = arms
+    smooth = arms.modifiers.new('Smooth', 'SUBSURF')
+    smooth.levels = smooth.render_levels = 1
+    bpy.ops.object.modifier_move_to_index(modifier='Smooth', index=0)
+    bpy.ops.object.modifier_apply(modifier='Smooth')
+    for poly in arms.data.polygons:
+        poly.use_smooth = True
+    sleeves.name = sleeves.data.name = 'body_sleeves'
+    body.append(sleeves)
+    tailor, face, parts = tailor, Face(woman, kind=kind), []
+    tailor.woman = woman
+    faces = [head(face), brow(face), *([] if woman or kind else beards(face))]
+    for part in faces:
+        animate(part, face)
+    extras, worn = wild_parts(face) if kind else ([*hair_styles(face), *hats(face), leaf_ears(woman)], [])
+    seat = Matrix.Translation((0, 0.004, -0.044 if woman else -0.034))  # settle it on the neck
+    if kind == 'goblin':
+        seat = Matrix.Translation((0, -0.030, -0.030)) @ Matrix.Translation((0, 0, 1.62)) @ Matrix.Scale(1.26, 4) @ Matrix.Translation((0, 0, -1.62))
+    elif kind == 'troll':  # sunk between the shoulders and thrust forward
+        seat = Matrix.Translation((0, -0.105, -0.105)) @ Matrix.Translation((0, 0, 1.62)) @ Matrix.Scale(1.30, 4) @ Matrix.Translation((0, 0, -1.62))
+    for part in [*faces, *extras]:
+        part.data.transform(seat, shape_keys=True)
+        bind(part, armature, 'Head')
+        parts.append(part)
+    for part in worn:
+        bind(part, armature, 'spine_03')
+        parts.append(part)
+    for part_name, garments in clothes(tailor, woman).items():
+        if not kind or part_name in KIND_KIT:
+            parts.append(join(garments, part_name))
+        else:
+            for garment in garments:
+                bpy.data.objects.remove(garment)
+    if kind:
+        reshape = swell(kind, armature)
+        for obj in [*body, *(p for p in parts if p.name.startswith('kit_') and p.name not in ('kit_teeth', 'kit_slabs'))]:
+            into, back = obj.matrix_world.copy(), obj.matrix_world.inverted()
+            for v in obj.data.vertices:
+                v.co = back @ reshape(into @ v.co)
+    for side, held in zip('rl', in_hand()):
+        for part_name, pieces in held.items():
+            if kind and part_name not in KIND_KIT:
+                for piece in pieces:
+                    bpy.data.objects.remove(piece)
+                continue
+            if part_name == 'held_club':
+                pieces = [rod((0, -0.20, 0), (0, 0.75, 0), 0.022, 0.075, material('Wood', WOOD, rough=0.9), 9)]
+            tool = join(pieces, part_name)
+            hold(tool, armature, side)
+            bind(tool, armature, f'hand_{side}')
+            parts.append(tool)
+    for obj in parts:
+        whiten(obj)
+    print('PARTS', name, {o.name: triangles([o]) for o in body + parts})
+    export(os.path.join(OUT, f'{name}.glb'), export_animations=False, export_image_format='WEBP', export_image_quality=82,
+           export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_morph_normal=True)
+
+
+KIND_KIT = {'kit_jerkin', 'kit_gambeson', 'kit_belt', 'kit_shield', 'held_falchion', 'held_spear', 'held_mace', 'held_club', 'held_staff'}
+PEOPLE = {'man': ('Male_Peasant', False), 'woman': ('Female_Peasant', True), 'goblin': ('Male_Peasant', False, 'goblin'), 'troll': ('Male_Peasant', False, 'troll')}
+
+if __name__ == '__main__':
+    args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    for person in args or PEOPLE:
+        build(person, *PEOPLE[person])

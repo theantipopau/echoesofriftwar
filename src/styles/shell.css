@@ -140,6 +140,79 @@ body {
   background: linear-gradient(180deg, rgba(32, 38, 58, 0.94), rgba(16, 20, 34, 0.98));
 }
 
+.intro-card {
+  width: min(820px, calc(100vw - 40px));
+  min-height: 430px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 42px 34px;
+  border-radius: 4px;
+  border: 1px solid rgba(181, 145, 74, 0.38);
+  border-top-color: rgba(240, 205, 106, 0.58);
+  background:
+    linear-gradient(180deg, rgba(8, 10, 16, 0.42), rgba(8, 10, 16, 0.92)),
+    url('/art/intro-riftway.svg'),
+    linear-gradient(160deg, rgba(25, 16, 10, 0.98), rgba(7, 11, 20, 0.98));
+  background-size: cover, cover, cover;
+  background-position: center;
+  box-shadow:
+    0 32px 100px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 220, 120, 0.12);
+  text-align: center;
+}
+
+.intro-eyebrow {
+  margin-top: 20px;
+  color: #d9bb6f;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.intro-title {
+  margin: 12px 0 0;
+  max-width: 720px;
+  color: #f7edcf;
+  font-size: clamp(34px, 6vw, 68px);
+  font-weight: 700;
+  line-height: 0.98;
+}
+
+.intro-copy {
+  max-width: 650px;
+  margin: 22px auto 0;
+  color: #d5c8ad;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.intro-progress {
+  display: flex;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.intro-progress span {
+  width: 34px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(213, 190, 128, 0.28);
+}
+
+.intro-progress span.active {
+  background: #e2bf61;
+  box-shadow: 0 0 16px rgba(226, 191, 97, 0.34);
+}
+
+.intro-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 28px;
+}
+
 @keyframes loading-pulse {
   0% { transform: translateX(-42%); }
   50% { transform: translateX(102%); }
@@ -160,6 +233,15 @@ body {
   }
 
   .loading-action {
+    width: 100%;
+  }
+
+  .intro-card {
+    padding: 30px 18px;
+    min-height: 460px;
+  }
+
+  .intro-actions {
     width: 100%;
   }
 }

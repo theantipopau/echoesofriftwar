@@ -1,0 +1,24 @@
+# Runtime and world contract
+
+## Migrate by seams, not by replacing the game twice
+
+Inventory the active call sites for game startup, input, movement, picking, combat, collision, navigation, dialogue action ordering, saves, scene loading and UI. Identify Babylon constructs still coupled to those operations. Extract one dependency at a time and compare outcomes. Keep authoritative entity IDs, quest progress, inventory, flags and serialisable transforms independent of Three.js scene nodes; presentation consumes snapshots or typed events. A tiny adapter for transforms, queries and picking is preferable to a generic engine abstraction. Do not convert the UI framework, collision library and render architecture in the same ticket. Use existing libraries if already working; only introduce Rapier or navmesh tooling against an evidenced need.
+
+**Prototype coordinate migration:** legacy authored 2D x/y coordinates are not Three.js x/y/z positions. Discover origin, axis sign, pixel scale, and project forward convention from actual maps. If conversion is needed, use a versioned source-to-world mapping per region; test three non-collinear landmarks and two portal approaches. Store resolved spawn IDs with fallback anchors; use renderer-local transforms separately from data IDs.
+
+**Suggested record relationships:** `regionId` owns original POI IDs and state overlays; `chunkId` is an implementation boundary; `anchorId` maps to position/orientation and optional valid fallback; `entityId` is stable across load/unload; `assetId` maps to hashed GLB/texture payload and a recorded provenance ID. Keep playable topology in a graph of traversable edges. Never key quest state off array indices, display names, or a transient mesh UUID.
+
+**World loading:** begin with authored zones plus one overlap/prefetch band at the seam. Resolve blocking collider/nav assets before player entry; allow decor to arrive later. Commit scene swaps atomically where possible; release old subscriptions, mixers, GPU resources and cached references using ownership/ref-count rules. On failure keep the current safe area usable, cancel stale loads and support retry. Tune chunk sizes after measuring, not by selecting an arbitrary global grid in advance. Avoid recurring quest spawns from a reused chunk callback.
+
+**State reaction:** durable facts drive repeatable scene variants; visual decorations do not flip gameplay flags. For example, command `TurnInDispatch` validates possession and eligibility, consumes once, records outcome, and resolves warfront variants based on committed flags. A second click, re-entrant event or save re-entry must not pay twice. If refactoring the sequence, preserve existing side effects with a parity fixture before changing content.
+
+**Save contract:** inspect the current store first. Keep schema version, checkpoint/anchor, inventory, quest progress, flag set and any explicit encounter decisions. Do not serialise Three.js nodes, loaded chunks or particle state. Before changing schema, keep representative older saves and test migration plus corrupt/future version recovery. Never overwrite the only recoverable save on a failed migration. If a legacy save has no safe mapping, explain the limitation and offer a safe checkpoint or untouched original, not a fake conversion.
+
+## Regression matrix
+
+- Clean new game; resume before obtaining dispatches; resume while carrying them; resume after turning in and again after reaching Outer Roads. Revisit warfront across each relevant saved state.
+- Positive dispatch path: exact inventory delta of -1 from possession to accepted, expected flags, talk objective completion, route available, stable NPC/prop IDs. Negative: no dispatch, already turned in, route locked, invalid save, missing GLB or interrupted load. Check old merchant/trainer paths still behave at least as before, and do not mark placeholders implemented.
+- Quest logic: headless TypeScript tests if present or approved; Playwright at Vite preview for real input, UI and traversal. Test stable accessibility/semantic assertions via DOM when possible; use deterministic world-state/screenshot fixtures for visuals.
+- World teardown: perform 10 back-and-forth transitions on one build; record retained chunk, mixer, asset ref and GPU counters after warm-up. A single warm cache is not a leak; a repeated linear rise warrants investigation.
+- Deterministic comparison: freeze time, weather and random seed for review captures; use same aspect, FOV/zoom and quality settings. Separately play live for asset pops, camera occlusion and weak telegraphs.
+- Deployment smoke: run current production build, serve beneath actual base path, check zero runtime console errors and no 404 for glTF, KTX2, WASM decoders or fonts. Test WebGL2 hardware targets; screenshots from a software browser alone do not establish frame rates.

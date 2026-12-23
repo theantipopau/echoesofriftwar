@@ -1,0 +1,71 @@
+{
+  "panelSize": 160,
+  "background": "rgb(255,0,255)",
+  "mechanism": "synthesised chains writing rig joints; no clip is played",
+  "subject": "the live goblin the game spawned (goblin_0), its own meshes and its own animator",
+  "rendering": "the subject's own materials, unmodified",
+  "walk": {
+    "updateStepsBetweenSamples": 24,
+    "samples": [
+      { "pixels": 7249, "centroidX": 76.41, "centroidY": 91.85, "hipSwing": 0.16339, "boneSpread": 3211.7347 },
+      { "pixels": 7366, "centroidX": 76.34, "centroidY": 92.1, "hipSwing": 0.24377, "boneSpread": 3616.3295 },
+      { "pixels": 6125, "centroidX": 77.42, "centroidY": 103.09, "hipSwing": 0.14387, "boneSpread": 3160.7959 },
+      { "pixels": 5646, "centroidX": 77.89, "centroidY": 108.66, "hipSwing": 0.20178, "boneSpread": 3333.5128 },
+      { "pixels": 7319, "centroidX": 76.28, "centroidY": 91.23, "hipSwing": 0.18936, "boneSpread": 3369.7284 }
+    ],
+    "adjacentDifferingPixels": [765, 3099, 1123, 3503],
+    "firstToLastDifferingPixels": 298,
+    "changedBounds": {
+      "pixels": 298,
+      "minX": 0,
+      "minY": 0,
+      "maxX": 159,
+      "maxY": 155,
+      "centroidX": 74.51677852348993,
+      "centroidY": 93.98993288590604
+    }
+  },
+  "attack": {
+    "seconds": 0.8,
+    "armSwing": [0.44463, 0.09473, 0.29966, 0.0089],
+    "legSwing": [0.07642, 0.07642, 0.07642, 0.0089],
+    "differingPixels": 1311
+  },
+  "idleControl": {
+    "renderPassesBetween": 12,
+    "differingPixels": 0,
+    "identical": true,
+    "pixelsPerSample": [6765, 6765]
+  },
+  "emptyRenderList": {
+    "distinctColours": 1,
+    "observed": "#ff00ff",
+    "isTheClearColour": true,
+    "sceneMeshesExcluded": 2129
+  },
+  "controls": {
+    "moveInstanceDifferingPixels": 5365,
+    "writeJointDifferingPixels": 2384,
+    "writeJointChangedBounds": {
+      "pixels": 2384,
+      "minX": 48,
+      "minY": 7,
+      "maxX": 159,
+      "maxY": 151,
+      "centroidX": 82.73196308724832,
+      "centroidY": 78.7386744966443
+    },
+    "jointWritten": "thigh_l",
+    "note": "both controls moved the pixels, so the walk panels are the character and not this harness"
+  },
+  "timingsMs": {
+    "load": 0,
+    "warmup": 40,
+    "idle": 44,
+    "walk": 45,
+    "attack": 28,
+    "ownership": 2,
+    "controls": 20,
+    "composeImage": 21
+  }
+}

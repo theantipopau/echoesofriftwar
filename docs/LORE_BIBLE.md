@@ -1,0 +1,172 @@
+# Lore bible
+
+What the art, kit and world must match. The novels win over anything already in
+the game. Each fact is marked with how well it is supported:
+
+- **A** the author's own words (crydee.com FAQ)
+- **W** Midkemia fan wiki, which cites the novels
+- **M** remembered from the novels, not yet checked against the text. Check these
+  against a copy of *Magician* before treating them as settled.
+
+## When and where
+
+The game is set in the first year of the Riftwar's open fighting, in the reign
+of Rodric IV: after the Tsurani spring offensive, and before the raid that burns
+Crydee town. So the town still stands, Duke Borric is away commanding in Yabon,
+and Swordmaster Fannon holds the garrison. (W, Timeline)
+
+Feist describes the Far Coast as "more late 13th, early 14th century Europe" (A).
+That is the reference period for every Kingdom object on screen. The Far Coast is
+recently conquered, thinly populated and poor (A), so kit is worn and practical.
+
+## Kit
+
+| People | Wear | Carry | Never |
+|---|---|---|---|
+| Crydee garrison | Mail over a padded coat, brown tabard with a gold gull (M), kettle hat | Arming sword, heater shield, spear, crossbow | Full plate, great pauldrons |
+| Duke's foresters | Green and brown leather and wool (M) | Longbow, hunting knife | Mail |
+| Natalese Rangers | Grey tunic, trousers and cloak (W) | Sword, bow | House colours |
+| Townsfolk | Wool tunic, hose, hood; coif or veil for women | Tools, belt knife | Glasses, buttons in rows |
+| Tsurani | Lacquered hide armour in house colours, crested helm; about 5'6" tall (W) | Laminated hide or resin-wood blades, bows | **Any metal at all** |
+| Moredhel | Dark leather and cloaks. Physically the same as any other elf (W) | Longbow, sword | Black or purple "drow" skin |
+| Dwarves | Mail; 4.5 to 5 ft, broad (W) | War hammer, axe | |
+
+Tsurani laminated weapons are nearly as good as steel, and their hide armour is
+about as tough as mail. The force that besieges Crydee is largely Shinzawai (W),
+so raiders here wear blue.
+
+## Foes
+
+| Foe | Look | Source |
+|---|---|---|
+| Goblin | Smaller than a man, blue-green skin, heavy brow, sloping forehead, thick black hair, yellow eyes with black irises, fangs | W |
+| Mountain troll | Roughly human, shorter, almost no neck, head thrust forward; uses weapons, hard to kill | W |
+| Lowland troll | Broad, grey hide, arms near the ground, runs on all fours, no weapons | W |
+| Moredhel | See above. Often found with goblins and trolls | W |
+| Wraith | A thing of the void; haunts the Mac Mordain Cadal | A, W |
+| Wyvern | Related to dragons but a separate species | A |
+| Cho-ja | Black, six-limbed, two near-human arms, arms ridged like blades. Kelewan's, and rare on this side | W |
+
+## Magic and rifts
+
+A rift is a gateway made by Greater Path magicians with a device. It is guarded
+by an army in a valley of the Grey Towers. It does not leak corruption, grow
+crystals or mutate animals. In the first year almost no one in Crydee knows more
+than rumours about it.
+
+## Crydee
+
+- A fishing village first. The castle came later, on a large hill overlooking
+  the harbour, a short distance away. Town to the **west** of the castle, joined
+  by a short road through meadow and woodland (A).
+- At the mouth of the River Crydee, on the Endless Sea. The river runs from the
+  Lake of the Sky in the north-east (W).
+- **Longpoint**: a natural rock island at the harbour entrance, joined to the
+  shore by a long stone causeway with a packed-dirt road. The lighthouse is on
+  it (W).
+- Fishermen's huts at the **south end of the harbour** (W).
+- **Sailor's Grief**: a rocky pinnacle to the south where ships are wrecked. The
+  Tsurani ship struck here (W).
+- The castle began as a Keshian fort (W): curtain wall, towers, gatehouse, keep.
+- Forest starts close inland. The **Green Heart** lies to the south-east: closed
+  canopy, near-permanent shade. The **Grey Towers** stand on the eastern skyline,
+  with Elvandar to the north (W).
+
+Climate and wildlife are not described in the sources above. The game uses a cool,
+wet Atlantic coast: oak, pine, birch, gorse, heather, bracken; gulls, deer, sheep.
+
+## The country beyond Crydee
+
+Harrow Moor, Glasswater, Saltfen and Long Acre, their towns (Cairnhollow, Tarnside, Reedholm and
+Millbrook), the people in them, the Quiet Men and their story, the notice-board work and everything
+that can be read are **this game's own inventions**. None of it comes from the novels, and nothing
+in it should be cited as if it did.
+
+Keep it that way when adding more: invent people, places, emblems and events, give them their own
+names and looks, and never copy or closely retell a passage from a book.
+
+Whitefell (Skarne), Thornwood (Eavesholt), the Sallow Coast (Merrowquay) and Hartsvale (Hartwell),
+with "The Empty Ledger", its people and its dungeons, are inventions too.
+
+Two far countries, also inventions:
+
+- **Ivenwood** (Lanternbough) is the home of the **Iven**, a woodland people of this game's own. They
+  grow their houses, light their roads with seeds, and hang the light of their dead on the road so
+  that it is still of use. They have long leaf-shaped ears and long memories. They are **not** the
+  elves of the novels: give them no name, place, title or history from there.
+- **The Cinderlow** (Anneal) is black sand over a slow fire, and belongs to glassmakers who have kept
+  one furnace alight for two hundred years. They took forty trees from the Iven to start it.
+
+Their foes are inventions as well: thornlings, lamp wights, the Snuffer, the Candle Hart, slagbacks,
+shard lizards, cinder reavers and Odrun Slake. So are the fen gulpers of the Saltfen and the rime
+bears of Whitefell.
+
+### The Quiet Art, and what is worn
+
+The player's spells, the six armour sets and the named weapons are also this game's own.
+
+- The Quiet Art is small and local: hedges, weather and patience. It has no guild, no ranks and no
+  tie to the setting's own magicians. Do not borrow spell names, terms or devices from the novels.
+- Each set belongs to one invented region: the Passwardens to Whitefell, the Hedgewardens to
+  Thornwood, the Lists to Hartsvale, the Drowned Court to the Sallow Coast,
+  the Lamplighters to Ivenwood, the Founders to the Cinderlow.
+- Armour stays within the late 13th century: mail, quilted cloth, coats of plates, a flat-topped or
+  nasal helm, simple greaves. No full plate. Nothing of metal for the Tsurani.
+- A named weapon does one odd thing, and its description never explains why.
+
+## The story
+
+The quests and dialogue are original. They use the war, the places and the peoples of the setting.
+They do not retell scenes from the novels, and no character from the novels speaks. Keep it so:
+write new people with new names, and never copy text from a book.
+
+The line of the story: strangers are camped across the river from Crydee; the wolves are starving
+because an army has eaten the deer; the inland road to Jonril is cut and its beacons are dark. The
+hero finds the camp, recovers a courier's satchel from goblins, relights the beacons, and lays to
+rest something that grave robbers woke.
+
+- Nobody in Crydee knows what a rift is. People guess. The word does not appear in dialogue.
+- People say "outlanders" near the coast. They learn the name "Tsurani" from prisoners inland.
+- Strange things come from the setting's own old dangers (goblins, wraiths), not from the rift.
+
+### Old names in the data
+
+Ids were kept so that saves, tests and models still work. Only the displayed names changed.
+
+| Id | Shown as |
+|---|---|
+| `corrupted_wolf`, `rift_hound`, `rift_guardian` | Grey Wolf, Pack Leader, Great Wolf |
+| `trench_raider` | Tsurani Raider |
+| `war_wretch`, `culvert_brood`, `culvert_overseer`, `rift_sapper` | Goblins of different kinds |
+| `relay_saboteur`, `rift_harbinger` | Renegade Captain, Barrow Wraith |
+| `rift_site`, `rift_crystal` (place), `culvert_breach` | Outlanders' Camp, The Silent Clearing, The Old Drain |
+| `north_relay_station`, `sealed_nexus` | North Beacon, The Old Barrow |
+| `rift_crystal` (item), `roadwarden_relay` | Lacquered Tally, Courier's Badge |
+| `outer_roads_to_krondor`, `krondor_dispatches` | The Jonril Road, Jonril Dispatches |
+
+### Still wrong
+
+The Babylon version still draws glowing crystals and purple light at the camp, the clearing and the
+barrow, and its raiders and goblins wear the old models. That goes away with Babylon in M5.
+"Larat" is invented, and harmless.
+
+## Sources
+
+- <https://www.crydee.com/raymond-feist/faq/7243/what-general-time-periods-you-have-been-inspired-by-for-the-different-series>
+- <https://crydee.com/raymond-feist/faq/4481/what-is-crydee-like>
+- <https://www.crydee.com/raymond-feist/faq/2599/is-tsurani-culture-based-on-japanese-culture>
+- <https://www.crydee.com/raymond-feist/faq/9597/the-kingdom-of-isles-east-west-divide>
+- <https://midkemia.fandom.com/wiki/Crydee>, and that wiki's pages for Tsurani, Needra,
+  Goblins, Trolls, Moredhel, Longpoint, Sailor's Grief, Siege of Crydee, Green Heart and Timeline
+- <https://betrayal.fandom.com/wiki/Tsurani>
+
+Two peoples who will fight you, also inventions:
+
+- **The Unlit** are Iven who broke their own lamps and were put out of Ivenwood for it. Pale, dark-clad, quick.
+- **The Penny Company** are toll-takers hired by Maud Farthing. They wear a yellow tabard with a gate on it.
+
+The goblins and trolls you meet have bodies designed for this game. The opening, its first quest
+("Eleven Lamps"), Wilmot Reave and the clips in `src/data/content/tales.json` are inventions as well.
+
+The title screen says "Echoes of the Lantern Road", a working title. It is in `src/data/content/game.json`,
+`three.html` and `site/index.html`.

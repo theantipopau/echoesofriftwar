@@ -1,0 +1,708 @@
+{
+ "prompt": "Go inside",
+ "leave": "Go out",
+ "sleep": "Sleep until morning",
+ "slept": "You wake with the light, whole again.",
+ "houses": {
+  "cottage": {
+   "name": "A cottage",
+   "tiles": [
+    2,
+    1
+   ],
+   "wall": "room_wall",
+   "goods": [
+    {
+     "asset": "hearth",
+     "at": [
+      0,
+      -1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -3.2,
+      -0.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      2.6,
+      -1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "rushes",
+     "at": [
+      0,
+      0.2
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "stool",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      3.4,
+      1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    -1.2,
+    0.1
+   ]
+  },
+  "hut": {
+   "name": "A hut",
+   "tiles": [
+    1,
+    1
+   ],
+   "wall": "room_wall_wood",
+   "goods": [
+    {
+     "asset": "bed",
+     "at": [
+      -1.2,
+      -0.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "hearth",
+     "at": [
+      0.75,
+      -1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "stool",
+     "at": [
+      1.2,
+      0.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    0.9,
+    0.3
+   ]
+  },
+  "stilt_house": {
+   "name": "A stilt house",
+   "tiles": [
+    2,
+    1
+   ],
+   "wall": "room_wall_wood",
+   "goods": [
+    {
+     "asset": "hearth",
+     "at": [
+      0,
+      -1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -3.2,
+      -0.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      2.6,
+      -1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "crates",
+     "at": [
+      3,
+      1.1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "stool",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    -1.2,
+    0.1
+   ]
+  },
+  "townhouse": {
+   "name": "A townhouse",
+   "tiles": [
+    2,
+    2
+   ],
+   "wall": "room_wall",
+   "goods": [
+    {
+     "asset": "hearth",
+     "at": [
+      0,
+      -3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "table",
+     "at": [
+      0,
+      -0.3
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      0,
+      0.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      -2.6,
+      -3.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "loom",
+     "at": [
+      3.4,
+      -1.2
+     ],
+     "yaw": -90
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -3.2,
+      1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "chest",
+     "at": [
+      3.2,
+      2.8
+     ],
+     "yaw": -90
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      1.9,
+      -3.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    1.4,
+    -2.2
+   ]
+  },
+  "longhouse": {
+   "name": "A longhouse",
+   "tiles": [
+    3,
+    2
+   ],
+   "wall": "room_wall",
+   "goods": [
+    {
+     "asset": "hearth",
+     "at": [
+      0,
+      -3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "table",
+     "at": [
+      -2.4,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      -2.4,
+      1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "table",
+     "at": [
+      2.4,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      2.4,
+      1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -5.2,
+      -2.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -3.8,
+      -2.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "loom",
+     "at": [
+      5.4,
+      -1
+     ],
+     "yaw": -90
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      3.6,
+      -3.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "barrels",
+     "at": [
+      5,
+      2.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      1.8,
+      -3.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    1.2,
+    -2.2
+   ]
+  },
+  "inn": {
+   "name": "The inn",
+   "tiles": [
+    3,
+    2
+   ],
+   "wall": "room_wall",
+   "goods": [
+    {
+     "asset": "counter",
+     "at": [
+      -3.4,
+      -2.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      -3.4,
+      -3.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "hearth",
+     "at": [
+      1.4,
+      -3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "table",
+     "at": [
+      1.6,
+      -0.2
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      1.6,
+      0.8
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "table",
+     "at": [
+      -2.6,
+      0.8
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      -2.6,
+      1.8
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "barrels",
+     "at": [
+      5,
+      -2.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      5.2,
+      1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      3.4,
+      -3
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    -1.4,
+    -2.3
+   ]
+  },
+  "chapel": {
+   "name": "The chapel",
+   "tiles": [
+    2,
+    2
+   ],
+   "wall": "room_wall_stone",
+   "goods": [
+    {
+     "asset": "table",
+     "at": [
+      0,
+      -2.8
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      -1.6,
+      -3
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      1.6,
+      -3
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      -1.7,
+      -0.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      1.7,
+      -0.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      -1.7,
+      0.8
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      1.7,
+      0.8
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    0,
+    -1.6
+   ]
+  },
+  "bough_house": {
+   "name": "A bough house",
+   "tiles": [
+    2,
+    1
+   ],
+   "wall": "room_wall_wood",
+   "goods": [
+    {
+     "asset": "hearth",
+     "at": [
+      0,
+      -1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -3.2,
+      -0.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      2.6,
+      -1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "stool",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      3.4,
+      1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      -1.9,
+      -1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    -1.2,
+    0.1
+   ]
+  },
+  "great_tree": {
+   "name": "Under the Great Bough",
+   "tiles": [
+    3,
+    3
+   ],
+   "wall": "room_wall_wood",
+   "goods": [
+    {
+     "asset": "table",
+     "at": [
+      0,
+      -1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bench",
+     "at": [
+      0,
+      -2
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      -2,
+      -5
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      2,
+      -5
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      -5,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "candle_stand",
+     "at": [
+      5,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      -3.8,
+      -5.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      3.8,
+      -5.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    0,
+    -4
+   ]
+  },
+  "kiln_house": {
+   "name": "A kiln house",
+   "tiles": [
+    2,
+    1
+   ],
+   "wall": "room_wall_stone",
+   "goods": [
+    {
+     "asset": "hearth",
+     "at": [
+      0,
+      -1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "bed",
+     "at": [
+      -3.2,
+      -0.7
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "shelf",
+     "at": [
+      2.6,
+      -1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "crates",
+     "at": [
+      3,
+      1.1
+     ],
+     "yaw": 0
+    },
+    {
+     "asset": "stool",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "stand": [
+    -1.2,
+    0.1
+   ]
+  }
+ }
+}

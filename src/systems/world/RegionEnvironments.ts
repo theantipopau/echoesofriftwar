@@ -21,9 +21,25 @@ export interface EnvironmentBuildingSpec {
   poiId?: string          // Links to POI if applicable
 }
 
+export type EnvironmentPropType =
+  | 'crate'
+  | 'barrel'
+  | 'wagon'
+  | 'fence'
+  | 'torch'
+  | 'brazier'
+  | 'bench'
+  | 'sign'
+  | 'corpse'
+  | 'fallen_log'
+  | 'banner'
+  | 'training_dummy'
+  | 'watch_post'
+  | 'arcane_anchor'
+
 export interface EnvironmentPropSpec {
   id: string
-  type: 'crate' | 'barrel' | 'wagon' | 'fence' | 'torch' | 'bench' | 'sign' | 'corpse' | 'fallen_log'
+  type: EnvironmentPropType
   x: number
   z: number
   rotation?: number
@@ -98,9 +114,12 @@ export const CRYDEE_ENVIRONMENT: RegionEnvironmentConfig = {
     { id: 'torch_gate_l', type: 'torch', x: 390, z: 323 },
     { id: 'torch_gate_r', type: 'torch', x: 410, z: 323 },
     { id: 'banner_keep', type: 'sign', x: 380, z: 318 },
+    { id: 'keep_standard_l', type: 'banner', x: 386, z: 326 },
+    { id: 'keep_standard_r', type: 'banner', x: 414, z: 326 },
     { id: 'crate_court_1', type: 'crate', x: 395, z: 310 },
     { id: 'crate_court_2', type: 'crate', x: 405, z: 308 },
     { id: 'bench_court', type: 'bench', x: 410, z: 313 },
+    { id: 'militia_dummy', type: 'training_dummy', x: 390, z: 306, rotation: -PI / 7 },
     { id: 'wagon_market', type: 'wagon', x: 384, z: 432, rotation: PI / 6 },
     { id: 'crate_mkt_1', type: 'crate', x: 372, z: 428 },
     { id: 'crate_mkt_2', type: 'crate', x: 368, z: 436 },
@@ -157,6 +176,8 @@ export const FOREST_OUTSKIRTS_ENVIRONMENT: RegionEnvironmentConfig = {
     { id: 'fire_pit', type: 'torch', x: 502, z: 278 },
     { id: 'supplies', type: 'crate', x: 521, z: 270 },
     { id: 'log_pile', type: 'fallen_log', x: 479, z: 260 },
+    { id: 'ranger_lookout', type: 'watch_post', x: 552, z: 250, rotation: PI / 8 },
+    { id: 'ranger_standard', type: 'banner', x: 512, z: 268, rotation: -PI / 12 },
     { id: 'bench_post', type: 'bench', x: 530, z: 255 },
     { id: 'crate_twr', type: 'crate', x: 554, z: 246 },
     { id: 'barrel_post', type: 'barrel', x: 525, z: 270 },
@@ -217,11 +238,13 @@ export const WARFRONT_ENVIRONMENT: RegionEnvironmentConfig = {
   ],
   props: [
     { id: 'banner_cmd', type: 'sign', x: 174, z: 410 },
+    { id: 'command_standard', type: 'banner', x: 190, z: 412, rotation: PI / 9 },
     { id: 'supply_1', type: 'crate', x: 196, z: 446 },
     { id: 'supply_2', type: 'barrel', x: 204, z: 452 },
     { id: 'campfire', type: 'torch', x: 184, z: 462 },
     { id: 'corpse_1', type: 'corpse', x: 254, z: 352 },
     { id: 'corpse_2', type: 'corpse', x: 408, z: 282 },
+    { id: 'breach_anchor', type: 'arcane_anchor', x: 302, z: 225 },
     { id: 'burnt_wagon', type: 'wagon', x: 402, z: 302, rotation: PI / 3 },
     { id: 'rubble_crate', type: 'crate', x: 322, z: 242 },
     { id: 'fence_redt_l', type: 'fence', x: 312, z: 202, rotation: PI / 6 },
@@ -253,6 +276,7 @@ export const CULVERT_ENVIRONMENT: RegionEnvironmentConfig = {
   ],
   props: [
     { id: 'warning_sign', type: 'sign', x: 872, z: 402 },
+    { id: 'culvert_anchor', type: 'arcane_anchor', x: 890, z: 420 },
     { id: 'rope_bundle', type: 'crate', x: 912, z: 422 },
     { id: 'entry_torch_l', type: 'torch', x: 882, z: 416 },
     { id: 'entry_torch_r', type: 'torch', x: 898, z: 416 },
@@ -321,6 +345,7 @@ export const OUTER_ROADS_ENVIRONMENT: RegionEnvironmentConfig = {
   ],
   props: [
     { id: 'gate_sign', type: 'sign', x: 156, z: 304 },
+    { id: 'gate_watch_post', type: 'watch_post', x: 196, z: 306, rotation: -PI / 6 },
     { id: 'gate_torch_l', type: 'torch', x: 162, z: 300 },
     { id: 'gate_torch_r', type: 'torch', x: 178, z: 300 },
     { id: 'gate_crate', type: 'crate', x: 188, z: 306 },
@@ -333,6 +358,7 @@ export const OUTER_ROADS_ENVIRONMENT: RegionEnvironmentConfig = {
     { id: 'staging_torch', type: 'torch', x: 420, z: 320 },
     { id: 'staging_bench', type: 'bench', x: 458, z: 302 },
     { id: 'staging_guide_post', type: 'sign', x: 494, z: 310 },
+    { id: 'staging_training_dummy', type: 'training_dummy', x: 444, z: 300, rotation: PI / 5 },
 
     { id: 'relay_crate', type: 'crate', x: 768, z: 256 },
     { id: 'relay_torch', type: 'torch', x: 788, z: 254 },
@@ -344,6 +370,7 @@ export const OUTER_ROADS_ENVIRONMENT: RegionEnvironmentConfig = {
     { id: 'toll_torch', type: 'torch', x: 592, z: 372 },
 
     { id: 'nexus_warning', type: 'sign', x: 922, z: 230 },
+    { id: 'nexus_anchor', type: 'arcane_anchor', x: 936, z: 218 },
     { id: 'nexus_brazier', type: 'torch', x: 946, z: 216 },
 
     { id: 'east_torch_l', type: 'torch', x: 1032, z: 304 },
