@@ -53,5 +53,5 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - The name is Echoes of the Riftwar again, with a new logo. A public release under that name would need the novelist's permission.
 - Four new regions east of the mountains: the Ringing Hills, the Amber Downs, Broadmere and the Unlit Country. The land is two thirds larger.
 - 18 regions, 116 quests, 86 people to talk to, 50 kinds of foe and 6 places under the ground.
-- The website (`site/`) has the new name, look, map and pictures. It is not published.
+- The website (`site/`) has the new name, look, map and pictures. GitHub Pages publishes it from `main`, with the game at `play/three.html`.
 - Nobody has yet played the new story from start to end by hand.

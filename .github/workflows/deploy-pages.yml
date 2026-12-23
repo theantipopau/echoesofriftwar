@@ -34,11 +34,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build root shell
-        run: npm run build -- --outDir pages
-
-      - name: Build fallback play app
+      # The website is the front page. The game is behind its play button, at play/three.html.
+      - name: Build the game
         run: npm run build -- --outDir pages/play
+
+      - name: Add the website
+        run: |
+          cp -r site/. pages/
+          sed -i 's#\.\./three\.html#./play/three.html#g' pages/index.html
+          grep -q 'play/three.html' pages/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
