@@ -21,6 +21,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT = os.path.join(ROOT, 'public', 'assets', 'characters')
 sys.path.insert(0, HERE)
 import poser  # noqa: E402
+from pack import pack  # noqa: E402
 
 SKIN, FAIR = (0.62, 0.38, 0.25), (0.74, 0.55, 0.45)
 GOBLIN, TROLL = (0.07, 0.19, 0.18), (0.34, 0.33, 0.30)
@@ -666,6 +667,8 @@ def load_body(name):
 
 def export(path, **options):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=False, **options)
+    if 'characters' in path:
+        pack(path)
     print('BUILT', os.path.relpath(path, ROOT), f'{os.path.getsize(path) // 1024} KB')
 
 

@@ -72,6 +72,7 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - `scripts/record-tales.mjs` records the story clips for the website.
 - A room is lit from its hearth and candles. Give it `lights` in `interiors.json` to place them by hand: keep
   a light a metre from any wall, or it burns the wall out.
+- `export` packs a character's weights and colours into bytes (`pack.py`). The site build then gzips every model, and `src/render/unpack.ts` unpacks it.
 - Weld a skin before smoothing it. Edges cut for a texture are pulled apart into a visible ring.
 - A wrist is flat, about 58 by 43 mm on a man. The hand and forearm share the bend over six centimetres.
 - Hair is combed (`combed` in `build_people.py`): from a parting, back, or down. Its uv says which way strands run, and the hair shader follows it.

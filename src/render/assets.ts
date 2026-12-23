@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { detailModel } from './detail'
 import { loadSurfaces, wearSurface } from './surfaces'
+import { unpack } from './unpack'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 export const assetUrl = (path: string): string => `${import.meta.env.BASE_URL}assets/${path}`
@@ -36,7 +37,9 @@ export async function loadAssets(characterIds: string[], small: boolean, onProgr
   let done = 0
   const total = characterIds.length + ENV_GROUPS.length + 1
   const load = async (path: string) => {
-    const gltf = await loader.loadAsync(assetUrl(path))
+    const response = await fetch(assetUrl(path))
+    if (!response.ok) throw new Error(`${path}: ${response.status}`)
+    const gltf = await loader.parseAsync(await unpack(await response.arrayBuffer()), '')
     onProgress(++done / total)
     return gltf
   }

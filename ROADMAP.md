@@ -23,6 +23,7 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 | Shade in the corners of rooms and under furniture, and a check of every model file (`tests/models.test.ts`) | Built |
 | Three written tunes, gusts, rain on the roof, two new kinds of weather | Built |
 | Opening: lessons, The Evening Round, Word for the Lamp-Hangers | Built |
+| M6 Load size: 65 MB to 39 MB, by packing models | Built. Pictures of ground and walls are the next largest part |
 | M5 Remove Babylon | Not started. Play the old campaign through in the new game first |
 | M6 Polish: sound, gamepad, touch, load size | Sound and moving faces built. The rest not started |
 
