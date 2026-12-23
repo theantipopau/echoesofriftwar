@@ -10016,6 +10016,24 @@
     "shortBio": "Lamp-keeper of Long Acre, as his mother was, and hers.",
     "conditionalStartNodes": [
       {
+        "nodeId": "done_paymaster",
+        "requiredQuestIds": [
+          "quest_paymaster"
+        ]
+      },
+      {
+        "nodeId": "done_penny",
+        "requiredQuestIds": [
+          "quest_new_penny"
+        ]
+      },
+      {
+        "nodeId": "busy_penny",
+        "activeQuestIds": [
+          "quest_new_penny"
+        ]
+      },
+      {
         "nodeId": "done_road",
         "requiredQuestIds": [
           "quest_lit_road"
@@ -10276,6 +10294,11 @@
         "text": "You found them? What are they like? No. Do not tell me. I have had sixty years of guessing and I am enjoying it.",
         "options": [
           {
+            "id": "ask_penny",
+            "text": "I still do not know who is paying.",
+            "next": "offer_penny"
+          },
+          {
             "id": "who",
             "text": "I could tell you a little.",
             "next": "iven_met"
@@ -10294,6 +10317,2258 @@
           {
             "id": "leave",
             "text": "I think they would like that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_penny": {
+        "id": "offer_penny",
+        "text": "Nor do I. But I kept one of the goblins' pennies. Look: no king on it. There is only a lamp, with a line through it, and it is warm. No mint on this side of the mountains struck that. The pass is open again. There is a town beyond it called Linehold, where they say that the news is written on the sky. Ask there.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will take the penny over the pass.",
+            "actions": [
+              "startQuest:quest_new_penny"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Let me rest first.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_penny": {
+        "id": "busy_penny",
+        "text": "East, past the garrison and over the pass. Take a coat. Take two.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I am going.",
+            "next": "end"
+          }
+        ]
+      },
+      "done_penny": {
+        "id": "done_penny",
+        "text": "Written on the sky, was it? And the lamps go on over there as well? All that way. I always thought that I was at the end of it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You are nearer the middle.",
+            "next": "end"
+          }
+        ]
+      },
+      "done_paymaster": {
+        "id": "done_paymaster",
+        "text": "Four hundred lamps, for a city that never came. And my family has had eleven of them, free, all this time. Well. I had better keep them clean. Do you know, I counted them again last night. I do not think that I need to, now. I did it because they look nice.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "They do.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "gil_passmore",
+    "name": "Gil Passmore",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "amber_downs",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Keeps the inn at Farside. He has met everyone who ever crossed the pass, and most of them were cold.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_pass_wolves"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_pass_wolves"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Grass, then more grass, then a town that flies its laundry. North is all bells and slate. South there is a lake, and past the lake I would think of a reason to go home.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "They did. Grain went west and salt came east, and the lamps were lit from here to the sea. Now I get wolves, and a man who sells one shoe at a time.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Through the pass on foot, and all your toes? Sit down. I charge for the soup and not for the chair.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "The road seemed quiet.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What lies east of here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do many people cross?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "The wolves have come down into the pass itself. They sit in the road and look at you. I would not mind, but they are putting people off the soup.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the pass.",
+            "actions": [
+              "startQuest:quest_pass_wolves"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Still howling. I can hear it in the spoons.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The pass is clear.",
+            "actions": [
+              "talk:gil_passmore_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "All three? The big one as well?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Then I will put a lamp in the window, and see who comes. Take the cloak. Its owner left it for a warmer one.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "What lies east of here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do many people cross?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "orla_tether",
+    "name": "Orla Tether",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "amber_downs",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Reads the kites at Linehold. She can tell you the news from four valleys and what they had for breakfast.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_cut_lines"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_cut_lines"
+        ]
+      },
+      {
+        "nodeId": "ready",
+        "requiredQuestIds": [
+          "quest_new_penny"
+        ]
+      },
+      {
+        "nodeId": "for_penny",
+        "activeQuestIds": [
+          "quest_new_penny"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Colour is the word, height is the voice, and the tail is how you feel about it. A good flyer can say a thing here at dawn, and they will know it on the lake before the bread is out.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "My mother flew and I read. She used to scold me from two miles away. I still look up when I have done something foolish.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Hold still. You are standing in a sentence.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "How do you talk with kites?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Have you always read them?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Lamp wicks for pennies. So that is what it is. The message came from the lake last month: STRANGERS PAY NEW COIN. Then the line went slack. There are pikes in yellow camped west of the north road, and every kite I send that way comes down cut. Clear them out, and I can ask the lake who is paying.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the camp.",
+            "actions": [
+              "startQuest:quest_cut_lines"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "The north line is still down. I feel deaf on that side.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The camp is cleared. The lines will hold.",
+            "actions": [
+              "talk:orla_tether_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Wait. Let me look at the sky. No, not yet.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "There. White over blue: that is Quillon Reed, at Nine Piers. She says the pennies are struck from LAMP BRASS. She says it twice. Go to the lake. I will tell her to look out for somebody who stands in sentences.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "How do you talk with kites?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Have you always read them?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready": {
+        "id": "ready",
+        "text": "Hold still. You are standing in a sentence.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Somebody pays to put out lamps.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "How do you talk with kites?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Have you always read them?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "for_penny": {
+        "id": "for_penny",
+        "text": "A penny with no king on it. Give it here. Warm, is it? Everybody says so. You are the one from the lamp road, then. A kite told me that you were short. Sit with me. This is bigger than wicks.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Of course.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bram_whistler",
+    "name": "Bram Whistler",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "amber_downs",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A piper who has gone deaf, and has not told anyone. Everyone knows.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_combs"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_combs"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Seven stones with their teeth cut by somebody who understood wind better than I do. When it blows from the west they play a chord. I learned my trade from them. I can feel it through my feet still.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Every evening. They clap. I can see them clap, so it must be all right.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You will have to speak up. It is the wind. It is always the wind.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Is something wrong?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What are the Combs?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you still play?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "The Combs have stopped. I know it. My feet have been quiet for a week. There are beasts lying up between the stones, and the wind goes round them. Move them on, would you?",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go to the Combs.",
+            "actions": [
+              "startQuest:quest_combs"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Nothing yet. I have my boots off, to be sure.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The stones are clear.",
+            "actions": [
+              "talk:bram_whistler_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Say that again? No. Wait for the wind.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "There! There it is. Low, and then the high one over it. Did you hear? No, do not tell me what it sounded like. I have it.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "What are the Combs?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you still play?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wren_tether",
+    "name": "Wren Tether",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "amber_downs",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Orla's apprentice and youngest sister. She would rather fly than read.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_high_line"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_high_line"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "The sky, mostly. We keep the ground for sleeping in.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "She reads messages from four valleys, and she has not noticed eleven yards of sailcloth. I am a little hurt.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Do you know how high a person could go, on a big enough kite? I am asking for no reason.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What are you building?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What is there to see here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Does Orla know what you are building?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "There is a mast on the hill across the river. The High Line. If you stand by it at the edge and hold out your coat, you can feel it try. I need somebody heavier than me to go and see how hard it pulls.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will stand on your hill.",
+            "actions": [
+              "startQuest:quest_high_line"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Well? Did it try?",
+        "options": [
+          {
+            "id": "report",
+            "text": "It tried. I nearly let it.",
+            "actions": [
+              "talk:wren_tether_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "You have not even been up there. Your hair is flat.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "I knew it. I knew it. Here, I made this for the harness, but I have made a better one. Do not tell Orla. Tell her in spring.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "What is there to see here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Does Orla know what you are building?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "joss_hammerlin",
+    "name": "Joss Hammerlin",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "ringing_hills",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Bellwright of Tarrowstep. She has cast forty bells, and apologises to the one that cracked.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_old_tongue"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_old_tongue"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "A big noise brings the snow down. A small, steady one keeps it settled, like a hand on a horse. So we ring, day and night, in turns. We have not lost a roof in ninety years.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "The first bell. My great-great-grandmother cast it, as big as a house, and it cracked on the first stroke. They rolled it off the path and never spoke of it. I go up and speak of it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Quiet voice, please. There are ten thousand tons of snow up there, and it has moods.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You look worried.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Why so many bells?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Which is the Old Tongue?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "The Old Tongue is ringing. It cannot ring. It has a split in it that you could walk through. But I hear it at night, wrong and loud, and the snow above the town has begun to creak. Something is up there, hitting it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go up to the Old Tongue.",
+            "actions": [
+              "startQuest:quest_old_tongue"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "It rang again last night. I counted eleven, and a crack like a door.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Trolls. They liked the noise.",
+            "actions": [
+              "talk:joss_hammerlin_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Hush. Listen. Are you certain that was all of them?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "They liked it? In four hundred years nobody has liked that bell. I shall go up and tell it. Take the hammer. It was made for bronze, and it does well enough on other things.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "Why so many bells?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Which is the Old Tongue?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "thessaly_knapp",
+    "name": "Thessaly Knapp",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "ringing_hills",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A widow of seventy with a letter that she has been about to send for forty years.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_letter"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_letter"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "All of it. I was going to leave once. I had the boots on. Then it snowed, and by the time it stopped I had married somebody else. He was very kind. One mustn't blame the weather.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I ring the third bell after midnight. It is a good hour. Nobody else wants it, so it is mine.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You have the look of somebody who is going somewhere. I used to have one of those.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Is that a letter?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Have you lived here long?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What do you do here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "There was a boatman on the Broadmere. Ned. He asked me something, and I said that I would write. I did write. I have it here. The ink has gone brown. If you are ever by the lake, would you?",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will carry it.",
+            "actions": [
+              "startQuest:quest_letter"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "You need not hurry. I have not.",
+        "options": [
+          {
+            "id": "report",
+            "text": "He read it. He sent an answer.",
+            "actions": [
+              "talk:thessaly_knapp_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "You have not been yet. I can tell. You are being kind, and it does not suit you.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "\"Is the snow stopped yet?\" That is all? Oh, that wretched man. Forty years, and he is still funny. Where are my boots?",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "Have you lived here long?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What do you do here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "odo_slatter",
+    "name": "Odo Slatter",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "ringing_hills",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Splits slate at the Blue Quarry, when he is allowed to.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_blue_quarry"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_blue_quarry"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "It splits so thin that you can read through it, and it lasts four hundred years. After that you have to turn it over.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "It is a flat one. That is a slatter's joke. There are two, and the other is worse.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You would not happen to own a quarry? No. Nor do I, this week.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Who has your quarry?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What is special about blue slate?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Is it a good trade?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Men came with a paper that says the Blue Quarry is theirs. It is a good paper. I can't read, but it had a seal. They paid the foreman in new pennies, and they are digging where the hill is holding itself up. Somebody should talk to them. I mean, with something in their hand.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will talk to them.",
+            "actions": [
+              "startQuest:quest_blue_quarry"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "They are still digging. I can feel it in the plates.",
+        "options": [
+          {
+            "id": "report",
+            "text": "They have gone. The quarry is yours.",
+            "actions": [
+              "talk:odo_slatter_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Did they leave the props in? Go and look. Go and look carefully.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Then the hill can stop holding its breath. I looked at that paper again. It is a bill for lamps. Four hundred of them. Isn't that odd?",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "What is special about blue slate?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Is it a good trade?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "quillon_reed",
+    "name": "Quillon Reed",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Reeve of Nine Piers. She weighs everything, including what you say.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_old_mint"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_old_mint"
+        ]
+      },
+      {
+        "nodeId": "ready",
+        "requiredQuestIds": [
+          "quest_cut_lines"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Under the water, with the old town. When the valley filled they moved uphill and kept the name, out of spite. It is the most honest thing about us.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I weigh. Grain, rope, brass, men. A true penny is the weight of thirty-two barley grains. I have a drawer of pennies that are the weight of thirty-one and a lie.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Eight piers. Yes. Get it over with.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Where is the ninth pier?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What does a reeve do?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "You are the one the kite spoke of. Look. New pennies, no king, no crown: only a lamp with a line through it. They are melted lamp brass. And there is smoke at the Old Mint, across the lake, which has been shut since my grandmother shut it. Go and shut it again.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will shut the mint.",
+            "actions": [
+              "startQuest:quest_old_mint"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "There is still smoke over the water.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The fires are out. This was the coiners' order book.",
+            "actions": [
+              "talk:quillon_reed_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "I still see smoke. Bring me a cold hearth and I will believe you.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Every coin went south, to one buyer: \"The Office of the Paymaster, Orrimund.\" Orrimund has been empty for two hundred years. Who runs an office in an empty city? Ask Emmot, at the Last Lamp. If anyone there still talks to strangers, it is Emmot.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "Where is the ninth pier?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What does a reeve do?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready": {
+        "id": "ready",
+        "text": "Eight piers. Yes. Get it over with.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You have a drawer of pennies.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Where is the ninth pier?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What does a reeve do?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ned_sparrow",
+    "name": "Ned Sparrow",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A ferryman who has crossed the Broadmere every day for fifty years, in case somebody is on the other side.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "for_letter",
+        "activeQuestIds": [
+          "quest_letter"
+        ]
+      },
+      {
+        "nodeId": "for_supper",
+        "activeQuestIds": [
+          "quest_crane_supper"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Deep enough to keep a town in. I have hit the church twice.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I had meant to do it for one summer. I was waiting on an answer.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Hop in, if you are going across. Hop in, if you are not.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Is the lake deep?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "You have been at this a long time.",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "for_letter": {
+        "id": "for_letter",
+        "text": "From Tarrowstep? Give me a moment. Give me. She says yes. She says YES, the daft woman, and it is dated forty years ago last Tuesday. Tell her. Tell her, \"Is the snow stopped yet?\" She will know. Go on. I had better comb something.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Of course.",
+            "next": "end"
+          }
+        ]
+      },
+      "for_supper": {
+        "id": "for_supper",
+        "text": "Supper? With Mabyn and Lubbock at one table? I will bring the boat round, in case somebody has to leave by it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Of course.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mabyn_crane",
+    "name": "Mabyn Hoyle",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Walks inside the north crane. Her brother walks beside her. They have not spoken since harvest.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_crane_supper"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_crane_supper"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Two people walk, and a ton of barley goes up. It is exactly like marriage. I am told.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "My brother. We walk nine miles a day, side by side, and I have not said a word to him since harvest. He knows what he did.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Do not lean on that. It is load-bearing, and so am I.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Could you not simply talk to him?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "How does the crane work?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Who walks with you?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "I am tired of not talking. It takes such a lot of effort. If somebody were to ask people to a supper, and he happened to be one of them, that would not be me asking. Ask Ned, for the boat. And ask Quillon, because nobody shouts in front of Quillon.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will do the asking.",
+            "actions": [
+              "startQuest:quest_crane_supper"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Have you asked them both? I have already bought the fish.",
+        "options": [
+          {
+            "id": "report",
+            "text": "They are coming. Both of them.",
+            "actions": [
+              "talk:mabyn_crane_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "That is not everyone. I can count to two.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "He came. He said, \"Pass the salt.\" I said, \"Get it yourself.\" It was lovely. Have some of the cake.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "How does the crane work?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Who walks with you?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tilda_heron",
+    "name": "Tilda Heron",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Heads the three families at Heron Stakes. They fish standing still.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_heron_stakes"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_heron_stakes"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "You stand in the water until the fish forget about you. My grandfather was so good at it that we forgot about him as well.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Three houses. We like the quiet. Town is all winches.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Shh. No, it is all right. They have gone now.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You all look very wet.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "How do you fish here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Is it only you out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Something is standing in the water better than we do. We lost a net, then a boat, then a goose who had been with us for years. They come along the shallows from the west at dusk, with their mouths shut.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the shallows.",
+            "actions": [
+              "startQuest:quest_heron_stakes"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "One of them looked at me this morning. It did not blink. I did.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The shallows are clear.",
+            "actions": [
+              "talk:tilda_heron_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "There is still something out there. The herons will not land.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "The herons are back. That is how you know. Here, my mother's charm. She stood in that lake for sixty years, and nothing ever ate her.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "How do you fish here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Is it only you out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "emmot_lastlight",
+    "name": "Emmot Lastlight",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "unlit_country",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Keeps the lamp at the end of the road. Or at the start of it.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_unfinished_road"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_unfinished_road"
+        ]
+      },
+      {
+        "nodeId": "ready",
+        "requiredQuestIds": [
+          "quest_old_mint"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "The Iven hung it, and Orrimund paid for the column. It was to be the first of four hundred, all the way down to the sea. They hung every one of them. Then they sent in the bill.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Because it is lit. If I go, it will only be a pillar.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "I saw you coming for two days. That is the use of a tall lamp.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Who built this lamp?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do you stay here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "The Paymaster. So it has come to that. There is a stretch east of the city that we call the Unfinished Road. Eight lamps, never lit. The pale ones who broke their own lights are camped there, and they carry his papers. Drive them off, and bring me what they carry.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go to the Unfinished Road.",
+            "actions": [
+              "startQuest:quest_unfinished_road"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "They are there yet. I can see eight dark places where there used to be nine.",
+        "options": [
+          {
+            "id": "report",
+            "text": "I have his papers.",
+            "actions": [
+              "talk:emmot_lastlight_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Those are not all of them. Look again.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Read it. \"For four hundred lamps, supplied: UNPAID. While the lamps burn, the debt stands. Let the lamps be put out, and the account may be closed.\" Two hundred years of clerks, each one handing that page to the next. He is not wicked. He is tidy. That is worse. His office is under the city.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "Who built this lamp?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do you stay here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready": {
+        "id": "ready",
+        "text": "I saw you coming for two days. That is the use of a tall lamp.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Who is the Paymaster of Orrimund?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Who built this lamp?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do you stay here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sabine_orrery",
+    "name": "Sabine Orrery",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "unlit_country",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "The last person to be born in Orrimund. She left when she was six, and has the key.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_paymaster"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_paymaster"
+        ]
+      },
+      {
+        "nodeId": "ready",
+        "requiredQuestIds": [
+          "quest_unfinished_road"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Very well organised. There was a queue to be born. My father was a clerk, and his father, and so on down. One by one the people left, and the clerks wrote it down, and stayed.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "For the front door. There is no wall left on either side of it. I have never felt able to throw it away.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You are looking at the city. Everybody does it when they think that I am not watching them.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What was Orrimund like?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What is the key for?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Emmot showed you the page. I have known about it all my life. There is one of them left, under the city, in the Pay Office. His name is Eustace Morrow, and he taught me to count. Somebody has to tell him that the account is closed. He will not hear it from me. I do not think that he will hear it from you, either.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go down to the Pay Office.",
+            "actions": [
+              "startQuest:quest_paymaster"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "The steps are swept. He does that himself, at night.",
+        "options": [
+          {
+            "id": "report",
+            "text": "It is over. The account is closed.",
+            "actions": [
+              "talk:sabine_orrery_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Not yet. I can still hear him counting. Can't you?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "He kept my slate? The one with the sevens backwards? Then he remembered. Give me a moment. There. Four hundred lamps, and every one of them is paid for now, I should think. Go home by the road. Go slowly. Look at them.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "What was Orrimund like?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What is the key for?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready": {
+        "id": "ready",
+        "text": "You are looking at the city. Everybody does it when they think that I am not watching them.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You know the Paymaster.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What was Orrimund like?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What is the key for?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "jasper_quince",
+    "name": "Jasper Quince",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "unlit_country",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "An actor in search of a company, a stage and an audience. He has found the stage.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_empty_theatre"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_empty_theatre"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "A theatre with four hundred seats and no critics. I had planned to stay a week, and rehearse.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I open with a pause. It has been going very well for eleven days.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Applause is not necessary. It is, however, welcome.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You look pale.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What brings an actor out here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "And how are the rehearsals?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "The Empty Theatre is not empty. I was halfway through my great speech when I noticed that the back row had come in. Grey, wet, and perfectly silent. I have played worse houses, but these ones followed me home. Would you ask them to leave?",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the house.",
+            "actions": [
+              "startQuest:quest_empty_theatre"
+            ],
+            "next": "end"
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "They were outside my window last night. In rows.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The house is empty.",
+            "actions": [
+              "talk:jasper_quince_return"
+            ],
+            "next": "check"
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Then who is that in the back? No, no. Go and make sure of it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "An empty house at last! I shall go on tomorrow. Come. Sit at the front. Bring someone. Please bring someone.",
+        "options": [
+          {
+            "id": "ask2",
+            "text": "What brings an actor out here?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "And how are the rehearsals?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
             "next": "end"
           }
         ]

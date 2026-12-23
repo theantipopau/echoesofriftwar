@@ -4,7 +4,7 @@ import type { SaveSlots, SlotId } from '../core/SaveSlots'
 import { saveList, settingsForm } from './Book'
 import game from '../data/content/game.json'
 import tales from '../data/content/tales.json'
-import { button, el } from './dom'
+import { button, el, lamp } from './dom'
 
 const SKINS = ['#e8c4a4', '#d9ae8e', '#d0a07e', '#b98563', '#a06f4c', '#7f5538', '#5d3c28', '#432a1d']
 const HAIRS = ['#15100e', '#2e1f16', '#4a2f1c', '#6b4526', '#94652f', '#b8853c', '#a8481f', '#6a1f12', '#8a8176', '#d2ccc0']
@@ -61,11 +61,16 @@ export class Title {
       return list
     })))
     menu.append(button('Settings', open('Settings', settingsForm)))
+    for (const choice of menu.children) choice.prepend(lamp())
     const words = el('div', 'words')
-    const emblem = el('img', 'emblem')
-    emblem.src = './brand/emblem.svg'
-    emblem.alt = ''
-    words.append(emblem, el('h1', '', game.title), el('p', '', game.tagline), menu)
+    // The last word of the title is the drawn one.
+    const [, before, last] = /^(.*) (\S+)$/.exec(game.title)!
+    const logo = el('h1', 'logo')
+    const drawn = el('img')
+    drawn.src = './brand/riftwar.svg'
+    drawn.alt = last
+    logo.append(el('span', '', before), drawn)
+    words.append(logo, el('p', '', game.tagline), menu)
     this.screen.replaceChildren(words, side)
     menu.querySelector('button')!.focus()
   }
@@ -120,7 +125,7 @@ export class Title {
       const swatches = (key: keyof HeroLook, colors: string[], title: string) => {
         const row = el('div', 'swatches')
         for (const color of colors) {
-          const swatch = button('', set({ [key]: color }))
+          const swatch = button('', set({ [key]: color }), 'swatch')
           swatch.style.background = color
           swatch.title = `${title} ${color}`
           swatch.setAttribute('aria-label', `${title} ${color}`)
@@ -152,8 +157,9 @@ export class Title {
       ]
       const steps = el('div', 'steps')
       pages.forEach(([label], i) => {
-        const tab = button(label, () => { step = i; draw() })
-        tab.setAttribute('aria-pressed', String(step === i))
+        const tab = button('', () => { step = i; draw() })
+        tab.append(lamp(i <= step), label)
+        if (step === i) tab.setAttribute('aria-current', 'step')
         steps.append(tab)
       })
       list.append(...pages[step][1])

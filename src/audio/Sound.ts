@@ -52,6 +52,7 @@ const MODES: Record<Biome | 'under', { root: number; scale: number[]; pace: numb
   farm: { root: 146.8, scale: [0, 2, 4, 5, 7, 9, 10], pace: 0.36 },
   elder: { root: 138.6, scale: [0, 2, 4, 6, 7, 9, 11], pace: 0.66 },
   ash: { root: 103.8, scale: [0, 1, 4, 5, 7, 8, 11], pace: 0.72 },
+  steppe: { root: 130.8, scale: [0, 2, 4, 7, 9], pace: 0.46 },
   under: { root: 98, scale: [0, 1, 5, 7, 8], pace: 0.9 },
 }
 const any = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]

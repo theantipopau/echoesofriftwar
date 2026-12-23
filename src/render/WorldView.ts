@@ -49,13 +49,13 @@ const TREES: PlantRule[] = [
   { asset: 'basalt', chance: (s) => s.ash * 0.018, size: [0.6, 1.2], trunk: 1.4, shadow: true },
   { asset: 'vent', chance: (s) => s.ash * (patch(s.x, s.z, 0.02, 17) > 0.2 ? 0.022 : 0.003), size: [0.5, 1.1], trunk: 1.7, shadow: true },
   { asset: 'pine_snow', chance: (s) => s.forest * (s.snow > 0.25 ? 0.42 : 0), size: [0.8, 1.35], trunk: 0.42, shadow: true },
-  { asset: 'dead_tree', chance: (s) => ((s.share.scar ?? 0) + s.ash * 0.35) * 0.10 + s.marsh * 0.02, size: [0.8, 1.4], trunk: 0.3, shadow: true },
+  { asset: 'dead_tree', chance: (s) => ((s.share.scar ?? 0) + s.ash * 0.35) * 0.10 + blight(s) * 0.05 + s.marsh * 0.02, size: [0.8, 1.4], trunk: 0.3, shadow: true },
   { asset: 'dead_tree_b', chance: (s) => ((s.share.scar ?? 0) + s.ash * 0.35) * 0.09 + s.marsh * 0.02, size: [0.8, 1.4], trunk: 0.25, shadow: true },
   { asset: 'willow', chance: (s) => (s.snow > 0.2 ? 0 : s.marsh > 0.3 || (s.bank < 2.2 && !s.share.moor) ? 0.10 : 0), size: [0.8, 1.25], trunk: 0.42, shadow: true },
   { asset: 'oak_a', chance: (s) => broad(s) * (patch(s.x, s.z, 0.02) > -0.05 ? 0.30 : 0.06), size: [0.85, 1.35], trunk: 0.5, shadow: true },
   { asset: 'oak_b', chance: (s) => broad(s) * 0.20, size: [0.8, 1.2], trunk: 0.42, shadow: true },
   { asset: 'maple', chance: (s) => (s.share.coast ? 0 : broad(s) * (patch(s.x, s.z, 0.03, 80) > 0.25 ? 0.22 : 0.02)), size: [0.8, 1.2], trunk: 0.36, shadow: true },
-  { asset: 'birch', chance: (s) => (s.snow > 0.2 ? 0 : s.forest > 0.05 && s.forest < 0.75 && s.ash < 0.3 ? 0.17 : 0.01 * s.forest), size: [0.8, 1.2], trunk: 0.24, shadow: true },
+  { asset: 'birch', chance: (s) => (s.snow > 0.2 ? 0 : s.forest > 0.05 && s.forest < 0.75 && s.ash < 0.3 ? 0.17 * (1 - 0.7 * blight(s)) : 0.01 * s.forest), size: [0.8, 1.2], trunk: 0.24, shadow: true },
   { asset: 'pine_a', chance: (s) => s.forest * (1 - 0.75 * (s.share.elder ?? 0)) * (conifers(s) ? 0.38 : patch(s.x, s.z, 0.02) <= -0.05 ? 0.42 : 0.07), size: [0.85, 1.4], trunk: 0.42, shadow: true },
   { asset: 'pine_b', chance: (s) => s.forest * (1 - 0.75 * (s.share.elder ?? 0)) * (s.z < -100 || conifers(s) ? 0.22 : 0.05), size: [0.8, 1.3], trunk: 0.36, shadow: true },
 ]
@@ -63,8 +63,8 @@ const UNDERGROWTH: PlantRule[] = [
   { asset: 'glow_caps', chance: (s) => (s.share.elder ?? 0) * (s.forest > 0.35 ? 0.045 : 0.008), size: [0.7, 1.7] },
   { asset: 'reeds', chance: (s) => (s.bank < 0.9 && s.height > 0.3 ? 0.5 : s.marsh * 0.10), size: [0.8, 1.35] },
   { asset: 'heather', chance: (s) => (s.snow > 0.3 || s.ash > 0.3 ? 0 : s.heath * (patch(s.x, s.z, 0.05, 20) > -0.1 ? 0.55 : 0.12) + (s.forest < 0.2 && patch(s.x, s.z, 0.05, 20) > 0.25 ? 0.2 : 0)), size: [0.7, 1.4] },
-  { asset: 'moor_grass', chance: (s) => s.heath * 0.30 + (s.share.high ?? 0) * 0.12, size: [0.8, 1.5] },
-  { asset: 'bracken', chance: (s) => (s.forest > 0.12 && s.snow < 0.3 && s.ash < 0.3 ? 0.30 : 0), size: [0.8, 1.5] },
+  { asset: 'moor_grass', chance: (s) => s.heath * 0.30 + (s.share.high ?? 0) * 0.12 + s.steppe * 0.42, size: [0.8, 1.5] },
+  { asset: 'bracken', chance: (s) => (s.forest > 0.12 && s.snow < 0.3 && s.ash < 0.3 ? 0.30 * (1 - 0.85 * blight(s)) : 0), size: [0.8, 1.5] },
   { asset: 'mushrooms', chance: (s) => (s.forest > 0.5 ? 0.02 : 0), size: [0.9, 1.6] },
   { asset: 'gorse', chance: (s) => (s.snow > 0.2 || s.marsh > 0.4 ? 0 : s.ash > 0.4 ? 0 : s.forest < 0.1 && s.share.coast ? 0.045 : 0.010), size: [0.8, 1.7], shadow: true },
   { asset: 'flowers_white', chance: (s) => meadow(s) * (patch(s.x, s.z, 0.05, 50) > 0.2 ? 0.16 : 0.01), size: [0.8, 1.3] },
@@ -82,14 +82,19 @@ const CROPS: PlantRule[] = [
 function conifers(s: Site): boolean {
   return (s.share.pine ?? 0) + (s.share.high ?? 0) + (s.share.snow ?? 0) > 0.5
 }
+/** Heath and scar in one place: the Unlit Country, where little that is green has stayed. */
+function blight(s: Site): number {
+  return Math.min(1, 2.4 * Math.min(s.share.scar ?? 0, s.share.moor ?? 0))
+}
 function broad(s: Site): number {
-  return s.ash > 0.5 ? 0 : conifers(s) || s.snow > 0.25 ? s.forest * 0.15 : s.forest * (1 - 0.6 * (s.share.elder ?? 0))
+  return (1 - 0.92 * blight(s)) * (s.ash > 0.5 ? 0 : conifers(s) || s.snow > 0.25 ? s.forest * 0.15 : s.forest * (1 - 0.6 * (s.share.elder ?? 0)))
 }
 function meadow(s: Site): number {
   return s.forest < 0.25 && s.dirt < 0.15 && s.snow < 0.1 && s.marsh < 0.5 && s.heath < 0.5 ? 1 - Math.min(1, s.ash * 1.4) : 0
 }
 
 const MOOR_GRASS = new THREE.Color(0.30, 0.23, 0.09)
+const GOLD_GRASS = new THREE.Color(0.46, 0.33, 0.115)
 
 /** Plants whose stems are plain mesh but still bend in the wind. */
 const SWAYING = new Set(['reeds', 'wheat', 'moor_grass', 'flowers_white', 'flowers_blue', 'flowers_red'])
@@ -183,7 +188,7 @@ export class WorldView {
     }
 
     // The country beyond: coarse, and sunk a little under the playable land.
-    const far = new THREE.PlaneGeometry(3200, 3800, 128, 152).rotateX(-Math.PI / 2).translate(700, 0, 0)
+    const far = new THREE.PlaneGeometry(4200, 3800, 168, 152).rotateX(-Math.PI / 2).translate(1200, 0, 0)
     const points = far.getAttribute('position') as THREE.BufferAttribute
     const [shade, cold] = [new Uint8Array(points.count * 4), new Uint8Array(points.count * 4)]
     for (let i = 0; i < points.count; i++) {
@@ -534,14 +539,15 @@ export class WorldView {
         if (away > reach || (away > 20 && hash(ix + 3, iz) > 0.55)) continue
         const cover = this.lawn(x, z)
         if (hash(ix + 71, iz) > cover) continue
-        const size = 0.24 + hash(ix, iz + 5) * 0.30 + (noise(x * 0.09, z * 0.09) + 1) * 0.10
+        const { heath, steppe } = this.terrain.coverAt(x, z)
+        const size = (0.24 + hash(ix, iz + 5) * 0.30 + (noise(x * 0.09, z * 0.09) + 1) * 0.10) * (1 + steppe * 0.75)
         matrix.compose(position.set(x, this.terrain.height(x, z) - 0.02, z), turn.setFromAxisAngle(up, hash(ix, iz + 2) * 6.28), scale.set(size * 1.7, size, size * 1.7))
         this.grass.setMatrixAt(count, matrix)
         const dry = noise(x * 0.045, z * 0.045) * 0.5 + 0.5
         const own = 0.78 + hash(ix + 5, iz + 5) * 0.44
         color.setRGB((0.105 + dry * 0.115) * own, (0.150 + dry * 0.045) * own, (0.038 + dry * 0.030) * own)
-        const heath = this.terrain.coverAt(x, z).heath
         if (heath > 0.1) color.lerp(MOOR_GRASS, heath * 0.8)
+        if (steppe > 0.1) color.lerp(GOLD_GRASS, steppe * 0.85)
         this.grass.setColorAt(count++, color)
       }
     }

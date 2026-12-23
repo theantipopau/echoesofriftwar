@@ -61,6 +61,14 @@ describe('the country beyond', () => {
     }
   })
 
+  it('has a wall of mountains with two ways through', () => {
+    const highest = (z: number) => Math.max(...Array.from({ length: 36 }, (_, i) => land.height(1100 + i * 12, z)))
+    for (const z of [-800, -300, 400, 800]) expect(highest(z), `z ${z}`).toBeGreaterThan(110)
+    const passes = land.layout.roads.filter((road) => road.some(([x]) => x < 1250) && road.some(([x]) => x > 1450))
+    expect(passes).toHaveLength(2)
+    for (const road of passes) expect(Math.max(...road.map(([x, z]) => land.height(x, z)))).toBeLessThan(80)
+    expect(land.coverAt(1880, -100).steppe).toBeGreaterThan(0.5)
+  })
   it('places every point of interest, NPC and foe from real content', () => {
     const everyPoi = regions.flatMap((region) => region.pointsOfInterest.map((poi) => poi.id))
     expect(Object.keys(layout.pois).sort()).toEqual(everyPoi.sort())

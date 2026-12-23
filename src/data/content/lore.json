@@ -250,5 +250,59 @@
     "title": "On a Bench by the Still Pool",
     "place": "The Still Pool",
     "text": "\"If you drop a stone in, the ring goes out, and touches the far bank, and comes back. It takes as long as it takes to forgive somebody. I have tested it.\""
+  },
+  {
+    "id": "kite_primer",
+    "title": "A Primer for New Flyers",
+    "place": "The High Line",
+    "text": "\"RED: come. WHITE: stay. BLUE: all is well, or will be. Red and white crossed: a birth. A tail tied in one knot: I am sorry. Two knots: you should be.\" Below, in a child's hand: \"BLACK\". Nothing is written after it."
+  },
+  {
+    "id": "comb_carving",
+    "title": "Cut into the Seventh Comb",
+    "place": "The Combs",
+    "text": "\"We could not teach the wind our song, so we built it a mouth and let it teach us.\""
+  },
+  {
+    "id": "penny_orders",
+    "title": "Standing Orders",
+    "place": "The Cut Line",
+    "text": "\"1. No kite is to pass north. 2. No lamp is to pass south. 3. You will be paid on Fridays. 4. Do not ask about the coin. It is SUPPOSED to be warm.\""
+  },
+  {
+    "id": "tongue_apology",
+    "title": "Scratched Inside the Bell",
+    "place": "The Old Tongue",
+    "text": "Forty lines in forty hands, one for each bellwright of Tarrowstep. They all say the same thing: \"Not your fault. The bronze was cold.\""
+  },
+  {
+    "id": "quarry_bill",
+    "title": "The Paper with the Seal",
+    "place": "The Blue Quarry",
+    "text": "\"To the City of Orrimund, for lamps, four hundred, hung and lit from the Column to the Sea. With the compliments of the Iven. Payment at your convenience.\" It has been folded and unfolded so often that it is in nine pieces."
+  },
+  {
+    "id": "mint_notice",
+    "title": "Notice on the Mint Door",
+    "place": "The Old Mint",
+    "text": "\"CLOSED, for shame. By order of Dorothea Reed, Reeve.\" Somebody has crossed out \"for shame\" and written \"for lunch\"."
+  },
+  {
+    "id": "steps_note",
+    "title": "Pinned Up in Orrimund",
+    "place": "Orrimund",
+    "text": "\"The Office regrets that nobody is available. Please take a number.\" The last number torn off is 9,216. The floor has been swept."
+  },
+  {
+    "id": "road_plan",
+    "title": "A Surveyor's Page",
+    "place": "The Unfinished Road",
+    "text": "\"Lamps 1 to 8, eastward: for the new quarter, when it is built. The Iven asked who lives there. I said nobody yet. They hung them anyway. They said that is what a lamp is for.\""
+  },
+  {
+    "id": "prompt_book",
+    "title": "The Prompter's Book",
+    "place": "The Empty Theatre",
+    "text": "The play has a king, a well and a very long goodbye. On the last page the prompter has written: \"House: 3. Then 2. Then me. I did the bows as well.\""
   }
 ]

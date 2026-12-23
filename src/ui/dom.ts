@@ -5,6 +5,9 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ''
   return node
 }
 
+/** A lamp, lit once its part is done. */
+export const lamp = (lit = false): HTMLElement => el('i', lit ? 'lamp on' : 'lamp')
+
 export function button(text: string, onClick: () => void, className = ''): HTMLButtonElement {
   const node = el('button', className, text)
   node.type = 'button'

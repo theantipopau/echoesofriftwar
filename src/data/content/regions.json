@@ -824,7 +824,8 @@
     ],
     "npcPool": [
       "hob_garland",
-      "agnes_wheatley", "wilmot_reave",
+      "agnes_wheatley",
+      "wilmot_reave",
       "jory_slate",
       "constance_ivery"
     ],
@@ -1291,6 +1292,262 @@
         "type": "camp",
         "position": {
           "x": 840,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "amber_downs",
+    "name": "The Amber Downs",
+    "description": "Gold grass to the edge of the sky. The people live under it, and talk over it with kites.",
+    "biome": "forest",
+    "dangerLevel": 7,
+    "recommendedLevel": 7,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "corrupted_wolf",
+      "penny_pike",
+      "penny_captain"
+    ],
+    "npcPool": [
+      "gil_passmore",
+      "orla_tether",
+      "bram_whistler",
+      "wren_tether"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "farside",
+        "name": "Farside",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "linehold",
+        "name": "Linehold",
+        "type": "town",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "high_line",
+        "name": "The High Line",
+        "type": "camp",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "the_combs",
+        "name": "The Combs",
+        "type": "ruin",
+        "position": {
+          "x": 680,
+          "y": 300
+        }
+      },
+      {
+        "id": "cut_line",
+        "name": "The Cut Line",
+        "type": "camp",
+        "position": {
+          "x": 840,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "ringing_hills",
+    "name": "The Ringing Hills",
+    "description": "Slate towns under heavy snow. They ring their bells softly, day and night, to keep it where it is.",
+    "biome": "forest",
+    "dangerLevel": 7,
+    "recommendedLevel": 7,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "snow_wolf",
+      "rime_bear",
+      "mountain_troll",
+      "claim_jumper"
+    ],
+    "npcPool": [
+      "joss_hammerlin",
+      "thessaly_knapp",
+      "odo_slatter"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "tarrowstep",
+        "name": "Tarrowstep",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "old_tongue",
+        "name": "The Old Tongue",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "blue_quarry",
+        "name": "The Blue Quarry",
+        "type": "camp",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "broadmere",
+    "name": "Broadmere",
+    "description": "A lake that used to be a valley, and a port that used to be at the bottom of it.",
+    "biome": "forest",
+    "dangerLevel": 7,
+    "recommendedLevel": 7,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "fen_gulper",
+      "coiner",
+      "road_reaver"
+    ],
+    "npcPool": [
+      "quillon_reed",
+      "ned_sparrow",
+      "mabyn_crane",
+      "tilda_heron"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "nine_piers",
+        "name": "Nine Piers",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "heron_stakes",
+        "name": "Heron Stakes",
+        "type": "camp",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "old_mint",
+        "name": "The Old Mint",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "unlit_country",
+    "name": "The Unlit Country",
+    "description": "The road ends here, at a city built for people who never came. Or it begins here.",
+    "biome": "forest",
+    "dangerLevel": 8,
+    "recommendedLevel": 8,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "unlit_blade",
+      "unlit_archer",
+      "hollow_clerk",
+      "court_shade",
+      "siege_hound"
+    ],
+    "npcPool": [
+      "emmot_lastlight",
+      "sabine_orrery",
+      "jasper_quince"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "last_lamp",
+        "name": "Last Lamp",
+        "type": "town",
+        "position": {
+          "x": 200,
+          "y": 300
+        }
+      },
+      {
+        "id": "orrimund",
+        "name": "Orrimund",
+        "type": "ruin",
+        "position": {
+          "x": 360,
+          "y": 300
+        }
+      },
+      {
+        "id": "unfinished_road",
+        "name": "The Unfinished Road",
+        "type": "ruin",
+        "position": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "empty_theatre",
+        "name": "The Empty Theatre",
+        "type": "ruin",
+        "position": {
+          "x": 680,
           "y": 300
         }
       }

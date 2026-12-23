@@ -3291,5 +3291,736 @@
       "ilvane_threering"
     ],
     "branching": false
+  },
+  {
+    "id": "quest_new_penny",
+    "title": "A Penny with No King",
+    "description": "The pennies that paid for the wicks were struck beyond the mountains. In Linehold they read the news off the sky, and somebody there may know the coin.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Cross the pass to Farside.",
+        "type": "visit",
+        "targetId": "farside"
+      },
+      {
+        "id": "ask",
+        "description": "Show the penny to Orla Tether at Linehold.",
+        "type": "talk",
+        "targetId": "orla_tether",
+        "requiredObjectiveIds": [
+          "reach"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 700
+      },
+      {
+        "itemId": "kitemans_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "wilmot_reave",
+      "orla_tether"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_cut_lines",
+    "title": "Cut Lines",
+    "description": "Every kite that Orla sends north comes down with its line cut. The Penny Company does not want this news to travel.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Find the camp west of the north road.",
+        "type": "visit",
+        "targetId": "cut_line"
+      },
+      {
+        "id": "clear",
+        "description": "Drive off the Penny Company.",
+        "type": "kill",
+        "targetId": "penny_pike",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Orla that the lines will hold.",
+        "type": "talk",
+        "targetId": "orla_tether_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 820
+      },
+      {
+        "itemId": "line_knife"
+      }
+    ],
+    "linkedNpcs": [
+      "orla_tether"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_old_mint",
+    "title": "Thirty-One and a Lie",
+    "description": "The new pennies are melted lamp brass, and there is smoke at a mint that has been shut for sixty years.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go round the lake to the Old Mint.",
+        "type": "visit",
+        "targetId": "old_mint"
+      },
+      {
+        "id": "clear",
+        "description": "Stop the coiners.",
+        "type": "kill",
+        "targetId": "coiner",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Take the order book to Quillon Reed.",
+        "type": "talk",
+        "targetId": "quillon_reed_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 900
+      },
+      {
+        "itemId": "true_penny"
+      }
+    ],
+    "linkedNpcs": [
+      "quillon_reed"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_unfinished_road",
+    "title": "The Unfinished Road",
+    "description": "Eight lamps stand east of Orrimund that were never lit. The Unlit camp under them, with the Paymaster's orders in their coats.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Unfinished Road.",
+        "type": "visit",
+        "targetId": "unfinished_road"
+      },
+      {
+        "id": "clear",
+        "description": "Drive off the Unlit.",
+        "type": "kill",
+        "targetId": "unlit_blade",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Bring the papers to Emmot Lastlight.",
+        "type": "talk",
+        "targetId": "emmot_lastlight_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 980
+      },
+      {
+        "itemId": "healing_potion"
+      },
+      {
+        "itemId": "seed_bread"
+      }
+    ],
+    "linkedNpcs": [
+      "emmot_lastlight"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_paymaster",
+    "title": "The Account",
+    "description": "A city ordered four hundred lamps and never paid for them. Its last clerk has found a way to balance the books.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Find the door of the Pay Office, in Orrimund.",
+        "type": "visit",
+        "targetId": "orrimund"
+      },
+      {
+        "id": "slay",
+        "description": "Close the Paymaster's account.",
+        "type": "kill",
+        "targetId": "the_paymaster",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Sabine Orrery that it is over.",
+        "type": "talk",
+        "targetId": "sabine_orrery_return",
+        "requiredObjectiveIds": [
+          "slay"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1500
+      },
+      {
+        "itemId": "paymasters_rule"
+      }
+    ],
+    "linkedNpcs": [
+      "sabine_orrery"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_pass_wolves",
+    "title": "Bad for the Soup",
+    "description": "Wolves sit in the eastern pass and look at travellers.",
+    "objectives": [
+      {
+        "id": "kill",
+        "description": "Clear the wolves from the pass.",
+        "type": "kill",
+        "targetId": "snow_wolf",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Tell Gil Passmore that the pass is clear.",
+        "type": "talk",
+        "targetId": "gil_passmore_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      },
+      {
+        "itemId": "foxfur_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "gil_passmore"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_combs",
+    "title": "What the Feet Hear",
+    "description": "The Combs have stopped playing, and the only man who noticed is deaf.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Combs.",
+        "type": "visit",
+        "targetId": "the_combs"
+      },
+      {
+        "id": "clear",
+        "description": "Drive the beasts from between the stones.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Tell Bram Whistler.",
+        "type": "talk",
+        "targetId": "bram_whistler_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "bram_whistler"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_high_line",
+    "title": "Asking for No Reason",
+    "description": "Wren Tether would like to know how hard the wind pulls on the High Line.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Stand on the High Line.",
+        "type": "visit",
+        "targetId": "high_line"
+      },
+      {
+        "id": "return",
+        "description": "Tell Wren what it felt like.",
+        "type": "talk",
+        "targetId": "wren_tether_return",
+        "requiredObjectiveIds": [
+          "reach"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 420
+      },
+      {
+        "itemId": "harness_buckle"
+      }
+    ],
+    "linkedNpcs": [
+      "wren_tether"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_old_tongue",
+    "title": "The Bell That Cannot Ring",
+    "description": "A bell that cracked four hundred years ago is ringing at night, and the snow does not like it.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Climb to the Old Tongue.",
+        "type": "visit",
+        "targetId": "old_tongue"
+      },
+      {
+        "id": "kill",
+        "description": "Stop whatever is striking the bell.",
+        "type": "kill",
+        "targetId": "mountain_troll",
+        "count": 2
+      },
+      {
+        "id": "return",
+        "description": "Tell Joss Hammerlin.",
+        "type": "talk",
+        "targetId": "joss_hammerlin_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 900
+      },
+      {
+        "itemId": "bellwrights_hammer"
+      }
+    ],
+    "linkedNpcs": [
+      "joss_hammerlin"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_letter",
+    "title": "Forty Years by Post",
+    "description": "Thessaly Knapp said that she would write.",
+    "objectives": [
+      {
+        "id": "deliver",
+        "description": "Take the letter to Ned Sparrow at Nine Piers.",
+        "type": "talk",
+        "targetId": "ned_sparrow"
+      },
+      {
+        "id": "return",
+        "description": "Take his answer to Thessaly.",
+        "type": "talk",
+        "targetId": "thessaly_knapp_return",
+        "requiredObjectiveIds": [
+          "deliver"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      },
+      {
+        "itemId": "honey_cake"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "thessaly_knapp",
+      "ned_sparrow"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_blue_quarry",
+    "title": "A Good Paper",
+    "description": "Strangers have the Blue Quarry, and a paper with a seal, and no idea what holds up a hill.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Blue Quarry.",
+        "type": "visit",
+        "targetId": "blue_quarry"
+      },
+      {
+        "id": "clear",
+        "description": "Clear out the claim jumpers.",
+        "type": "kill",
+        "targetId": "claim_jumper",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Odo Slatter.",
+        "type": "talk",
+        "targetId": "odo_slatter_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 760
+      },
+      {
+        "itemId": "slatters_hood"
+      }
+    ],
+    "linkedNpcs": [
+      "odo_slatter"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_crane_supper",
+    "title": "Load-Bearing",
+    "description": "Mabyn Hoyle is not asking anybody to supper. You are.",
+    "objectives": [
+      {
+        "id": "ned",
+        "description": "Ask Ned Sparrow to supper.",
+        "type": "talk",
+        "targetId": "ned_sparrow"
+      },
+      {
+        "id": "quillon",
+        "description": "Ask Quillon Reed to supper.",
+        "type": "talk",
+        "targetId": "quillon_reed"
+      },
+      {
+        "id": "return",
+        "description": "Tell Mabyn that they are coming.",
+        "type": "talk",
+        "targetId": "mabyn_crane_return",
+        "requiredObjectiveIds": [
+          "ned",
+          "quillon"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 480
+      },
+      {
+        "itemId": "saffron_loaf"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "mabyn_crane",
+      "ned_sparrow",
+      "quillon_reed"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_heron_stakes",
+    "title": "Standing Still",
+    "description": "Something in the shallows is better at waiting than the people of Heron Stakes.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the shallows by Heron Stakes.",
+        "type": "visit",
+        "targetId": "heron_stakes"
+      },
+      {
+        "id": "kill",
+        "description": "Clear the gulpers from the shallows.",
+        "type": "kill",
+        "targetId": "fen_gulper",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Tell Tilda Heron.",
+        "type": "talk",
+        "targetId": "tilda_heron_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 700
+      },
+      {
+        "itemId": "stillwater_charm"
+      }
+    ],
+    "linkedNpcs": [
+      "tilda_heron"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_empty_theatre",
+    "title": "The Back Row",
+    "description": "Jasper Quince has an audience at last. He would like it to leave.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Empty Theatre.",
+        "type": "visit",
+        "targetId": "empty_theatre"
+      },
+      {
+        "id": "kill",
+        "description": "Clear the house.",
+        "type": "kill",
+        "targetId": "court_shade",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Tell Jasper that the stage is his.",
+        "type": "talk",
+        "targetId": "jasper_quince_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 780
+      },
+      {
+        "itemId": "players_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "jasper_quince"
+    ],
+    "branching": false
+  },
+  {
+    "id": "bounty_pikes_downs",
+    "title": "Yellow Coats on the Downs",
+    "description": "They have put a gate across a field. There is nothing on either side of it.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Yellow Coats on the Downs.",
+        "type": "kill",
+        "targetId": "penny_pike",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 640
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_wolves_downs",
+    "title": "Wolves in the Long Grass",
+    "description": "You will see the grass move. That is all you will see.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Wolves in the Long Grass.",
+        "type": "kill",
+        "targetId": "corrupted_wolf",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 640
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_wolves_hills",
+    "title": "White Wolves",
+    "description": "They have learned what the dinner bell means.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "White Wolves.",
+        "type": "kill",
+        "targetId": "snow_wolf",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 640
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_bears_hills",
+    "title": "A Bear in the Bell Loft",
+    "description": "It went up there in autumn. It will not come down for apples.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "A Bear in the Bell Loft.",
+        "type": "kill",
+        "targetId": "rime_bear",
+        "count": 2
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 600
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_gulpers_mere",
+    "title": "Mouths in the Reeds",
+    "description": "Please stop feeding them. This includes by accident.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Mouths in the Reeds.",
+        "type": "kill",
+        "targetId": "fen_gulper",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_coiners_mere",
+    "title": "Light Fingers, Light Coin",
+    "description": "The reeve pays by the head, in full-weight pennies.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Light Fingers, Light Coin.",
+        "type": "kill",
+        "targetId": "coiner",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_unlit_road",
+    "title": "Dark Company",
+    "description": "They put out our washing-line lantern. That was personal.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Dark Company.",
+        "type": "kill",
+        "targetId": "unlit_blade",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_shades_city",
+    "title": "Queue Orderly",
+    "description": "They are still waiting to be seen. Kindly see to them.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Queue Orderly.",
+        "type": "kill",
+        "targetId": "hollow_clerk",
+        "count": 4
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 640
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
   }
 ]

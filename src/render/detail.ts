@@ -106,6 +106,7 @@ export function addDetail(material: THREE.MeshStandardMaterial, living: boolean)
         float detailClose = 1.0 - smoothstep(3.0, 9.0, length(vViewPosition));
         ${photographed ? 'facing = abs(normalize(cross(dFdx(vSpot), dFdy(vSpot)))); facing = facing * facing; facing /= facing.x + facing.y + facing.z;' : ''}
         surface(vSpot, detailClose, tone, relief, rough, faded);
+        ${kind === 'hair' ? 'diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.42)); // white hair is not a lamp' : ''}
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), faded) * tone * (1.0 - uWet * ${kind === 'skin' || kind === 'metal' ? '0.06' : kind === 'hair' ? '0.30' : '0.34'});
         ${living ? '' : /* glsl */ `// Splashed and green about the feet of a wall.
         float damp = (1.0 - smoothstep(0.0, 1.3, vFoot + n3(vSpot * 1.7) * 0.9 - 0.3)) * step(-0.5, vFoot);

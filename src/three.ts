@@ -725,7 +725,7 @@ async function start(): Promise<void> {
       player.character.update(delta, 0)
       player.character.root.rotation.y = player.yaw + Math.sin(time * 0.35) * (closeUp ? 0.25 : 0.5)
       const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)]
-      const [gap, side, eye, aim] = closeUp ? [1.15, 0.2, 1.68, 1.6] : [3.3, 0.55, 1.5, 1.02]
+      const [gap, side, eye, aim] = closeUp ? [1.15, innerWidth > 760 ? 0.2 : 0, 1.68, 1.6] : [3.3, innerWidth > 760 ? 0.55 : 0, 1.5, 1.02]
       rig.hold(chest.set(at.x + sin * gap - cos * side, at.y + eye, at.z + cos * gap + sin * side), lean.set(at.x - cos * side, at.y + aim, at.z + sin * side))
     } else {
       const angle = time * 0.03 + 2.6
@@ -916,7 +916,7 @@ async function start(): Promise<void> {
     const quest = target && questJournal.getViewState().find((entry) => entry.id === tracked)
     hud.drawSpells(state)
     hud.update(state, questJournal.getViewState(), tracked, (level) => PLAYER_SETTINGS.baseExperiencePerLevel * level)
-    hud.setClock(hour, room ? room.name : delve ? delve.data.name : terrain.zoneAt(player.position.x, player.position.z).name, quest && away !== null && !room ? (away < 12 ? `${quest.title}: here` : `${quest.title}: ${away} m`) : null)
+    hud.setClock(hour, room ? room.name : delve ? delve.data.name : terrain.zoneAt(player.position.x, player.position.z).name, quest && away !== null && !room ? (away < 12 ? 'Here' : `${away} m`) : null)
     const close = foes.all.filter((foe) => foe.isAlive() && foe.position.distanceTo(player.position) < 55)
     hud.showFoes(
       close.filter((foe) => foe.hunting && foe.position.distanceTo(player.position) < 22).flatMap((foe) => {
@@ -960,7 +960,8 @@ async function start(): Promise<void> {
     }
   })
   window.addEventListener('pagehide', () => save())
-  if (import.meta.env.DEV) {
+  // `vite build --mode playtest` makes a built site that the playtest can drive. The real one has no such handle.
+  if (import.meta.env.DEV || import.meta.env.MODE === 'playtest') {
     Object.assign(window, { game: {
       player, foes, rig, stage, state, things, terrain, layout, questJournal, session, step, input, people, book, world, items, dialogue, sound, weather, magic, effects, spells, drop, UNDERGROUND_X,
       setHour: (value: number) => (hour = value), getHour: () => hour, settle: () => world.settle(player.position), house: () => room?.name ?? null, descend: (id: string) => descend(dungeons.getDungeon(id)!), goal,

@@ -1147,5 +1147,68 @@
     ],
     "spriteKey": "enemy_penny_captain",
     "isElite": true
+  },
+  {
+    "id": "coiner",
+    "name": "Coiner",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 88,
+      "attack": 14,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "honey_cake",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_coiner"
+  },
+  {
+    "id": "hollow_clerk",
+    "name": "Hollow Clerk",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 84,
+      "attack": 13,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.25
+      }
+    ],
+    "spriteKey": "enemy_hollow_clerk"
+  },
+  {
+    "id": "the_paymaster",
+    "name": "Eustace Morrow, the Paymaster",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 380,
+      "attack": 21,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "saffron_loaf",
+        "chance": 1
+      },
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_the_paymaster",
+    "isElite": true
   }
 ]

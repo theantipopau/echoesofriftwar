@@ -92,3 +92,31 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - Clear glass (`MI_WindowGlass`) is lit by `WorldView.ts` at night in three houses of four, always the same ones.
 - A lamp that glows must also light the ground, or it reads as a sticker. Give it an entry in `flames` in `WorldView.ts`. Only the
   five nearest flames are lit at once, so keep a village to five within 18 m of anywhere the hero walks.
+
+## The interface
+
+- Glass at dusk: blue-green panels (`--glass`) over the world, pale text, and one warm colour, `--lamp`.
+- A lit lamp means done: quest steps, skill ranks, the steps of making a hero, and the loading bar all use it. Do not use the lamp colour for decoration. It also marks the main button and the chosen option.
+- One typeface, Optima or Candara, already on the player's machine. Nothing is downloaded.
+- Over the world, show only what is needed now: health, breath, one quest with its distance, the map and one hint. Everything else is in the book, and the list of keys is in its menu.
+- All colours are variables at the top of `src/ui/hud.css`.
+
+## Age and stubble
+
+The `old` shape in `build_people.py` adds folds, bags and hollow cheeks. `faceAge` in `Face.ts` gives it in full to people with grey hair and a little to others. `faceStubble` shades the jaws of about half the men. Both come from the face's number, so a person always looks the same, and face 1 in the creator has neither.
+
+## The logo
+
+`public/brand/riftwar.svg` is the word, cut in stone and torn by one bent line of lamp gold. `public/brand/emblem.svg` is a
+six-sided lantern with the same tear. "Echoes of the" is set above the word in the interface's own typeface. Copies are kept in `site/`.
+Do not recolour the tear: it is the only gold in the mark.
+
+## The eastern lands
+
+`npm run assets:east` builds `env/east.glb` from `scripts/blender/three/build_east.py`.
+
+- Steppe is gold grass, tall and pale, with few trees. Kites are its only bright colours.
+- Slate houses and bronze belong to the Ringing Hills, turf houses to the Downs.
+- Orrimund is pale cut stone in level courses, always broken, with cold lamps in rows. Nothing in it is lit.
+- A kite's origin is its peg in the ground, so that it swings about the line.
+- Region edges and mountains must wander. If the map in the Book shows a ruled line, that is a fault.

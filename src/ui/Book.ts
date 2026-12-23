@@ -3,9 +3,9 @@ import { SLOTS, type SaveSlots, type SlotId } from '../core/SaveSlots'
 import type { QuestViewState } from '../core/viewTypes'
 import type { ItemData, SkillData } from '../data/types'
 import type { Point, Terrain } from '../world/terrain'
-import { button, el } from './dom'
+import { button, el, lamp } from './dom'
 import { itemIcon } from './icons'
-import { timeOfDay } from './Hud'
+import { questSteps, timeOfDay } from './Hud'
 import { arrow } from './map'
 import { changeSettings, settings } from './settings'
 
@@ -43,6 +43,8 @@ export interface BookWorld {
 
 const PAGES: Array<[Page, string, string]> = [['pack', 'Pack', 'I'], ['skills', 'Skills', 'K'], ['journal', 'Journal', 'L'], ['map', 'Map', 'M'], ['menu', 'Menu', 'Esc']]
 
+const KEYS = [['W A S D', 'Move'], ['Shift', 'Run'], ['Click', 'Strike'], ['Space', 'Roll'], ['1 to 6', 'Spells'], ['E', 'Talk, open, take'], ['I', 'Pack'], ['K', 'Skills'], ['L', 'Journal'], ['M', 'Map'], ['Right drag', 'Look round'], ['Wheel', 'Zoom']]
+
 /** The panel that stops the game: pack, skills, journal, map and menu behind one row of tabs. */
 export class Book {
   private readonly panel = el('div', 'panel book')
@@ -58,12 +60,16 @@ export class Book {
     this.panel.hidden = true
     this.tabs.setAttribute('role', 'tablist')
     for (const [page, name, key] of PAGES) {
-      const tab = button(name, () => this.show(page))
-      tab.append(el('kbd', '', key))
+      const tab = button('', () => this.show(page))
+      tab.append(lamp(true), name)
+      tab.title = `${name} (${key})`
       tab.dataset.page = page
       tab.setAttribute('role', 'tab')
       this.tabs.append(tab)
     }
+    const close = button('', () => this.close(), 'close')
+    close.append('Close', el('kbd', '', 'Esc'))
+    this.tabs.append(close)
     this.panel.append(this.tabs, this.body)
     root.append(this.panel)
   }
@@ -93,7 +99,7 @@ export class Book {
     this.open = page
     this.panel.hidden = false
     this.panel.dataset.page = page
-    for (const tab of this.tabs.children) (tab as HTMLElement).setAttribute('aria-selected', String((tab as HTMLElement).dataset.page === page))
+    for (const tab of this.tabs.querySelectorAll('[data-page]')) (tab as HTMLElement).setAttribute('aria-selected', String((tab as HTMLElement).dataset.page === page))
     this.render()
   }
 
@@ -106,41 +112,43 @@ export class Book {
 
   private pack(): HTMLElement[] {
     const { player } = this.world
+    const about = el('div', 'about')
+    about.append(el('small', '', 'Point at something to read about it.'))
+    const names: Record<string, string> = { maxHealth: 'health', maxMana: 'stamina', defense: 'defence', spellPower: 'spell strength' }
     const row = (item: ItemData, count: number, action: string | null, run?: () => string) => {
-      const line = el(run ? 'button' : 'div', `item ${item.rarity}`, item.name + (count > 1 ? ` (${count})` : ''))
-      const names: Record<string, string> = { maxHealth: item.type === 'consumable' ? 'restores health' : 'health', maxMana: 'stamina', defense: 'defence', spellPower: 'spell strength' }
-      const stats = Object.entries(item.stats).filter(([, value]) => value).map(([stat, value]) => `${names[stat] ?? stat} +${stat === 'spellPower' ? `${Math.round(value * 100)}%` : value}`).join(', ')
-      line.append(el('small', '', [stats, item.power?.text.replace(/\.$/, ''), item.description].filter(Boolean).join('. ')))
-      const set = player.sets.find((entry) => entry.pieces.includes(item.id))
-      if (set) line.append(el('small', 'set', `Part of ${set.name}`))
-      line.prepend(itemIcon(item))
-      if (action) line.title = action
+      const line = el(run ? 'button' : 'div', `item ${item.rarity}`)
+      const stats = Object.entries(item.stats).filter(([, value]) => value).map(([stat, value]) => `+${stat === 'spellPower' ? `${Math.round(value * 100)}%` : value} ${names[stat] ?? stat}`).join(', ')
+      const words = el('span', '', item.name + (count > 1 ? ` (${count})` : ''))
+      if (stats) words.append(el('small', '', stats))
+      line.append(itemIcon(item), words)
+      const describe = () => {
+        const set = player.sets.find((entry) => entry.pieces.includes(item.id))
+        about.replaceChildren(el('span', '', [item.description, item.power?.text].filter(Boolean).join(' ')))
+        if (set) about.append(el('small', 'set', `Part of ${set.name}`))
+        if (action) about.append(el('small', '', `Click to ${action}.`))
+      }
+      line.tabIndex = 0
+      line.addEventListener('pointerenter', describe)
+      line.addEventListener('focus', describe)
       if (run) line.addEventListener('click', () => {
         this.world.notify(run())
         this.render()
       })
       return line
     }
-    const [worn, pack] = [el('div'), el('div')]
+    const [self, things, worn, carried] = [el('div', 'self'), el('div'), el('div', 'goods'), el('div', 'goods')]
     const stats = player.getDerivedStats()
     const table = el('div', 'stats')
-    for (const [name, value] of [['Level', player.getLevel()], ['Attack', stats.attack], ['Defence', stats.defense], ['Health', `${Math.ceil(player.getHealth())} / ${stats.maxHealth}`], ['Stamina', stats.maxMana], ['Focus', player.getMaxFocus()]]) table.append(el('span', '', String(name)), el('span', '', String(value)))
+    for (const [name, value] of [['Level', player.getLevel()], ['Attack', stats.attack], ['Defence', stats.defense], ['Health', `${Math.ceil(player.getHealth())} of ${stats.maxHealth}`], ['Stamina', stats.maxMana], ['Focus', player.getMaxFocus()]]) table.append(el('span', '', String(name)), el('span', '', String(value)))
     const portrait = el('img', 'portrait')
     portrait.src = this.world.portrait()
     portrait.alt = ''
-    const head = el('div', 'self')
-    const facts = el('div')
-    facts.append(el('h3', '', this.world.heroName()), table)
-    head.append(portrait, facts)
-    worn.append(head, el('h3', '', 'Worn'))
-    const equipment = Object.entries(player.getEquipment())
-    for (const [slot, item] of equipment) if (item) worn.append(row(item, 1, 'Take off', () => player.unequipToInventory(slot)))
-    if (!equipment.length) worn.append(el('p', 'empty', 'Nothing but the clothes you came in.'))
+    self.append(portrait, el('h3', '', this.world.heroName()), table)
     for (const { set, count } of player.getWornSets()) {
-      worn.append(el('h3', '', `${set.name}, ${count} of ${set.pieces.length}`))
-      for (const bonus of set.bonuses) worn.append(el('small', count >= bonus.count ? 'set' : '', `${bonus.count} worn: ${bonus.text}`))
+      self.append(el('h3', '', `${set.name}, ${count} of ${set.pieces.length}`))
+      for (const bonus of set.bonuses) self.append(el('small', count >= bonus.count ? 'set' : '', `${bonus.count} worn: ${bonus.text}`))
     }
-    pack.append(el('h3', '', 'Carried'))
+    for (const [slot, item] of Object.entries(player.getEquipment())) if (item) worn.append(row(item, 1, 'take it off', () => player.unequipToInventory(slot)))
     const stacks = new Map<string, { item: ItemData; count: number }>()
     for (const item of player.getInventory()) {
       const stack = stacks.get(item.id)
@@ -148,39 +156,43 @@ export class Book {
       else stacks.set(item.id, { item, count: 1 })
     }
     for (const { item, count } of stacks.values()) {
-      if (item.type === 'consumable') pack.append(row(item, count, 'Use', () => player.consumeItem(item.id)))
-      else if (['weapon', 'armor', 'relic'].includes(item.type)) pack.append(row(item, count, 'Equip', () => player.equipFromInventory(item.id)))
-      else pack.append(row(item, count, null))
+      if (item.type === 'consumable') carried.append(row(item, count, 'use it', () => player.consumeItem(item.id)))
+      else if (['weapon', 'armor', 'relic'].includes(item.type)) carried.append(row(item, count, 'put it on', () => player.equipFromInventory(item.id)))
+      else carried.append(row(item, count, null))
     }
-    if (!stacks.size) pack.append(el('p', 'empty', 'Your pack is empty. People in the towns will trade, and the fallen leave things behind.'))
+    if (!worn.children.length) worn.append(el('p', 'empty', 'Only your clothes.'))
+    if (!stacks.size) carried.append(el('p', 'empty', 'Your pack is empty. Traders and fallen foes will fill it.'))
+    things.append(el('h3', '', 'Worn'), worn, el('h3', '', 'Carried'), carried, about)
     const columns = el('div', 'columns')
-    columns.append(worn, pack)
+    columns.append(self, things)
     return [columns]
   }
 
   private skills(): HTMLElement[] {
     const { player, skills } = this.world
     const points = player.getSkillPoints()
-    const columns = el('div', 'columns three')
+    const columns = el('div', 'columns four')
     for (const branch of skills.branches) {
       const column = el('div')
       column.append(el('h3', '', branch.name), el('small', '', branch.description))
       for (const skill of skills.skills.filter((entry) => entry.branch === branch.id)) {
         const rank = player.getSkillRank(skill.id)
         const needs = skill.requires && !player.getSkillRank(skill.requires) ? skills.skills.find((entry) => entry.id === skill.requires)!.name : null
-        const line = button(skill.name, () => {
+        const line = button('', () => {
           if (player.learn(skill)) this.render()
         }, 'item skill')
         line.disabled = !player.canLearn(skill)
         const pips = el('span', 'pips')
-        for (let i = 0; i < skill.ranks; i++) pips.append(el('i', i < rank ? 'on' : ''))
+        for (let i = 0; i < skill.ranks; i++) pips.append(lamp(i < rank))
         pips.setAttribute('aria-label', `${rank} of ${skill.ranks}`)
-        line.append(pips, el('small', '', needs ? `${skill.description} Needs ${needs}.` : skill.description))
+        const head = el('span', '', skill.name)
+        head.append(pips)
+        line.append(head, el('small', '', needs ? `${skill.description} Needs ${needs}.` : skill.description))
         column.append(line)
       }
       columns.append(column)
     }
-    return [el('p', 'lead', points > 0 ? `You have ${points} ${points === 1 ? 'point' : 'points'} to spend.` : 'You gain a point with each new level.'), columns]
+    return [el('p', 'lead', points > 0 ? `${points} ${points === 1 ? 'point' : 'points'} to spend.` : 'Each new level gives a point to spend.'), columns]
   }
 
   private journal(): HTMLElement[] {
@@ -192,7 +204,7 @@ export class Book {
       lore: world.lore.filter(({ id }) => world.hasRead(id)).map(({ id, title }) => ({ id, title })),
     }
     const sections = el('div', 'sections')
-    for (const [id, name] of [['quests', `Quests (${lists.quests.length})`], ['done', `Finished (${lists.done.length})`], ['lore', `Things read (${lists.lore.length} of ${world.lore.length})`]] as const) {
+    for (const [id, name] of [['quests', `Quests, ${lists.quests.length}`], ['done', `Finished, ${lists.done.length}`], ['lore', `Things read, ${lists.lore.length} of ${world.lore.length}`]] as const) {
       const pick = button(name, () => {
         this.section = id
         this.chosen = null
@@ -219,16 +231,15 @@ export class Book {
     if (this.section === 'lore' && lore) detail.append(el('h3', '', lore.title), el('small', '', lore.place), el('p', 'script', lore.text))
     else if (quest) {
       detail.append(el('h3', '', quest.title), el('p', '', quest.description ?? ''))
-      for (const objective of quest.objectives) {
-        const count = objective.target > 1 ? ` (${Math.min(objective.current, objective.target)} of ${objective.target})` : ''
-        detail.append(el('p', `objective ${objective.complete ? 'done' : objective.open === false ? 'later' : ''}`, objective.description + count))
-      }
-      if (quest.rewards?.length) detail.append(el('small', '', `${quest.complete ? 'You were given' : 'Reward'}: ${quest.rewards.join(', ')}.`))
+      const steps = el('div', 'steps-left')
+      steps.append(...questSteps(quest, true))
+      detail.append(steps)
+      if (quest.rewards?.length) detail.append(el('small', '', `${quest.complete ? 'You were given' : 'Reward'}: ${quest.rewards.join(', ')}`))
       if (!quest.complete && quest.id !== world.tracked()) detail.append(button('Follow this quest', () => {
         world.track(quest.id)
         this.render()
       }, 'primary'))
-    } else detail.append(el('p', 'empty', { quests: 'No quests yet. Look for people with a mark over their heads, and for the notice boards in the towns.', done: 'Nothing finished yet.', lore: 'Read what you find on lecterns, stones and cairns, and it will be kept here.' }[this.section]))
+    } else detail.append(el('p', 'empty', { quests: 'No quests yet. Look for people with a lamp-yellow mark, and for notice boards.', done: 'Nothing finished yet.', lore: 'What you read on lecterns, stones and cairns is kept here.' }[this.section]))
     const columns = el('div', 'columns')
     columns.append(index, detail)
     return [sections, columns]
@@ -246,9 +257,9 @@ export class Book {
     const spot = (at: Point): Point => [at[0] - bounds.minX, at[1] - bounds.minZ]
     context.textAlign = 'center'
     context.lineWidth = 5
-    context.strokeStyle = 'rgba(20, 15, 8, 0.85)'
-    context.fillStyle = '#f4e8c9'
-    context.font = 'italic 600 25px "Palatino Linotype", Palatino, Georgia, serif'
+    context.strokeStyle = 'rgba(20, 34, 42, 0.88)'
+    context.fillStyle = '#eef2ee'
+    context.font = '600 25px Optima, Candara, sans-serif'
     for (const { at, name } of world.marks) {
       const [x, z] = spot(at)
       const half = context.measureText(name).width / 2 + 6
@@ -256,8 +267,8 @@ export class Book {
       context.strokeText(name, px, z - 14)
       context.fillText(name, px, z - 14)
     }
-    context.font = '700 34px Georgia, serif'
-    context.fillStyle = '#f0b93e'
+    context.font = '700 34px Optima, Candara, sans-serif'
+    context.fillStyle = '#ffcb6b'
     for (const { at, mark } of world.people()) {
       if (!mark) continue
       const [x, z] = spot(at)
@@ -281,8 +292,13 @@ export class Book {
       context.scale(2.4, 2.4)
       arrow(context, 0, 0, yaw)
     }
-    const key = el('p', 'lead', 'The white arrow is you. A gold diamond is the quest you are following. ! has work for you, and ? is waiting to hear from you.')
-    return [canvas as unknown as HTMLElement, key]
+    const key = el('p', 'lead map-key')
+    key.append(...['Arrow: you', 'Diamond: your quest', '!: has work for you', '?: waiting to hear from you'].map((text) => el('span', '', text)))
+    const view = el('div', 'map-view')
+    view.append(canvas)
+    // Opens with the player in the middle.
+    requestAnimationFrame(() => view.scrollTo((px / width) * canvas.clientWidth - view.clientWidth / 2, (pz / height) * canvas.clientHeight - view.clientHeight / 2))
+    return [key, view]
   }
 
   private menu(): HTMLElement[] {
@@ -297,11 +313,14 @@ export class Book {
       },
       refresh: () => this.render(),
     }))
+    const keys = el('div', 'keys')
+    for (const [key, does] of KEYS) keys.append(el('kbd', '', key), el('span', '', does))
     right.append(el('h3', '', 'Settings'), settingsForm())
-    const buttons = el('div', 'row')
-    buttons.append(button('Back to the game', () => this.close(), 'primary'), button('Save and quit to title', () => world.quit()))
-    right.append(buttons)
-    const columns = el('div', 'columns')
+    const buttons = el('div', 'row menu-acts')
+    buttons.append(button('Resume', () => this.close(), 'primary'), button('Save and quit', () => world.quit()))
+    left.prepend(buttons)
+    left.append(el('h3', '', 'Keys'), keys)
+    const columns = el('div', 'columns even')
     columns.append(left, right)
     return [columns]
   }
@@ -326,16 +345,19 @@ export function saveList(saves: SaveSlots, actions: { onPick: (slot: SlotId) => 
   for (const slot of SLOTS) {
     const found = saves.load(slot)
     const card = el('div', 'save')
-    card.append(el('strong', '', slot === 'auto' ? 'Autosave' : `Slot ${slot}`))
+    const facts = el('div')
+    facts.append(el('strong', '', slot === 'auto' ? 'Autosave' : `Slot ${slot}`))
     if (found.status === 'ok') {
       const { player, extra, savedAtIso, currentRegionId } = found.snapshot
       const minutes = Math.round((extra?.playSeconds ?? 0) / 60)
-      const played = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`
-      card.append(
+      const region = currentRegionId.replace(/_/g, ' ').replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+      facts.append(
         el('span', '', `${extra?.name ?? 'Traveller'}, level ${player.level}`),
-        el('small', '', `${currentRegionId.replace(/_/g, ' ')}${extra ? `, ${timeOfDay(extra.hour)}. Played ${played}` : ''}. ${new Date(savedAtIso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`),
+        el('small', '', `${region}, ${minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`} played`),
       )
-    } else card.append(el('span', 'empty', found.status === 'missing' ? 'Empty' : 'This save cannot be read'))
+      card.title = new Date(savedAtIso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+    } else facts.append(el('span', 'empty', found.status === 'missing' ? 'Empty' : 'This save cannot be read'))
+    card.append(facts)
     const row = el('div', 'row')
     if (found.status === 'ok') row.append(button(actions.pickLabel, () => actions.onPick(slot)))
     if (actions.onSave && slot !== 'auto') row.append(found.status === 'missing' ? button('Save here', () => actions.onSave!(slot)) : sure('Save here', 'Replace it?', () => actions.onSave!(slot)))

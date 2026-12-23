@@ -219,6 +219,15 @@
       "mist": 2,
       "storm": 3,
       "blustery": 2
+    },
+    "steppe": {
+      "clear": 6,
+      "cloudy": 3,
+      "mist": 1,
+      "rain": 1,
+      "storm": 2,
+      "blustery": 5,
+      "sunshower": 1
     }
   },
   "remarks": {

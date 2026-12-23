@@ -24,7 +24,23 @@ export interface GameAssets {
   colliders: Record<string, ColliderBox[]>
 }
 
-const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street']
+const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street', 'east']
+
+/** Draw none of a wall when the camera is behind it. Its face is hidden anyway, but the edges of its posts would hang in the air. */
+function seenFromInside(material: THREE.Material): void {
+  const before = material.onBeforeCompile
+  const key = material.customProgramCacheKey()
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer)
+    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>
+      mat4 wall = modelMatrix;
+      #ifdef USE_INSTANCING
+        wall = wall * instanceMatrix;
+      #endif
+      if (dot(cameraPosition - wall[3].xyz, wall[2].xyz) < 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`)
+  }
+  material.customProgramCacheKey = () => `inside:${key}`
+}
 
 async function json<T>(path: string): Promise<T> {
   const response = await fetch(assetUrl(path))
@@ -67,6 +83,7 @@ export async function loadAssets(characterIds: string[], small: boolean, onProgr
         wearSurface(node.material as THREE.MeshStandardMaterial, child.name)
       })
       detailModel(child, group === 'beasts' || group === 'fauna')
+      if (child.name.startsWith('room_wall')) child.traverse((node) => node instanceof THREE.Mesh && seenFromInside(node.material as THREE.Material))
       env.set(child.name, child)
     }
   }

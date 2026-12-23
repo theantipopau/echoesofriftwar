@@ -43,6 +43,7 @@ export function drawMap(terrain: Terrain, buildings: Point[]): HTMLCanvasElement
         blend([96, 106, 62], mix.marsh * 0.8)
         blend([70, 64, 66], mix.ash * 0.9)
         blend([186, 158, 82], mix.field)
+        blend([200, 164, 84], mix.steppe * 0.9)
         blend([62, 82, 46], mix.forest * 0.9)
         blend([196, 178, 128], mix.sand)
         blend([126, 118, 104], mix.rock)

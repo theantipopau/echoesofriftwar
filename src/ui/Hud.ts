@@ -3,7 +3,7 @@ import type { PlayerState } from '../core/PlayerState'
 import type { DialogueViewState, QuestViewState } from '../core/viewTypes'
 import type { SpellData } from '../data/types'
 import type { Point, Terrain } from '../world/terrain'
-import { el } from './dom'
+import { el, lamp } from './dom'
 import { arrow, drawMap } from './map'
 import './hud.css'
 
@@ -40,11 +40,12 @@ export class Hud implements GameUi {
   private readonly health = bar('health')
   private readonly stamina = bar('stamina')
   private readonly focus = bar('focus')
-  private readonly experience = bar('xp')
   private readonly spellBar = el('div', 'spells')
   private readonly slots: Array<{ spell: SpellData; root: HTMLElement; wait: HTMLElement }>
   private readonly level = el('div', 'level')
-  private readonly quests = el('div', 'quests')
+  /** The one quest being followed: its name, how far, and its steps. */
+  private readonly tracker = el('div', 'tracker')
+  private readonly distance = el('span')
   private readonly toasts = el('div', 'toasts')
   private readonly place = el('div', 'place')
   private readonly prompt = el('div', 'prompt')
@@ -53,7 +54,6 @@ export class Hud implements GameUi {
   private readonly talk = el('div', 'talk')
   private readonly bubbles = new Map<object, HTMLElement>()
   private readonly clock = el('div', 'clock')
-  private readonly waypoint = el('div', 'waypoint')
   private readonly points = el('div', 'points')
   /** Drawn over the world: people's words, foes' names. Kept under everything else. */
   private readonly scene = el('div', 'scene')
@@ -69,7 +69,9 @@ export class Hud implements GameUi {
     this.map = drawMap(terrain, buildings)
     this.minimap.width = this.minimap.height = 180
     const vitals = el('div', 'vitals')
-    vitals.append(this.level, this.points, this.health.root, this.stamina.root, this.focus.root, this.experience.root)
+    const gauges = el('div', 'gauges')
+    gauges.append(this.health.root, this.stamina.root, this.focus.root)
+    vitals.append(this.level, gauges, this.points)
     this.slots = spells.map((spell, i) => {
       const slot = el('div', 'spell')
       const [icon, wait] = [document.createElementNS('http://www.w3.org/2000/svg', 'svg'), el('i')]
@@ -83,27 +85,18 @@ export class Hud implements GameUi {
       return { spell, root: slot, wait }
     })
     this.spellBar.append(...this.slots.map(({ root: slot }) => slot))
-    const help = el('div', 'help')
-    for (const [keys, does] of [['WASD', 'move'], ['Shift', 'sprint'], ['Click', 'strike'], ['Space', 'roll'], ['1 to 6', 'spells'], ['E', 'talk'], ['I', 'pack'], ['L', 'journal'], ['K', 'skills'], ['M', 'map'], ['Esc', 'menu'], ['Right drag', 'turn camera']]) {
-      const line = el('div')
-      line.append(el('kbd', '', keys), does)
-      help.append(line)
-    }
     this.talk.setAttribute('role', 'dialog')
     this.toasts.setAttribute('role', 'status')
     this.lesson.setAttribute('role', 'status')
-    this.help = help
     this.lesson.hidden = this.prompt.hidden = this.talk.hidden = this.debug.hidden = this.fallen.hidden = true
-    root.append(this.scene, this.edge, vitals, this.spellBar, this.quests, this.minimap, this.waypoint, this.clock, this.toasts, this.place, this.prompt, this.lesson, help, this.fallen, this.debug, this.talk)
+    root.append(this.scene, this.edge, vitals, this.spellBar, this.tracker, this.minimap, this.clock, this.toasts, this.place, this.prompt, this.lesson, this.fallen, this.debug, this.talk)
   }
 
   private readonly lesson = el('div', 'lesson')
-  private help!: HTMLElement
   private taught: string | null = null
-  /** One thing to try next. The list of every key waits until there is nothing left to teach. */
+  /** One thing to try next. The list of every key is in the menu. */
   setLesson(lesson: { id: string; keys: string; text: string } | null, show = true): void {
     this.lesson.hidden = !lesson || !show
-    this.help.hidden = lesson !== null
     if (this.taught === (lesson?.id ?? null)) return
     this.taught = lesson?.id ?? null
     if (lesson) this.lesson.replaceChildren(el('kbd', '', lesson.keys), el('span', '', lesson.text))
@@ -198,26 +191,27 @@ export class Hud implements GameUi {
   update(player: PlayerState, quests: QuestViewState[], tracked: string | null, needed: (level: number) => number): void {
     this.health.set(player.getHealth() / player.getMaxHealth())
     this.stamina.set(player.getMana() / player.getMaxMana())
-    this.experience.set(player.getExperience() / needed(player.getLevel()))
-    this.level.textContent = `Level ${player.getLevel()}`
+    const level = String(player.getLevel())
+    if (this.level.textContent !== level) {
+      this.level.textContent = level
+      this.level.setAttribute('aria-label', `Level ${level}`)
+    }
+    this.level.style.setProperty('--xp', Math.min(1, player.getExperience() / needed(player.getLevel())).toFixed(3))
     const points = player.getSkillPoints()
     this.points.hidden = points < 1
-    if (points > 0) this.points.textContent = `${points} skill ${points === 1 ? 'point' : 'points'} to spend: press K`
-    const shown = quests.filter((quest) => !quest.complete).sort((a, b) => Number(b.id === tracked) - Number(a.id === tracked)).slice(0, 3)
-    const key = JSON.stringify([shown, tracked])
+    if (points > 0 && this.points.dataset.count !== String(points)) {
+      this.points.dataset.count = String(points)
+      this.points.replaceChildren(el('kbd', '', 'K'), ` ${points} skill ${points === 1 ? 'point' : 'points'}`)
+    }
+    const open = quests.filter((quest) => !quest.complete)
+    const quest = open.find(({ id }) => id === tracked) ?? open[0]
+    const key = JSON.stringify(quest ?? null)
     if (key === this.questKey) return
     this.questKey = key
-    this.quests.replaceChildren(
-      ...shown.map((quest) => {
-        const section = el('section', quest.id === tracked ? 'tracked' : '')
-        section.append(el('h3', '', quest.title))
-        for (const objective of quest.objectives.filter((entry) => entry.open !== false)) {
-          const count = objective.target > 1 ? ` (${Math.min(objective.current, objective.target)}/${objective.target})` : ''
-          section.append(el('p', objective.complete ? 'done' : '', objective.description + count))
-        }
-        return section
-      }),
-    )
+    if (!quest) return this.tracker.replaceChildren()
+    const head = el('header')
+    head.append(el('span', '', quest.title), this.distance)
+    this.tracker.replaceChildren(head, ...questSteps(quest, false))
   }
 
   drawMinimap(x: number, z: number, yaw: number, foes: Point[], npcs: Array<{ at: Point; mark: 'offer' | 'return' | null }>, goal: Point | null): void {
@@ -236,17 +230,17 @@ export class Hud implements GameUi {
       context.arc(90 + (px - x) * 1.5, 90 + (pz - z) * 1.5, size, 0, 7)
       context.fill()
     }
-    npcs.forEach(({ at }) => dot(at, '#cfc3a4', 2.4))
+    npcs.forEach(({ at }) => dot(at, '#eef2ee', 2.4))
     for (const { at, mark } of npcs) if (mark) glyph(context, 90 + (at[0] - x) * 1.5, 90 + (at[1] - z) * 1.5, mark === 'offer' ? '!' : '?')
-    foes.forEach((at) => dot(at, '#c8412f', 3))
+    foes.forEach((at) => dot(at, '#ec6a54', 3))
     if (goal) {
       const [dx, dz] = [goal[0] - x, goal[1] - z]
       const pull = Math.min(1, 78 / (Math.hypot(dx, dz) * 1.5 || 1))
       context.save()
       context.translate(90 + dx * 1.5 * pull, 90 + dz * 1.5 * pull)
       context.rotate(Math.PI / 4)
-      context.fillStyle = '#f0b93e'
-      context.strokeStyle = '#2a1a0c'
+      context.fillStyle = '#ffcb6b'
+      context.strokeStyle = '#14222a'
       context.fillRect(-5, -5, 10, 10)
       context.strokeRect(-5, -5, 10, 10)
       context.restore()
@@ -258,7 +252,7 @@ export class Hud implements GameUi {
   setClock(hour: number, where: string, goal: string | null): void {
     const text = `${where}, ${timeOfDay(hour)}`
     if (this.clock.textContent !== text) this.clock.textContent = text
-    if (this.waypoint.textContent !== (goal ?? '')) this.waypoint.textContent = goal ?? ''
+    if (this.distance.textContent !== (goal ?? '')) this.distance.textContent = goal ?? ''
   }
 
   /** Words over people's heads, and marks over those with work to give. */
@@ -349,6 +343,16 @@ export class Hud implements GameUi {
 
 }
 
+/** A quest's steps, each with its lamp. Steps not yet open are left out unless asked for. */
+export function questSteps(quest: QuestViewState, later: boolean): HTMLElement[] {
+  return quest.objectives.filter((step) => later || step.open !== false).map((step) => {
+    const line = el('div', `step ${step.complete ? 'done' : step.open === false ? 'later' : ''}`)
+    const count = step.target > 1 ? `, ${Math.min(step.current, step.target)} of ${step.target}` : ''
+    line.append(lamp(step.complete), el('span', '', step.description.replace(/\.$/, '') + count))
+    return line
+  })
+}
+
 export function timeOfDay(hour: number): string {
   if (hour < 4.5 || hour >= 22) return 'night'
   if (hour < 7) return 'dawn'
@@ -359,11 +363,11 @@ export function timeOfDay(hour: number): string {
 }
 
 function glyph(context: CanvasRenderingContext2D, x: number, y: number, text: string): void {
-  context.font = '700 17px Georgia, serif'
+  context.font = '700 18px Optima, Candara, sans-serif'
   context.textAlign = 'center'
   context.lineWidth = 3
-  context.strokeStyle = '#2a1a0c'
-  context.fillStyle = '#f0b93e'
+  context.strokeStyle = '#14222a'
+  context.fillStyle = '#ffcb6b'
   context.strokeText(text, x, y + 6)
   context.fillText(text, x, y + 6)
 }

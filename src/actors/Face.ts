@@ -16,6 +16,8 @@ const MOODS: Record<Mood, Partial<Record<Move, number>>> = {
 }
 /** Linear colours, brown to grey. The first is what the model is painted with. */
 const IRISES = [[0.085, 0.06, 0.038], [0.045, 0.026, 0.014], [0.1, 0.15, 0.2], [0.1, 0.13, 0.075], [0.15, 0.17, 0.18], [0.14, 0.09, 0.03]]
+/** The middle of the head at rest, in metres: `CENTRE` in `build_people.py`. */
+const HEAD_HEIGHT = 1.725
 const MAX_TURN = 1.05
 const MAX_NOD = 0.38
 
@@ -25,6 +27,20 @@ export function faceSeed(look: Look): number {
   let seed = 7
   for (const letter of JSON.stringify(look)) seed = (Math.imul(seed, 31) + letter.charCodeAt(0)) | 0
   return Math.abs(seed) || 1
+}
+
+/** How old someone looks, 0..1: grey hair says so, and the rest is chance. */
+export function faceAge(look: Look, seed: number): number {
+  const { s, l } = new THREE.Color(look.hair).getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace)
+  const luck = Math.abs(Math.sin(seed * 4.898 + 1.7))
+  if (s < 0.22 && l > 0.38) return 0.75 + 0.25 * luck
+  return seed === 0 ? 0 : luck * luck * 0.5
+}
+
+/** How long since a man shaved, 0..1. Half of them have. */
+export function faceStubble(look: Look, seed: number): number {
+  if (look.body !== 'man' || seed === 0) return 0
+  return Math.max(0, Math.sin(seed * 7.31 + 0.4))
 }
 
 /** How strongly each build key applies, -1..1. Seed 0 is the plain face, as modelled. */
@@ -53,10 +69,11 @@ export class Face {
   private yaw = 0
   private nod = 0
 
-  private constructor(private readonly root: THREE.Object3D, meshes: THREE.Mesh[], seed: number, private readonly human: boolean) {
-    const build = faceBuild(seed)
+  private constructor(private readonly root: THREE.Object3D, meshes: THREE.Mesh[], look: Look, private readonly human: boolean) {
+    const seed = faceSeed(look)
+    const build = [...faceBuild(seed), human ? faceAge(look, seed) : 0]
     this.head = root.getObjectByName('Head') ?? null
-    for (const mesh of meshes) this.settle(mesh, build, seed)
+    for (const mesh of meshes) this.settle(mesh, build, seed, faceStubble(look, seed), look.hair)
   }
 
   /** Null for bodies without a face of this kind. */
@@ -65,11 +82,11 @@ export class Face {
     root.traverse((node) => {
       if (node instanceof THREE.Mesh && node.morphTargetDictionary) meshes.push(node)
     })
-    return meshes.length ? new Face(root, meshes, faceSeed(look), look.body !== 'goblin' && look.body !== 'troll') : null
+    return meshes.length ? new Face(root, meshes, look, look.body !== 'goblin' && look.body !== 'troll') : null
   }
 
   /** Work the build into the mesh, and keep only the shape keys that move. */
-  private settle(mesh: THREE.Mesh, build: number[], seed: number): void {
+  private settle(mesh: THREE.Mesh, build: number[], seed: number, stubble: number, hair: string): void {
     const names = mesh.morphTargetDictionary!
     const source = mesh.geometry as THREE.BufferGeometry
     const geometry = new THREE.BufferGeometry()
@@ -81,7 +98,7 @@ export class Face {
       if (!morphs) continue
       const values = (source.attributes[kind] as THREE.BufferAttribute).clone()
       const array = values.array as Float32Array
-      BUILD.forEach((name, i) => {
+      ;[...BUILD, 'old'].forEach((name, i) => {
         if (names[name] === undefined || build[i] === 0) return
         const shift = morphs[names[name]]
         for (let v = 0; v < values.count; v++) {
@@ -94,10 +111,34 @@ export class Face {
       geometry.morphAttributes[kind] = MOVES.filter((name) => names[name] !== undefined).map((name) => morphs[names[name]])
     }
     if (this.human && (mesh.material as THREE.Material).name.startsWith('Eye')) this.dyeEyes(geometry, IRISES[seed % IRISES.length])
+    if (stubble > 0 && (mesh.material as THREE.Material).name.startsWith('Skin')) this.unshaven(geometry, stubble, hair)
     mesh.geometry = geometry
     mesh.morphTargetDictionary = Object.fromEntries(MOVES.filter((name) => names[name] !== undefined).map((name, i) => [name, i]))
     mesh.morphTargetInfluences = Object.keys(mesh.morphTargetDictionary).map(() => 0)
     this.meshes.push(mesh)
+  }
+
+  /** Shade the jaw and lip with the colour of the hair. Measured from the middle of the head, as `beards` in `build_people.py` is. */
+  private unshaven(geometry: THREE.BufferGeometry, amount: number, hair: string): void {
+    const colour = (geometry.attributes.color as THREE.BufferAttribute | undefined)?.clone()
+    if (!colour) return
+    const { position } = geometry.attributes
+    const tint = new THREE.Color(hair)
+    const { smoothstep, lerp } = THREE.MathUtils
+    for (let v = 0; v < colour.count; v++) {
+      from.fromBufferAttribute(position as THREE.BufferAttribute, v)
+      from.y -= HEAD_HEIGHT
+      from.normalize()
+      const round = Math.atan2(Math.abs(from.x), from.z)
+      const top = -0.26 - 0.10 * Math.exp(-((round / 0.42) ** 2)) + smoothstep(round, 0.75, 1.25) * 0.34
+      const lips = Math.exp(-((round / 0.26) ** 4) - ((from.y + 0.45) / 0.075) ** 2)
+      const grown = amount * smoothstep(top - from.y, 0, 0.16) * (1 - smoothstep(round, 1.15, 1.45)) * smoothstep(from.y, -0.95, -0.8) * (1 - lips)
+      if (grown <= 0) continue
+      const grain = 0.82 + 0.36 * Math.abs((Math.sin(v * 12.9898) * 43758.5453) % 1) // short hairs, not a stain
+      const shade = (skin: number, dark: number) => skin * lerp(1, Math.min(1, (0.34 + dark * 0.5) * grain), grown)
+      colour.setXYZ(v, shade(colour.getX(v), tint.r), shade(colour.getY(v), tint.g + 0.08), shade(colour.getZ(v), tint.b + 0.18))
+    }
+    geometry.setAttribute('color', colour)
   }
 
   private dyeEyes(geometry: THREE.BufferGeometry, iris: number[]): void {

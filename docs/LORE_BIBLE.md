@@ -101,6 +101,20 @@ Their foes are inventions as well: thornlings, lamp wights, the Snuffer, the Can
 shard lizards, cinder reavers and Odrun Slake. So are the fen gulpers of the Saltfen and the rime
 bears of Whitefell.
 
+### Over the mountains
+
+Everything east of the mountains was made up for this game. None of it is in the novels, and it should not be passed off as if it were.
+Two passes, the East Pass and the Low Pass, make the whole land one loop.
+
+- **The Amber Downs** (Linehold) is dry golden grassland. Its people light no lamps. They fly a kite for each person on
+  the road and wind it in when that person comes home. A cut line means nobody is waiting any more.
+- **The Ringing Hills** (Tarrowstep) are slate and snow. Bells are cast there. The Old Tongue, the largest, cracked on its first note.
+- **Broadmere** (Nine Piers) is a lake and a market. Its new money comes from the Old Mint and is slightly too light.
+- **The Unlit Country** (Last Lamp) is brown heath round **Orrimund**, a city that ordered four hundred lamps from the
+  Iven and never paid. Its last clerk, Eustace Morrow the Paymaster, puts lamps out: a debt for a lamp that is not there need not be paid.
+
+This is where the story goes after Wilmot Reave: The New Penny, the cut lines, the Old Mint, the Unfinished Road, and the Pay Office.
+
 ### The Quiet Art, and what is worn
 
 The player's spells, the six armour sets and the named weapons are also this game's own.
@@ -168,7 +182,8 @@ Two peoples who will fight you, also inventions:
 The goblins and trolls you meet have bodies designed for this game. The opening, its first quest
 ("Eleven Lamps"), Wilmot Reave and the clips in `src/data/content/tales.json` are inventions as well.
 
-The title screen says "Echoes of the Lantern Road", a working title. It is in `src/data/content/game.json`,
+The game is called "Echoes of the Riftwar", by its owner's choice. "Riftwar" is Raymond E. Feist's series name, so ask before releasing under it.
+The logo in `public/brand` is this game's own drawing. The title is in `src/data/content/game.json`,
 `three.html` and `site/index.html`.
 - **The Wick House** in Millbrook is an invention too: the store where Wilmot Reave keeps the lamps of Long Acre. Eleven hooks run
   over its door, one for each road lamp, and one lamp is alight. The lamp room on its roof can be seen from the lane.

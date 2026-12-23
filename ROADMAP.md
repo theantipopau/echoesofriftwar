@@ -40,3 +40,18 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - Merchants hand over their stock, as in the Babylon game. There is no money.
 - Ground, walls, roofs, bark and rock are photographed. Leaves, animals and people's skin and hair are still drawn.
 - Faces blink, look and speak, but lips follow the length of the words and not their sounds.
+
+## Interface, age and a testable build
+
+- The whole interface was redrawn: title, hero creator, display, talk, book, map and menu. The look is described in `docs/ART_BIBLE.md`.
+- Faces have age and stubble, and white hair no longer glows.
+- A room's near wall no longer leaves the edges of its posts hanging in the air.
+- `npx vite build --mode playtest` makes a built site that the playtest can drive with `GAME_URL`. The normal build has no such handle.
+
+## Over the mountains
+
+- The name is Echoes of the Riftwar again, with a new logo. A public release under that name would need the novelist's permission.
+- Four new regions east of the mountains: the Ringing Hills, the Amber Downs, Broadmere and the Unlit Country. The land is two thirds larger.
+- 18 regions, 116 quests, 86 people to talk to, 50 kinds of foe and 6 places under the ground.
+- The website (`site/`) has the new name, look, map and pictures. It is not published.
+- Nobody has yet played the new story from start to end by hand.

@@ -69,9 +69,10 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
         float broad = fbm(p * 0.045), mid = fbm(p * 0.42), fine = fbm(p * 2.6), turns = vnoise(p * 0.31 + 5.0);
         float edge = (mid - 0.5) * 0.85 + (fine - 0.5) * 0.35;
         // Country: x snow, y marsh, z ploughland, w heath.
-        // Marsh and heath together stand for ash.
+        // Marsh and heath together stand for ash, field and heath for golden steppe.
+        float gold = smoothstep(0.25, 0.70, min(vCountry.z, vCountry.w) + edge * 0.4);
         float ash = smoothstep(0.25, 0.70, min(vCountry.y, vCountry.w) + edge * 0.4);
-        float bogs = smoothstep(0.25, 0.75, vCountry.y + edge * 0.5) * (1.0 - ash), field = smoothstep(0.4, 0.6, vCountry.z), heathy = smoothstep(0.25, 0.75, vCountry.w + edge * 0.5) * (1.0 - ash);
+        float bogs = smoothstep(0.25, 0.75, vCountry.y + edge * 0.5) * (1.0 - ash), field = smoothstep(0.4, 0.6, vCountry.z) * (1.0 - gold), heathy = smoothstep(0.25, 0.75, vCountry.w + edge * 0.5) * (1.0 - ash) * (1.0 - gold);
         float litter = smoothstep(0.30, 0.62, vGround.w + edge * 0.7), sand = smoothstep(0.35, 0.62, vGround.z + edge * 0.4);
         float dirt = smoothstep(0.38, 0.62, vGround.x + edge * 0.6), rock = smoothstep(0.32, 0.62, vGround.y + edge * 0.5), snow = smoothstep(0.35, 0.65, vCountry.x + edge * 0.6);
         vec3 ground = vec3(0.0); gTilt = vec3(0.0);
@@ -80,6 +81,7 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
         vec3 green = mix(vec3(0.085, 0.125, 0.034), vec3(0.185, 0.195, 0.070), smoothstep(0.3, 0.72, broad * 0.7 + mid * 0.3));
         vec3 heath = mix(vec3(0.150, 0.120, 0.060), vec3(0.160, 0.092, 0.105), smoothstep(0.40, 0.66, broad * 0.4 + mid * 0.6));
         green = mix(green, heath, heathy);
+        green = mix(green, mix(vec3(0.235, 0.175, 0.062), vec3(0.340, 0.250, 0.098), smoothstep(0.3, 0.7, broad * 0.6 + mid * 0.4)), gold);
         LAY(all, 0.0, 2.6, green)
         LAY(dry, 1.0, 2.2, green * vec3(1.02, 0.94, 0.90))
         LAY(bogs, 3.0, 3.0, mix(vec3(0.045, 0.055, 0.026), vec3(0.115, 0.115, 0.050), mid))

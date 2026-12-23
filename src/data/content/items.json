@@ -1505,5 +1505,168 @@
       "spriteKey": "seedlight",
       "layer": "accessory"
     }
+  },
+  {
+    "id": "kitemans_coat",
+    "name": "Kiteflyer's Coat",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 6,
+      "speed": 4
+    },
+    "description": "Sailcloth and wool, cut to let the wind past.",
+    "loreText": "The left sleeve is worn through by line.",
+    "visual": {
+      "spriteKey": "item_kitemans_coat",
+      "layer": "armor",
+      "part": "kit_jerkin",
+      "colors": {
+        "Jerkin": "#2f5568"
+      }
+    }
+  },
+  {
+    "id": "line_knife",
+    "name": "Line Knife",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 13,
+      "speed": 8
+    },
+    "description": "For the moment when the kite is stronger than you are.",
+    "loreText": "You are supposed never to need it.",
+    "visual": {
+      "spriteKey": "item_line_knife",
+      "layer": "weapon",
+      "part": "held_dagger"
+    }
+  },
+  {
+    "id": "true_penny",
+    "name": "A True Penny",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "attack": 3,
+      "maxHealth": 20
+    },
+    "description": "The weight of thirty-two barley grains.",
+    "loreText": "Quillon Reed weighed it twice, and then gave it away.",
+    "visual": {
+      "spriteKey": "item_true_penny",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "paymasters_rule",
+    "name": "The Paymaster's Rule",
+    "type": "weapon",
+    "rarity": "epic",
+    "stats": {
+      "attack": 19,
+      "maxHealth": 25
+    },
+    "description": "A long, straight, scrupulous sword.",
+    "loreText": "The blade is marked in inches.",
+    "visual": {
+      "spriteKey": "item_paymasters_rule",
+      "layer": "weapon",
+      "part": "held_longsword",
+      "colors": {
+        "Grip": "#8a6a28"
+      }
+    }
+  },
+  {
+    "id": "harness_buckle",
+    "name": "Harness Buckle",
+    "type": "relic",
+    "rarity": "uncommon",
+    "stats": {
+      "speed": 6,
+      "maxHealth": 12
+    },
+    "description": "It is rated for one apprentice.",
+    "loreText": "Tested with a goat.",
+    "visual": {
+      "spriteKey": "item_harness_buckle",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "bellwrights_hammer",
+    "name": "Bellwright's Hammer",
+    "type": "weapon",
+    "rarity": "rare",
+    "stats": {
+      "attack": 16
+    },
+    "description": "Made for bronze.",
+    "loreText": "It leaves a note in the air when it lands.",
+    "visual": {
+      "spriteKey": "item_bellwrights_hammer",
+      "layer": "weapon",
+      "part": "held_hammer"
+    }
+  },
+  {
+    "id": "slatters_hood",
+    "name": "Slatter's Hood",
+    "type": "armor",
+    "rarity": "uncommon",
+    "stats": {
+      "defense": 3,
+      "maxHealth": 10
+    },
+    "description": "Leather, with a slate sewn into the crown.",
+    "loreText": "It has been turned over once.",
+    "visual": {
+      "spriteKey": "item_slatters_hood",
+      "layer": "armor",
+      "part": "hat_hood",
+      "colors": {
+        "Hat": "#34503f"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "stillwater_charm",
+    "name": "Stillwater Charm",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "maxHealth": 28,
+      "maxMana": 14
+    },
+    "description": "A heron's foot in silver wire.",
+    "loreText": "Nothing ever ate her.",
+    "visual": {
+      "spriteKey": "item_stillwater_charm",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "players_cloak",
+    "name": "The Player's Cloak",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 3,
+      "maxMana": 20
+    },
+    "description": "It has been a king, a ghost and a tablecloth.",
+    "loreText": "Velvet on the side that faces the audience.",
+    "visual": {
+      "spriteKey": "item_players_cloak",
+      "layer": "armor",
+      "part": "kit_cloak",
+      "colors": {
+        "Cloak": "#6d2434"
+      }
+    },
+    "slot": "accessory"
   }
 ]

@@ -896,5 +896,240 @@
         "oneTime": true
       }
     ]
+  },
+  {
+    "id": "pay_office",
+    "name": "The Pay Office",
+    "description": "Under a city with no people, somebody is still doing the accounts.",
+    "entryRegionId": "unlit_country",
+    "entryPoiId": "orrimund",
+    "questId": "quest_paymaster",
+    "completionEncounterId": "the_paymaster",
+    "rewardItemId": "paymasters_rule",
+    "returnOffset": {
+      "x": 0,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 2,
+      "y": 0
+    },
+    "rooms": [
+      {
+        "id": "office_stair",
+        "kind": "entrance",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "office_queue",
+        "kind": "passage",
+        "position": {
+          "x": 34,
+          "y": 0
+        },
+        "size": {
+          "width": 30,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "office_ledgers",
+        "kind": "corrupted",
+        "position": {
+          "x": 72,
+          "y": -12
+        },
+        "size": {
+          "width": 28,
+          "height": 28
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "office_brass",
+        "kind": "passage",
+        "position": {
+          "x": 72,
+          "y": 26
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "office_window",
+        "kind": "passage",
+        "position": {
+          "x": 108,
+          "y": -12
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "office_desk",
+        "kind": "final",
+        "position": {
+          "x": 146,
+          "y": -2
+        },
+        "size": {
+          "width": 36,
+          "height": 34
+        },
+        "ceilingHeight": 7
+      }
+    ],
+    "corridors": [
+      {
+        "id": "office_stair_office_queue",
+        "fromRoomId": "office_stair",
+        "toRoomId": "office_queue",
+        "width": 9
+      },
+      {
+        "id": "office_queue_office_ledgers",
+        "fromRoomId": "office_queue",
+        "toRoomId": "office_ledgers",
+        "width": 9
+      },
+      {
+        "id": "office_ledgers_office_brass",
+        "fromRoomId": "office_ledgers",
+        "toRoomId": "office_brass",
+        "width": 9
+      },
+      {
+        "id": "office_ledgers_office_window",
+        "fromRoomId": "office_ledgers",
+        "toRoomId": "office_window",
+        "width": 9
+      },
+      {
+        "id": "office_window_office_desk",
+        "fromRoomId": "office_window",
+        "toRoomId": "office_desk",
+        "width": 9
+      }
+    ],
+    "encounters": [
+      {
+        "id": "office_line",
+        "position": {
+          "x": 36,
+          "y": 0
+        },
+        "enemyIds": [
+          "hollow_clerk",
+          "hollow_clerk",
+          "hollow_clerk",
+          "hollow_clerk"
+        ],
+        "title": "The Queue"
+      },
+      {
+        "id": "office_books",
+        "position": {
+          "x": 72,
+          "y": -12
+        },
+        "enemyIds": [
+          "hollow_clerk",
+          "hollow_clerk",
+          "unlit_blade",
+          "unlit_blade"
+        ],
+        "title": "The Ledger Room"
+      },
+      {
+        "id": "office_smelter",
+        "position": {
+          "x": 72,
+          "y": 26
+        },
+        "enemyIds": [
+          "coiner",
+          "coiner",
+          "coiner"
+        ],
+        "title": "The Brass Store"
+      },
+      {
+        "id": "office_guard",
+        "position": {
+          "x": 108,
+          "y": -12
+        },
+        "enemyIds": [
+          "unlit_blade",
+          "unlit_blade",
+          "unlit_archer"
+        ],
+        "title": "The Paying Window"
+      },
+      {
+        "id": "the_paymaster",
+        "position": {
+          "x": 148,
+          "y": -2
+        },
+        "enemyIds": [
+          "the_paymaster"
+        ],
+        "title": "The Paymaster"
+      }
+    ],
+    "interactables": [
+      {
+        "id": "office_way_out",
+        "kind": "exit",
+        "label": "The Swept Stair",
+        "position": {
+          "x": -4,
+          "y": 0
+        },
+        "activation": "interact",
+        "message": "The sky, and one lamp, a long way off, still lit."
+      },
+      {
+        "id": "office_slate",
+        "kind": "rift_node",
+        "label": "A Child's Slate",
+        "position": {
+          "x": 134,
+          "y": 6
+        },
+        "activation": "auto",
+        "message": "It hangs where he can see it from the desk. The sums are right, but every seven is backwards. He has never corrected them."
+      },
+      {
+        "id": "office_cache",
+        "kind": "cache",
+        "label": "The Paymaster's Drawer",
+        "position": {
+          "x": 156,
+          "y": -9
+        },
+        "activation": "interact",
+        "grantsItemId": "last_wick",
+        "message": "Four hundred receipts, made out in advance, each for one lamp. He had signed every one of them. He only needed the money.",
+        "requiresEncounterId": "the_paymaster",
+        "oneTime": true
+      }
+    ]
   }
 ]

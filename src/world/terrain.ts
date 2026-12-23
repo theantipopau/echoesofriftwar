@@ -17,8 +17,8 @@ export interface WorldLayout {
   roads: Point[][]
   /** Roads before this one were laid with the coast; later ones also follow the river valleys. */
   coastRoads?: number
-  /** Where the eastern mountains start and reach full height. */
-  ridge: { from: number; to: number }
+  /** Mountain walls running north to south: where each starts, reaches full height, and falls away again if it does. */
+  ridges: Array<{ from: number; to: number; until?: number; end?: number }>
   /** Rivers beyond the first: a water level for each point of the path, falling. */
   streams: Array<{ path: Point[]; levels: number[]; halfWidth: number; depth: number }>
   /** Still water. `islets` above 0 breaks the bed into reed islands. */
@@ -32,7 +32,7 @@ export interface WorldLayout {
   forest: { edges: { east: number; south: number; north: number }; clearings: Array<{ at: Point; radius: number }> }
 }
 
-export type Biome = 'coast' | 'wood' | 'scar' | 'high' | 'moor' | 'pine' | 'marsh' | 'farm' | 'snow' | 'elder' | 'ash'
+export type Biome = 'coast' | 'wood' | 'scar' | 'high' | 'moor' | 'pine' | 'marsh' | 'farm' | 'snow' | 'elder' | 'ash' | 'steppe'
 
 /** A named stretch of country. Zones tile the map, and their edges blend. */
 export interface Zone {
@@ -45,7 +45,7 @@ export interface Zone {
 }
 
 /** Tree cover allowed in each kind of country. */
-const WOODED: Record<Biome, number> = { coast: 1, wood: 1, scar: 0.42, high: 0.62, moor: 0.05, pine: 0.85, marsh: 0.22, farm: 0.12, snow: 0.4, elder: 0.8, ash: 0.10 }
+const WOODED: Record<Biome, number> = { coast: 1, wood: 1, scar: 0.42, high: 0.62, moor: 0.05, pine: 0.85, marsh: 0.22, farm: 0.12, snow: 0.4, elder: 0.8, ash: 0.10, steppe: 0.03 }
 
 export interface Ground {
   /** 0..1 each. Whatever is left over is grass. */
@@ -59,6 +59,8 @@ export interface Ground {
   heath: number
   /** Black sand and cinders. */
   ash: number
+  /** Tall golden grass. */
+  steppe: number
 }
 
 const CELL = 2
@@ -172,8 +174,21 @@ export class Terrain {
   private readonly streams: PathIndex
   private readonly coastRoads: number
 
+  /** Levelled places that can touch each 64 m square, in map order. */
+  private readonly flatCells = new Map<number, Array<{ flat: WorldLayout['flats'][number]; order: number }>>()
+
   constructor(readonly layout: WorldLayout) {
     const { bounds } = layout
+    layout.flats.forEach((flat, order) => {
+      const reach = flat.radius * 1.35 + flat.falloff + 10
+      const cell = (v: number) => Math.floor(v / 64)
+      for (let cx = cell(flat.at[0] - reach); cx <= cell(flat.at[0] + reach); cx++) {
+        for (let cz = cell(flat.at[1] - reach); cz <= cell(flat.at[1] + reach); cz++) {
+          const key = cx * 100003 + cz
+          this.flatCells.set(key, [...(this.flatCells.get(key) ?? []), { flat, order }])
+        }
+      }
+    })
     // Roads are graded: they follow the land, smoothed so they climb evenly.
     this.streams = new PathIndex(layout.streams.map((stream) => stream.path), 44)
     this.graded = new PathIndex(layout.roads.map((road) => resample(road, 5)), 34)
@@ -223,6 +238,10 @@ export class Terrain {
     })
   }
 
+  private flatsNear(x: number, z: number): Array<{ flat: WorldLayout['flats'][number]; order: number }> {
+    return this.flatCells.get(Math.floor(x / 64) * 100003 + Math.floor(z / 64)) ?? []
+  }
+
   coastX(z: number): number {
     const { coast } = this.layout
     const bay = 1 - smoothstep(coast.bayHalfWidth, coast.bayHalfWidth + coast.headland, Math.abs(z - coast.bayCentreZ))
@@ -236,12 +255,16 @@ export class Terrain {
 
   /** How much each kind of country counts at a point. The shares add up to 1. */
   biomes(x: number, z: number): Partial<Record<Biome, number>> {
-    const wander = noise(x * 0.007 + 8, z * 0.007) * 34 + noise(x * 0.018 + 3, z * 0.018) * 24 + noise(x * 0.06, z * 0.06 + 9) * 7
+    // The place is moved, not the edge, so that where two zones meet both of them give way.
+    let near = false
+    for (const { rect } of this.layout.zones) if (Math.abs(Math.max(rect[0] - x, x - rect[1], rect[2] - z, z - rect[3])) < 28 + 78) near = true
+    const u = near ? x + noise(x * 0.006 + 8, z * 0.006) * 46 + noise(x * 0.019 + 3, z * 0.019) * 22 + noise(x * 0.06, z * 0.06 + 9) * 8 : x
+    const v = near ? z + noise(x * 0.006 + 40, z * 0.006 + 17) * 46 + noise(x * 0.019 + 31, z * 0.019 + 5) * 22 + noise(x * 0.06 + 13, z * 0.06) * 8 : z
     const shares: Partial<Record<Biome, number>> = {}
     let total = 0
     for (const { rect, biome } of this.layout.zones) {
-      const outside = Math.max(rect[0] - x, x - rect[1], rect[2] - z, z - rect[3])
-      const share = 1 - smoothstep(-28, 28, outside + wander)
+      const outside = Math.max(rect[0] - u, u - rect[1], rect[2] - v, v - rect[3])
+      const share = 1 - smoothstep(-28, 28, outside)
       if (share <= 0) continue
       shares[biome] = (shares[biome] ?? 0) + share
       total += share
@@ -259,7 +282,7 @@ export class Terrain {
 
   /** The land before anyone built on it. */
   private natural(x: number, z: number): number {
-    const { coast, flats } = this.layout
+    const { coast } = this.layout
     const inland = x - this.coastX(z)
     const bay = 1 - smoothstep(coast.bayHalfWidth - 14, coast.bayHalfWidth + coast.headland, Math.abs(z - coast.bayCentreZ))
     let height: number
@@ -276,10 +299,13 @@ export class Terrain {
       const reach = Math.hypot((x - at[0]) / radius[0], (z - at[1]) / radius[1])
       if (reach < 1 && inland > 0) height += rise * (1 - smoothstep(0, 1, reach)) * (0.86 + 0.3 * noise(x * 0.011, z * 0.013)) * smoothstep(0, 90, inland)
     }
-    // The Grey Towers close the eastern skyline.
-    const ridge = smoothstep(this.layout.ridge.from, this.layout.ridge.to, x)
+    // Mountains cross the middle of the map and close the eastern skyline. The passes are flats.
+    const ragged = noise(z * 0.006 + 21, 4) * 42 + noise(z * 0.021, 9) * 16 // so that the far foot of the range wanders
+    let ridge = 0
+    const bend = x + noise(z * 0.0045 + 3, 12) * 55 + noise(z * 0.013, x * 0.004 + 7) * 22 // and the range itself is not ruled
+    for (const { from, to, until, end } of this.layout.ridges) ridge = Math.max(ridge, smoothstep(from, to, bend) * (until && end ? 1 - smoothstep(until, end, bend + ragged) : 1))
     if (ridge > 0) height += ridge * (120 + 95 * Math.abs(noise(x * 0.008, z * 0.011)) + 45 * noise(x * 0.028, z * 0.03))
-    for (const flat of flats) {
+    for (const { flat } of this.flatsNear(x, z)) {
       const dx = Math.abs(x - flat.at[0])
       const dz = Math.abs(z - flat.at[1])
       const distance = flat.square ? (dx ** 5 + dz ** 5) ** 0.2 : Math.hypot(dx, dz)
@@ -370,8 +396,8 @@ export class Terrain {
         if (this.heights[i] < -1.5) continue // sea bed: never seen
         const g = this.ground(bounds.minX + c * CELL, bounds.minZ + r * CELL)
         mix.set([g.dirt * 255, g.rock * 255, g.sand * 255, g.forest * 255], i * 4)
-        // Marsh and heath never both fill a place, so both at once stands for ash.
-        country.set([g.snow * 255, Math.max(g.marsh, g.ash) * 255, g.field * 255, Math.max(g.heath, g.ash) * 255], i * 4)
+        // Marsh and heath never both fill a place, so both at once stands for ash. Field and heath stand for steppe.
+        country.set([g.snow * 255, Math.max(g.marsh, g.ash) * 255, Math.max(g.field, g.steppe) * 255, Math.max(g.heath, g.ash, g.steppe) * 255], i * 4)
       }
     }
     return (this.baked = { mix, country })
@@ -385,9 +411,10 @@ export class Terrain {
     const r = Math.min(this.rows - 1, Math.max(0, Math.round((z - bounds.minZ) / CELL)))
     const i = (r * this.columns + c) * 4
     const ash = Math.min(country[i + 1], country[i + 3]) / 255
+    const steppe = Math.min(country[i + 2], country[i + 3]) / 255
     return {
       dirt: mix[i] / 255, rock: mix[i + 1] / 255, sand: mix[i + 2] / 255, forest: mix[i + 3] / 255,
-      snow: country[i] / 255, marsh: country[i + 1] / 255 - ash, field: country[i + 2] / 255, heath: country[i + 3] / 255 - ash, ash,
+      snow: country[i] / 255, marsh: country[i + 1] / 255 - ash, field: country[i + 2] / 255 - steppe, heath: country[i + 3] / 255 - Math.max(ash, steppe), ash, steppe,
     }
   }
 
@@ -438,9 +465,9 @@ export class Terrain {
     for (const biome in biomes) allowed += WOODED[biome as Biome] * biomes[biome as Biome]!
     cover *= allowed
     // Copses in the open meadow.
-    cover = Math.max(cover, smoothstep(0.52, 0.72, noise(x * 0.03 + 40, z * 0.03)) * 0.55 * Math.min(1, 0.3 + allowed))
+    cover = Math.max(cover, smoothstep(0.52, 0.72, noise(x * 0.03 + 40, z * 0.03)) * 0.55 * Math.min(1, 0.3 + allowed) * (1 - 0.88 * (biomes.steppe ?? 0)))
     for (const { at, radius } of clearings) cover *= smoothstep(radius * 0.9, radius * 1.15, Math.hypot(x - at[0], z - at[1]) + wander * 0.12)
-    for (const { radius, at } of this.layout.flats.slice(5)) cover *= smoothstep(radius * 0.9, radius * 1.3, Math.hypot(x - at[0], z - at[1]))
+    for (const { flat: { radius, at }, order } of this.flatsNear(x, z)) if (order >= 5) cover *= smoothstep(radius * 0.9, radius * 1.3, Math.hypot(x - at[0], z - at[1]))
     cover *= smoothstep(4, 10, road)
     for (const { path, distance } of this.streams.near(x, z)) cover *= smoothstep(this.layout.streams[path].halfWidth + 3, this.layout.streams[path].halfWidth + 9, distance)
     cover *= smoothstep(this.layout.river.halfWidth + 3, this.layout.river.halfWidth + 9, nearestOnPath(this.layout.river.path, x, z).distance)
@@ -457,7 +484,8 @@ export class Terrain {
     const trodden = 1 - smoothstep(16, 46, Math.hypot(x - town.at[0], (z - town.at[1] + 2) * 1.35) + noise(x * 0.11, z * 0.11) * 11)
     const bailey = 1 - smoothstep(24, 36, Math.max(Math.abs(x - castle.at[0]), Math.abs(z - castle.at[1])) + noise(x * 0.15, z * 0.15) * 5)
     let worn = Math.max(trodden * 0.85, bailey * 0.9)
-    for (const flat of layout.flats.slice(5)) {
+    for (const { flat, order } of this.flatsNear(x, z)) {
+      if (order < 5) continue // the coast has its own rules
       const distance = Math.hypot(x - flat.at[0], z - flat.at[1])
       // Grass holds on in patches away from the middle of a town.
       const green = 0.6 * smoothstep(0.05, 0.4, noise(x * 0.05, z * 0.05 + 30)) * smoothstep(10, 22, distance)
@@ -478,6 +506,7 @@ export class Terrain {
       field,
       heath: biomes.moor ?? 0,
       ash: biomes.ash ?? 0,
+      steppe: field ? 0 : (biomes.steppe ?? 0),
     }
   }
 
