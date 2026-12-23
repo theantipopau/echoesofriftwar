@@ -38,6 +38,7 @@ import { onSettings, settings } from './ui/settings'
 import { boardTalk, smallTalk } from './ui/smallTalk'
 import { Title } from './ui/Title'
 import { Effects } from './vfx/Effects'
+import { roomShade } from './render/roomShade'
 import { planDungeon, planRoom, type RoomData } from './world/Dungeon'
 import gameData from './data/content/game.json'
 import tales from './data/content/tales.json'
@@ -448,6 +449,8 @@ async function start(): Promise<void> {
   function visit(data: RoomData, back: Point, yaw: number): void {
     const plan = planRoom(data)
     const lower = world.raise(plan.pieces, [])
+    const shade = roomShade(data, plan, assets.colliders)
+    stage.scene.add(shade)
     const lights = (data.lights ?? data.goods.filter(({ asset }) => asset === 'candle_stand' || asset === 'hearth').map(({ asset, at: [x, z] }) => (asset === 'hearth' ? [x, 1.3, z + 1.3, 7] : [x, 1.9, z + 0.2, 5])))
       .map(([x, y, z, power]) => ({ at: new THREE.Vector3(plan.toWorld([x, z])[0], y, plan.toWorld([x, z])[1]), power, reach: 14, nightOnly: false }))
     const dim = world.kindle(lights)
@@ -485,6 +488,9 @@ async function start(): Promise<void> {
       close: () => {
         lower()
         dim()
+        shade.removeFromParent()
+        shade.geometry.dispose()
+        shade.material.dispose()
         host?.root.removeFromParent()
         host?.dispose()
         inside.forEach((thing) => things.splice(things.indexOf(thing), 1))

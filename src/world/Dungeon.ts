@@ -3,7 +3,7 @@ import { UNDERGROUND_X, type Point } from './terrain'
 
 /** Content plans dungeons in a 2D grid; this many metres to each of its units. */
 const SCALE = 0.85
-const WALL = 4
+export const WALL = 4
 
 export interface DungeonPlan {
   floors: Point[]

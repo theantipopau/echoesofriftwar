@@ -20,6 +20,7 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 | LP-04 House windows lit at night | Built |
 | The wayfarer outfit, wrists, run and idle movements | Built |
 | Faces, necks and combed hair | Built |
+| Shade in the corners of rooms and under furniture, and a check of every model file (`tests/models.test.ts`) | Built |
 | Three written tunes, gusts, rain on the roof, two new kinds of weather | Built |
 | Opening: lessons, The Evening Round, Word for the Lamp-Hangers | Built |
 | M5 Remove Babylon | Not started. Play the old campaign through in the new game first |

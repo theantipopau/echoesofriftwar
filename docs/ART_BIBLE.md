@@ -41,7 +41,8 @@ a region load in under 20 MB.
 3. Solid things have boxes in the matching `.json`, including overhead parts that would block the camera.
 4. Characters use the shared skeleton, so every clip in `clips.glb` works on them.
 5. It has been looked at in the game, near and at play distance.
-6. Anything not made here is in `public/assets/CREDITS.md`, with its licence.
+6. `npm test` passes: `tests/models.test.ts` reads every `.glb` for missing normals, materials, weights and colours.
+7. Anything not made here is in `public/assets/CREDITS.md`, with its licence.
 
 ## Animation
 
