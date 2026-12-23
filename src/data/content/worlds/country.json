@@ -10492,13 +10492,13 @@
       }
     },
     "wilmot_reave": {
-      "body": "man",
+      "body": "lampkeeper",
       "wear": [
-        "hat_cap",
+        "hat_lamp",
         "beard_full",
         "kit_tunic",
         "kit_belt",
-        "kit_cloak"
+        "kit_mantle_b"
       ],
       "skin": "#c99b78",
       "hair": "#8a8176",

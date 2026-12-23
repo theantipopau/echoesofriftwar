@@ -19,3 +19,6 @@ docs/ref_images/
 # Local tools and settings
 .claude/skills/
 .claude/settings.local.json
+
+# Python leftovers
+__pycache__/

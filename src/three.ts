@@ -97,7 +97,7 @@ async function start(): Promise<void> {
 
   // --- Content and rules
   const [items, npcs, enemies, regions, quests, dungeons] = [new ItemManager(), new NPCManager(), new EnemyManager(), new RegionManager(), new QuestManager(), new DungeonContentManager()]
-  const models = [...Object.keys(layout.models).filter((id) => id !== 'hero'), 'man', 'woman', 'goblin', 'troll']
+  const models = [...Object.keys(layout.models).filter((id) => id !== 'hero'), 'man', 'woman', 'goblin', 'troll', 'lampkeeper']
   const [assets] = await Promise.all([
     loadAssets(models, settings.quality === 'low', (fraction) => (fill.style.width = `${fraction * 80}%`)),
     ...[items, npcs, enemies, regions, quests, dungeons].map((manager) => manager.load()),
@@ -446,10 +446,8 @@ async function start(): Promise<void> {
   function visit(data: RoomData, back: Point, yaw: number): void {
     const plan = planRoom(data)
     const lower = world.raise(plan.pieces, [])
-    const lights = data.goods.filter(({ asset }) => asset === 'candle_stand' || asset === 'hearth').map(({ asset, at }) => {
-      const [x, z] = plan.toWorld(at)
-      return { at: new THREE.Vector3(x, asset === 'hearth' ? 1.3 : 1.9, z + (asset === 'hearth' ? 1.3 : 0.2)), power: asset === 'hearth' ? 7 : 5, reach: 14, nightOnly: false }
-    })
+    const lights = (data.lights ?? data.goods.filter(({ asset }) => asset === 'candle_stand' || asset === 'hearth').map(({ asset, at: [x, z] }) => (asset === 'hearth' ? [x, 1.3, z + 1.3, 7] : [x, 1.9, z + 0.2, 5])))
+      .map(([x, y, z, power]) => ({ at: new THREE.Vector3(plan.toWorld([x, z])[0], y, plan.toWorld([x, z])[1]), power, reach: 14, nightOnly: false }))
     const dim = world.kindle(lights)
     const stands = plan.toWorld(data.stand)
     // Whoever lives nearest is at home, if they have no story of their own.

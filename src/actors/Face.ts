@@ -65,7 +65,7 @@ export class Face {
     root.traverse((node) => {
       if (node instanceof THREE.Mesh && node.morphTargetDictionary) meshes.push(node)
     })
-    return meshes.length ? new Face(root, meshes, faceSeed(look), look.body === 'man' || look.body === 'woman') : null
+    return meshes.length ? new Face(root, meshes, faceSeed(look), look.body !== 'goblin' && look.body !== 'troll') : null
   }
 
   /** Work the build into the mesh, and keep only the shape keys that move. */

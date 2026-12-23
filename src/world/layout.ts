@@ -18,7 +18,7 @@ export interface PlaceData {
 
 /** What a person is made of: parts of the file named by `body`, tinted by material. */
 export interface Look {
-  body: 'man' | 'woman' | 'goblin' | 'troll'
+  body: 'man' | 'woman' | 'goblin' | 'troll' | 'lampkeeper'
   wear: string[]
   skin: string
   hair: string

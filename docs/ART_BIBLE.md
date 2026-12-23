@@ -69,3 +69,7 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - Rooms are laid out in `worlds/interiors.json` from the `indoors` group of `build_country.py`. Their walls face
   inward only, so the camera can look in from outside.
 - `scripts/record-tales.mjs` records the story clips for the website.
+- A room is lit from its hearth and candles. Give it `lights` in `interiors.json` to place them by hand: keep
+  a light a metre from any wall, or it burns the wall out.
+- Wilmot Reave has a body file of his own, `lampkeeper.glb`, from `build_lampkeeper.py`. Use plain `material('Cloak')` for new
+  cloth and cut folds into the shape: `cloth_material` paints stripes into the colour.

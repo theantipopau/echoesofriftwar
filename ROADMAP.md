@@ -13,6 +13,7 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 | M4c Spells, focus, armour sets, one-of-a-kind weapons, visible loot | Built. Needs a person to judge the balance |
 | M4d Weather, running strikes, swaying cloth, Ivenwood and the Cinderlow, ten new foes | Built. Needs a person to judge the feel and the sound |
 | M4e New opening in Millbrook, title screen, stepped character creator, story clips, rooms inside every house, new goblin, troll and brigand bodies, website page | Built. The website is not published. Needs a person to judge the opening |
+| LP-01 Wilmot's mantle and cap, LP-02 the cottage's light | Built. LP-03, one movement proof, is next in `docs/riftwar/ROADMAP.md` |
 | M5 Remove Babylon | Not started. Play the old campaign through in the new game first |
 | M6 Polish: sound, gamepad, touch, load size | Sound and moving faces built. The rest not started |
 
@@ -22,7 +23,7 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - Cloth sways by a sum and not by true cloth physics, so it can pass through a scabbard or a raised knee.
 - Rain falls through roofs and awnings, villagers do not shelter from it, and a save does not keep the weather.
 - Moredhel and Tsurani still use the older, plainer bodies.
-- Tunics and cloaks are flat: their folds are painted on in even stripes. LP-01 in `docs/riftwar/ROADMAP.md` is the first step on this.
+- Tunics and cloaks are flat: their folds are painted on in even stripes. Wilmot Reave's new mantle (LP-01) is the first with folds in its shape. The rest still need it.
 - A busy town view draws about 4.5 million triangles, passes for shadow and shading included, which is over the budget in `docs/ART_BIBLE.md`.
 - Every quest is finished by a rules test (`tests/everyQuest.test.ts`), and parts of the game are played by script. Nobody has played it from start to end by hand.
 - Foes walk straight at you and slide round obstacles. Villagers do find paths.

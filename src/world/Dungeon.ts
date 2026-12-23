@@ -51,6 +51,8 @@ export function planDungeon(dungeon: DungeonData): DungeonPlan {
 }
 
 export interface RoomData {
+  /** Where the light comes from, and how strongly: x, height, z, power. Left out, each hearth and candle lights the room. */
+  lights?: Array<[number, number, number, number]>
   name: string
   /** Four-metre tiles, across and deep. The door is in the middle of the near side, +Z. */
   tiles: [number, number]

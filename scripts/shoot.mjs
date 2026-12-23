@@ -18,7 +18,7 @@ page.on('console', (message) => ['error', 'warning'].includes(message.type()) &&
 page.on('pageerror', (error) => problems.push(String(error.stack ?? error).slice(0, 700)))
 try {
   const began = Date.now()
-  await page.goto(`${process.env.GAME_URL ?? 'http://localhost:5173'}/three.html?debug`)
+  await page.goto(`${process.env.GAME_URL ?? 'http://localhost:5173'}/three.html?debug${process.env.QUERY ?? ''}`)
   await page.waitForFunction(() => document.querySelector('#loading.done') || /Could not/.test(document.getElementById('load-note').textContent), null, { timeout: 60000 })
   console.log('loaded in', Date.now() - began, 'ms')
   await page.waitForTimeout(1200)
