@@ -1887,5 +1887,106 @@
       "glow": "#ffc46a"
     },
     "slot": "weapon"
+  },
+  {
+    "id": "ringed_coat",
+    "name": "Ringed Coat",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 13,
+      "maxHealth": 20
+    },
+    "description": "A quilted coat with iron rings sewn on, one at a time.",
+    "loreText": "Four hundred and six rings. Somebody counted, on a long night.",
+    "visual": {
+      "spriteKey": "item_ringed_coat",
+      "layer": "armor",
+      "part": "kit_ringcoat",
+      "colors": {
+        "Ringcoat": "#3f4a3c"
+      }
+    }
+  },
+  {
+    "id": "tarnkeepers_hood",
+    "name": "Tarn-Keeper’s Hood",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 6,
+      "maxHealth": 14,
+      "focus": 8
+    },
+    "description": "Greased wool. Rain gives up on it.",
+    "loreText": "It smells of sheep, and always will.",
+    "visual": {
+      "spriteKey": "item_tarnkeepers_hood",
+      "layer": "armor",
+      "part": "hat_hood",
+      "colors": {
+        "Hat": "#33464a"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "shipwrights_axe",
+    "name": "Shipwright’s Axe",
+    "type": "weapon",
+    "rarity": "epic",
+    "stats": {
+      "attack": 21,
+      "maxHealth": 15
+    },
+    "description": "Ground on one side only, so that it cuts flat.",
+    "loreText": "It has shaped eleven ships, and never yet been to sea.",
+    "visual": {
+      "spriteKey": "item_shipwrights_axe",
+      "layer": "weapon",
+      "part": "held_axe",
+      "colors": {
+        "Wood": "#a5793f"
+      }
+    }
+  },
+  {
+    "id": "last_relief",
+    "name": "The Last Relief",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 15,
+      "defense": 2,
+      "maxHealth": 12
+    },
+    "description": "Captain Averley’s sword. It was kept sharp for whoever came next.",
+    "visual": {
+      "spriteKey": "green_edge",
+      "part": "held_longsword",
+      "colors": {
+        "Blade": "#b9beb8"
+      },
+      "glow": "#3fd09a"
+    },
+    "power": {
+      "kind": "leech",
+      "amount": 0.08,
+      "text": "A twelfth of each blow comes back to you as health."
+    }
+  },
+  {
+    "id": "watch_token",
+    "name": "Token of the Watch",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "maxHealth": 24,
+      "defense": 2
+    },
+    "description": "A lead disc, stamped with a lamp. You hand it to the one who takes your place.",
+    "visual": {
+      "spriteKey": "item_old_ring"
+    }
   }
 ]

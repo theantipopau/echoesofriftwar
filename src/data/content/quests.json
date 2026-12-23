@@ -1,5 +1,880 @@
 [
   {
+    "id": "quest_river_short",
+    "title": "The River Runs Short",
+    "description": "The river at Millbrook dropped a foot in the night, with no drought to blame. Strangers have been seen filling skins along the bank.",
+    "objectives": [
+      {
+        "id": "ford",
+        "description": "Drive the strangers off the river bank, east of the picket.",
+        "type": "kill",
+        "targetId": "host_spear",
+        "count": 3
+      },
+      {
+        "id": "tell",
+        "description": "Tell Captain Oakhurst what you saw.",
+        "type": "talk",
+        "targetId": "maren_oakhurst_1",
+        "requiredObjectiveIds": [
+          "ford"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 90
+      },
+      {
+        "itemId": "quilted_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "maren_oakhurst"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_short_muster",
+    "title": "A Short Muster",
+    "description": "A hundred spears were promised and nineteen came. Captain Oakhurst wants Millbrook told, and she wants to know what it can spare.",
+    "objectives": [
+      {
+        "id": "smith",
+        "description": "Ask Jory Slate, at the forge, for spearheads.",
+        "type": "talk",
+        "targetId": "jory_slate"
+      },
+      {
+        "id": "brewer",
+        "description": "Ask Constance Ivery for barrels.",
+        "type": "talk",
+        "targetId": "constance_ivery"
+      },
+      {
+        "id": "baker",
+        "description": "Ask Agnes Wheatley for bread.",
+        "type": "talk",
+        "targetId": "agnes_wheatley"
+      },
+      {
+        "id": "back",
+        "description": "Bring the answers back to Captain Oakhurst.",
+        "type": "talk",
+        "targetId": "maren_oakhurst_2",
+        "requiredObjectiveIds": [
+          "smith",
+          "brewer",
+          "baker"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 110
+      },
+      {
+        "itemId": "sturdy_shield"
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "maren_oakhurst",
+      "jory_slate",
+      "constance_ivery",
+      "agnes_wheatley"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_what_they_carry",
+    "title": "What They Carry",
+    "description": "The strangers are not carrying off corn, or cattle, or people. They are carrying water, and they are carrying it uphill.",
+    "objectives": [
+      {
+        "id": "carriers",
+        "description": "Stop the water-bearers on the Ashdown road.",
+        "type": "kill",
+        "targetId": "host_carrier",
+        "count": 2
+      },
+      {
+        "id": "rick",
+        "description": "Somebody is hiding at the Hollow Rick. Find out who.",
+        "type": "talk",
+        "targetId": "ommer_tey"
+      },
+      {
+        "id": "back",
+        "description": "Tell Captain Oakhurst about Ommer Tey.",
+        "type": "talk",
+        "targetId": "maren_oakhurst_3",
+        "requiredObjectiveIds": [
+          "carriers",
+          "rick"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 140
+      },
+      {
+        "itemId": "iron_cap"
+      }
+    ],
+    "linkedNpcs": [
+      "maren_oakhurst",
+      "ommer_tey"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_drinking_camp",
+    "title": "The Drinking Camp",
+    "description": "The Dry Host has a camp on the shore of Low Tarn. One man there holds the ladle, and nobody drinks without him.",
+    "objectives": [
+      {
+        "id": "camp",
+        "description": "Find the camp at Low Tarn.",
+        "type": "visit",
+        "targetId": "drinking_camp"
+      },
+      {
+        "id": "ladler",
+        "description": "Take the ladle from the Ladler.",
+        "type": "kill",
+        "targetId": "the_ladler",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Captain Oakhurst the camp is broken.",
+        "type": "talk",
+        "targetId": "maren_oakhurst_4",
+        "requiredObjectiveIds": [
+          "camp",
+          "ladler"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 190
+      },
+      {
+        "itemId": "mail_hood"
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "maren_oakhurst"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_standing_seam",
+    "title": "The Standing Seam",
+    "description": "On the hill above the tarn there is a tear in the air, and the water goes up into it.",
+    "objectives": [
+      {
+        "id": "seam",
+        "description": "Climb to the Standing Seam.",
+        "type": "visit",
+        "targetId": "standing_seam"
+      },
+      {
+        "id": "keeper",
+        "description": "Defeat the Keeper of the Long Well.",
+        "type": "kill",
+        "targetId": "well_keeper",
+        "count": 1
+      },
+      {
+        "id": "ommer",
+        "description": "Ask Ommer Tey what the Seam will do now.",
+        "type": "talk",
+        "targetId": "ommer_tey_seam"
+      },
+      {
+        "id": "back",
+        "description": "Bring the answer to Captain Oakhurst.",
+        "type": "talk",
+        "targetId": "maren_oakhurst_5",
+        "requiredObjectiveIds": [
+          "seam",
+          "keeper",
+          "ommer"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "mail_shirt"
+      }
+    ],
+    "linkedNpcs": [
+      "maren_oakhurst",
+      "ommer_tey"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_up_the_war_road",
+    "title": "Up the War Road",
+    "description": "One seam is narrower. There are others. The people holding the War Road have to be told what they are fighting beside.",
+    "objectives": [
+      {
+        "id": "muster",
+        "description": "Go north to the Muster Camp on the War Road.",
+        "type": "visit",
+        "targetId": "muster_camp"
+      },
+      {
+        "id": "iona",
+        "description": "Give Marshal Iona Vex the news.",
+        "type": "talk",
+        "targetId": "camp_marshal_iona",
+        "requiredObjectiveIds": [
+          "muster"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 240
+      },
+      {
+        "itemId": "watchman_mace"
+      }
+    ],
+    "linkedNpcs": [
+      "maren_oakhurst",
+      "camp_marshal_iona"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_seven_wells",
+    "title": "Seven Wells",
+    "description": "One seam might be bad luck. Marshal Vex wants to know how many wells the Dry Host dug, and where they came out.",
+    "objectives": [
+      {
+        "id": "ommer",
+        "description": "Ask Ommer Tey how many wells there are.",
+        "type": "talk",
+        "targetId": "ommer_tey"
+      },
+      {
+        "id": "back",
+        "description": "Take the answer to Marshal Vex.",
+        "type": "talk",
+        "targetId": "camp_marshal_iona_wells",
+        "requiredObjectiveIds": [
+          "ommer"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "riding_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "camp_marshal_iona",
+      "ommer_tey"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_sunk_shore",
+    "title": "The Sunk Shore",
+    "description": "Glasswater is going down a yard at a time. Ivo Lindle’s ferry is standing in a field.",
+    "objectives": [
+      {
+        "id": "shore",
+        "description": "Find the light on the Sunk Shore.",
+        "type": "visit",
+        "targetId": "sunk_shore"
+      },
+      {
+        "id": "master",
+        "description": "Defeat the Sluice-Master.",
+        "type": "kill",
+        "targetId": "sluice_master",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Ivo Lindle.",
+        "type": "talk",
+        "targetId": "ivo_lindle_0",
+        "requiredObjectiveIds": [
+          "shore",
+          "master"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      },
+      {
+        "itemId": "round_shield"
+      }
+    ],
+    "linkedNpcs": [
+      "ivo_lindle"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_sweet_water",
+    "title": "Sweet Water",
+    "description": "The third well came out beside the sea. A hundred of the Dry Host ran down to it and drank.",
+    "objectives": [
+      {
+        "id": "isha",
+        "description": "Speak to Isha Vell at the Salt Rest.",
+        "type": "talk",
+        "targetId": "isha_vell"
+      },
+      {
+        "id": "coopers",
+        "description": "Send word to the coopers of Merrowquay.",
+        "type": "visit",
+        "targetId": "merrowquay"
+      },
+      {
+        "id": "back",
+        "description": "Help Nerys Coll pour.",
+        "type": "talk",
+        "targetId": "nerys_coll_0",
+        "requiredObjectiveIds": [
+          "isha",
+          "coopers"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 260
+      },
+      {
+        "itemId": "salt_charm"
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "nerys_coll",
+      "isha_vell"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_blue_hole",
+    "title": "The Blue Hole",
+    "description": "Somebody is cutting the ice from under the Skarne road, one block at a time.",
+    "objectives": [
+      {
+        "id": "walkers",
+        "description": "Clear a way through the ice-cutters.",
+        "type": "kill",
+        "targetId": "host_rimewalker",
+        "count": 3
+      },
+      {
+        "id": "tapper",
+        "description": "Defeat the Ice-Tapper.",
+        "type": "kill",
+        "targetId": "ice_tapper",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Wystan Hallam.",
+        "type": "talk",
+        "targetId": "wystan_hallam_0",
+        "requiredObjectiveIds": [
+          "walkers",
+          "tapper"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 340
+      },
+      {
+        "itemId": "foxfur_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "wystan_hallam"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_tally_of_wells",
+    "title": "A Tally of Wells",
+    "description": "The lake, the salt and the snow are holding. The greatest of the seven is over the mountains.",
+    "objectives": [
+      {
+        "id": "ditch",
+        "description": "Cross the mountains to Marlowe’s Ditch.",
+        "type": "visit",
+        "targetId": "marlowes_ditch"
+      },
+      {
+        "id": "judith",
+        "description": "Tell Captain Marlowe she is not alone.",
+        "type": "talk",
+        "targetId": "judith_marlowe",
+        "requiredObjectiveIds": [
+          "ditch"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 320
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "camp_marshal_iona",
+      "judith_marlowe"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_great_well",
+    "title": "The Great Well",
+    "description": "Six thousand hands on one rope, and a drum to keep them together.",
+    "objectives": [
+      {
+        "id": "orro",
+        "description": "Speak to the old digger north of the ditch.",
+        "type": "talk",
+        "targetId": "orro_tey"
+      },
+      {
+        "id": "rope",
+        "description": "Defeat the Rope-Master.",
+        "type": "kill",
+        "targetId": "rope_master",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Captain Marlowe the drum has stopped.",
+        "type": "talk",
+        "targetId": "judith_marlowe_0",
+        "requiredObjectiveIds": [
+          "orro",
+          "rope"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 480
+      },
+      {
+        "itemId": "brigandine"
+      }
+    ],
+    "linkedNpcs": [
+      "judith_marlowe",
+      "orro_tey"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_level_stone",
+    "title": "The Level Stone",
+    "description": "Nobody has ever made peace with people from the top of a well. Somebody will have to go first.",
+    "objectives": [
+      {
+        "id": "orro",
+        "description": "Ask Orro Tey to come to the stone.",
+        "type": "talk",
+        "targetId": "orro_tey"
+      },
+      {
+        "id": "ommer",
+        "description": "Ask Ommer Tey to come, and give her his exact words.",
+        "type": "talk",
+        "targetId": "ommer_tey"
+      },
+      {
+        "id": "stone",
+        "description": "See that the Level Stone is ready.",
+        "type": "visit",
+        "targetId": "level_stone"
+      },
+      {
+        "id": "back",
+        "description": "Tell Captain Oakhurst.",
+        "type": "talk",
+        "targetId": "maren_oakhurst_truce",
+        "requiredObjectiveIds": [
+          "orro",
+          "ommer",
+          "stone"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 600
+      },
+      {
+        "itemId": "wardens_blade"
+      }
+    ],
+    "linkedNpcs": [
+      "judith_marlowe",
+      "orro_tey",
+      "ommer_tey",
+      "maren_oakhurst"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_dry_keel",
+    "title": "A Dry Keel",
+    "description": "A shipwright on Carrow Strand is building a ship to carry water to the wells.",
+    "objectives": [
+      {
+        "id": "beach",
+        "description": "Drive the wreckers off the north beach.",
+        "type": "kill",
+        "targetId": "wrecker",
+        "count": 3
+      },
+      {
+        "id": "keel",
+        "description": "Look along the keel at the Slips.",
+        "type": "visit",
+        "targetId": "the_slips"
+      },
+      {
+        "id": "back",
+        "description": "Tell Averil Stroud.",
+        "type": "talk",
+        "targetId": "averil_stroud_0",
+        "requiredObjectiveIds": [
+          "beach",
+          "keel"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 900
+      },
+      {
+        "itemId": "shipwrights_axe"
+      }
+    ],
+    "linkedNpcs": [
+      "averil_stroud"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_crooked_wood",
+    "title": "Crooked Wood",
+    "description": "The ribs of a ship must be grown, and four have been waiting for sixty years.",
+    "objectives": [
+      {
+        "id": "ask",
+        "description": "Ask Gethin Marl, at Hollin Moot, for ribs.",
+        "type": "talk",
+        "targetId": "gethin_marl"
+      },
+      {
+        "id": "reivers",
+        "description": "Drive the reivers out of Gall Hollow.",
+        "type": "kill",
+        "targetId": "timber_reiver",
+        "count": 4
+      },
+      {
+        "id": "back",
+        "description": "Tell Averil Stroud.",
+        "type": "talk",
+        "targetId": "averil_stroud_1",
+        "requiredObjectiveIds": [
+          "ask",
+          "reivers"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1000
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "averil_stroud",
+      "gethin_marl"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_four_gates",
+    "title": "Four Gates",
+    "description": "The Step Tarns have water to spare, if nobody breaks them first.",
+    "objectives": [
+      {
+        "id": "hask",
+        "description": "Turn Hask out of the broken weir.",
+        "type": "kill",
+        "targetId": "weir_captain",
+        "count": 1
+      },
+      {
+        "id": "harp",
+        "description": "See from the Wind Harp that the top tarn is holding.",
+        "type": "visit",
+        "targetId": "wind_harp"
+      },
+      {
+        "id": "back",
+        "description": "Tell Hob Tarnley.",
+        "type": "talk",
+        "targetId": "hob_tarnley_0",
+        "requiredObjectiveIds": [
+          "hask",
+          "harp"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1150
+      },
+      {
+        "itemId": "tarnkeepers_hood"
+      }
+    ],
+    "linkedNpcs": [
+      "hob_tarnley"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_first_tide",
+    "title": "First Tide",
+    "description": "The ship is ready. A man on a bridge says that it is not.",
+    "objectives": [
+      {
+        "id": "reeve",
+        "description": "Move the False Sea-Reeve off the Tide Bridge.",
+        "type": "kill",
+        "targetId": "false_reeve",
+        "count": 1
+      },
+      {
+        "id": "chain",
+        "description": "Ask Dame Edda Hollis to raise the chain.",
+        "type": "talk",
+        "targetId": "edda_stannard"
+      },
+      {
+        "id": "back",
+        "description": "Tell Averil Stroud.",
+        "type": "talk",
+        "targetId": "averil_stroud_2",
+        "requiredObjectiveIds": [
+          "reeve",
+          "chain"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1300
+      },
+      {
+        "itemId": "ringed_coat"
+      }
+    ],
+    "linkedNpcs": [
+      "averil_stroud",
+      "edda_stannard"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_night_boats",
+    "title": "The Night Boats",
+    "description": "Mattocks on the shore after dark, and a lake that runs the wrong way.",
+    "objectives": [
+      {
+        "id": "diggers",
+        "description": "Drive off the channel-cutters.",
+        "type": "kill",
+        "targetId": "host_digger",
+        "count": 4
+      },
+      {
+        "id": "back",
+        "description": "Give Serjeant Dunmow her number.",
+        "type": "talk",
+        "targetId": "petra_dunmow_0",
+        "requiredObjectiveIds": [
+          "diggers"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 200
+      },
+      {
+        "itemId": "mail_hood"
+      }
+    ],
+    "linkedNpcs": [
+      "petra_dunmow"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_string_of_names",
+    "title": "A String of Names",
+    "description": "Isha Vell has a string of beads for the woman who threaded the first of them.",
+    "objectives": [
+      {
+        "id": "ommer",
+        "description": "Put the string into Ommer Tey’s hand.",
+        "type": "talk",
+        "targetId": "ommer_tey"
+      },
+      {
+        "id": "back",
+        "description": "Tell Isha Vell.",
+        "type": "talk",
+        "targetId": "isha_vell_0",
+        "requiredObjectiveIds": [
+          "ommer"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 240
+      },
+      {
+        "itemId": "stillwater_charm"
+      }
+    ],
+    "linkedNpcs": [
+      "isha_vell",
+      "ommer_tey"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_forty_socks",
+    "title": "Forty Socks",
+    "description": "The ditch at Broadmere has knitted for people it has never met.",
+    "objectives": [
+      {
+        "id": "wystan",
+        "description": "Take the socks to Wystan Hallam, below Skarne.",
+        "type": "talk",
+        "targetId": "wystan_hallam"
+      },
+      {
+        "id": "back",
+        "description": "Tell Dilly Orchard how they were received.",
+        "type": "talk",
+        "targetId": "dilly_orchard_0",
+        "requiredObjectiveIds": [
+          "wystan"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 300
+      },
+      {
+        "itemId": "saffron_loaf"
+      },
+      {
+        "itemId": "saffron_loaf"
+      }
+    ],
+    "linkedNpcs": [
+      "dilly_orchard",
+      "wystan_hallam"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_casualty_book",
+    "title": "The Casualty Book",
+    "description": "Corporal Tansley wants every name spelt right.",
+    "objectives": [
+      {
+        "id": "river",
+        "description": "Learn the names at the River Picket.",
+        "type": "visit",
+        "targetId": "river_picket"
+      },
+      {
+        "id": "ditch",
+        "description": "Learn the names at Marlowe’s Ditch.",
+        "type": "visit",
+        "targetId": "marlowes_ditch"
+      },
+      {
+        "id": "back",
+        "description": "Take the names to Corporal Tansley.",
+        "type": "talk",
+        "targetId": "lew_tansley_0",
+        "requiredObjectiveIds": [
+          "river",
+          "ditch"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      },
+      {
+        "itemId": "wardens_seal"
+      }
+    ],
+    "linkedNpcs": [
+      "lew_tansley"
+    ],
+    "branching": false
+  },
+  {
     "id": "quest_hollow_choir",
     "title": "The Hollow Choir",
     "description": "Something in the silent clearing knocks like bones when the wind blows. The birds have left, spiders have moved in, and wolves sit round the edge and listen. Myla wants it found and pulled down.",
@@ -4550,6 +5425,181 @@
     ],
     "linkedNpcs": [
       "mabel_moonwick"
+    ],
+    "branching": false
+  },
+  {
+    "id": "bounty_wreckers",
+    "title": "Lights on the Wrong Beach",
+    "description": "They light a fire on the rocks and call it a harbour. Three of them, please.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Lights on the Wrong Beach.",
+        "type": "kill",
+        "targetId": "wrecker",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_reivers",
+    "title": "Wood Has an Owner",
+    "description": "It is the moot’s, and the moot would like a word.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Wood Has an Owner.",
+        "type": "kill",
+        "targetId": "timber_reiver",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 610
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "bounty_weirmen",
+    "title": "Leave the Gates Alone",
+    "description": "We spent four hundred years getting the water to go downhill slowly.",
+    "objectives": [
+      {
+        "id": "hunt",
+        "description": "Leave the Gates Alone.",
+        "type": "kill",
+        "targetId": "weir_breaker",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 680
+      }
+    ],
+    "linkedNpcs": [],
+    "branching": false
+  },
+  {
+    "id": "quest_lost_note",
+    "title": "The Lost Note",
+    "description": "One string of the Wind Harp is flat, and people find their way home by it.",
+    "objectives": [
+      {
+        "id": "coil",
+        "description": "Ask Sukey Ash, at Clampfold, for the coil of gut.",
+        "type": "talk",
+        "targetId": "sukey_ash"
+      },
+      {
+        "id": "back",
+        "description": "Take it to Merrin Fell.",
+        "type": "talk",
+        "targetId": "elowen_fell_0",
+        "requiredObjectiveIds": [
+          "coil"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "elowen_fell",
+      "sukey_ash"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_slow_fire",
+    "title": "A Slow Fire",
+    "description": "Somebody is stealing the oak and leaving the birch.",
+    "objectives": [
+      {
+        "id": "reivers",
+        "description": "Drive off the reivers.",
+        "type": "kill",
+        "targetId": "timber_reiver",
+        "count": 4
+      },
+      {
+        "id": "back",
+        "description": "Tell Sukey Ash.",
+        "type": "talk",
+        "targetId": "sukey_ash_0",
+        "requiredObjectiveIds": [
+          "reivers"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 640
+      },
+      {
+        "itemId": "ember_glass"
+      }
+    ],
+    "linkedNpcs": [
+      "sukey_ash"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_late_relief",
+    "title": "Nobody Told Them",
+    "description": "The garrison of Wexcombe Keep was ordered to hold until relieved. That was sixty years ago.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go down into Wexcombe Keep.",
+        "type": "visit",
+        "targetId": "wexcombe_keep"
+      },
+      {
+        "id": "relieve",
+        "description": "Beat Captain Averley, and relieve him.",
+        "type": "kill",
+        "targetId": "captain_averley",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Nan that her father is relieved.",
+        "type": "talk",
+        "targetId": "nan_averley_0",
+        "requiredObjectiveIds": [
+          "reach",
+          "relieve"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 820
+      },
+      {
+        "itemId": "watch_token"
+      }
+    ],
+    "linkedNpcs": [
+      "nan_averley"
     ],
     "branching": false
   }

@@ -9,6 +9,7 @@ describe('weather', () => {
   it('knows every sort of country, and only names weather that exists', () => {
     for (const { biome } of country.zones) expect(Object.keys(data.biomes)).toContain(biome)
     for (const odds of Object.values(data.biomes)) for (const kind of Object.keys(odds)) expect(Object.keys(data.kinds)).toContain(kind)
+    for (const biome of Object.keys(data.carried)) expect([...Object.keys(data.biomes), 'default']).toContain(biome)
     for (const kind of Object.keys(data.remarks)) expect(Object.keys(data.kinds)).toContain(kind)
   })
 

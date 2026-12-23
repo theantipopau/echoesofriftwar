@@ -23,6 +23,11 @@ export class Story {
   private spent = 0
   private tale: Tale | null = null
   private done = () => {}
+  /** Seconds the present shot lasts: as written, or as long as it takes to say. */
+  private lasts = 0
+  /** Read a line aloud, and say how long that will take. */
+  narrate: (text: string) => number = () => 0
+  hush: () => void = () => {}
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true
@@ -48,9 +53,9 @@ export class Story {
   advance(delta: number): { shot: Shot; t: number } | null {
     if (!this.tale) return null
     this.spent += delta
-    if (this.spent > this.tale.shots[this.index].seconds) this.next()
+    if (this.spent > this.lasts) this.next()
     const shot = this.tale?.shots[this.index]
-    return shot ? { shot, t: this.spent / shot.seconds } : null
+    return shot ? { shot, t: Math.min(1, this.spent / this.lasts) } : null
   }
 
   private next(): void {
@@ -60,13 +65,16 @@ export class Story {
   }
 
   private show(): void {
-    this.caption.textContent = this.tale!.shots[this.index].text
+    const { text, seconds } = this.tale!.shots[this.index]
+    this.lasts = Math.max(seconds, this.narrate(text) + 1.2)
+    this.caption.textContent = text
     this.caption.getAnimations().forEach((old) => old.cancel())
-    this.caption.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: this.tale!.shots[this.index].seconds * 1000, fill: 'both' })
+    this.caption.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: this.lasts * 1000, fill: 'both' })
   }
 
   private finish(): void {
     if (!this.tale) return
+    this.hush()
     this.tale = null
     this.root.hidden = true
     this.done()

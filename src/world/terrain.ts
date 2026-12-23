@@ -20,7 +20,7 @@ export interface WorldLayout {
   /** Mountain walls running north to south: where each starts, reaches full height, and falls away again if it does. */
   ridges: Array<{ from: number; to: number; until?: number; end?: number }>
   /** Rivers beyond the first: a water level for each point of the path, falling. */
-  streams: Array<{ path: Point[]; levels: number[]; halfWidth: number; depth: number }>
+  streams: Array<{ path: Point[]; levels: number[]; halfWidth: number; depth: number; /** How far above the water a bridge carries the road. */ clearance?: number }>
   /** Still water. `islets` above 0 breaks the bed into reed islands. */
   lakes: Array<{ name: string; at: Point; radius: Point; level: number; depth: number; islets?: number }>
   /** Hills and mountains raised above the ordinary lie of the land. */
@@ -255,7 +255,7 @@ export class Terrain {
     const CLIMB = 1.7 // metres per 5 m sample
     const pinned = path.map(([x, z]) => {
       const stream = this.streams.near(x, z).find(({ path: s, distance }) => distance < this.layout.streams[s].halfWidth + 5)
-      if (stream) return this.streamLevel(stream.path, stream.at) + 1.1
+      if (stream) return this.streamLevel(stream.path, stream.at) + (this.layout.streams[stream.path].clearance ?? 1.1)
       const joined = this.graded.near(x, z).find(({ path: other, distance }) => other < this.grades.length && distance < 4)
       if (!joined) return null
       const known = this.grades[joined.path]

@@ -3,13 +3,14 @@ export interface Settings {
   cameraSpeed: number
   shake: boolean
   textSize: number
-  /** 0..1. Music is a share of the whole. */
+  /** 0..1. Music and voices are shares of the whole. */
   volume: number
   music: number
+  voice: number
 }
 
 const KEY = 'echoes_of_riftwar_three_settings'
-export const settings: Settings = { quality: 'high', cameraSpeed: 1, shake: true, textSize: 1, volume: 0.8, music: 0.6 }
+export const settings: Settings = { quality: 'high', cameraSpeed: 1, shake: true, textSize: 1, volume: 0.8, music: 0.6, voice: 0.9 }
 
 try {
   // A phone starts with the plainer picture. What the player chooses is kept.

@@ -1,11 +1,13 @@
-import type { PlayerState } from '../core/PlayerState'
+import { baseOf } from '../core/Fortune'
+import { resolveEquipmentSlot, type PlayerState } from '../core/PlayerState'
 import { SLOTS, type SaveSlots, type SlotId } from '../core/SaveSlots'
 import type { QuestViewState } from '../core/viewTypes'
-import type { ItemData, SkillData } from '../data/types'
+import type { EquipmentSlot, ItemData, SkillData } from '../data/types'
 import type { Point, Terrain } from '../world/terrain'
 import { button, el, lamp } from './dom'
 import { cap, currentDevice } from './keys'
-import { itemIcon } from './icons'
+import type { Hardship } from '../core/Hardship'
+import { icon, itemIcon, picture } from './icons'
 import { questSteps, timeOfDay } from './Hud'
 import { arrow } from './map'
 import { changeSettings, settings } from './settings'
@@ -31,6 +33,9 @@ export interface BookWorld {
   hasRead: (loreId: string) => boolean
   skills: { branches: Array<{ id: string; name: string; description: string }>; skills: SkillData[] }
   map: HTMLCanvasElement
+  hardships: Hardship[]
+  hardship: () => string
+  setHardship: (id: string) => void
   terrain: Terrain
   marks: Array<{ at: Point; name: string }>
   people: () => Array<{ at: Point; mark: 'offer' | 'return' | null }>
@@ -47,6 +52,16 @@ const PAGES: Array<[Page, string, string]> = [['pack', 'Pack', 'I'], ['skills', 
 const KEYS = [['W A S D', 'Move'], ['Shift', 'Run'], ['Click', 'Strike'], ['Space', 'Roll'], ['1 to 6', 'Spells'], ['E', 'Talk, open, take'], ['I', 'Pack'], ['K', 'Skills'], ['L', 'Journal'], ['M', 'Map'], ['Right drag', 'Look round'], ['Wheel', 'Zoom']]
 const PAD_KEYS = [['Left stick', 'Move'], ['Left trigger', 'Run'], ['X', 'Strike'], ['B', 'Roll'], ['Arrows, LB, RB', 'Spells'], ['A', 'Talk, open, take'], ['Y', 'Pack'], ['Right stick, press', 'Journal'], ['View', 'Map'], ['Menu', 'This menu'], ['Right stick', 'Look round and zoom'], ['LB and RB', 'Turn the page']]
 const TOUCH_KEYS = [['Left thumb', 'Move'], ['Push further', 'Run'], ['Right thumb', 'Look round and zoom'], ['Level ring', 'Pack'], ['Quest', 'Journal'], ['Small map', 'Map']]
+
+const STAT_NAMES: Record<string, string> = { maxHealth: 'health', maxMana: 'stamina', defense: 'defence', spellPower: 'spell strength' }
+const SLOT_NAMES: Record<string, string> = { head: 'Headgear', chest: 'Armour', hands: 'Gloves', legs: 'Legwear', weapon: 'Weapon', offhand: 'Shield', accessory: 'Charm' }
+/** Where each thing hangs beside the figure, as a row and column. */
+const DOLL: Array<[EquipmentSlot, string, string, string]> = [
+  ['head', 'Head', 'head', '1 / 1'], ['chest', 'Body', 'armor', '2 / 1'], ['hands', 'Hands', 'hands', '3 / 1'], ['legs', 'Legs', 'feet', '4 / 1'],
+  ['weapon', 'Weapon', 'weapon', '1 / 3'], ['offhand', 'Shield', 'shield', '2 / 3'], ['accessory', 'Extra', 'relic', '3 / 3'],
+]
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
+const amount = (stat: string, value: number) => (stat === 'spellPower' ? `${Math.round(value * 100)}%` : String(value))
 
 /** The panel that stops the game: pack, skills, journal, map and menu behind one row of tabs. */
 export class Book {
@@ -113,61 +128,106 @@ export class Book {
     this.body.scrollTop = scrolled
   }
 
+  /** What was last looked at in the pack, so that it is still there after it is put on. */
+  private viewed: string | null = null
+
   private pack(): HTMLElement[] {
     const { player } = this.world
     const about = el('div', 'about')
-    about.append(el('small', '', 'Choose something to read about it.'))
-    const names: Record<string, string> = { maxHealth: 'health', maxMana: 'stamina', defense: 'defence', spellPower: 'spell strength' }
-    const row = (item: ItemData, count: number, action: string | null, run?: () => string) => {
-      const line = el(run ? 'button' : 'div', `item ${item.rarity}`)
-      const stats = Object.entries(item.stats).filter(([, value]) => value).map(([stat, value]) => `+${stat === 'spellPower' ? `${Math.round(value * 100)}%` : value} ${names[stat] ?? stat}`).join(', ')
-      const words = el('span', '', item.name + (count > 1 ? ` (${count})` : ''))
-      if (stats) words.append(el('small', '', stats))
-      line.append(itemIcon(item), words)
-      const describe = () => {
-        const set = player.sets.find((entry) => entry.pieces.includes(item.id))
-        about.replaceChildren(el('span', '', [item.description, item.power?.text].filter(Boolean).join(' ')))
-        if (set) about.append(el('small', 'set', `Part of ${set.name}`))
-        if (action) about.append(el('small', '', `Click to ${action}.`))
+    const equipment = player.getEquipment()
+    const describe = (item: ItemData, act: string | null, run?: () => void) => {
+      this.viewed = item.id
+      about.className = `about ${item.rarity}`
+      const slot = resolveEquipmentSlot(item)
+      const worn = slot ? equipment[slot] : undefined
+      about.replaceChildren(itemIcon(item), el('h3', '', item.name), el('small', '', `${capital(item.rarity)} ${/cloak/.test(item.visual?.part ?? '') ? 'cloak' : SLOT_NAMES[slot ?? '']?.toLowerCase() ?? (item.type === 'consumable' ? 'provision' : 'thing')}`))
+      const table = el('dl')
+      for (const stat of new Set([...Object.keys(item.stats), ...(slot && worn ? Object.keys(worn.stats) : [])]) as Set<keyof ItemData['stats']>) {
+        const [value, now] = [item.stats[stat] ?? 0, worn?.stats[stat] ?? 0]
+        if (!value && !now) continue
+        // Against what is worn there now, so the choice can be made without sums.
+        const change = slot && worn !== item ? value - now : 0
+        table.append(el('dt', '', capital(STAT_NAMES[stat] ?? stat)), el('dd', '', amount(stat, value)), el('dd', change > 0 ? 'up' : 'down', change ? `${change > 0 ? '+' : '\u2212'}${amount(stat, Math.abs(change))}` : ''))
       }
-      line.tabIndex = 0
-      line.addEventListener('pointerenter', describe)
-      line.addEventListener('focus', describe)
-      if (run) line.addEventListener('click', () => {
+      if (table.children.length) about.append(table)
+      if (slot && worn && worn !== item) about.append(el('small', '', `Compared with your ${worn.name}`))
+      if (item.description) about.append(el('p', '', item.description))
+      if (item.power?.text) about.append(el('p', 'power', item.power.text))
+      const set = player.sets.find((entry) => entry.pieces.includes(baseOf(item.id)))
+      if (set) about.append(el('small', 'set', `Part of ${set.name}`))
+      if (act && run) {
+        const row = el('div', 'row')
+        row.append(button(act, run, 'primary'))
+        about.append(row)
+      }
+    }
+    /** Make a node show an item when looked at, and do its work when clicked. */
+    const wire = (node: HTMLElement, item: ItemData, act: string | null, run?: () => string) => {
+      const go = run && (() => {
         this.world.notify(run())
         this.render()
       })
-      return line
+      const look = () => describe(item, act, go)
+      node.tabIndex = 0
+      node.addEventListener('pointerenter', look)
+      node.addEventListener('focus', look)
+      if (go) node.addEventListener('click', go)
+      if (item.id === this.viewed || !about.children.length) look()
+      return node
     }
-    const [self, things, worn, carried] = [el('div', 'self'), el('div'), el('div', 'goods'), el('div', 'goods')]
+
+    const [self, doll, things] = [el('div', 'self'), el('div', 'doll'), el('div')]
+    const figure = el('img', 'figure')
+    figure.src = this.world.portrait()
+    figure.alt = ''
+    doll.append(figure)
+    for (const [slot, name, empty, at] of DOLL) {
+      const item = equipment[slot]
+      const place = el(item ? 'button' : 'div', `worn ${item?.rarity ?? ''}`)
+      place.style.gridArea = at
+      place.append(item ? itemIcon(item) : icon(empty), el('small', '', name))
+      place.setAttribute('aria-label', `${name}: ${item?.name ?? 'nothing'}`)
+      if (item) wire(place, item, 'Take off', () => player.unequipToInventory(slot))
+      doll.append(place)
+    }
     const stats = player.getDerivedStats()
     const table = el('div', 'stats')
-    for (const [name, value] of [['Level', player.getLevel()], ['Attack', stats.attack], ['Defence', stats.defense], ['Health', `${Math.ceil(player.getHealth())} of ${stats.maxHealth}`], ['Stamina', stats.maxMana], ['Focus', player.getMaxFocus()]]) table.append(el('span', '', String(name)), el('span', '', String(value)))
-    const portrait = el('img', 'portrait')
-    portrait.src = this.world.portrait()
-    portrait.alt = ''
-    self.append(portrait, el('h3', '', this.world.heroName()), table)
+    for (const [name, value] of [['Level', player.getLevel()], ['Health', `${Math.ceil(player.getHealth())}/${stats.maxHealth}`], ['Attack', stats.attack], ['Stamina', stats.maxMana], ['Defence', stats.defense], ['Focus', player.getMaxFocus()]]) table.append(el('span', '', String(name)), el('span', '', String(value)))
+    self.append(el('h3', '', this.world.heroName()), doll, table)
     for (const { set, count } of player.getWornSets()) {
       self.append(el('h3', '', `${set.name}, ${count} of ${set.pieces.length}`))
       for (const bonus of set.bonuses) self.append(el('small', count >= bonus.count ? 'set' : '', `${bonus.count} worn: ${bonus.text}`))
     }
-    for (const [slot, item] of Object.entries(player.getEquipment())) if (item) worn.append(row(item, 1, 'take it off', () => player.unequipToInventory(slot)))
+
     const stacks = new Map<string, { item: ItemData; count: number }>()
     for (const item of player.getInventory()) {
       const stack = stacks.get(item.id)
       if (stack) stack.count++
       else stacks.set(item.id, { item, count: 1 })
     }
-    for (const { item, count } of stacks.values()) {
-      if (item.type === 'consumable') carried.append(row(item, count, 'use it', () => player.consumeItem(item.id)))
-      else if (['weapon', 'armor', 'relic'].includes(item.type)) carried.append(row(item, count, 'put it on', () => player.equipFromInventory(item.id)))
-      else carried.append(row(item, count, null))
+    const kinds: Array<[string, (item: ItemData) => boolean, string | null]> = [
+      ['Arms and armour', (item) => resolveEquipmentSlot(item) !== null, 'Put on'],
+      ['Provisions', (item) => item.type === 'consumable', 'Use'],
+      ['Everything else', (item) => resolveEquipmentSlot(item) === null && item.type !== 'consumable', null],
+    ]
+    for (const [title, belongs, act] of kinds) {
+      const held = [...stacks.values()].filter(({ item }) => belongs(item))
+      if (!held.length) continue
+      const goods = el('div', 'goods')
+      for (const { item, count } of held) {
+        const line = el(act ? 'button' : 'div', `item ${item.rarity}`)
+        const words = el('span', '', item.name + (count > 1 ? ` (${count})` : ''))
+        const sum = Object.entries(item.stats).filter(([, value]) => value).map(([stat, value]) => `+${amount(stat, value)} ${STAT_NAMES[stat] ?? stat}`).join(', ')
+        if (sum) words.append(el('small', '', sum))
+        line.append(itemIcon(item), words)
+        goods.append(wire(line, item, act, act ? () => (act === 'Use' ? player.consumeItem(item.id) : player.equipFromInventory(item.id)) : undefined))
+      }
+      things.append(el('h3', '', title), goods)
     }
-    if (!worn.children.length) worn.append(el('p', 'empty', 'Only your clothes.'))
-    if (!stacks.size) carried.append(el('p', 'empty', 'Your pack is empty. Traders and fallen foes will fill it.'))
-    things.append(el('h3', '', 'Worn'), worn, el('h3', '', 'Carried'), carried, about)
-    const columns = el('div', 'columns')
-    columns.append(self, things)
+    if (!stacks.size) things.append(el('h3', '', 'Carried'), el('p', 'empty', 'Your pack is empty. Traders and fallen foes will fill it.'))
+    if (!about.children.length) about.append(el('small', '', 'Nothing to look at yet.'))
+    const columns = el('div', 'columns kit')
+    columns.append(self, things, about)
     return [columns]
   }
 
@@ -183,14 +243,16 @@ export class Book {
         const needs = skill.requires && !player.getSkillRank(skill.requires) ? skills.skills.find((entry) => entry.id === skill.requires)!.name : null
         const line = button('', () => {
           if (player.learn(skill)) this.render()
-        }, 'item skill')
+        }, `item skill ${rank ? 'known' : ''}`)
         line.disabled = !player.canLearn(skill)
         const pips = el('span', 'pips')
         for (let i = 0; i < skill.ranks; i++) pips.append(lamp(i < rank))
         pips.setAttribute('aria-label', `${rank} of ${skill.ranks}`)
         const head = el('span', '', skill.name)
         head.append(pips)
-        line.append(head, el('small', '', needs ? `${skill.description} Needs ${needs}.` : skill.description))
+        const words = el('span', 'words')
+        words.append(head, el('small', '', needs ? `${skill.description} Needs ${needs}.` : skill.description))
+        line.append(picture('skills', skill.id), words)
         column.append(line)
       }
       columns.append(column)
@@ -242,8 +304,8 @@ export class Book {
         world.track(quest.id)
         this.render()
       }, 'primary'))
-    } else detail.append(el('p', 'empty', { quests: 'No quests yet. Look for people with a lamp-yellow mark, and for notice boards.', done: 'Nothing finished yet.', lore: 'What you read on lecterns, stones and cairns is kept here.' }[this.section]))
-    const columns = el('div', 'columns')
+    } else detail.append(el('p', 'empty', { quests: 'No quests yet. Look for people with a yellow mark, and for notice boards.', done: 'Nothing finished yet.', lore: 'What you read on lecterns, stones and cairns is kept here.' }[this.section]))
+    const columns = el('div', list.length ? 'columns' : 'columns bare')
     columns.append(index, detail)
     return [sections, columns]
   }
@@ -260,17 +322,22 @@ export class Book {
     const spot = (at: Point): Point => [at[0] - bounds.minX, at[1] - bounds.minZ]
     context.textAlign = 'center'
     context.lineWidth = 5
-    context.strokeStyle = 'rgba(20, 34, 42, 0.88)'
+    context.strokeStyle = 'rgba(12, 16, 18, 0.9)'
     context.fillStyle = '#eef2ee'
-    context.font = '600 25px Optima, Candara, sans-serif'
+    context.font = '600 26px "Palatino Linotype", Palatino, Georgia, serif'
+    const written: Array<[number, number, number]> = []
     for (const { at, name } of world.marks) {
       const [x, z] = spot(at)
       const half = context.measureText(name).width / 2 + 6
       const px = Math.min(width - half, Math.max(half, x))
-      context.strokeText(name, px, z - 14)
-      context.fillText(name, px, z - 14)
+      // Over the place if there is room, else under it, else a line further off.
+      const clear = (y: number) => written.every(([ox, oy, reach]) => Math.abs(ox - px) > half + reach || Math.abs(oy - y) > 25)
+      const y = [z - 14, z + 32, z - 42, z + 60].find(clear) ?? z - 14
+      written.push([px, y, half])
+      context.strokeText(name, px, y)
+      context.fillText(name, px, y)
     }
-    context.font = '700 34px Optima, Candara, sans-serif'
+    context.font = '700 34px "Palatino Linotype", Palatino, Georgia, serif'
     context.fillStyle = '#ffcb6b'
     for (const { at, mark } of world.people()) {
       if (!mark) continue
@@ -318,7 +385,20 @@ export class Book {
     }))
     const keys = el('div', 'keys')
     for (const [key, does] of { keys: KEYS, pad: PAD_KEYS, touch: TOUCH_KEYS }[currentDevice()]) keys.append(el('kbd', '', key), el('span', '', does))
-    right.append(el('h3', '', 'Settings'), settingsForm())
+    const war = el('div', 'settings')
+    for (const { id, name, text } of world.hardships) {
+      const [label, pick] = [el('label', 'hardship'), el('input')]
+      Object.assign(pick, { type: 'radio', name: 'hardship', checked: id === world.hardship() })
+      pick.addEventListener('change', () => {
+        world.setHardship(id)
+        world.save('auto')
+      })
+      const words = el('span', '', name)
+      words.append(el('small', '', text))
+      label.append(words, pick)
+      war.append(label)
+    }
+    right.append(el('h3', '', 'The war'), war, el('p', 'empty hardship-note', 'It holds for foes you meet from now on.'), el('h3', '', 'Settings'), settingsForm())
     const buttons = el('div', 'row menu-acts')
     buttons.append(button('Resume', () => this.close(), 'primary'), button('Save and quit', () => world.quit()))
     left.prepend(buttons)
@@ -385,7 +465,7 @@ export function settingsForm(): HTMLElement {
   for (const value of ['low', 'medium', 'high'] as const) quality.append(new Option(value[0].toUpperCase() + value.slice(1), value, false, settings.quality === value))
   quality.addEventListener('change', () => changeSettings({ quality: quality.value as typeof settings.quality }))
   line('Picture quality', quality)
-  const slider = (key: 'cameraSpeed' | 'textSize' | 'volume' | 'music', min: number, max: number) => {
+  const slider = (key: 'cameraSpeed' | 'textSize' | 'volume' | 'music' | 'voice', min: number, max: number) => {
     const input = el('input')
     Object.assign(input, { type: 'range', min: String(min), max: String(max), step: '0.05' })
     input.value = String(settings[key])
@@ -396,6 +476,7 @@ export function settingsForm(): HTMLElement {
   line('Text size', slider('textSize', 0.85, 1.4))
   line('Sound', slider('volume', 0, 1))
   line('Music', slider('music', 0, 1))
+  line('Voices', slider('voice', 0, 1))
   const shake = el('input')
   shake.type = 'checkbox'
   shake.checked = settings.shake

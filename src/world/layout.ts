@@ -54,8 +54,13 @@ export interface FoeLook {
   ranged?: boolean
   /** The colour of what it throws, if that is no arrow. */
   bolt?: string
+  /** What a blow lands on, for the sound of it. Mail, unless it says clay; beasts are hide. */
+  struck?: string
   /** Shrugs off everything but a finisher. */
   heavy?: boolean
+  /** What a leader shouts at half its health, and who comes. */
+  taunt?: string
+  calls?: Record<string, number>
 }
 
 export interface EncounterData {

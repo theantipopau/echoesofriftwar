@@ -5,11 +5,11 @@ import type { Look } from '../world/layout'
 
 const WARDROBE = /^(hair|beard|hat|kit|held|off|ears)_/
 /** Tops that hide the shirt. The body under one takes its colour, so a stretched shoulder never shows through. */
-const TOPS = ['Tabard', 'Plates', 'Robe', 'Gambeson', 'Jerkin', 'Tunic'] as const
-const SLEEVED = ['kit_tunic', 'kit_wayfarer', 'kit_robe', 'kit_gambeson', 'kit_mail', 'kit_plates']
+const TOPS = ['Tabard', 'Plates', 'Robe', 'Ringcoat', 'Gambeson', 'Jerkin', 'Tunic'] as const
+const SLEEVED = ['kit_tunic', 'kit_wayfarer', 'kit_robe', 'kit_gambeson', 'kit_ringcoat', 'kit_mail', 'kit_plates']
 const HIDES_HAIR = /hat_(hood|veil|coif|kettle|mail|helm|nasal)/
 
-const SKIRTED = /^kit_(tunic|wayfarer|robe|gambeson|mail|plates|jerkin|tabard|skirt)$/
+const SKIRTED = /^kit_(tunic|wayfarer|robe|gambeson|ringcoat|mail|plates|jerkin|tabard|skirt)$/
 /** Change a material's vertex shader after `addDetail` has had its turn. */
 function alter(material: THREE.MeshStandardMaterial, name: string, patch: (shader: THREE.WebGLProgramParametersWithUniforms) => void): void {
   const before = material.onBeforeCompile
@@ -23,7 +23,7 @@ function alter(material: THREE.MeshStandardMaterial, name: string, patch: (shade
 
 /** From where cloth hangs free to its hem, in metres above the ground, and how much its front is held back by the legs. */
 const HANGS: Record<string, [from: number, to: number, front: number]> = {
-  Cloak: [1.38, 0.30, 1], Robe: [0.95, 0.10, 0.12], Skirt: [0.95, 0.10, 0.12], Tabard: [0.95, 0.40, 0.2], Tunic: [0.95, 0.50, 0.1], Gambeson: [0.92, 0.50, 0.1],
+  Cloak: [1.38, 0.30, 1], Robe: [0.95, 0.10, 0.12], Skirt: [0.95, 0.10, 0.12], Tabard: [0.95, 0.40, 0.2], Tunic: [0.95, 0.50, 0.1], Gambeson: [0.92, 0.50, 0.1], Ringcoat: [0.92, 0.42, 0.1],
 }
 /** Swing the free end of a garment by `sway`: x, y, z of the hem, and how hard it ripples. */
 function hang(material: THREE.MeshStandardMaterial, [from, to, front]: [number, number, number], sway: { value: THREE.Vector4 }): void {

@@ -6,11 +6,16 @@ export interface Air {
   fog: number
   wind: number
   storm: number
+  hail: number
+  /** Dust, or ash, on the wind. */
+  dust: number
 }
 export interface WeatherData {
   kinds: Record<string, Air & { hours: number[] }>
   /** How often each kind comes, by the sort of country. */
   biomes: Record<string, Record<string, number>>
+  /** What the wind picks up in each country: its colour, its size in metres, and how much of it is lying loose. */
+  carried: Record<string, { color: string; size: number; loose: number }>
   /** What people say about it. */
   remarks: Record<string, string[]>
 }
@@ -22,7 +27,7 @@ export interface WeatherSnapshot {
   wet: number
 }
 
-const PARTS = ['cover', 'rain', 'snow', 'fog', 'wind', 'storm'] as const
+const PARTS = ['cover', 'rain', 'snow', 'fog', 'wind', 'storm', 'hail', 'dust'] as const
 /** Seconds for the sky to go two thirds of the way to what is coming. */
 const TURN = 14
 const SOAK = 25
@@ -39,8 +44,8 @@ export class Weather {
   private boltIn = 6
 
   constructor(private readonly data: WeatherData, private readonly roll: () => number = Math.random) {
-    const { cover, rain, snow, fog, wind, storm } = data.kinds.clear
-    this.air = { cover, rain, snow, fog, wind, storm }
+    const { hours: _, ...air } = data.kinds.clear
+    this.air = air
   }
 
   /** Change to a kind now, for so many hours. `hard` skips the turning of the sky. */

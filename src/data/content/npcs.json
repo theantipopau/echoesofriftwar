@@ -846,6 +846,11 @@
             "next": "krondor"
           },
           {
+            "id": "grey_summer",
+            "text": "What burned those old wagons?",
+            "next": "grey_summer"
+          },
+          {
             "id": "leave",
             "text": "I'll scout the road.",
             "next": "end"
@@ -879,6 +884,11 @@
         "text": "No satchel yet? Keep at it. The goblins won't know what it is, but the chieftain keeps anything with a seal on it.",
         "options": [
           {
+            "id": "grey_summer",
+            "text": "What burned those old wagons?",
+            "next": "grey_summer"
+          },
+          {
             "id": "back_down",
             "text": "I'm heading back down.",
             "next": "end"
@@ -899,6 +909,11 @@
               "talk:captain_rennic_return"
             ],
             "next": "secured_briefing"
+          },
+          {
+            "id": "grey_summer",
+            "text": "What burned those old wagons?",
+            "next": "grey_summer"
           },
           {
             "id": "hold_them",
@@ -926,6 +941,11 @@
             "id": "ask_inland",
             "text": "What lies ahead?",
             "next": "inland_warning"
+          },
+          {
+            "id": "grey_summer",
+            "text": "What burned those old wagons?",
+            "next": "grey_summer"
           },
           {
             "id": "leave",
@@ -960,6 +980,17 @@
         "id": "end",
         "text": "Stay out of the ditches. That's where they wait.",
         "options": []
+      },
+      "grey_summer": {
+        "id": "grey_summer",
+        "text": "That is not this war, that is the last one. The Grey Summer. They burned their own wagons so as to have light to see by. Remember that, when somebody tells you they would do it better.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
       }
     }
   },
@@ -1078,6 +1109,53 @@
     "shortBio": "A miller's widow who found herself in charge of four hundred refugees.",
     "conditionalStartNodes": [
       {
+        "nodeId": "seam",
+        "activeQuestIds": [
+          "quest_up_the_war_road"
+        ],
+        "blockedQuestIds": [
+          "quest_up_the_war_road"
+        ]
+      },
+      {
+        "nodeId": "truce_after",
+        "requiredQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "tally_busy",
+        "activeQuestIds": [
+          "quest_tally_of_wells"
+        ]
+      },
+      {
+        "nodeId": "tally_start",
+        "requiredQuestIds": [
+          "quest_sunk_shore",
+          "quest_sweet_water",
+          "quest_blue_hole"
+        ]
+      },
+      {
+        "nodeId": "fronts",
+        "requiredQuestIds": [
+          "quest_seven_wells"
+        ]
+      },
+      {
+        "nodeId": "wells_busy",
+        "activeQuestIds": [
+          "quest_seven_wells"
+        ]
+      },
+      {
+        "nodeId": "wells_start",
+        "requiredQuestIds": [
+          "quest_up_the_war_road"
+        ]
+      },
+      {
         "nodeId": "secured_start",
         "requiredWorldStateTags": [
           "route_krondor_secured"
@@ -1143,6 +1221,181 @@
         "id": "end",
         "text": "If you pass an empty cart, look underneath. The little ones hide there.",
         "options": []
+      },
+      "seam": {
+        "id": "seam",
+        "text": "A well. In the air. If Maren Oakhurst had not drawn me a picture of it, with measurements, I would send you to lie down. So the streams up here are not low because of the summer. Thank you. I think. Speak to Captain Vale if you mean to stay and fight.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I mean to stay.",
+            "next": "end"
+          }
+        ]
+      },
+      "wells_start": {
+        "id": "wells_start",
+        "text": "I have slept on it, and I do not recommend it. If there is one well in the air there may be more. My streams are low. Tarnside says the lake is low. I have a rider from the snow who will not stop talking about a hole.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Who would know how many?",
+            "next": "wells_offer"
+          },
+          {
+            "id": "ask_people",
+            "text": "Why stay on the road at all?",
+            "next": "people"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "wells_offer": {
+        "id": "wells_offer",
+        "text": "Your digger. Go back to her and ask how many they dug, and where. Write it down, all of it, even the parts you wish you had not heard.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will ask Ommer.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_seven_wells"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not yet.",
+            "next": "end"
+          }
+        ]
+      },
+      "wells_busy": {
+        "id": "wells_busy",
+        "text": "Long Acre, and the Hollow Rick. I will still be here. I am always still here.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Seven wells. Here is where.",
+            "next": "wells_check",
+            "actions": [
+              "talk:camp_marshal_iona_wells"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "wells_check": {
+        "id": "wells_check",
+        "text": "That is a shrug, not a number. Ask her.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will.",
+            "next": "end"
+          }
+        ]
+      },
+      "fronts": {
+        "id": "fronts",
+        "text": "So it is not a war with an edge. It is a war with holes in it. Three we can reach: the lake at Tarnside, the salt pans by Merrowquay, and the ice below Skarne. Go in any order you like. Whoever is losing worst will tell you so.",
+        "options": [
+          {
+            "id": "ask_people",
+            "text": "Why stay on the road at all?",
+            "next": "people"
+          },
+          {
+            "id": "leave",
+            "text": "I will go and see.",
+            "next": "end"
+          }
+        ]
+      },
+      "tally_start": {
+        "id": "tally_start",
+        "text": "The lake, the salt and the snow. I moved three beans on this map today. You will not know how good that feels. There is one bean left and it is the size of my fist.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Where is the last one?",
+            "next": "tally_offer"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "tally_offer": {
+        "id": "tally_offer",
+        "text": "Broadmere, over the mountains. They call it the Great Well. Captain Judith Marlowe has dug a ditch in front of it and is refusing to leave. Go and tell her that she is not alone. It will annoy her, and it will help.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will find her.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_tally_of_wells"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "I need to rest first.",
+            "next": "end"
+          }
+        ]
+      },
+      "tally_busy": {
+        "id": "tally_busy",
+        "text": "East over the pass, then south to the lake with the long piers. Judith’s ditch is on the west side, above the road.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "truce_after": {
+        "id": "truce_after",
+        "text": "A truce. I went and told the carts, and nobody cheered. They started to unpack. That is better than cheering.",
+        "options": [
+          {
+            "id": "ask_ship",
+            "text": "What happens to the wells now?",
+            "next": "ship"
+          },
+          {
+            "id": "ask_people",
+            "text": "Why stay on the road at all?",
+            "next": "people"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ship": {
+        "id": "ship",
+        "text": "One rope a day is not enough water, and everybody at that stone knew it. There is a shipwright called Averil Stroud, down on Carrow Strand, past the Cinderlow. She wrote to me about a barrel. I sent her a promise. Go and see whether she can sail on it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will find her.",
+            "next": "end"
+          }
+        ]
       }
     }
   },
@@ -1571,6 +1824,11 @@
             "next": "merchants"
           },
           {
+            "id": "grey_summer",
+            "text": "Whose helmets are those, on the spears?",
+            "next": "grey_summer"
+          },
+          {
             "id": "goodbye",
             "text": "Keep watching the line.",
             "next": "end"
@@ -1603,6 +1861,17 @@
         "id": "end",
         "text": "Look after your knees.",
         "options": []
+      },
+      "grey_summer": {
+        "id": "grey_summer",
+        "text": "My grandmother’s lot. The Grey Summer. They buried them where they stood, because there was no time to carry anybody. You will see travellers touch the helmets as they pass. It is not for luck. It is manners.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
       }
     }
   },
@@ -1890,6 +2159,11 @@
             "next": "rift"
           },
           {
+            "id": "grey_summer",
+            "text": "What are the old ruins by the road?",
+            "next": "grey_summer"
+          },
+          {
             "id": "leave",
             "text": "I'll leave you to it.",
             "next": "end"
@@ -1933,6 +2207,17 @@
         "id": "end",
         "text": "If you find a ring or a letter, bring it to me. Somebody will want it.",
         "options": []
+      },
+      "grey_summer": {
+        "id": "grey_summer",
+        "text": "The Grey Summer, sixty years back. The first time the sky tore. I have found eleven people who remember it, and eleven different summers. They agree on one thing: when it was over, nobody wrote it down, because everybody was sure that nobody could forget it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
       }
     }
   },
@@ -4742,9 +5027,29 @@
             "next": "start_nine_cakes"
           }
         ]
+      },
+      "muster": {
+        "id": "muster",
+        "text": "Bread for twenty? I will do it for forty. And a cake for that captain. Nobody has fed her since Tuesday, you can see it from here.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "She will not know what to say.",
+            "next": "end"
+          }
+        ]
       }
     },
     "conditionalStartNodes": [
+      {
+        "nodeId": "muster",
+        "activeQuestIds": [
+          "quest_short_muster"
+        ],
+        "blockedQuestIds": [
+          "quest_short_muster"
+        ]
+      },
       {
         "nodeId": "round",
         "activeQuestIds": [
@@ -4796,6 +5101,15 @@
     "portraitKey": "portraits_generic",
     "shortBio": "The smith at Millbrook. He speaks when the iron is in the fire.",
     "conditionalStartNodes": [
+      {
+        "nodeId": "muster",
+        "activeQuestIds": [
+          "quest_short_muster"
+        ],
+        "blockedQuestIds": [
+          "quest_short_muster"
+        ]
+      },
       {
         "nodeId": "round",
         "activeQuestIds": [
@@ -5063,6 +5377,17 @@
             "id": "back",
             "text": "Something else, then.",
             "next": "start"
+          }
+        ]
+      },
+      "muster": {
+        "id": "muster",
+        "text": "Spearheads? I have forty. I made them in the spring, when everybody said I was being gloomy. Take them. I would have liked to be wrong.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "The captain will be glad of them.",
+            "next": "end"
           }
         ]
       }
@@ -8549,6 +8874,15 @@
     "shortBio": "The brewer at Millbrook. She has never been seen to drink her own ale, and will not say why.",
     "conditionalStartNodes": [
       {
+        "nodeId": "muster",
+        "activeQuestIds": [
+          "quest_short_muster"
+        ],
+        "blockedQuestIds": [
+          "quest_short_muster"
+        ]
+      },
+      {
         "nodeId": "round",
         "activeQuestIds": [
           "quest_evening_round"
@@ -8691,6 +9025,17 @@
             "id": "back",
             "text": "Something else, then.",
             "next": "start"
+          }
+        ]
+      },
+      "muster": {
+        "id": "muster",
+        "text": "Barrels, to put water in. My barrels. Well, there is no ale without a river either. Thirty, and I want them back smelling of nothing.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will tell her thirty.",
+            "next": "end"
           }
         ]
       }
@@ -10073,7 +10418,7 @@
     "dialogueTree": {
       "start": {
         "id": "start",
-        "text": "You are awake, then. Good. I found you face down under my last lamp, and I have only the one, so I would rather nobody died beneath it.",
+        "text": "Soldier, are you? Then you will be looking at the river, like everybody else. Nobody is looking at the lamps. I had eleven on this road and I have one.",
         "options": [
           {
             "id": "who",
@@ -14499,6 +14844,3588 @@
             "id": "topic_0",
             "text": "Do you mind the dark out here?",
             "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "maren_oakhurst",
+    "name": "Captain Maren Oakhurst",
+    "role": "quest",
+    "faction": "Kingdom",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A surveyor who was handed nineteen spears and a river.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "kept",
+        "requiredQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "truce",
+        "activeQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_up_the_war_road"
+        ]
+      },
+      {
+        "nodeId": "busy_6",
+        "activeQuestIds": [
+          "quest_up_the_war_road"
+        ]
+      },
+      {
+        "nodeId": "start_6",
+        "requiredQuestIds": [
+          "quest_standing_seam"
+        ]
+      },
+      {
+        "nodeId": "busy_5",
+        "activeQuestIds": [
+          "quest_standing_seam"
+        ]
+      },
+      {
+        "nodeId": "start_5",
+        "requiredQuestIds": [
+          "quest_drinking_camp"
+        ]
+      },
+      {
+        "nodeId": "busy_4",
+        "activeQuestIds": [
+          "quest_drinking_camp"
+        ]
+      },
+      {
+        "nodeId": "start_4",
+        "requiredQuestIds": [
+          "quest_what_they_carry"
+        ]
+      },
+      {
+        "nodeId": "busy_3",
+        "activeQuestIds": [
+          "quest_what_they_carry"
+        ]
+      },
+      {
+        "nodeId": "start_3",
+        "requiredQuestIds": [
+          "quest_short_muster"
+        ]
+      },
+      {
+        "nodeId": "busy_2",
+        "activeQuestIds": [
+          "quest_short_muster"
+        ]
+      },
+      {
+        "nodeId": "start_2",
+        "requiredQuestIds": [
+          "quest_river_short"
+        ]
+      },
+      {
+        "nodeId": "busy_1",
+        "activeQuestIds": [
+          "quest_river_short"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "start": {
+        "id": "start",
+        "text": "You are the last of them, then. A hundred spears, the letter said. I have counted twice, and with you it is twenty.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What are we guarding?",
+            "next": "offer_1"
+          },
+          {
+            "id": "who",
+            "text": "Who are you?",
+            "next": "who"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "who": {
+        "id": "who",
+        "text": "Maren Oakhurst. Captain, since the last one looked at the river and remembered he had a sister in the south. I was a surveyor. I know exactly how much trouble we are in, to the foot.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What are we guarding?",
+            "next": "offer_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_1": {
+        "id": "offer_1",
+        "text": "That river. It dropped a foot last night, and it has not been dry. There are people on the bank to the east, filling skins. They have spears, and they do not answer when they are spoken to. Go and be spoken to back.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will see them off.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_river_short"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Let me find my feet first.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_1": {
+        "id": "busy_1",
+        "text": "East along the bank. If they run, let them. I want to know which way.",
+        "options": [
+          {
+            "id": "report",
+            "text": "They are off the bank.",
+            "next": "check_1",
+            "actions": [
+              "talk:maren_oakhurst_1"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_1": {
+        "id": "check_1",
+        "text": "I can still see somebody bending down over there.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will look again.",
+            "next": "end"
+          }
+        ]
+      },
+      "start_2": {
+        "id": "start_2",
+        "text": "They fought for a bucket? Not for the bridge, or the mill. For a bucket. I do not like an enemy who wants something that small. It means they need it.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What do you need?",
+            "next": "offer_2"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_2": {
+        "id": "offer_2",
+        "text": "Everything, from people who have already given it. Go into Millbrook. Jory for spearheads, Constance for barrels, Agnes for bread. Tell them the truth. They will hear it from the river soon enough.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will ask them.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_short_muster"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not just now.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_2": {
+        "id": "busy_2",
+        "text": "Over the bridge and into the village. Jory shouts. It is not about you.",
+        "options": [
+          {
+            "id": "report",
+            "text": "They have given what they can.",
+            "next": "check_2",
+            "actions": [
+              "talk:maren_oakhurst_2"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_2": {
+        "id": "check_2",
+        "text": "That is not three answers. I survey things. I notice.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will ask the rest.",
+            "next": "end"
+          }
+        ]
+      },
+      "start_3": {
+        "id": "start_3",
+        "text": "Forty spearheads, thirty barrels, and a cake with my name on it. I may cry, and if I do you did not see it. Now, look at this map.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What is it?",
+            "next": "offer_3"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_3": {
+        "id": "offer_3",
+        "text": "Every track they make goes the same way: along the Ashdown road, then up. Nobody carries water uphill. It is the one thing water will do for you, going down. Stop the bearers on that road. And one of my people swears there is somebody living in the Hollow Rick.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will follow the road.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_what_they_carry"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "I need to rest first.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_3": {
+        "id": "busy_3",
+        "text": "South over the bridge, then east on the Ashdown road.",
+        "options": [
+          {
+            "id": "trust",
+            "text": "There is a deserter. I believe her.",
+            "next": "check_3",
+            "actions": [
+              "talk:maren_oakhurst_3"
+            ]
+          },
+          {
+            "id": "doubt",
+            "text": "There is a deserter. I would not turn my back.",
+            "next": "check_3",
+            "actions": [
+              "talk:maren_oakhurst_3"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_3": {
+        "id": "check_3",
+        "text": "You have half a story. Come back when you have stopped the bearers and looked in that rick.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will finish it.",
+            "next": "end"
+          }
+        ]
+      },
+      "start_4": {
+        "id": "start_4",
+        "text": "A well. They dug a well, and we are at the bottom of it. I have drawn maps for twenty years and nobody ever asked me to draw that.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What do we do about it?",
+            "next": "offer_4"
+          },
+          {
+            "id": "hate",
+            "text": "Do you hate them?",
+            "next": "hate"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "hate": {
+        "id": "hate",
+        "text": "I hate that the mill has stopped. I hate that two of my nineteen are under a cairn. The digger in the rick is thirsty. I cannot get as far as hating that.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What do we do about them?",
+            "next": "offer_4"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_4": {
+        "id": "offer_4",
+        "text": "They have a camp on Low Tarn, and by your digger’s account one man in it holds the ladle. He says who drinks. Take that away from him and the rest may stop to think. Go past Ashdown Farm and over the ridge.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will find the ladle.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_drinking_camp"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not yet.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_4": {
+        "id": "busy_4",
+        "text": "Low Tarn, over the ridge from Ashdown. It was a good lake. I have the old soundings somewhere.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The Ladler is dead.",
+            "next": "check_4",
+            "actions": [
+              "talk:maren_oakhurst_4"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_4": {
+        "id": "check_4",
+        "text": "Then who is still shouting orders across my lake?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will go back.",
+            "next": "end"
+          }
+        ]
+      },
+      "start_5": {
+        "id": "start_5",
+        "text": "Half of them sat down by the water and drank, and did not get up when my people came. We gave them bread. I shall have to put that in a report, and I do not know which column.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "And the tear on the hill?",
+            "next": "offer_5"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_5": {
+        "id": "offer_5",
+        "text": "The Seam. You can see it from here after dark. Something stands guard over it, and it is not there for water. Go up, put an end to that, and then ask your digger what happens next. She knows wells. I know hills. Between us we may know something.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will climb it.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_standing_seam"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "I am not ready for that.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_5": {
+        "id": "busy_5",
+        "text": "The hill west of the tarn. Follow the wet ground upwards. I am sorry, but that is the way to it.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The Keeper is gone, and I have asked.",
+            "next": "check_5",
+            "actions": [
+              "talk:maren_oakhurst_5"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_5": {
+        "id": "check_5",
+        "text": "Bring me all of it. The hill and the digger both.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will.",
+            "next": "end"
+          }
+        ]
+      },
+      "start_6": {
+        "id": "start_6",
+        "text": "Narrower, but not shut. And the river is up four inches this morning. I measured it. I measured it six times.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What now?",
+            "next": "offer_6"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_6": {
+        "id": "offer_6",
+        "text": "Now somebody has to say it aloud. If they dug one well they dug more. The Muster Camp on the War Road has been fighting one enemy all year, and it should know that there are two. Find Marshal Vex. Tell her what you told me, and tell it slowly.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will carry the word north.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_up_the_war_road"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "I need a day.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_6": {
+        "id": "busy_6",
+        "text": "North, to the War Road. Go by the foresters’ post and keep your head down after that.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Four inches became six. Jory’s boy has put a painted stick in the river, and the whole village goes to look at it. I have never been so proud of a stick.",
+        "options": [
+          {
+            "id": "hate",
+            "text": "Do you hate them?",
+            "next": "hate_after"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "hate_after": {
+        "id": "hate_after",
+        "text": "Ask me when the war is over. I will survey the damage and give you a figure.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Look after yourself, Captain.",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "id": "end",
+        "text": "Keep your boots dry. No. Forget I said that.",
+        "options": []
+      },
+      "truce": {
+        "id": "truce",
+        "text": "A treaty, measured in inches. They have been waiting all my life for me, and I have been drawing hedges. Is it settled? Will they both come? Is the stone level?",
+        "options": [
+          {
+            "id": "report",
+            "text": "They will come, and the stone is level.",
+            "next": "truce_check",
+            "actions": [
+              "talk:maren_oakhurst_truce"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "truce_check": {
+        "id": "truce_check",
+        "text": "Orro Tey, Ommer Tey, and the stone itself. In that order. I do not go to a treaty on a maybe.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will make sure.",
+            "next": "end"
+          }
+        ]
+      },
+      "kept": {
+        "id": "kept",
+        "text": "One rope, from dawn until noon. I stand there with my stick. An old man on the other side checks my stick against his. We have not agreed about anything else yet, but by heaven we agree about the stick.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "That is a start.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ommer_tey",
+    "name": "Ommer Tey",
+    "role": "quest",
+    "faction": "Tamsek",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A well-digger who let go of the rope.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "kept",
+        "requiredQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "truce",
+        "activeQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "string",
+        "activeQuestIds": [
+          "quest_string_of_names"
+        ],
+        "blockedQuestIds": [
+          "quest_string_of_names"
+        ]
+      },
+      {
+        "nodeId": "wells",
+        "activeQuestIds": [
+          "quest_seven_wells"
+        ],
+        "blockedQuestIds": [
+          "quest_seven_wells"
+        ]
+      },
+      {
+        "nodeId": "after",
+        "requiredQuestIds": [
+          "quest_standing_seam"
+        ]
+      },
+      {
+        "nodeId": "seam",
+        "activeQuestIds": [
+          "quest_standing_seam"
+        ]
+      },
+      {
+        "nodeId": "found",
+        "activeQuestIds": [
+          "quest_what_they_carry"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "start": {
+        "id": "start",
+        "text": "No. No spear. See? My hands are empty. I have only this cup, and you may have the cup.",
+        "options": [
+          {
+            "id": "who",
+            "text": "Keep it. Who are you?",
+            "next": "who"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I was not here.",
+            "next": "end"
+          }
+        ]
+      },
+      "found": {
+        "id": "found",
+        "text": "You sent the bearers running, so you are not theirs. I am not theirs either, since four days. Sit down. In my country we do not tell this standing up.",
+        "options": [
+          {
+            "id": "who",
+            "text": "Who are you?",
+            "next": "who"
+          },
+          {
+            "id": "well",
+            "text": "Where do you come from?",
+            "next": "well"
+          },
+          {
+            "id": "home",
+            "text": "What was your home like?",
+            "next": "home"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "Stay hidden.",
+            "next": "end"
+          }
+        ]
+      },
+      "who": {
+        "id": "who",
+        "text": "Ommer Tey. A digger. My mother dug, and her mother. My people are the Tamsek. Your soldiers say the Dry Host. It is not wrong.",
+        "options": [
+          {
+            "id": "well",
+            "text": "Where do you come from?",
+            "next": "well"
+          },
+          {
+            "id": "leave",
+            "text": "Stay hidden.",
+            "next": "end"
+          }
+        ]
+      },
+      "well": {
+        "id": "well",
+        "text": "Up. Down. I do not have your word. Our rivers died, so we dug a well. Ninety years we dug it. One morning a man at the bottom put his foot through, and there was grass. We had dug into your sky. Now they pull your rivers up our well, and I could not hold the rope any more.",
+        "options": [
+          {
+            "id": "ladle",
+            "text": "Who gives the orders?",
+            "next": "ladle"
+          },
+          {
+            "id": "leave",
+            "text": "I have to tell somebody this.",
+            "next": "end"
+          }
+        ]
+      },
+      "ladle": {
+        "id": "ladle",
+        "text": "The Ladler, at the lake. He says who drinks. When there was no water that was a hard and holy thing to do. Now there is a lake, and he still says it.",
+        "options": [
+          {
+            "id": "home",
+            "text": "What was your home like?",
+            "next": "home"
+          },
+          {
+            "id": "leave",
+            "text": "Stay hidden.",
+            "next": "end"
+          }
+        ]
+      },
+      "home": {
+        "id": "home",
+        "text": "Red. Very quiet. We knew each well by its name and were sorry for it when it went. I had not heard rain until I was thirty-one. I thought it was somebody clapping.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Stay hidden.",
+            "next": "end"
+          }
+        ]
+      },
+      "seam": {
+        "id": "seam",
+        "text": "You have been to the top. I can smell it on your coat. The Keeper?",
+        "options": [
+          {
+            "id": "report",
+            "text": "Gone. What will the Seam do now?",
+            "next": "check_seam",
+            "actions": [
+              "talk:ommer_tey_seam"
+            ]
+          },
+          {
+            "id": "home",
+            "text": "What was your home like?",
+            "next": "home"
+          },
+          {
+            "id": "leave",
+            "text": "I will come back.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_seam": {
+        "id": "check_seam",
+        "text": "Tell me when you have stood in front of it and the Keeper is not standing there too.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will.",
+            "next": "end"
+          }
+        ]
+      },
+      "after": {
+        "id": "after",
+        "text": "A well closes when nobody keeps it. The sides come in, a little each year. But there are children at the top of that one, and they are thirsty. I do not ask you to be sorry. I ask you to know it, that is all.",
+        "options": [
+          {
+            "id": "other",
+            "text": "Did your people dig others?",
+            "next": "other"
+          },
+          {
+            "id": "home",
+            "text": "What was your home like?",
+            "next": "home"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I will know it.",
+            "next": "end"
+          }
+        ]
+      },
+      "other": {
+        "id": "other",
+        "text": "Seven. This was the smallest.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "That is not what I hoped to hear.",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "id": "end",
+        "text": "Go well watered.",
+        "options": []
+      },
+      "wells": {
+        "id": "wells",
+        "text": "Seven. Low Tarn you have seen. One came out beside a lake, one beside a sea, one under ice. One is in the red country to this day, and only goes down. One fell in, with my mother’s sister inside it. And the Great Well is at a place with long wooden piers. My father has the rope there.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Your father?",
+            "next": "father"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I have written it down.",
+            "next": "end"
+          }
+        ]
+      },
+      "father": {
+        "id": "father",
+        "text": "Orro Tey. We are not speaking. It is difficult, between two worlds, but we would have managed it in one.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I am sorry.",
+            "next": "end"
+          }
+        ]
+      },
+      "string": {
+        "id": "string",
+        "text": "Who sent this? Isha? She had no right. Give it here. No, look away. Look at something else. Who was last? Was he frightened?",
+        "options": [
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "He was laughing.",
+            "next": "end"
+          }
+        ]
+      },
+      "truce": {
+        "id": "truce",
+        "text": "He said what? No, tell me again how he said it. I will come. I will wash first. Then I will come.",
+        "options": [
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I will tell the captain.",
+            "next": "end"
+          }
+        ]
+      },
+      "kept": {
+        "id": "kept",
+        "text": "They let down one rope in the morning, and it takes what it is given, and your captain measures it. It is not enough. It is the first not-enough that has ever had a tomorrow in it.",
+        "options": [
+          {
+            "id": "home",
+            "text": "What was your home like?",
+            "next": "home"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Did your people open the sky before?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "Stay hidden.",
+            "next": "end"
+          }
+        ]
+      },
+      "grey_summer": {
+        "id": "grey_summer",
+        "text": "Once. My grandfather was on that rope. They dug too fast, and came through into the wrong place, somewhere with nothing in it that knew how to be alive. He never said what he saw. He only stopped using that hand.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I am sorry.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lew_tansley",
+    "name": "Corporal Lew Tansley",
+    "role": "quest",
+    "faction": "Kingdom",
+    "regionId": "warfront_approach",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Keeps the book that nobody wants to be written in.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_casualty_book"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_casualty_book"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Stay out of my book.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Everyone we have lost on the War Road, spelt right. I ask their friends. You would not believe how many people never learned how their friend was spelt.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Name? No, do not tell me. I only write names down for one reason, and you look well.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Is the book complete?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What is the book?",
+            "next": "chat_0"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Is there a book for the Grey Summer?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Not nearly. Two other camps have lost people, and nobody has sent me the names. Go to the River Picket at Millbrook, and to Marlowe’s Ditch at Broadmere. Stand where they stood. Somebody will tell you. They always do.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will bring you the names.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_casualty_book"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Two camps. Take your time over it. They have plenty.",
+        "options": [
+          {
+            "id": "report",
+            "text": "I have all the names.",
+            "next": "check_0",
+            "actions": [
+              "talk:lew_tansley_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "That is one page. There should be two.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Wulfric Dane. Hanne Dane, who was his sister. Colum Reeve, who could whistle. That last part does not go in the book. I put it in anyway.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What is the book?",
+            "next": "chat_0"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Is there a book for the Grey Summer?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "grey_summer": {
+        "id": "grey_summer",
+        "text": "There is a stone. Somebody cut one stroke for each of them, because they had lost the names. That is why I ask how it is spelt. I do not want anybody to be a stroke.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ivo_lindle",
+    "name": "Ivo Lindle",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "glasswater",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A ferryman with a very good boat and not enough lake.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_sunk_shore"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_sunk_shore"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_seven_wells"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Mind the mud. There used to be fish in it.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Thirty-four years, and my father before me. He used to say that a lake is only a field that has not made up its mind. I thought he was joking.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Mind the boat. Yes, I know it is on grass. It was not on grass when I tied it up.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "How long have you been a ferryman?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "East along the shore, under the cliff. There is a light there, and strangers with a sluice, and a big man who opens it at dusk. Every night he opens it I lose another yard. I have forty people on the far side, and no way to fetch them.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will shut his sluice.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_sunk_shore"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Along the shore, on the ledge below the cliff. You used to need a boat for that.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The sluice is shut.",
+            "next": "check_0",
+            "actions": [
+              "talk:ivo_lindle_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "I can still hear it running.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Look! Wet stones. That is an inch, that is. I am going to sit here and watch the next one come in, and nobody is to speak to me.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "How long have you been a ferryman?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "Mind the boat. Yes, I know it is on grass. It was not on grass when I tied it up.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Where is the water going?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "How long have you been a ferryman?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "petra_dunmow",
+    "name": "Serjeant Petra Dunmow",
+    "role": "quest",
+    "faction": "Kingdom",
+    "regionId": "glasswater",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Holds a mile of shore with eleven people and a bell.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_night_boats"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_night_boats"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Listen for the bell.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Tired. They fight like people carrying something, even when their hands are empty. I had rather they were wicked. You can sleep after wicked.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Eleven of us and one bell. If you hear it, come. If it stops, go the other way and tell somebody.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You look as though you need help.",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What are they like to fight?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "They come along the shore after dark with mattocks and cut channels, so that the lake runs their way. Four of them would be a good start. Do not chase them on to the mud. The mud is not on anybody’s side.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will thin them out.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_night_boats"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Along the shore, to the east. Count them, please. I like a number.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Four, and the channels are blocked.",
+            "next": "check_0",
+            "actions": [
+              "talk:petra_dunmow_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "I make it fewer than four, and I have been counting.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Four. I will ring the bell tonight for no reason at all. Twice, perhaps.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are they like to fight?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nerys_coll",
+    "name": "Nerys Coll",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "sallow_coast",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A salt-raker who found a hundred enemies dying of thirst beside the sea.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_sweet_water"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_sweet_water"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_seven_wells"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Bring a bucket next time.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Because I was here. That is all. People keep asking me that as if there were a longer answer.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "If you have come to fight them you are late. The sea did it. They came up out of that light, saw all that water, and ran at it.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why are you helping them?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Sweet water, and quickly. Nobody told them about salt. Speak to Isha Vell, the healer, and find out how many can still swallow. Then go down to Merrowquay and tell the coopers what I need. They will send it. They will complain, and they will send it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will see it done.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_sweet_water"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Isha first, then Merrowquay. Then back here to help me pour.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The barrels are on their way.",
+            "next": "check_0",
+            "actions": [
+              "talk:nerys_coll_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "We are not there yet. Isha, then Merrowquay.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Ninety-one of them lived. One of the coopers’ boys has been teaching them to say \"barrel\". They say it as if it were a prayer.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why are you helping them?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "If you have come to fight them you are late. The sea did it. They came up out of that light, saw all that water, and ran at it.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What do they need?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "Why are you helping them?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "isha_vell",
+    "name": "Isha Vell",
+    "role": "quest",
+    "faction": "Tamsek",
+    "regionId": "sallow_coast",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A healer who knows forty kinds of thirst, and has just met a new one.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_string_of_names"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_string_of_names"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_sweet_water"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go well watered.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Ninety-four, if it comes today. Ninety, if it comes tomorrow. I have counted cups all my life. It is a terrible thing to be good at.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "Home is a very deep hole with my mother’s name on the wall. I want it to rain there. That is a different thing.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Quietly. This one is asleep. He drank the sea. We had a word for the sea, you know. It meant \"enough\".",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "How many can still drink?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Do you want to go home?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Beads. One for each of us who came through this well and did not get up again. There is a digger in your country called Ommer Tey. She strung the first bead on the first day. She should hold it. She will be angry, and then she will not.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will carry it to her.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_string_of_names"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "She hides in the dry grass, I am told, like a child. Give it into her hand.",
+        "options": [
+          {
+            "id": "report",
+            "text": "She has the string.",
+            "next": "check_0",
+            "actions": [
+              "talk:isha_vell_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "Not yet. I would know. She would have shouted.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Did she shout? Good. Did she ask who was last? Then I will tell you, and you may tell her. He was called Little Sett, and he was laughing.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "How many can still drink?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Do you want to go home?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "Quietly. This one is asleep. He drank the sea. We had a word for the sea, you know. It meant \"enough\".",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What is that string?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "How many can still drink?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Do you want to go home?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wystan_hallam",
+    "name": "Wystan Hallam",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "whitefell",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Has guided people over the pass for nineteen winters, and lost none of them until this one.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "socks",
+        "activeQuestIds": [
+          "quest_forty_socks"
+        ],
+        "blockedQuestIds": [
+          "quest_forty_socks"
+        ]
+      },
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_blue_hole"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_blue_hole"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_seven_wells"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Step where it is dull. Shiny means deep.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Usually \"go home\". Lately it has been ticking. I do not like a mountain that counts.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "You cannot hate it. It is not doing it to you. It is only doing it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Do not stand there. Nor there. The ice has a new sound this winter, and I do not know what it means yet.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What does the ice say?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Do you hate the cold?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "A hole, blue all the way down, with a light standing in it. The people who came out of it had never seen snow. Some tried to carry it off in baskets. The rest are led by one who is cutting the ice away from under the pass, block by block. When he has cut enough, Skarne will come down the hill.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will stop him.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_blue_hole"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Down the slope from the road. Walk where I have walked. After that, walk where nobody has.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The cutting has stopped.",
+            "next": "check_0",
+            "actions": [
+              "talk:wystan_hallam_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "I can still hear chipping.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Listen. Nothing. That is what a mountain ought to say. You have done a thing for people who will never know there was anything to do.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What does the ice say?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Do you hate the cold?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "Do not stand there. Nor there. The ice has a new sound this winter, and I do not know what it means yet.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What is below the road?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What does the ice say?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Do you hate the cold?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "socks": {
+        "id": "socks",
+        "text": "Socks? From people in a ditch, who have never seen this place? Give me a moment. It is the wind. It gets in your eyes up here.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "They heard that it was cold.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "judith_marlowe",
+    "name": "Captain Judith Marlowe",
+    "role": "quest",
+    "faction": "Kingdom",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Was ordered to fall back three times, and has mislaid all three letters.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_1",
+        "requiredQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "busy_1",
+        "activeQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "ready_1",
+        "requiredQuestIds": [
+          "quest_great_well"
+        ]
+      },
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_great_well"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_great_well"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_tally_of_wells"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Keep your head below the grass.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "To where? It is a lake. If they have the lake they have every river that comes out of it. I looked at a map once, and it ruined my whole career.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Heads down past the ditch. Who sent you? If it is about falling back, I never saw you.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why have you not fallen back?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "We do not. We take one man. They call him the Rope-Master. Six thousand hands on that rope, and he keeps the beat. But an old digger has come up to my ditch two nights running and only stood there. Speak to him first. I have a feeling about him, and I hate those.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will speak to him, and then go up.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_great_well"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "The old man waits north of the ditch, by a dead fire. The Rope-Master is up at the light.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The Rope-Master is dead.",
+            "next": "check_0",
+            "actions": [
+              "talk:judith_marlowe_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "The drum is still going. I can feel it in my teeth.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "It stopped. The drum. Eleven weeks, and it stopped, and half my ditch burst into tears. I had something in my eye as well.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why have you not fallen back?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "Heads down past the ditch. Who sent you? If it is about falling back, I never saw you.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "How do we take the Great Well?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "Why have you not fallen back?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_1": {
+        "id": "offer_1",
+        "text": "They have stopped pulling, and we have stopped shooting, and nobody knows how to do the next part. There is a flat stone on the hill near your river, halfway between their first well and our first picket. Ask Orro Tey if he will come to it. Ask his daughter. Then ask Maren Oakhurst to bring her measuring stick.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will ask them all.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_level_stone"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_1": {
+        "id": "busy_1",
+        "text": "Orro first. Then Ommer. Then go and see that the stone is fit to sit at, and tell Maren.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_1": {
+        "id": "after_1",
+        "text": "So it holds. I found those three letters, by the way. I have sent them back marked \"done\".",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why have you not fallen back?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_1": {
+        "id": "ready_1",
+        "text": "It stopped. The drum. Eleven weeks, and it stopped, and half my ditch burst into tears. I had something in my eye as well.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What happens now?",
+            "next": "offer_1"
+          },
+          {
+            "id": "chat_0",
+            "text": "Why have you not fallen back?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "orro_tey",
+    "name": "Orro Tey",
+    "role": "quest",
+    "faction": "Tamsek",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Dug for fifty years. Ommer is his daughter, and he has not said her name aloud since she left.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "kept",
+        "requiredQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "truce",
+        "activeQuestIds": [
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "told",
+        "activeQuestIds": [
+          "quest_great_well"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go well watered.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "To pull together. A rope does not care who is tired. When I was young it was the best sound in the world.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "I am not here. An old man may stand by a fire that has gone out. It is not against any rule. I helped to write the rules.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What is the drum for?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "told": {
+        "id": "told",
+        "text": "You have the look of somebody who has met my daughter. She stands like that. As if the floor had insulted her. The Rope-Master is at the light. He will not stop. He has pulled for so long that he believes the pulling is the water.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "She is alive. She is well.",
+            "next": "end"
+          }
+        ]
+      },
+      "truce": {
+        "id": "truce",
+        "text": "A stone to sit at. And she would be there? I let go of nothing for fifty years, and she let go once and was right. I will come. Tell her I will come. Do not tell her I asked if she would be there.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will tell her exactly that.",
+            "next": "end"
+          }
+        ]
+      },
+      "kept": {
+        "id": "kept",
+        "text": "We sat on either side of a stone, and nobody spoke. Then she said my beard was a disgrace. I have never been so happy.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dilly_orchard",
+    "name": "Dilly Orchard",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Sells pies to the ditch, and has never once been paid on the day.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_forty_socks"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_forty_socks"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Mind the turnip.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Nobody shoots at pies. Both sides have thought about it, I can tell. One of theirs left me a clay cup on Tuesday. I think I have been paid.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Pie? It is mostly turnip. I would sooner you heard it from me.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What is in the other basket?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "Is it safe to sell pies here?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Socks. Forty pairs. The ditch knitted them, between the drums, for whoever is up in the snow at Skarne. Nobody here has ever met anybody there. They only heard that it was cold. Take them to Wystan Hallam for me.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will take the socks.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_forty_socks"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Skarne, over the mountains and all the way up. They are good socks. Do not wear them.",
+        "options": [
+          {
+            "id": "report",
+            "text": "He has all forty.",
+            "next": "check_0",
+            "actions": [
+              "talk:dilly_orchard_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "Then why can I still see the basket?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "He cried? Over socks? I shall tell the ditch that he was very dignified.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Is it safe to sell pies here?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "averil_stroud",
+    "name": "Averil Stroud",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "carrow_strand",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A master shipwright with two ships half built and nobody left to pay for them.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_2",
+        "requiredQuestIds": [
+          "quest_first_tide"
+        ]
+      },
+      {
+        "nodeId": "busy_2",
+        "activeQuestIds": [
+          "quest_first_tide"
+        ]
+      },
+      {
+        "nodeId": "ready_2",
+        "requiredQuestIds": [
+          "quest_four_gates"
+        ]
+      },
+      {
+        "nodeId": "after_1",
+        "requiredQuestIds": [
+          "quest_crooked_wood"
+        ]
+      },
+      {
+        "nodeId": "busy_1",
+        "activeQuestIds": [
+          "quest_crooked_wood"
+        ]
+      },
+      {
+        "nodeId": "ready_1",
+        "requiredQuestIds": [
+          "quest_dry_keel"
+        ]
+      },
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_dry_keel"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_dry_keel"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Mind the shavings. They catch.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "A barrel you can sail. The deep people need water, and their wells are a week from anywhere by cart. By sea it is two days. So I am building the largest barrel in the world, and I am calling it a ship so that nobody laughs.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "The Marshal sent a promise. I have it nailed up in the loft. It is a very well written promise.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Stand on that plank a moment. Good, it holds. I like to know before I walk on it myself.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What is stopping you?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What are you building?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Who pays you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Wreckers. They come along the sand at night and take my iron, a nail at a time. You cannot build a ship out of gaps. Clear the north beach for me, then go and look at her keel, and tell me truly whether she is straight. I have stared at her too long to know.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the beach.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_dry_keel"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "North along the sand, past the nets. Then the slips. Look along her from the stern, with one eye shut.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The beach is clear, and she is straight.",
+            "next": "check_0",
+            "actions": [
+              "talk:averil_stroud_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "You have not looked yet. I can tell. You would be smiling.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Straight! I knew it. I did not know it at all. Now I need wood that grew crooked, and there is only one forest that sells it.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are you building?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Who pays you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_1": {
+        "id": "offer_1",
+        "text": "Because a ship is all corners. Cut a bend out of straight timber and it breaks where you cut it. Grow a bend, and it holds for a hundred years. Go east to Hollin Weald, to the great oak, and ask Gethin Marl for ribs. Be polite. He will be asking the trees.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will ask politely.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_crooked_wood"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_1": {
+        "id": "busy_1",
+        "text": "East, and keep on until the trees get old. Gethin sits under the biggest.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Gethin will send the ribs.",
+            "next": "check_1",
+            "actions": [
+              "talk:averil_stroud_1"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_1": {
+        "id": "check_1",
+        "text": "Not without his word, you do not. That man counts acorns.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_1": {
+        "id": "after_1",
+        "text": "Ribs! Look at the curve on that. Somebody planted this for me before my grandmother was born, and never knew my name. Well. All she lacks now is something to float in, and something to carry.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are you building?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Who pays you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_1": {
+        "id": "ready_1",
+        "text": "Straight! I knew it. I did not know it at all. Now I need wood that grew crooked, and there is only one forest that sells it.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Why do you want crooked wood?",
+            "next": "offer_1"
+          },
+          {
+            "id": "chat_0",
+            "text": "What are you building?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Who pays you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_2": {
+        "id": "offer_2",
+        "text": "She is. The tide is not the trouble. There is a man on the Tide Bridge who says he is the Sea-Reeve, and that nothing sails until he is paid. We have not had a Sea-Reeve for sixty years. Move him, and then go to Dame Edda at the Stannard and ask her to raise the harbour chain.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will move him.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_first_tide"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_2": {
+        "id": "busy_2",
+        "text": "South, over the bridge. He has a red cloak and a great deal to say.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The chain is up.",
+            "next": "check_2",
+            "actions": [
+              "talk:averil_stroud_2"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_2": {
+        "id": "check_2",
+        "text": "I can see the chain from here. It is down.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_2": {
+        "id": "after_2",
+        "text": "There she goes. Look at her. She is a barrel, and she is the most beautiful thing I ever saw. Imma asked me what we do now. I said that we build the next one.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are you building?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Who pays you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_2": {
+        "id": "ready_2",
+        "text": "Ribs! Look at the curve on that. Somebody planted this for me before my grandmother was born, and never knew my name. Well. All she lacks now is something to float in, and something to carry.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Is she ready?",
+            "next": "offer_2"
+          },
+          {
+            "id": "chat_0",
+            "text": "What are you building?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Who pays you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "imma_dar",
+    "name": "Imma Dar",
+    "role": "quest",
+    "faction": "Tamsek",
+    "regionId": "carrow_strand",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A well-carpenter from the deep country, who had never seen a boat, and has opinions about them.",
+    "conditionalStartNodes": [],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Drink something.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "They trust me. I trust her. She trusts wood. It is a long rope, but it reaches.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "In my language there is a word for the first cup, the one you give away. I have carved it under the keel, where she has not looked.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "At home we use wood to keep the earth out. Here she uses it to keep the water out. I said to her, \"It is the same work.\" She shouted for a while. Then she gave me a hammer.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Do your people trust this?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "What will the ship be called?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "edda_stannard",
+    "name": "Dame Edda Hollis",
+    "role": "quest",
+    "faction": "Kingdom",
+    "regionId": "carrow_strand",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Holds a castle of eight towers with nineteen soldiers, and walks about a great deal so that it looks like more.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "chain",
+        "activeQuestIds": [
+          "quest_first_tide"
+        ],
+        "blockedQuestIds": [
+          "quest_first_tide"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Wave to the hats as you go.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Hats. We have sixty hats, and a great many poles. From the sea it looks very determined.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "It lies across the river mouth. Up, nothing gets out. Or down, I forget. I have it written on the wheel.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You came in by the gate, so either you are a friend or my porter is asleep. Both, I expect.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "How do you hold this with nineteen?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "What is the chain for?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "chain": {
+        "id": "chain",
+        "text": "A red cloak on my bridge? I had thought that he was one of the hats. Gone, is he? Then you shall have your chain. Up it goes. I have waited eleven years for somebody to give me a reason to turn that wheel.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Thank you. I will tell Averil.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "gethin_marl",
+    "name": "Gethin Marl",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "hollin_weald",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Speaker of the moot. He has never cut down a tree without asking it first, and claims two have refused.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "ribs",
+        "activeQuestIds": [
+          "quest_crooked_wood"
+        ],
+        "blockedQuestIds": [
+          "quest_crooked_wood"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Do not take a ribbon down. Not even a faded one.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "The moot. Anybody with a grievance ties a ribbon to the oak, and we all sit down until it is settled. The longest took nine days. It was about a goose.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "Old enough to be hollow, and still putting out leaves. I try to take that as advice.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Sit, if you like. The benches are for quarrelling, but you may use one for resting.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What is this place?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "How old is the oak?",
+            "next": "chat_1"
+          },
+          {
+            "id": "grey_summer",
+            "text": "Were you alive in the Grey Summer?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ribs": {
+        "id": "ribs",
+        "text": "Averil Stroud wants ribs. Yes. My grandfather bent four saplings down with stones, in the year he was married, and said that somebody would come. I had begun to think that he was only fond of stones. There are reivers in Gall Hollow who mean to have them first. See to that, and she shall have all four.",
+        "options": [
+          {
+            "id": "grey_summer",
+            "text": "Were you alive in the Grey Summer?",
+            "next": "grey_summer"
+          },
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "grey_summer": {
+        "id": "grey_summer",
+        "text": "I was six. The birds went quiet for ninety days. My mother filled the time by teaching me all their songs, so that somebody would have them if they did not come back. They came back. I still have the songs.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sukey_ash",
+    "name": "Sukey Ash",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "hollin_weald",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A charcoal-burner. She sleeps for one hour at a time, and has done so for years.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_slow_fire"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_slow_fire"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Listen for the tick.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Too much air and you have a bonfire. Too little and you have a wet black heap and no winter. So I listen. It ticks when it is happy.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "If I fall asleep while you are talking, it is not you. If the heap goes up in flames, wake me.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Can I help?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "Why must you watch it?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Reivers have been at our woodstacks. They take the oak and leave the birch, which is an insult as well as a theft. Clear out four of them. They have a camp in Gall Hollow, south-west of the moot. I would go, but I have eleven minutes left on this side.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will see to them.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_slow_fire"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Gall Hollow. South-west of the oak. Go quietly, they have dogs. Or they had. The dogs may have left.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Four of them are gone.",
+            "next": "check_0",
+            "actions": [
+              "talk:sukey_ash_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "I can hear axes. That is not four.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Good. Sit down. No, there, where it is warm. That is the only payment I have that is worth anything.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why must you watch it?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "hob_tarnley",
+    "name": "Hob Tarnley",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "step_tarns",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Keeper of the four gates. He knows how much water is in each tarn, and tells people whether they ask or not.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_four_gates"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_four_gates"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_crooked_wood"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Level as it goes.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Somebody very patient wanted a flood to arrive as a drink. Open all four at once and you would lose the valley. Open them one after another, and nobody even gets wet feet.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Top gate down two, second gate level, third gate leaking, and I had an egg this morning. That is everything.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why are the tarns in steps?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Then you want the good water, from the top. You can have it. But a man called Hask has my third gate. He means to break it and sell the flood to whoever is not underneath. Turn him out, then climb to the Wind Harp and see that the top tarn is still holding. If it is, I will send your barrels down by dark.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will turn him out.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_four_gates"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Up the hill and left at the cairns, for Hask. Then on to the top, for the harp. You will hear it before you see it.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The gate is yours, and the tarn is holding.",
+            "next": "check_0",
+            "actions": [
+              "talk:hob_tarnley_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "One more thing left undone. I can tell by the sound of the third gate. It sulks.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Four gates, all mine, and all shut. Tell your shipwright that she has two hundred barrels coming, and that the top tarn is down by a thumb. I shall want the thumb back.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why are the tarns in steps?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "Top gate down two, second gate level, third gate leaking, and I had an egg this morning. That is everything.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "The ship needs water.",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "Why are the tarns in steps?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elowen_fell",
+    "name": "Merrin Fell",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "step_tarns",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Tunes the Wind Harp, which nobody asked her to do, and which nobody else can.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_lost_note"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_lost_note"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Walk towards the low one.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "A shepherd who was tired of losing people in fog. You walk towards the low note for the village, and away from the high one, because that is the cliff.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Shh. There. Did you hear the fourth string? It is flat. It has been flat since the wells opened.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Why is it flat?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "Who made it?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "The gut comes from the Weald, and nobody has brought me any since the reivers came. Go down to Clampfold and ask Sukey Ash. She keeps a coil for me beside the fire, where it stays dry. If it is not tuned before the autumn fogs, somebody will walk towards the wrong note.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will fetch it.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_lost_note"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Back through the gap, and down to Clampfold. Ask Sukey. Speak clearly, she may be asleep.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Here is the string.",
+            "next": "check_0",
+            "actions": [
+              "talk:elowen_fell_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "That is not string. That is a hopeful expression.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Listen. No, do not say anything. Listen. That is home, that note. That is what it sounds like.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Who made it?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nan_averley",
+    "name": "Nan Averley",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "outer_roads_to_krondor",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Seventy-one years old. She has walked here from Tarnside with a tent, a stick, and her father’s supper.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_late_relief"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_late_relief"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go carefully. And if you are ever told to wait, ask how long.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Wexcombe Keep. In the Grey Summer the sky tore open over these hills, the first time it ever did, and something came through that had no shape until it put on a dead man’s coat. Forty soldiers held it here for ninety days. Then the tear closed by itself, one morning, and everyone went home. Nearly everyone.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "The well people say it was theirs. They dug too fast, and broke through into the wrong place, and it frightened them so badly that they went thirty years without lifting a spade. I do not blame them. It frightened us too.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Mind the wall, it has been falling down since before you were born. So have I, and look at us both.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Why are you camped here?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What was this place?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Was it the same as the wells?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "My father is Captain Averley. His orders were to hold until relieved. The rider who should have relieved him fell off his horse at the ford, and nobody thought to send another. I was eleven. I can hear him at night, calling the hours. He will not listen to me, I am only a child. He might listen to a sword. Go down and beat him fairly, and tell him that he is relieved.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will relieve him.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_late_relief"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "Down the stair inside the tower. They will not know you. They have not known anybody for sixty years. When you find him, do not let him get his breath. He never could abide a slow fight.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Captain Averley is relieved.",
+            "next": "check_0",
+            "actions": [
+              "talk:nan_averley_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "No. He called midnight, just now. I heard him.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "He did not call the hour. Did you hear? He did not call it. Sixty years, and it is only quiet. Thank you. I think I shall sit here a while and eat his supper. He always said that it should not go to waste.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What was this place?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Was it the same as the wells?",
+            "next": "chat_1"
           },
           {
             "id": "leave",

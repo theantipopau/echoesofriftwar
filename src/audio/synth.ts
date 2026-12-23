@@ -191,6 +191,77 @@ export const SOUNDS: Record<string, (v: number) => Wave> = {
   owl: (v) => mix(...([[0, 0.28], [0.55, 0.16], [0.78, 0.55]] as const).map(([from, long]): [Wave, number, number] => [shape(tone(long, (t) => 365 + v * 12 - t * 40, [1, 0.12, 0.05]), (t) => swell(t, long) ** 0.7), 1, from])),
   frog: (v) => mix(...[0, 0.36].map((from): [Wave, number, number] => [shape(tone(0.26, 640 + v * 90, [1, 0.5, 0.3]), (t) => swell(t, 0.26) * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * (38 + v * 4)))), 1, from])),
   drip: (v) => mix([chirp(900 + v * 170, 1700 + v * 210, 0.05), 1], [chirp(1000 + v * 170, 1500 + v * 200, 0.04), 0.4, 0.13]),
+  /** Marsh and sodden ground: a slap going in, and a suck coming out. */
+  step_mud: (v) => mix(
+    [step(dice(v + 501), 0.9, 0.5, 520 + v * 60, 0.15), 1],
+    [shape(filter(hiss(0.3, dice(v + 505)), 'band', (t) => 380 + t * 2600, 3), (t) => swell(t - 0.07, 0.17)), 1.5],
+  ),
+  /** Leaf litter: a tread with a dozen dry things breaking under it. */
+  step_leaves: (v) => {
+    const roll = dice(v + 511)
+    const crackle = Array.from({ length: 13 }, (): [Wave, number, number] => [shape(filter(hiss(0.03, roll), 'band', 2400 + roll() * 3600, 1.6), (t) => hit(t, 0.0008, 0.005)), 0.4 + roll() * 1.3, roll() * 0.17])
+    return mix([step(roll, 0.45, 0.9, 3000 + v * 200, 0.3), 1], ...crackle)
+  },
+  /** Salt crust, clinker and dry steppe: thin and brittle. */
+  step_crust: (v) => {
+    const roll = dice(v + 521)
+    const breaks = Array.from({ length: 7 }, (): [Wave, number, number] => [bell(0.04, 1500 + roll() * 1900, [[1, 1, 0.005], [1.7, 0.5, 0.003]]), 0.25 + roll() * 0.4, roll() * 0.09])
+    return mix([step(roll, 0.55, 1.2, 1900 + v * 140, 0.55), 1], ...breaks)
+  },
+  /** Standing water thrown up by a boot. It goes over the top of whatever is underneath. */
+  puddle: (v) => shape(filter(hiss(0.26, dice(v + 531)), 'band', (t) => 2700 - t * 6200 + v * 160, 0.8), (t) => hit(t, 0.012, 0.045)),
+  /** Mail, buckles and leather, moving with whoever wears them. */
+  gear: (v) => {
+    const roll = dice(v + 541)
+    const links = Array.from({ length: 10 }, (): [Wave, number, number] => [bell(0.05, 3100 + roll() * 3400, [[1, 1, 0.008], [1.43, 0.6, 0.005]]), 0.12 + roll() * 0.3, roll() * 0.11])
+    return mix([shape(filter(hiss(0.2, roll), 'band', 700 + v * 60, 1.4), (t) => swell(t, 0.16)), 0.5], ...links)
+  },
+  land: (v) => mix([shape(tone(0.3, (t) => 105 - t * 210), (t) => hit(t, 0.004, 0.06)), 1.3], [shape(filter(hiss(0.3, dice(v + 551)), 'low', 1300), (t) => hit(t, 0.006, 0.05)), 1]),
+  /** Out of breath: in, and out. */
+  pant: (v) => {
+    const air = (seed: number, f: number, long: number) => shape(filter(filter(hiss(long, dice(seed)), 'band', f, 1.5), 'low', 3400), (t) => swell(t, long) ** 1.4)
+    return mix([air(v + 561, 1500 + v * 50, 0.3), 0.7], [air(v + 565, 950 + v * 40, 0.42), 1, 0.36])
+  },
+  /** The last of three blows, with the shoulder behind it. */
+  heave: (v) => mix(
+    [shape(filter(hiss(0.46, dice(v + 571)), 'band', (t) => 260 + swell(t, 0.42) * (1050 + v * 120), 1.5), (t) => swell(t, 0.42) ** 2.2), 1],
+    [shape(filter(hiss(0.46, dice(v + 575)), 'low', 240), (t) => swell(t, 0.42) ** 2), 0.9],
+  ),
+  /** The hero, putting everything into it. */
+  grunt: (v) => shape(voice(0.26, (t) => 128 + v * 9 - t * 150, [[540, 1, 4], [980, 0.6, 6], [2300, 0.2, 8]], 0.35, dice(v + 581)), (t) => hit(t, 0.03, 0.07)),
+  /** Fired clay and bundled reed, which is what the Dry Host has instead of armour. */
+  clay: (v) => {
+    const roll = dice(v + 591)
+    const shards = Array.from({ length: 8 }, (_, i): [Wave, number, number] => [bell(0.09, 1250 + roll() * 2300, [[1, 1, 0.012], [1.61, 0.6, 0.008], [2.9, 0.3, 0.005]]), 0.7 - i * 0.05, 0.004 + roll() * 0.16])
+    return mix([bell(0.2, 420 + v * 35, [[1, 1, 0.03], [1.58, 0.7, 0.02], [2.75, 0.4, 0.01]]), 1], [shape(filter(hiss(0.12, roll), 'band', 2100, 0.8), (t) => hit(t, 0.0008, 0.016)), 1.1], ...shards)
+  },
+  /** Into hide and what is under it. */
+  flesh: (v) => mix(
+    [shape(filter(hiss(0.24, dice(v + 601)), 'low', (t) => 900 - t * 2600), (t) => hit(t, 0.002, 0.04)), 1.4],
+    [shape(filter(hiss(0.22, dice(v + 605)), 'band', (t) => 700 + t * 1800, 2.5), (t) => hit(t - 0.02, 0.02, 0.03)), 0.7],
+  ),
+  /** Felt more than heard, under a finishing blow. */
+  slam: (v) => mix([shape(tone(0.9, (t) => 38 + 62 * Math.exp(-t * 16) + v), (t) => hit(t, 0.004, 0.2)), 1.4], [shape(filter(hiss(0.5, dice(v + 611)), 'low', (t) => 1500 * Math.exp(-t * 14) + 110), (t) => hit(t, 0.002, 0.09)), 0.9]),
+  /** A blade that did not find you. */
+  pass: (v) => shape(filter(hiss(0.34, dice(v + 615)), 'band', (t) => 2600 - t * 5200 + v * 140, 3), (t) => swell(t, 0.3) ** 3),
+  /** A war horn a field away. One note, and a second that thinks better of it. */
+  horn: (v) => {
+    const blow = (long: number, f: number) => shape(filter(tone(long, (t) => f * (0.94 + 0.06 * Math.min(1, t * 9)) * (1 + 0.004 * Math.sin(t * 27)), [1, 0.8, 0.62, 0.5, 0.36, 0.24, 0.15]), 'low', (t) => 260 + 900 * swell(t, long)), (t) => Math.min(1, t * 9) * Math.min(1, (long - t) * 5))
+    return mix([blow(1.1, 138 + v * 3), 1], [blow(1.5, 207 + v * 4), 0.8, 1.0])
+  },
+  /** Blood in the ears, when there is not much left. */
+  heart: () => mix([shape(tone(0.22, (t) => 62 - t * 60), (t) => hit(t, 0.012, 0.045)), 1], [shape(tone(0.22, (t) => 54 - t * 50), (t) => hit(t, 0.012, 0.05)), 0.7, 0.27]),
+  /** An old tree leaning on the wind. */
+  creak: (v) => shape(filter(tone(1.5, (t) => 58 + v * 9 + swell(t, 1.5) * 30 + Math.sin(t * 13) * 6, [1, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4]), 'band', (t) => 620 + v * 70 + swell(t, 1.5) * 380, 5), (t) => swell(t, 1.5) * (0.45 + 0.55 * dice(v + Math.floor(t * 38))())),
+  /** A gust with leaves in it, going by. */
+  flurry: (v) => shape(filter(filter(hiss(2.4, dice(v + 621)), 'high', 1100), 'low', (t) => 1500 + swell(t, 2.3) * 4200), (t) => swell(t, 2.3) ** 2 * (0.75 + 0.25 * Math.sin(t * 19 + v))),
+  /** Bowstring-tight ice, or stone, a long way down. */
+  crackle: (v) => mix(...Array.from({ length: 6 }, (_, i): [Wave, number, number] => [bell(0.5, 300 + dice(v * 9 + i + 631)() * 900, [[1, 1, 0.03], [2.4, 0.5, 0.015]]), 0.6, i * 0.06 + dice(v + i + 641)() * 0.1])),
+  /** A skin drum as wide as a door, and the rim of it. */
+  taiko: (v) => mix([shape(tone(1.3, (t) => 46 + 40 * Math.exp(-t * 22) + v * 2, [1, 0.25]), (t) => hit(t, 0.004, 0.27)), 1.3], [shape(filter(hiss(0.2, dice(v + 651)), 'low', 900), (t) => hit(t, 0.001, 0.02)), 0.7]),
+  rim: (v) => mix([bell(0.12, 420 + v * 24, [[1, 1, 0.014], [1.9, 0.5, 0.009]]), 0.8], [shape(filter(hiss(0.06, dice(v + 655)), 'band', 2600, 1), (t) => hit(t, 0.0008, 0.009)), 0.8]),
+  /** Bronze, rolled softly and let go: up for two seconds, away for two. */
+  cymbal: (v) => shape(filter(hiss(4.4, dice(v + 661)), 'high', (t) => 5200 - 2400 * Math.min(1, t / 2)), (t) => (t < 2 ? (t / 2) ** 3 : Math.exp(-(t - 2) / 0.6)) * Math.min(1, (4.4 - t) * 4)),
   drum: (v) => mix([shape(tone(0.6, (t) => 74 + 46 * Math.exp(-t * 30) + v * 3), (t) => hit(t, 0.003, 0.14)), 1.2], [shape(filter(hiss(0.1, dice(v + 241)), 'low', 1500), (t) => hit(t, 0.001, 0.014)), 0.5]),
 }
 
@@ -259,7 +330,66 @@ export const LOOPS: Record<string, () => Wave> = {
     })
     return seamless(filter(mix(...words, [new Float32Array(9 * RATE), 0]), 'low', 1300))
   },
+  /** Ice on earth: hundreds of hard little knocks, and the roar behind them. */
+  hail: () => {
+    const roll = dice(701)
+    const stones = Array.from({ length: 620 }, (): [Wave, number, number] => [bell(0.03, 1900 + roll() * 3600, [[1, 1, 0.003], [1.7, 0.4, 0.002]]), 0.15 + roll() ** 4 * 2.4, roll() * 7.9])
+    return seamless(mix([filter(filter(hiss(8, roll), 'high', 1600), 'low', 6500), 0.3], ...stones))
+  },
+  /** Grit on the wind. It hisses along the ground and never quite stops. */
+  grit: () => seamless(shape(filter(filter(hiss(11, dice(702)), 'high', 2300), 'low', (t) => 5200 + 2600 * Math.sin(t * 1.14)), (t) => 0.55 + 0.3 * Math.sin(t * 1.71) + 0.15 * Math.sin(t * 5.7))),
   deep: () => seamless(mix([filter(hiss(9, dice(308)), 'low', (t) => 130 + 40 * Math.sin(t * 0.7)), 1], [shape(tone(9, 55, [1, 0.4]), () => 1), 0.05])),
+}
+
+const saw = (count: number) => Array.from({ length: count }, (_, n) => 1 / (n + 1))
+/** Many players on one note: none of them quite agree, and that is what makes it sound like a room full. */
+function together(pitch: number, seconds: number, parts: readonly number[], bright: (t: number) => number, seed: number, rise: number): Wave {
+  const roll = dice(seed)
+  const players = [-0.0062, -0.0027, 0.0008, 0.0035, 0.0071].map((off): [Wave, number] => {
+    const [rate, late] = [4.6 + roll() * 1.6, roll() * 6]
+    return [tone(seconds, (t) => pitch * (1 + off + 0.0022 * Math.min(1, t) * Math.sin((t + late) * rate * 6.283)), parts), 0.4]
+  })
+  return shape(filter(mix(...players), 'low', bright), (t) => Math.min(1, t / rise) ** 1.3 * Math.min(1, (seconds - t) / 0.7))
+}
+
+/**
+ * What the band plays. `as` is the pitch each sample stands for: the player bends it from there.
+ * Strings are kept in three registers, for one bent too far sounds like a toy.
+ */
+export const INSTRUMENTS: Record<string, { as: number; make: () => Wave }> = {
+  string0: { as: 110, make: () => pluck(110, 3.2, 0.42, 5) },
+  string1: { as: 220, make: () => pluck(220, 3.2, 0.34, 6) },
+  string2: { as: 440, make: () => pluck(440, 3.2, 0.26, 7) },
+  pipe: { as: 146.8, make: () => pipe(293.7, 5) },
+  drone: { as: 146.8, make: () => drone(73.4, 9) },
+  /** Violas and cellos, swelling into the note. */
+  section: { as: 146.8, make: () => together(146.8, 7, saw(12), (t) => 520 + 900 * swell(t, 7), 801, 1.1) },
+  /** Basses an octave under them. */
+  basses: { as: 146.8, make: () => together(73.4, 7, saw(14), (t) => 260 + 330 * swell(t, 7), 803, 0.6) },
+  /** Short bows, for running. */
+  spiccato: { as: 146.8, make: () => shape(together(146.8, 0.9, saw(12), (t) => 500 + 2300 * Math.exp(-t * 11), 805, 0.012), (t) => hit(t, 0.008, 0.11)) },
+  /** Four horns across a valley. They brighten as they are blown. */
+  horns: { as: 146.8, make: () => together(146.8, 4.5, [1, 0.85, 0.7, 0.5, 0.36, 0.24, 0.16, 0.1], (t) => 330 + 1500 * Math.min(1, t * 2.4) * Math.min(1, (4.5 - t) / 2.6), 807, 0.09) },
+  /** People singing one open vowel. */
+  choir: {
+    as: 146.8,
+    make: () => {
+      const roll = dice(809)
+      const singer = (off: number): [Wave, number] => {
+        const [rate, late] = [4.9 + roll(), roll() * 5]
+        return [voice(6.5, (t) => 293.6 * (1 + off + 0.006 * Math.min(1, t / 1.5) * Math.sin((t + late) * rate * 6.283)), [[640, 1, 5], [1080, 0.6, 7], [2700, 0.16, 8]], 0.12, roll), 0.5]
+      }
+      return shape(mix(singer(-0.007), singer(-0.002), singer(0.003), singer(0.008)), (t) => Math.min(1, t / 0.9) * Math.min(1, (6.5 - t) / 1.2))
+    },
+  },
+}
+
+/** Make a sound by its key: `hit:2`, `loop:wind` or `play:horns`. This is all the workshop thread does. */
+export function render(key: string): Wave {
+  const [kind, name] = key.split(':')
+  if (kind === 'loop') return level(LOOPS[name](), 0.9, false)
+  if (kind === 'play') return level(INSTRUMENTS[name].make(), 0.9)
+  return level(SOUNDS[kind](Number(name)), 0.95)
 }
 
 /** Loudest sample brought to `peak`, with a hair of fade so nothing clicks. */

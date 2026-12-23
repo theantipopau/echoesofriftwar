@@ -7,6 +7,8 @@
       "fog": 0,
       "wind": 0.2,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         4,
         9
@@ -19,6 +21,8 @@
       "fog": 0.05,
       "wind": 0.4,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         2,
         6
@@ -31,6 +35,8 @@
       "fog": 1,
       "wind": 0.05,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         2,
         4
@@ -43,6 +49,8 @@
       "fog": 0.25,
       "wind": 0.3,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         1,
         3
@@ -55,6 +63,8 @@
       "fog": 0.3,
       "wind": 0.55,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         1.5,
         4
@@ -67,6 +77,8 @@
       "fog": 0.35,
       "wind": 1,
       "storm": 1,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         1,
         2.5
@@ -79,6 +91,8 @@
       "fog": 0.35,
       "wind": 0.35,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         2,
         5
@@ -91,6 +105,8 @@
       "fog": 0.85,
       "wind": 1,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         1,
         2
@@ -103,6 +119,8 @@
       "fog": 0,
       "wind": 0.8,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         1.5,
         4
@@ -115,9 +133,53 @@
       "fog": 0,
       "wind": 0.3,
       "storm": 0,
+      "hail": 0,
+      "dust": 0,
       "hours": [
         0.5,
         1.5
+      ]
+    },
+    "hail": {
+      "cover": 0.92,
+      "rain": 0.22,
+      "snow": 0,
+      "fog": 0.1,
+      "wind": 0.6,
+      "storm": 0,
+      "hail": 1,
+      "dust": 0,
+      "hours": [
+        0.4,
+        1
+      ]
+    },
+    "dust": {
+      "cover": 0.45,
+      "rain": 0,
+      "snow": 0,
+      "fog": 0.5,
+      "wind": 1,
+      "storm": 0,
+      "hail": 0,
+      "dust": 1,
+      "hours": [
+        0.8,
+        2
+      ]
+    },
+    "ashfall": {
+      "cover": 0.85,
+      "rain": 0,
+      "snow": 0,
+      "fog": 0.42,
+      "wind": 0.22,
+      "storm": 0,
+      "hail": 0,
+      "dust": 0.55,
+      "hours": [
+        1.5,
+        4
       ]
     }
   },
@@ -130,7 +192,8 @@
       "rain": 2,
       "storm": 2,
       "blustery": 2,
-      "sunshower": 1
+      "sunshower": 1,
+      "hail": 1
     },
     "wood": {
       "clear": 5,
@@ -149,7 +212,8 @@
       "drizzle": 1,
       "rain": 2,
       "storm": 2,
-      "blustery": 2
+      "blustery": 2,
+      "dust": 1
     },
     "high": {
       "clear": 4,
@@ -158,7 +222,8 @@
       "rain": 2,
       "storm": 2,
       "snow": 1,
-      "blustery": 3
+      "blustery": 3,
+      "hail": 2
     },
     "moor": {
       "clear": 3,
@@ -168,7 +233,8 @@
       "rain": 2,
       "storm": 2,
       "blustery": 3,
-      "sunshower": 1
+      "sunshower": 1,
+      "hail": 1
     },
     "pine": {
       "clear": 4,
@@ -203,7 +269,8 @@
       "rain": 2,
       "storm": 1,
       "blustery": 2,
-      "sunshower": 2
+      "sunshower": 2,
+      "hail": 1
     },
     "elder": {
       "clear": 4,
@@ -218,7 +285,9 @@
       "cloudy": 6,
       "mist": 2,
       "storm": 3,
-      "blustery": 2
+      "blustery": 2,
+      "dust": 2,
+      "ashfall": 4
     },
     "steppe": {
       "clear": 6,
@@ -227,7 +296,9 @@
       "rain": 1,
       "storm": 2,
       "blustery": 5,
-      "sunshower": 1
+      "sunshower": 1,
+      "hail": 1,
+      "dust": 3
     }
   },
   "remarks": {
@@ -265,6 +336,67 @@
     "sunshower": [
       "Rain and sun together. Somebody up there cannot decide.",
       "Stand still a minute. It will be gone before you are wet."
+    ],
+    "hail": [
+      "Cover your heads! It's throwing stones!",
+      "That was a big one. I felt that one in my teeth.",
+      "There go the beans."
+    ],
+    "dust": [
+      "Scarf over your mouth, and don't talk.",
+      "That's somebody's field going by.",
+      "I'll be eating this for a week."
+    ],
+    "ashfall": [
+      "Don't brush it off. It smears.",
+      "It's only snow that has been through something."
     ]
+  },
+  "carried": {
+    "default": {
+      "color": "#b79a6e",
+      "size": 0.03,
+      "loose": 0.0
+    },
+    "wood": {
+      "color": "#8a6428",
+      "size": 0.085,
+      "loose": 1
+    },
+    "pine": {
+      "color": "#6a5a30",
+      "size": 0.05,
+      "loose": 0.6
+    },
+    "elder": {
+      "color": "#a8a05a",
+      "size": 0.08,
+      "loose": 0.9
+    },
+    "farm": {
+      "color": "#a88a44",
+      "size": 0.07,
+      "loose": 0.5
+    },
+    "moor": {
+      "color": "#7a6a48",
+      "size": 0.05,
+      "loose": 0.35
+    },
+    "ash": {
+      "color": "#77706a",
+      "size": 0.045,
+      "loose": 0.4
+    },
+    "steppe": {
+      "color": "#c2a676",
+      "size": 0.035,
+      "loose": 0.3
+    },
+    "scar": {
+      "color": "#8f7a66",
+      "size": 0.035,
+      "loose": 0.4
+    }
   }
 }

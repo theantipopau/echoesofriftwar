@@ -3,7 +3,7 @@
     "minX": -260,
     "maxX": 2240,
     "minZ": -1040,
-    "maxZ": 1500
+    "maxZ": 2140
   },
   "ridges": [
     {
@@ -257,6 +257,45 @@
       ],
       "halfWidth": 5.5,
       "depth": 2
+    },
+    {
+      "path": [
+        [
+          420,
+          1868
+        ],
+        [
+          300,
+          1890
+        ],
+        [
+          180,
+          1906
+        ],
+        [
+          55,
+          1902
+        ],
+        [
+          -60,
+          1905
+        ],
+        [
+          -160,
+          1912
+        ]
+      ],
+      "levels": [
+        14,
+        8,
+        3.4,
+        1.2,
+        0.4,
+        0
+      ],
+      "halfWidth": 12,
+      "depth": 2.6,
+      "clearance": 4.2
     }
   ],
   "lakes": [
@@ -363,6 +402,58 @@
         36
       ],
       "level": 65,
+      "depth": 5
+    },
+    {
+      "name": "First Tarn",
+      "at": [
+        1732,
+        1800
+      ],
+      "radius": [
+        46,
+        32
+      ],
+      "level": 49,
+      "depth": 5
+    },
+    {
+      "name": "Second Tarn",
+      "at": [
+        1812,
+        1890
+      ],
+      "radius": [
+        42,
+        30
+      ],
+      "level": 53,
+      "depth": 5
+    },
+    {
+      "name": "Third Tarn",
+      "at": [
+        1905,
+        1965
+      ],
+      "radius": [
+        42,
+        29
+      ],
+      "level": 58,
+      "depth": 5
+    },
+    {
+      "name": "Top Tarn",
+      "at": [
+        1990,
+        2050
+      ],
+      "radius": [
+        48,
+        32
+      ],
+      "level": 63.5,
       "depth": 5
     }
   ],
@@ -592,6 +683,42 @@
         2240,
         910,
         1500
+      ],
+      "level": 8
+    },
+    {
+      "region": "carrow_strand",
+      "name": "Carrow Strand",
+      "biome": "coast",
+      "rect": [
+        -260,
+        520,
+        1500,
+        2140
+      ],
+      "level": 6
+    },
+    {
+      "region": "hollin_weald",
+      "name": "Hollin Weald",
+      "biome": "wood",
+      "rect": [
+        520,
+        1400,
+        1500,
+        2140
+      ],
+      "level": 7
+    },
+    {
+      "region": "step_tarns",
+      "name": "The Step Tarns",
+      "biome": "moor",
+      "rect": [
+        1400,
+        2240,
+        1500,
+        2140
       ],
       "level": 8
     }
@@ -1449,6 +1576,366 @@
       "radius": 36,
       "falloff": 60,
       "height": 50
+    },
+    {
+      "name": "River Picket",
+      "at": [
+        712,
+        483
+      ],
+      "radius": 14,
+      "falloff": 34,
+      "height": 17
+    },
+    {
+      "name": "Drinking Camp",
+      "at": [
+        988,
+        591
+      ],
+      "radius": 18,
+      "falloff": 42,
+      "height": 28.4
+    },
+    {
+      "name": "Standing Seam",
+      "at": [
+        950,
+        490
+      ],
+      "radius": 14,
+      "falloff": 30,
+      "height": 52.5
+    },
+    {
+      "name": "The Sunk Shore",
+      "at": [
+        714,
+        -402
+      ],
+      "radius": 12,
+      "falloff": 20,
+      "height": 18.9
+    },
+    {
+      "name": "The Salt Rest",
+      "at": [
+        132,
+        716
+      ],
+      "radius": 14,
+      "falloff": 24,
+      "height": 19
+    },
+    {
+      "name": "The Blue Hole",
+      "at": [
+        238,
+        -818
+      ],
+      "radius": 14,
+      "falloff": 26,
+      "height": 46.5
+    },
+    {
+      "name": "Marlowe's Ditch",
+      "at": [
+        1697,
+        801
+      ],
+      "radius": 15,
+      "falloff": 26,
+      "height": 30
+    },
+    {
+      "name": "The Great Well",
+      "at": [
+        1752,
+        798
+      ],
+      "radius": 19,
+      "falloff": 34,
+      "height": 32.4
+    },
+    {
+      "name": "The Level Stone",
+      "at": [
+        906,
+        474
+      ],
+      "radius": 11,
+      "falloff": 24,
+      "height": 50.6
+    },
+    {
+      "name": "Slipwater",
+      "at": [
+        20,
+        1762
+      ],
+      "radius": 44,
+      "falloff": 42,
+      "height": 6
+    },
+    {
+      "name": "The Slips",
+      "at": [
+        -84,
+        1766
+      ],
+      "radius": 20,
+      "falloff": 26,
+      "height": 1.7
+    },
+    {
+      "name": "The Stannard",
+      "at": [
+        -20,
+        2015
+      ],
+      "radius": 37,
+      "falloff": 30,
+      "height": 11
+    },
+    {
+      "name": "Seal Sand",
+      "at": [
+        -104,
+        1680
+      ],
+      "radius": 10,
+      "falloff": 16,
+      "height": 0.9
+    },
+    {
+      "name": "Hollin Moot",
+      "at": [
+        800,
+        1800
+      ],
+      "radius": 24,
+      "falloff": 46,
+      "height": 46
+    },
+    {
+      "name": "Clampfold",
+      "at": [
+        930,
+        1700
+      ],
+      "radius": 27,
+      "falloff": 44,
+      "height": 48
+    },
+    {
+      "name": "Gall Hollow",
+      "at": [
+        655,
+        1965
+      ],
+      "radius": 15,
+      "falloff": 34,
+      "height": 36
+    },
+    {
+      "name": "Hollin Gap 1",
+      "at": [
+        1080,
+        1731
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 50
+    },
+    {
+      "name": "Hollin Gap 2",
+      "at": [
+        1112,
+        1737
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 50
+    },
+    {
+      "name": "Hollin Gap 3",
+      "at": [
+        1146,
+        1741
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 51
+    },
+    {
+      "name": "Hollin Gap 4",
+      "at": [
+        1180,
+        1745
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 52
+    },
+    {
+      "name": "Hollin Gap 5",
+      "at": [
+        1210,
+        1747.5
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 54
+    },
+    {
+      "name": "Hollin Gap 6",
+      "at": [
+        1240,
+        1750
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 56
+    },
+    {
+      "name": "Hollin Gap 7",
+      "at": [
+        1275,
+        1746
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 58
+    },
+    {
+      "name": "Hollin Gap 8",
+      "at": [
+        1310,
+        1742
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 59
+    },
+    {
+      "name": "Hollin Gap 9",
+      "at": [
+        1345,
+        1747
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 59
+    },
+    {
+      "name": "Hollin Gap 10",
+      "at": [
+        1380,
+        1752
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 58
+    },
+    {
+      "name": "Hollin Gap 11",
+      "at": [
+        1415,
+        1750
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 56
+    },
+    {
+      "name": "Hollin Gap 12",
+      "at": [
+        1450,
+        1748
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 54
+    },
+    {
+      "name": "Hollin Gap 13",
+      "at": [
+        1485,
+        1747
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 53
+    },
+    {
+      "name": "Hollin Gap 14",
+      "at": [
+        1520,
+        1746
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 52
+    },
+    {
+      "name": "Hollin Gap 15",
+      "at": [
+        1555,
+        1748
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 52
+    },
+    {
+      "name": "Hollin Gap 16",
+      "at": [
+        1590,
+        1750
+      ],
+      "radius": 15,
+      "falloff": 38,
+      "height": 52
+    },
+    {
+      "name": "Overwater",
+      "at": [
+        1662,
+        1852
+      ],
+      "radius": 25,
+      "falloff": 40,
+      "height": 52.5
+    },
+    {
+      "name": "The Wind Harp",
+      "at": [
+        1893,
+        2078
+      ],
+      "radius": 17,
+      "falloff": 40,
+      "height": 68
+    },
+    {
+      "name": "Weir Camp",
+      "at": [
+        1868,
+        1872
+      ],
+      "radius": 13,
+      "falloff": 30,
+      "height": 57
+    },
+    {
+      "name": "Wexcombe",
+      "at": [
+        1112,
+        188
+      ],
+      "radius": 22,
+      "falloff": 34,
+      "height": 56
     }
   ],
   "roads": [
@@ -2812,6 +3299,492 @@
       [
         1037,
         711
+      ]
+    ],
+    [
+      [
+        653,
+        480
+      ],
+      [
+        680,
+        481
+      ],
+      [
+        712,
+        484
+      ],
+      [
+        752,
+        484
+      ]
+    ],
+    [
+      [
+        860,
+        560
+      ],
+      [
+        884,
+        536
+      ],
+      [
+        912,
+        512
+      ],
+      [
+        934,
+        498
+      ],
+      [
+        948,
+        493
+      ]
+    ],
+    [
+      [
+        884,
+        536
+      ],
+      [
+        915,
+        541
+      ],
+      [
+        940,
+        545
+      ],
+      [
+        962,
+        560
+      ],
+      [
+        980,
+        586
+      ]
+    ],
+    [
+      [
+        624,
+        -414
+      ],
+      [
+        645,
+        -410
+      ]
+    ],
+    [
+      [
+        62,
+        742
+      ],
+      [
+        84,
+        716
+      ],
+      [
+        104,
+        706
+      ],
+      [
+        130,
+        714
+      ]
+    ],
+    [
+      [
+        270,
+        -834
+      ],
+      [
+        252,
+        -826
+      ],
+      [
+        240,
+        -820
+      ]
+    ],
+    [
+      [
+        1720,
+        800
+      ],
+      [
+        1698,
+        801
+      ]
+    ],
+    [
+      [
+        1720,
+        800
+      ],
+      [
+        1752,
+        798
+      ]
+    ],
+    [
+      [
+        934,
+        498
+      ],
+      [
+        918,
+        484
+      ],
+      [
+        906,
+        475
+      ]
+    ],
+    [
+      [
+        140,
+        1280
+      ],
+      [
+        128,
+        1360
+      ],
+      [
+        96,
+        1450
+      ],
+      [
+        62,
+        1540
+      ],
+      [
+        34,
+        1640
+      ],
+      [
+        24,
+        1705
+      ],
+      [
+        20,
+        1762
+      ]
+    ],
+    [
+      [
+        20,
+        1762
+      ],
+      [
+        -30,
+        1764
+      ],
+      [
+        -84,
+        1766
+      ]
+    ],
+    [
+      [
+        20,
+        1762
+      ],
+      [
+        44,
+        1812
+      ],
+      [
+        55,
+        1860
+      ],
+      [
+        55,
+        1882
+      ],
+      [
+        55,
+        1922
+      ],
+      [
+        55,
+        1945
+      ],
+      [
+        50,
+        1985
+      ],
+      [
+        34,
+        2012
+      ],
+      [
+        10,
+        2015
+      ],
+      [
+        -14,
+        2015
+      ]
+    ],
+    [
+      [
+        20,
+        1762
+      ],
+      [
+        120,
+        1774
+      ],
+      [
+        230,
+        1760
+      ],
+      [
+        340,
+        1738
+      ],
+      [
+        450,
+        1745
+      ],
+      [
+        560,
+        1770
+      ],
+      [
+        680,
+        1790
+      ],
+      [
+        782,
+        1799
+      ]
+    ],
+    [
+      [
+        782,
+        1799
+      ],
+      [
+        790,
+        1778
+      ],
+      [
+        814,
+        1779
+      ],
+      [
+        870,
+        1750
+      ],
+      [
+        930,
+        1700
+      ]
+    ],
+    [
+      [
+        978,
+        1392
+      ],
+      [
+        962,
+        1480
+      ],
+      [
+        946,
+        1580
+      ],
+      [
+        936,
+        1650
+      ],
+      [
+        930,
+        1700
+      ]
+    ],
+    [
+      [
+        790,
+        1822
+      ],
+      [
+        752,
+        1868
+      ],
+      [
+        706,
+        1920
+      ],
+      [
+        655,
+        1965
+      ]
+    ],
+    [
+      [
+        782,
+        1799
+      ],
+      [
+        790,
+        1822
+      ]
+    ],
+    [
+      [
+        930,
+        1700
+      ],
+      [
+        1030,
+        1722
+      ],
+      [
+        1110,
+        1737
+      ],
+      [
+        1180,
+        1745
+      ],
+      [
+        1240,
+        1750
+      ],
+      [
+        1310,
+        1742
+      ],
+      [
+        1380,
+        1752
+      ],
+      [
+        1450,
+        1748
+      ],
+      [
+        1520,
+        1746
+      ],
+      [
+        1590,
+        1750
+      ],
+      [
+        1640,
+        1762
+      ]
+    ],
+    [
+      [
+        1640,
+        1762
+      ],
+      [
+        1650,
+        1805
+      ],
+      [
+        1662,
+        1852
+      ]
+    ],
+    [
+      [
+        1662,
+        1852
+      ],
+      [
+        1705,
+        1908
+      ],
+      [
+        1764,
+        1962
+      ],
+      [
+        1826,
+        2022
+      ],
+      [
+        1876,
+        2070
+      ],
+      [
+        1893,
+        2078
+      ]
+    ],
+    [
+      [
+        1764,
+        1962
+      ],
+      [
+        1812,
+        1938
+      ],
+      [
+        1846,
+        1904
+      ],
+      [
+        1868,
+        1872
+      ]
+    ],
+    [
+      [
+        1760,
+        1404
+      ],
+      [
+        1700,
+        1440
+      ],
+      [
+        1650,
+        1500
+      ],
+      [
+        1628,
+        1580
+      ],
+      [
+        1622,
+        1670
+      ],
+      [
+        1640,
+        1762
+      ]
+    ],
+    [
+      [
+        1104,
+        38
+      ],
+      [
+        1106,
+        66
+      ],
+      [
+        1098,
+        100
+      ],
+      [
+        1106,
+        136
+      ],
+      [
+        1114,
+        160
+      ],
+      [
+        1115,
+        178
       ]
     ]
   ],
@@ -13209,6 +14182,2976 @@
         678
       ],
       "yaw": 210
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        702,
+        493
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "tent",
+      "at": [
+        712,
+        495
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        722,
+        492
+      ],
+      "yaw": -25
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        712,
+        484
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "bench",
+      "at": [
+        712,
+        487.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        692,
+        489
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        697.5,
+        488
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "crates",
+      "at": [
+        724,
+        485
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "watchtower",
+      "at": [
+        727,
+        478
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "table",
+      "at": [
+        718.5,
+        481
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        706,
+        489
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        736,
+        489.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        738.5,
+        486.0
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        806,
+        592
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        811,
+        589
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        803,
+        597
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        809,
+        595.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        976,
+        598
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        983,
+        604
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        993,
+        605
+      ],
+      "yaw": -10
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1002,
+        599
+      ],
+      "yaw": -50
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1004,
+        588
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        980,
+        578
+      ],
+      "yaw": 98
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        992,
+        578
+      ],
+      "yaw": 84
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        972,
+        590
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        998,
+        580
+      ],
+      "yaw": -20
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        988,
+        594
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "seam",
+      "at": [
+        950,
+        488
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        941,
+        494
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        959,
+        495
+      ],
+      "yaw": -30
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        938,
+        484
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        650,
+        -404
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "table",
+      "at": [
+        639,
+        -406
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        636,
+        -413
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        648,
+        -419
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        643,
+        -414
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "seam",
+      "at": [
+        716,
+        -405
+      ],
+      "yaw": 15
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        706,
+        -397
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        724,
+        -396
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        727,
+        -407
+      ],
+      "yaw": -60
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        708,
+        -408
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "seam",
+      "at": [
+        141,
+        706
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        124,
+        722
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        131,
+        727
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        140,
+        724
+      ],
+      "yaw": -30
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        133,
+        716.5
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        128,
+        717
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        129.5,
+        719
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        122,
+        713
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        138,
+        711
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "seam",
+      "at": [
+        240,
+        -814
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        228,
+        -812
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        249,
+        -812
+      ],
+      "yaw": -50
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        233,
+        -810
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        247,
+        -822
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        1689,
+        794
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "tent",
+      "at": [
+        1688,
+        801
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        1692,
+        811
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1696,
+        804.5
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "watchtower",
+      "at": [
+        1700,
+        792
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        1685,
+        809
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "crates",
+      "at": [
+        1702,
+        808
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        1700.5,
+        796
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        1709,
+        788
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        1709,
+        790.6
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        1709,
+        806
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        1709,
+        808.6
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "palisade",
+      "at": [
+        1709,
+        811.2
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1701.5,
+        777.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "bench",
+      "at": [
+        1699,
+        778.5
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "seam",
+      "at": [
+        1754,
+        796
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        1746,
+        790
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        1746,
+        806
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        1762,
+        808
+      ],
+      "yaw": 150
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1762,
+        786
+      ],
+      "yaw": -40
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1768,
+        794
+      ],
+      "yaw": -80
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1768,
+        803
+      ],
+      "yaw": -100
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1759,
+        811
+      ],
+      "yaw": -150
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        1749,
+        814
+      ],
+      "yaw": 170
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        1744,
+        798
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "water_frame",
+      "at": [
+        1757,
+        788
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "table",
+      "at": [
+        906,
+        474
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "bench",
+      "at": [
+        904.6,
+        472.2
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "bench",
+      "at": [
+        907.4,
+        475.8
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "host_banner",
+      "at": [
+        912,
+        480
+      ],
+      "yaw": -40
+    },
+    {
+      "asset": "stone_marked",
+      "at": [
+        900,
+        468
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        899,
+        477
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        -4,
+        1738
+      ],
+      "yaw": 45
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        17,
+        1732
+      ],
+      "yaw": 6
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        42,
+        1737
+      ],
+      "yaw": -41
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        56,
+        1752
+      ],
+      "yaw": -74
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        -14,
+        1786
+      ],
+      "yaw": 125
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        8,
+        1794
+      ],
+      "yaw": 159
+    },
+    {
+      "asset": "boat_cottage",
+      "at": [
+        34,
+        1792
+      ],
+      "yaw": -155
+    },
+    {
+      "asset": "inn",
+      "at": [
+        57,
+        1779
+      ],
+      "yaw": -120
+    },
+    {
+      "asset": "stall",
+      "at": [
+        12,
+        1752
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "stall",
+      "at": [
+        31,
+        1751
+      ],
+      "yaw": -20
+    },
+    {
+      "asset": "well",
+      "at": [
+        24,
+        1772
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "notice_board",
+      "at": [
+        8,
+        1767
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        14,
+        1770
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        29,
+        1758
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "sail_loft",
+      "at": [
+        -34,
+        1744
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "smithy",
+      "at": [
+        -32,
+        1786
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "ship_frame",
+      "at": [
+        -88,
+        1752
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "ship_frame",
+      "at": [
+        -86,
+        1786
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "treadwheel_crane",
+      "at": [
+        -66,
+        1769
+      ],
+      "yaw": 160
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        -60,
+        1778
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        -62,
+        1750
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        -54,
+        1757
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "crates",
+      "at": [
+        -52,
+        1772
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "jetty",
+      "at": [
+        -122,
+        1766
+      ],
+      "yaw": 90,
+      "y": 1.2
+    },
+    {
+      "asset": "jetty",
+      "at": [
+        -122,
+        1720
+      ],
+      "yaw": 90,
+      "y": 1.2
+    },
+    {
+      "asset": "cog",
+      "at": [
+        -140,
+        1768
+      ],
+      "yaw": 8,
+      "y": -1.35,
+      "bob": true
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        -116,
+        1728
+      ],
+      "yaw": 70,
+      "y": 0.05,
+      "bob": true
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        -101,
+        1716
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "net_rack",
+      "at": [
+        -58,
+        1722
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "net_rack",
+      "at": [
+        -66,
+        1716
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "net_rack",
+      "at": [
+        -30,
+        1716
+      ],
+      "yaw": -10
+    },
+    {
+      "asset": "net_rack",
+      "at": [
+        -52,
+        1804
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "crab_pots",
+      "at": [
+        -50,
+        1727
+      ],
+      "yaw": 195
+    },
+    {
+      "asset": "crab_pots",
+      "at": [
+        -96,
+        1722
+      ],
+      "yaw": 170
+    },
+    {
+      "asset": "crab_pots",
+      "at": [
+        6,
+        1722
+      ],
+      "yaw": 118
+    },
+    {
+      "asset": "crab_pots",
+      "at": [
+        -40,
+        1800
+      ],
+      "yaw": 85
+    },
+    {
+      "asset": "crab_pots",
+      "at": [
+        48,
+        1800
+      ],
+      "yaw": 197
+    },
+    {
+      "asset": "stone_arch",
+      "at": [
+        55,
+        1887
+      ],
+      "yaw": 0,
+      "y": 5.42,
+      "deck": 5
+    },
+    {
+      "asset": "stone_arch",
+      "at": [
+        55,
+        1897
+      ],
+      "yaw": 0,
+      "y": 5.42,
+      "deck": 5
+    },
+    {
+      "asset": "stone_arch",
+      "at": [
+        55,
+        1907
+      ],
+      "yaw": 0,
+      "y": 5.42,
+      "deck": 5
+    },
+    {
+      "asset": "stone_arch",
+      "at": [
+        55,
+        1917
+      ],
+      "yaw": 0,
+      "y": 5.42,
+      "deck": 5
+    },
+    {
+      "asset": "toll_bar",
+      "at": [
+        60.6,
+        1874
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "tide_fort",
+      "at": [
+        -20,
+        2015
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        8,
+        2009
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        8,
+        2021
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "well",
+      "at": [
+        -30,
+        2024
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "tent",
+      "at": [
+        -6,
+        2030
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "tent",
+      "at": [
+        2,
+        2000
+      ],
+      "yaw": 170
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        -12,
+        2003
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        -20,
+        2022
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "moot_oak",
+      "at": [
+        800,
+        1800
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "signpost",
+      "at": [
+        776,
+        1794
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "burners_hut",
+      "at": [
+        826,
+        1826
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "burners_hut",
+      "at": [
+        812,
+        1836
+      ],
+      "yaw": 190
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        816,
+        1826
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "bench",
+      "at": [
+        819,
+        1829
+      ],
+      "yaw": 140
+    },
+    {
+      "asset": "charcoal_clamp",
+      "at": [
+        916,
+        1684
+      ],
+      "yaw": 295
+    },
+    {
+      "asset": "charcoal_clamp",
+      "at": [
+        944,
+        1686
+      ],
+      "yaw": 353
+    },
+    {
+      "asset": "charcoal_clamp",
+      "at": [
+        948,
+        1712
+      ],
+      "yaw": 145
+    },
+    {
+      "asset": "burners_hut",
+      "at": [
+        910,
+        1704
+      ],
+      "yaw": 101
+    },
+    {
+      "asset": "burners_hut",
+      "at": [
+        918,
+        1716
+      ],
+      "yaw": 143
+    },
+    {
+      "asset": "burners_hut",
+      "at": [
+        934,
+        1722
+      ],
+      "yaw": -170
+    },
+    {
+      "asset": "burners_hut",
+      "at": [
+        950,
+        1698
+      ],
+      "yaw": -84
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        931,
+        1706
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        938,
+        1696
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        923,
+        1693
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        941,
+        1719
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        926,
+        1710
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "notice_board",
+      "at": [
+        935,
+        1709
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        646,
+        1957
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        664,
+        1955
+      ],
+      "yaw": -40
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        666,
+        1973
+      ],
+      "yaw": -120
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        655,
+        1964
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        648,
+        1974
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        660,
+        1976
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "crates",
+      "at": [
+        644,
+        1965
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "sod_house",
+      "at": [
+        1646,
+        1836
+      ],
+      "yaw": 45
+    },
+    {
+      "asset": "sod_house",
+      "at": [
+        1642,
+        1856
+      ],
+      "yaw": 101
+    },
+    {
+      "asset": "sod_house",
+      "at": [
+        1652,
+        1872
+      ],
+      "yaw": 153
+    },
+    {
+      "asset": "sod_house",
+      "at": [
+        1674,
+        1874
+      ],
+      "yaw": -151
+    },
+    {
+      "asset": "sod_house",
+      "at": [
+        1684,
+        1858
+      ],
+      "yaw": -105
+    },
+    {
+      "asset": "well",
+      "at": [
+        1666,
+        1862
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1658,
+        1850
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "bench",
+      "at": [
+        1658,
+        1853.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        1652,
+        1846
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "notice_board",
+      "at": [
+        1670,
+        1845
+      ],
+      "yaw": -20
+    },
+    {
+      "asset": "fish_rack",
+      "at": [
+        1688,
+        1836
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "rowboat",
+      "at": [
+        1700,
+        1816
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "nets",
+      "at": [
+        1693,
+        1828
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "wind_harp",
+      "at": [
+        1893,
+        2078
+      ],
+      "yaw": -45
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1880,
+        2086
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1909,
+        2068
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1902,
+        2093
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "tent",
+      "at": [
+        1860,
+        1864
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "tent",
+      "at": [
+        1874,
+        1862
+      ],
+      "yaw": -30
+    },
+    {
+      "asset": "tent",
+      "at": [
+        1878,
+        1878
+      ],
+      "yaw": -110
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1868,
+        1873
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "crates",
+      "at": [
+        1861,
+        1880
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        1857,
+        1872
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "sluice_gate",
+      "at": [
+        1772,
+        1844
+      ],
+      "yaw": -42
+    },
+    {
+      "asset": "sluice_gate",
+      "at": [
+        1859,
+        1928
+      ],
+      "yaw": -42
+    },
+    {
+      "asset": "sluice_gate",
+      "at": [
+        1948,
+        2010
+      ],
+      "yaw": -42
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        127.3,
+        1328.6
+      ],
+      "yaw": 81
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        110.0,
+        1426.7
+      ],
+      "yaw": -110
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        62.6,
+        1515.7
+      ],
+      "yaw": 69
+    },
+    {
+      "asset": "trough",
+      "at": [
+        46.5,
+        1615.5
+      ],
+      "yaw": -106
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        20.6,
+        1691.6
+      ],
+      "yaw": 81
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        95.9,
+        1776.5
+      ],
+      "yaw": 173
+    },
+    {
+      "asset": "stile",
+      "at": [
+        187.6,
+        1759.9
+      ],
+      "yaw": 7
+    },
+    {
+      "asset": "travellers_camp",
+      "at": [
+        281.1,
+        1757.9
+      ],
+      "yaw": -169
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        378.8,
+        1735.1
+      ],
+      "yaw": -4
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        476.0,
+        1759.1
+      ],
+      "yaw": 167
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        599.4,
+        1771.1
+      ],
+      "yaw": -9
+    },
+    {
+      "asset": "travellers_camp",
+      "at": [
+        704.5,
+        1800.2
+      ],
+      "yaw": 175
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        858.5,
+        1762.0
+      ],
+      "yaw": -153
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        972.2,
+        1454.3
+      ],
+      "yaw": -100
+    },
+    {
+      "asset": "shrine",
+      "at": [
+        950.1,
+        1520.1
+      ],
+      "yaw": 81
+    },
+    {
+      "asset": "travellers_camp",
+      "at": [
+        952.2,
+        1593.0
+      ],
+      "yaw": -98
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        726.8,
+        1884.4
+      ],
+      "yaw": 49
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        998.9,
+        1720.7
+      ],
+      "yaw": 168
+    },
+    {
+      "asset": "stile",
+      "at": [
+        1127.6,
+        1733.6
+      ],
+      "yaw": -7
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1512.6,
+        1751.6
+      ],
+      "yaw": -178
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        1606.4,
+        1748.4
+      ],
+      "yaw": -13
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        1693.3,
+        1901.7
+      ],
+      "yaw": 128
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1757.2,
+        1948.5
+      ],
+      "yaw": -42
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1806.2,
+        2010.3
+      ],
+      "yaw": 136
+    },
+    {
+      "asset": "cairn",
+      "at": [
+        1855.8,
+        2043.1
+      ],
+      "yaw": -44
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        1685.5,
+        1444.9
+      ],
+      "yaw": 50
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        1645.0,
+        1538.7
+      ],
+      "yaw": -105
+    },
+    {
+      "asset": "travellers_camp",
+      "at": [
+        1616.1,
+        1638.8
+      ],
+      "yaw": 86
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        585.7,
+        19.8
+      ],
+      "yaw": -14
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        931.9,
+        20.4
+      ],
+      "yaw": -177
+    },
+    {
+      "asset": "stile",
+      "at": [
+        474.1,
+        -455.7
+      ],
+      "yaw": -11
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        590.4,
+        -304.3
+      ],
+      "yaw": -73
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        167.5,
+        339.8
+      ],
+      "yaw": 2
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        449.5,
+        391.4
+      ],
+      "yaw": 173
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        653.4,
+        290.0
+      ],
+      "yaw": -84
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        618.1,
+        134.4
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "stile",
+      "at": [
+        818.4,
+        369.8
+      ],
+      "yaw": 15
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        958.9,
+        181.9
+      ],
+      "yaw": -98
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        652.3,
+        505.2
+      ],
+      "yaw": 115
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        756.9,
+        566.6
+      ],
+      "yaw": -3
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        240.9,
+        -442.1
+      ],
+      "yaw": 157
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        183.5,
+        -474.6
+      ],
+      "yaw": -13
+    },
+    {
+      "asset": "stile",
+      "at": [
+        798.0,
+        -585.8
+      ],
+      "yaw": 150
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        446.3,
+        -94.7
+      ],
+      "yaw": -70
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        709.9,
+        -108.7
+      ],
+      "yaw": 106
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        977.0,
+        -58.6
+      ],
+      "yaw": -86
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        957.9,
+        -156.1
+      ],
+      "yaw": 94
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        -28.1,
+        730.9
+      ],
+      "yaw": -80
+    },
+    {
+      "asset": "stile",
+      "at": [
+        125.1,
+        847.6
+      ],
+      "yaw": 8
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        451.5,
+        808.5
+      ],
+      "yaw": -174
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        708.2,
+        642.0
+      ],
+      "yaw": -97
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        882.6,
+        785.3
+      ],
+      "yaw": 5
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        633.1,
+        953.6
+      ],
+      "yaw": 26
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        258.3,
+        -561.3
+      ],
+      "yaw": -73
+    },
+    {
+      "asset": "stile",
+      "at": [
+        190.9,
+        -736.5
+      ],
+      "yaw": 108
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        331.6,
+        -823.8
+      ],
+      "yaw": -15
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        577.3,
+        -793.3
+      ],
+      "yaw": -174
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        729.9,
+        -748.8
+      ],
+      "yaw": 85
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        718.6,
+        -651.9
+      ],
+      "yaw": -108
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        145.6,
+        -749.1
+      ],
+      "yaw": -174
+    },
+    {
+      "asset": "stile",
+      "at": [
+        81.1,
+        -754.7
+      ],
+      "yaw": 7
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        843.4,
+        -889.8
+      ],
+      "yaw": 42
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        874.3,
+        -799.6
+      ],
+      "yaw": -180
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        -34.6,
+        1047.6
+      ],
+      "yaw": 109
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        79.9,
+        1184.6
+      ],
+      "yaw": -47
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        685.0,
+        1026.0
+      ],
+      "yaw": -71
+    },
+    {
+      "asset": "stile",
+      "at": [
+        338.3,
+        1305.7
+      ],
+      "yaw": 175
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        980.4,
+        1191.7
+      ],
+      "yaw": -159
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        844.0,
+        1303.1
+      ],
+      "yaw": 135
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        926.9,
+        1354.4
+      ],
+      "yaw": -38
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        79.0,
+        1310.6
+      ],
+      "yaw": 32
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        5.7,
+        1372.5
+      ],
+      "yaw": -147
+    },
+    {
+      "asset": "stile",
+      "at": [
+        1619.0,
+        -10.7
+      ],
+      "yaw": 9
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        1764.7,
+        -241.2
+      ],
+      "yaw": 100
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        1733.0,
+        172.1
+      ],
+      "yaw": 67
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        1676.6,
+        453.0
+      ],
+      "yaw": -102
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        1712.5,
+        1208.4
+      ],
+      "yaw": 163
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        1820.3,
+        1227.4
+      ],
+      "yaw": -17
+    },
+    {
+      "asset": "stile",
+      "at": [
+        1945.5,
+        814.0
+      ],
+      "yaw": -146
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        1711.8,
+        408.7
+      ],
+      "yaw": 121
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        1762.7,
+        463.9
+      ],
+      "yaw": -55
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        1736.6,
+        -792.0
+      ],
+      "yaw": 143
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        1682.9,
+        -860.7
+      ],
+      "yaw": -49
+    },
+    {
+      "asset": "way_shrine",
+      "at": [
+        1836.7,
+        -706.8
+      ],
+      "yaw": 138
+    },
+    {
+      "asset": "stile",
+      "at": [
+        1924.3,
+        -665.1
+      ],
+      "yaw": -19
+    },
+    {
+      "asset": "fingerpost",
+      "at": [
+        1808.2,
+        1287.2
+      ],
+      "yaw": -109
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        1771.0,
+        1354.3
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "chest",
+      "at": [
+        -34,
+        2008
+      ],
+      "yaw": 283
+    },
+    {
+      "asset": "chest",
+      "at": [
+        664,
+        1980
+      ],
+      "yaw": 141
+    },
+    {
+      "asset": "chest",
+      "at": [
+        1906,
+        2084
+      ],
+      "yaw": 196
+    },
+    {
+      "asset": "chest",
+      "at": [
+        -112,
+        1700
+      ],
+      "yaw": 295
+    },
+    {
+      "asset": "fallen_keep",
+      "at": [
+        1112,
+        188
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "summer_stone",
+      "at": [
+        1122,
+        168
+      ],
+      "yaw": -25
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1094,
+        172
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1091,
+        180
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        1104,
+        164
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        1128,
+        176
+      ],
+      "yaw": -50
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        1132,
+        186
+      ],
+      "yaw": -60
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1099,
+        154
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        1119,
+        150
+      ],
+      "yaw": 160
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1114,
+        152
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "bench",
+      "at": [
+        1113,
+        155
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "delve_door",
+      "at": [
+        1106,
+        194.5
+      ],
+      "yaw": 180
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        498.8,
+        10.2
+      ],
+      "yaw": -13
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        663.5,
+        26.9
+      ],
+      "yaw": -160
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        768.2,
+        -14.4
+      ],
+      "yaw": 9
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        862.2,
+        -1.8
+      ],
+      "yaw": 1
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        1021.7,
+        -6.4
+      ],
+      "yaw": 13
+    },
+    {
+      "asset": "summer_stone",
+      "at": [
+        361.3,
+        -464.2
+      ],
+      "yaw": -24
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        527.4,
+        -448.7
+      ],
+      "yaw": 25
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        616.9,
+        -92.5
+      ],
+      "yaw": -82
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        430.6,
+        371.8
+      ],
+      "yaw": 3
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        630.5,
+        252.5
+      ],
+      "yaw": 85
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        619.8,
+        159.6
+      ],
+      "yaw": 93
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        791.0,
+        372.5
+      ],
+      "yaw": 37
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        900.9,
+        285.1
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        948.8,
+        136.3
+      ],
+      "yaw": 49
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        711.5,
+        559.6
+      ],
+      "yaw": -21
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        663.3,
+        -570.7
+      ],
+      "yaw": 65
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        438.8,
+        -122.2
+      ],
+      "yaw": -93
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        734.5,
+        -79.5
+      ],
+      "yaw": -48
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        782.6,
+        72.8
+      ],
+      "yaw": 94
+    },
+    {
+      "asset": "summer_stone",
+      "at": [
+        955.4,
+        -134.3
+      ],
+      "yaw": 119
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        -55.9,
+        669.8
+      ],
+      "yaw": 121
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        62.1,
+        872.7
+      ],
+      "yaw": -163
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        213.4,
+        826.3
+      ],
+      "yaw": 18
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        379.7,
+        798.8
+      ],
+      "yaw": 38
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        546.8,
+        813.6
+      ],
+      "yaw": 199
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        698.0,
+        729.3
+      ],
+      "yaw": -124
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        828.0,
+        785.1
+      ],
+      "yaw": 22
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        628.7,
+        975.9
+      ],
+      "yaw": -153
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        256.4,
+        -583.5
+      ],
+      "yaw": -103
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        203.7,
+        -757.0
+      ],
+      "yaw": -61
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        301.3,
+        -815.7
+      ],
+      "yaw": 196
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        455.6,
+        -785.8
+      ],
+      "yaw": 141
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        639.7,
+        -817.0
+      ],
+      "yaw": -2
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        727.6,
+        -670.5
+      ],
+      "yaw": -79
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        858.6,
+        -911.2
+      ],
+      "yaw": 45
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        893.0,
+        -795.5
+      ],
+      "yaw": -146
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        1585.1,
+        -10.6
+      ],
+      "yaw": -1
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1794.1,
+        -180.4
+      ],
+      "yaw": -74
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1743.0,
+        -348.1
+      ],
+      "yaw": 71
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        1767.7,
+        -517.3
+      ],
+      "yaw": -86
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        1761.0,
+        149.3
+      ],
+      "yaw": -139
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1712.8,
+        311.5
+      ],
+      "yaw": -80
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1658.2,
+        460.6
+      ],
+      "yaw": 71
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        1596.7,
+        786.1
+      ],
+      "yaw": 117
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1589.6,
+        928.6
+      ],
+      "yaw": 64
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        1625.0,
+        1008.4
+      ],
+      "yaw": -55
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        1638.1,
+        1106.7
+      ],
+      "yaw": -110
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1724.6,
+        1214.6
+      ],
+      "yaw": 165
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        1856.6,
+        1226.7
+      ],
+      "yaw": -24
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1587.6,
+        1177.6
+      ],
+      "yaw": 11
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1920.5,
+        -129.0
+      ],
+      "yaw": -126
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1724.4,
+        811.7
+      ],
+      "yaw": 155
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1876.7,
+        806.4
+      ],
+      "yaw": 31
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1782.1,
+        486.0
+      ],
+      "yaw": -37
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1677.3,
+        -875.1
+      ],
+      "yaw": -45
+    },
+    {
+      "asset": "summer_stone",
+      "at": [
+        1915.1,
+        -652.0
+      ],
+      "yaw": 147
+    },
+    {
+      "asset": "bolt_thrower",
+      "at": [
+        1783.2,
+        1302.7
+      ],
+      "yaw": 53
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        1967.7,
+        1196.0
+      ],
+      "yaw": -168
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        2014.9,
+        1116.6
+      ],
+      "yaw": 26
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        90.3,
+        1500.2
+      ],
+      "yaw": -127
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        20.7,
+        1659.2
+      ],
+      "yaw": 112
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        54.6,
+        1995.9
+      ],
+      "yaw": -107
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        167.5,
+        1758.8
+      ],
+      "yaw": 7
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        331.3,
+        1731.0
+      ],
+      "yaw": 3
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        495.5,
+        1765.8
+      ],
+      "yaw": 143
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        651.5,
+        1774.8
+      ],
+      "yaw": -40
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        961.3,
+        1543.7
+      ],
+      "yaw": -112
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        671.7,
+        1934.0
+      ],
+      "yaw": 17
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        1076.4,
+        1740.2
+      ],
+      "yaw": 197
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        1245.9,
+        1740.0
+      ],
+      "yaw": 4
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1401.7,
+        1762.9
+      ],
+      "yaw": -211
+    },
+    {
+      "asset": "summer_stone",
+      "at": [
+        1555.6,
+        1736.6
+      ],
+      "yaw": -20
+    },
+    {
+      "asset": "broken_wall",
+      "at": [
+        1773.1,
+        1982.8
+      ],
+      "yaw": 115
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        1685.2,
+        1473.2
+      ],
+      "yaw": -122
+    },
+    {
+      "asset": "helm_posts",
+      "at": [
+        1612.4,
+        1656.1
+      ],
+      "yaw": 77
+    },
+    {
+      "asset": "chest",
+      "at": [
+        1100,
+        196
+      ],
+      "yaw": 40
     }
   ],
   "fences": [
@@ -14896,6 +18839,336 @@
         "Skirt": "#3e3e50",
         "Cloak": "#7a788a",
         "Apron": "#a8a08c"
+      }
+    },
+    "maren_oakhurst": {
+      "body": "woman",
+      "wear": [
+        "hair_tied",
+        "kit_mail",
+        "kit_tabard",
+        "kit_cloak",
+        "kit_gloves"
+      ],
+      "skin": "#8f6042",
+      "hair": "#2a1d16",
+      "colors": {
+        "Tabard": "#3b5262",
+        "Cloak": "#33404a",
+        "Glove": "#3a2f28"
+      }
+    },
+    "ommer_tey": {
+      "body": "woman",
+      "wear": [
+        "hair_cropped",
+        "kit_tunic",
+        "kit_mantle_b",
+        "kit_belt"
+      ],
+      "skin": "#6b412c",
+      "hair": "#2a1d16",
+      "colors": {
+        "Hat": "#cbbfa6",
+        "Robe": "#cbbfa6",
+        "Jerkin": "#8a4a30",
+        "Cloak": "#d8cfba",
+        "Glove": "#8a4a30",
+        "Tunic": "#b9a98a"
+      }
+    },
+    "lew_tansley": {
+      "body": "man",
+      "wear": [
+        "hat_kettle",
+        "beard_short",
+        "kit_gambeson",
+        "kit_tabard"
+      ],
+      "skin": "#b98563",
+      "hair": "#4a2f1c",
+      "colors": {
+        "Tabard": "#3b5262",
+        "Cloak": "#33404a",
+        "Gambeson": "#6a5c46",
+        "Hat": "#4a4a4c",
+        "Glove": "#3a2f28"
+      }
+    },
+    "ivo_lindle": {
+      "body": "man",
+      "wear": [
+        "hat_straw",
+        "beard_full",
+        "kit_tunic",
+        "kit_belt"
+      ],
+      "skin": "#c99b78",
+      "hair": "#8a8176",
+      "colors": {
+        "Tunic": "#4a5a5c",
+        "Hat": "#a89058"
+      }
+    },
+    "petra_dunmow": {
+      "body": "woman",
+      "wear": [
+        "hat_kettle",
+        "kit_mail",
+        "kit_tabard",
+        "kit_belt",
+        "held_spear"
+      ],
+      "skin": "#8f6042",
+      "hair": "#2a1d16",
+      "colors": {
+        "Tabard": "#3b5262",
+        "Cloak": "#33404a",
+        "Gambeson": "#6a5c46",
+        "Hat": "#4a4a4c",
+        "Glove": "#3a2f28"
+      }
+    },
+    "nerys_coll": {
+      "body": "woman",
+      "wear": [
+        "hat_straw",
+        "kit_tunic",
+        "kit_skirt",
+        "kit_apron"
+      ],
+      "skin": "#b98563",
+      "hair": "#7a3b1e",
+      "colors": {
+        "Tunic": "#6a6f70",
+        "Skirt": "#4a4038",
+        "Apron": "#a8a08c",
+        "Hat": "#a89058"
+      }
+    },
+    "isha_vell": {
+      "body": "woman",
+      "wear": [
+        "hat_veil",
+        "kit_robe",
+        "kit_belt"
+      ],
+      "skin": "#6b412c",
+      "hair": "#d8d0c0",
+      "colors": {
+        "Hat": "#cbbfa6",
+        "Robe": "#cbbfa6",
+        "Jerkin": "#8a4a30",
+        "Cloak": "#d8cfba",
+        "Glove": "#8a4a30",
+        "Tunic": "#b9a98a"
+      }
+    },
+    "wystan_hallam": {
+      "body": "man",
+      "wear": [
+        "hat_hood",
+        "beard_full",
+        "kit_jerkin",
+        "kit_cloak",
+        "kit_gloves",
+        "held_staff"
+      ],
+      "skin": "#d9ae8e",
+      "hair": "#8a8176",
+      "colors": {
+        "Hat": "#4a4038",
+        "Jerkin": "#5a4636",
+        "Cloak": "#6a6258",
+        "Glove": "#3a2f28"
+      }
+    },
+    "judith_marlowe": {
+      "body": "woman",
+      "wear": [
+        "hair_cropped",
+        "kit_mail",
+        "kit_tabard",
+        "kit_cloak",
+        "kit_gloves",
+        "held_longsword"
+      ],
+      "skin": "#d0a07e",
+      "hair": "#c9c4ba",
+      "colors": {
+        "Tabard": "#3b5262",
+        "Cloak": "#33404a",
+        "Gambeson": "#6a5c46",
+        "Hat": "#4a4a4c",
+        "Glove": "#3a2f28"
+      }
+    },
+    "orro_tey": {
+      "body": "man",
+      "wear": [
+        "beard_full",
+        "kit_robe",
+        "kit_mantle_b",
+        "kit_belt",
+        "held_staff"
+      ],
+      "skin": "#54402f",
+      "hair": "#d8d0c0",
+      "colors": {
+        "Hat": "#cbbfa6",
+        "Robe": "#cbbfa6",
+        "Jerkin": "#8a4a30",
+        "Cloak": "#d8cfba",
+        "Glove": "#8a4a30",
+        "Tunic": "#b9a98a"
+      }
+    },
+    "dilly_orchard": {
+      "body": "woman",
+      "wear": [
+        "hair_bun",
+        "kit_tunic",
+        "kit_skirt",
+        "kit_apron",
+        "off_basket"
+      ],
+      "skin": "#d9ae8e",
+      "hair": "#a8743a",
+      "colors": {
+        "Tunic": "#7a4a3a",
+        "Skirt": "#4a4a3c",
+        "Apron": "#c0b49a"
+      }
+    },
+    "averil_stroud": {
+      "body": "woman",
+      "wear": [
+        "hair_tied",
+        "kit_tunic",
+        "kit_apron",
+        "kit_belt",
+        "held_hammer"
+      ],
+      "skin": "#c99b78",
+      "hair": "#7a3b1e",
+      "colors": {
+        "Tunic": "#3f5560",
+        "Apron": "#6a4a30"
+      }
+    },
+    "imma_dar": {
+      "body": "woman",
+      "wear": [
+        "hat_veil",
+        "kit_tunic",
+        "kit_apron",
+        "kit_gloves"
+      ],
+      "skin": "#6b412c",
+      "hair": "#2a1d16",
+      "colors": {
+        "Tunic": "#b9a98a",
+        "Apron": "#8a4a30",
+        "Hat": "#cbbfa6",
+        "Glove": "#8a4a30"
+      }
+    },
+    "edda_stannard": {
+      "body": "woman",
+      "wear": [
+        "hair_bun",
+        "kit_ringcoat",
+        "kit_cloak",
+        "kit_gloves",
+        "kit_belt"
+      ],
+      "skin": "#8f6042",
+      "hair": "#8a8176",
+      "colors": {
+        "Ringcoat": "#2a4248",
+        "Cloak": "#1f3238",
+        "Glove": "#3a2f28"
+      }
+    },
+    "gethin_marl": {
+      "body": "man",
+      "wear": [
+        "beard_full",
+        "hat_cap",
+        "kit_robe",
+        "kit_cloak",
+        "held_staff"
+      ],
+      "skin": "#b98563",
+      "hair": "#c9c3b5",
+      "colors": {
+        "Robe": "#4a4a30",
+        "Cloak": "#2f3a24",
+        "Hat": "#5a3a22"
+      }
+    },
+    "sukey_ash": {
+      "body": "woman",
+      "wear": [
+        "hair_cropped",
+        "kit_tunic",
+        "kit_gloves",
+        "kit_belt"
+      ],
+      "skin": "#a87452",
+      "hair": "#1b1512",
+      "colors": {
+        "Tunic": "#2f2a26",
+        "Glove": "#1f1a18"
+      }
+    },
+    "hob_tarnley": {
+      "body": "man",
+      "wear": [
+        "hat_hood",
+        "beard_short",
+        "kit_tunic",
+        "kit_mantle",
+        "held_staff"
+      ],
+      "skin": "#c99b78",
+      "hair": "#8a8176",
+      "colors": {
+        "Tunic": "#4a5448",
+        "Hat": "#33464a"
+      }
+    },
+    "elowen_fell": {
+      "body": "woman",
+      "wear": [
+        "hat_hood",
+        "kit_robe",
+        "kit_cloak",
+        "kit_belt"
+      ],
+      "skin": "#d0a07e",
+      "hair": "#c07a3a",
+      "colors": {
+        "Robe": "#5a6a72",
+        "Cloak": "#3a4448",
+        "Hat": "#3a4448"
+      }
+    },
+    "nan_averley": {
+      "body": "woman",
+      "wear": [
+        "hair_tied",
+        "kit_skirt",
+        "kit_tunic",
+        "kit_mantle",
+        "held_staff"
+      ],
+      "skin": "#d8b094",
+      "hair": "#d9d6cd",
+      "colors": {
+        "Tunic": "#5c4a5e",
+        "Skirt": "#4a4a3e",
+        "Cloak": "#6a6250"
       }
     }
   },
@@ -16928,6 +21201,386 @@
         "do": "Pray",
         "seconds": 11,
         "yaw": 135
+      }
+    ],
+    "maren_oakhurst": [
+      {
+        "at": [
+          717,
+          482.4
+        ],
+        "do": "Watch",
+        "seconds": 34,
+        "yaw": -35
+      },
+      {
+        "at": [
+          715,
+          479
+        ],
+        "do": "Stand",
+        "seconds": 14,
+        "yaw": 180
+      }
+    ],
+    "ommer_tey": [
+      {
+        "at": [
+          808.5,
+          593
+        ],
+        "do": "Stand",
+        "seconds": 30,
+        "yaw": 200
+      },
+      {
+        "at": [
+          806,
+          588.5
+        ],
+        "do": "Watch",
+        "seconds": 10,
+        "yaw": 200
+      }
+    ],
+    "lew_tansley": [
+      {
+        "at": [
+          733,
+          -44
+        ],
+        "do": "Stand",
+        "seconds": 36,
+        "yaw": 90
+      },
+      {
+        "at": [
+          736,
+          -40
+        ],
+        "do": "Warm",
+        "seconds": 14,
+        "yaw": 60
+      }
+    ],
+    "ivo_lindle": [
+      {
+        "at": [
+          647,
+          -411
+        ],
+        "do": "Haul",
+        "seconds": 30,
+        "yaw": 90
+      },
+      {
+        "at": [
+          643,
+          -406
+        ],
+        "do": "Stand",
+        "seconds": 14,
+        "yaw": 120
+      }
+    ],
+    "petra_dunmow": [
+      {
+        "at": [
+          640,
+          -416
+        ],
+        "do": "Watch",
+        "seconds": 40,
+        "yaw": 90
+      },
+      {
+        "at": [
+          637,
+          -409
+        ],
+        "do": "Watch",
+        "seconds": 12,
+        "yaw": 100
+      }
+    ],
+    "nerys_coll": [
+      {
+        "at": [
+          127,
+          712
+        ],
+        "do": "Stand",
+        "seconds": 30,
+        "yaw": 60
+      },
+      {
+        "at": [
+          131,
+          708
+        ],
+        "do": "Haul",
+        "seconds": 14,
+        "yaw": 20
+      }
+    ],
+    "isha_vell": [
+      {
+        "at": [
+          136,
+          718
+        ],
+        "do": "Warm",
+        "seconds": 34,
+        "yaw": 200
+      },
+      {
+        "at": [
+          132,
+          721
+        ],
+        "do": "Stand",
+        "seconds": 14,
+        "yaw": 160
+      }
+    ],
+    "wystan_hallam": [
+      {
+        "at": [
+          221,
+          -835
+        ],
+        "do": "Watch",
+        "seconds": 34,
+        "yaw": 40
+      },
+      {
+        "at": [
+          225,
+          -838
+        ],
+        "do": "Stand",
+        "seconds": 14,
+        "yaw": 120
+      }
+    ],
+    "judith_marlowe": [
+      {
+        "at": [
+          1698,
+          801
+        ],
+        "do": "Watch",
+        "seconds": 36,
+        "yaw": 95
+      },
+      {
+        "at": [
+          1694,
+          797
+        ],
+        "do": "Stand",
+        "seconds": 14,
+        "yaw": 60
+      }
+    ],
+    "orro_tey": [
+      {
+        "at": [
+          1700,
+          776
+        ],
+        "do": "Warm",
+        "seconds": 34,
+        "yaw": 150
+      },
+      {
+        "at": [
+          1704,
+          773
+        ],
+        "do": "Pray",
+        "seconds": 16,
+        "yaw": 90
+      }
+    ],
+    "dilly_orchard": [
+      {
+        "at": [
+          1690,
+          806
+        ],
+        "do": "Stand",
+        "seconds": 30,
+        "yaw": 60
+      },
+      {
+        "at": [
+          1687,
+          801
+        ],
+        "do": "Haul",
+        "seconds": 14,
+        "yaw": 100
+      }
+    ],
+    "averil_stroud": [
+      {
+        "at": [
+          -72,
+          1762
+        ],
+        "do": "Stand",
+        "seconds": 30,
+        "yaw": -60
+      },
+      {
+        "at": [
+          -76,
+          1759
+        ],
+        "do": "Haul",
+        "seconds": 14,
+        "yaw": -40
+      }
+    ],
+    "imma_dar": [
+      {
+        "at": [
+          -66,
+          1759
+        ],
+        "do": "Haul",
+        "seconds": 24,
+        "yaw": -70
+      },
+      {
+        "at": [
+          -62,
+          1762
+        ],
+        "do": "Stand",
+        "seconds": 12,
+        "yaw": 120
+      }
+    ],
+    "edda_stannard": [
+      {
+        "at": [
+          -14,
+          2012
+        ],
+        "do": "Watch",
+        "seconds": 34,
+        "yaw": 90
+      },
+      {
+        "at": [
+          -8,
+          2018
+        ],
+        "do": "Stand",
+        "seconds": 14,
+        "yaw": 90
+      }
+    ],
+    "gethin_marl": [
+      {
+        "at": [
+          791.5,
+          1797
+        ],
+        "do": "Stand",
+        "seconds": 36,
+        "yaw": -110
+      },
+      {
+        "at": [
+          789,
+          1803
+        ],
+        "do": "Watch",
+        "seconds": 14,
+        "yaw": -60
+      }
+    ],
+    "sukey_ash": [
+      {
+        "at": [
+          927,
+          1703
+        ],
+        "do": "Warm",
+        "seconds": 28,
+        "yaw": 40
+      },
+      {
+        "at": [
+          921,
+          1690
+        ],
+        "do": "Stand",
+        "seconds": 16,
+        "yaw": -150
+      }
+    ],
+    "hob_tarnley": [
+      {
+        "at": [
+          1660,
+          1846
+        ],
+        "do": "Stand",
+        "seconds": 30,
+        "yaw": 20
+      },
+      {
+        "at": [
+          1667,
+          1841
+        ],
+        "do": "Watch",
+        "seconds": 16,
+        "yaw": 40
+      }
+    ],
+    "elowen_fell": [
+      {
+        "at": [
+          1888,
+          2073
+        ],
+        "do": "Stand",
+        "seconds": 36,
+        "yaw": 60
+      },
+      {
+        "at": [
+          1884,
+          2080
+        ],
+        "do": "Watch",
+        "seconds": 16,
+        "yaw": 110
+      }
+    ],
+    "nan_averley": [
+      {
+        "at": [
+          1116,
+          155
+        ],
+        "do": "Stand",
+        "seconds": 40,
+        "yaw": 170
+      },
+      {
+        "at": [
+          1113.5,
+          153.6
+        ],
+        "do": "Warm",
+        "seconds": 16,
+        "yaw": 190
       }
     ]
   },
@@ -28285,6 +32938,1381 @@
           "yaw": 105
         }
       ]
+    },
+    {
+      "name": "Wat",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Hat": "#4a4a4c",
+          "Gambeson": "#6a5c46",
+          "Shield": "#3b5262"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            731,
+            484
+          ],
+          "do": "Watch",
+          "seconds": 40,
+          "yaw": 90
+        },
+        {
+          "at": [
+            728,
+            489
+          ],
+          "do": "Watch",
+          "seconds": 12,
+          "yaw": 120
+        }
+      ]
+    },
+    {
+      "name": "Sib",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#b98563",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Hat": "#4a4a4c",
+          "Gambeson": "#6a5c46",
+          "Shield": "#3b5262"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            696,
+            477
+          ],
+          "do": "Watch",
+          "seconds": 40,
+          "yaw": 180
+        },
+        {
+          "at": [
+            704,
+            476
+          ],
+          "do": "Watch",
+          "seconds": 12,
+          "yaw": 170
+        }
+      ]
+    },
+    {
+      "name": "Dunstan",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_coif",
+          "beard_short",
+          "kit_gambeson",
+          "kit_tabard"
+        ],
+        "skin": "#8f6042",
+        "hair": "#1b1512",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Hat": "#4a4a4c",
+          "Gambeson": "#6a5c46",
+          "Shield": "#3b5262"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            709.6,
+            486.5
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 130
+        },
+        {
+          "at": [
+            716,
+            490
+          ],
+          "do": "Stand",
+          "seconds": 12,
+          "yaw": 20
+        }
+      ]
+    },
+    {
+      "name": "Aldwin",
+      "region": "broadmere",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Cloak": "#33404a",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Glove": "#3a2f28"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1706.5,
+            798
+          ],
+          "do": "Watch",
+          "seconds": 40,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "name": "Tess",
+      "region": "broadmere",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard"
+        ],
+        "skin": "#8f6042",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Cloak": "#33404a",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Glove": "#3a2f28"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1697.8,
+            806.4
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 220
+        }
+      ]
+    },
+    {
+      "name": "Hodge",
+      "region": "broadmere",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#b98563",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Cloak": "#33404a",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Glove": "#3a2f28"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1706.5,
+            803
+          ],
+          "do": "Watch",
+          "seconds": 40,
+          "yaw": 95
+        }
+      ]
+    },
+    {
+      "name": "Merrit",
+      "region": "broadmere",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Cloak": "#33404a",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Glove": "#3a2f28"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1694,
+            806
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 120
+        }
+      ]
+    },
+    {
+      "name": "Kester",
+      "region": "glasswater",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Cloak": "#33404a",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Glove": "#3a2f28"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            652,
+            -408
+          ],
+          "do": "Watch",
+          "seconds": 40,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "name": "Joan",
+      "region": "glasswater",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard"
+        ],
+        "skin": "#8f6042",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#3b5262",
+          "Cloak": "#33404a",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Glove": "#3a2f28"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            644.8,
+            -415.4
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 210
+        }
+      ]
+    },
+    {
+      "name": "Sett",
+      "region": "sallow_coast",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "kit_robe"
+        ],
+        "skin": "#6b412c",
+        "hair": "#2a1d16",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            134.6,
+            714.6
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "name": "Ammu",
+      "region": "sallow_coast",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_hood",
+          "kit_robe"
+        ],
+        "skin": "#7a4a30",
+        "hair": "#2a1d16",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            127,
+            720
+          ],
+          "do": "Stand",
+          "seconds": 40,
+          "yaw": 220
+        }
+      ]
+    },
+    {
+      "name": "Tarsh",
+      "region": "sallow_coast",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "kit_robe"
+        ],
+        "skin": "#6b412c",
+        "hair": "#2a1d16",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            137,
+            721
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 260
+        }
+      ]
+    },
+    {
+      "name": "Benu",
+      "region": "sallow_coast",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_hood",
+          "kit_robe"
+        ],
+        "skin": "#7a4a30",
+        "hair": "#2a1d16",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            131.4,
+            718.4
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 300
+        }
+      ]
+    },
+    {
+      "name": "Perrin",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#8f6042",
+        "hair": "#8a8176",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            12,
+            1756
+          ],
+          "do": "Stand",
+          "seconds": 36,
+          "yaw": -10
+        },
+        {
+          "at": [
+            9,
+            1753
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 130
+        }
+      ]
+    },
+    {
+      "name": "Dorrit",
+      "region": "carrow_strand",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_tunic",
+          "kit_skirt"
+        ],
+        "skin": "#b98563",
+        "hair": "#1b1512",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            31,
+            1756
+          ],
+          "do": "Stand",
+          "seconds": 37,
+          "yaw": 10
+        },
+        {
+          "at": [
+            28,
+            1759
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 150
+        }
+      ]
+    },
+    {
+      "name": "Cade",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_straw",
+          "kit_jerkin",
+          "kit_belt"
+        ],
+        "skin": "#c99b78",
+        "hair": "#a8743a",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -80,
+            1770
+          ],
+          "do": "Haul",
+          "seconds": 38,
+          "yaw": 180
+        },
+        {
+          "at": [
+            -83,
+            1767
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 320
+        }
+      ]
+    },
+    {
+      "name": "Willa",
+      "region": "carrow_strand",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_coif",
+          "kit_tunic",
+          "kit_skirt",
+          "kit_apron"
+        ],
+        "skin": "#6b412c",
+        "hair": "#7a3b1e",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -34,
+            1752
+          ],
+          "do": "Haul",
+          "seconds": 39,
+          "yaw": 0
+        },
+        {
+          "at": [
+            -31,
+            1749
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 140
+        }
+      ]
+    },
+    {
+      "name": "Jory",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "beard_full",
+          "kit_tunic",
+          "kit_apron"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -56,
+            1726
+          ],
+          "do": "Haul",
+          "seconds": 40,
+          "yaw": 20
+        },
+        {
+          "at": [
+            -53,
+            1723
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 160
+        }
+      ]
+    },
+    {
+      "name": "Bess",
+      "region": "carrow_strand",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_belt"
+        ],
+        "skin": "#8f6042",
+        "hair": "#8a8176",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            25,
+            1775
+          ],
+          "do": "Stand",
+          "seconds": 41,
+          "yaw": 200
+        },
+        {
+          "at": [
+            22,
+            1772
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 340
+        }
+      ]
+    },
+    {
+      "name": "Corin",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#b98563",
+        "hair": "#1b1512",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            47,
+            1772
+          ],
+          "do": "Stand",
+          "seconds": 42,
+          "yaw": 120
+        },
+        {
+          "at": [
+            50,
+            1775
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 260
+        }
+      ]
+    },
+    {
+      "name": "Maud",
+      "region": "carrow_strand",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_tunic",
+          "kit_skirt"
+        ],
+        "skin": "#c99b78",
+        "hair": "#a8743a",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            2,
+            1780
+          ],
+          "do": "Haul",
+          "seconds": 26,
+          "yaw": 90
+        },
+        {
+          "at": [
+            -1,
+            1777
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 230
+        }
+      ]
+    },
+    {
+      "name": "Tobin",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_straw",
+          "kit_jerkin",
+          "kit_belt"
+        ],
+        "skin": "#6b412c",
+        "hair": "#7a3b1e",
+        "colors": {
+          "Tunic": "#3f5560",
+          "Skirt": "#4a4038",
+          "Apron": "#a8a08c",
+          "Hat": "#5a2f28",
+          "Robe": "#4a5a5c",
+          "Jerkin": "#4a3a2c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -90,
+            1762
+          ],
+          "do": "Haul",
+          "seconds": 27,
+          "yaw": -90
+        },
+        {
+          "at": [
+            -87,
+            1765
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 50
+        }
+      ]
+    },
+    {
+      "name": "Rafe",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tabard": "#1f4148",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Shield": "#1f4148"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -2,
+            2010
+          ],
+          "do": "Watch",
+          "seconds": 28,
+          "yaw": 90
+        },
+        {
+          "at": [
+            -5,
+            2007
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 230
+        }
+      ]
+    },
+    {
+      "name": "Ansel",
+      "region": "carrow_strand",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard",
+          "held_spear"
+        ],
+        "skin": "#8f6042",
+        "hair": "#8a8176",
+        "colors": {
+          "Tabard": "#1f4148",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Shield": "#1f4148"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -2,
+            2020
+          ],
+          "do": "Watch",
+          "seconds": 29,
+          "yaw": 90
+        },
+        {
+          "at": [
+            -5,
+            2017
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 230
+        }
+      ]
+    },
+    {
+      "name": "Hild",
+      "region": "carrow_strand",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_kettle",
+          "kit_gambeson",
+          "kit_tabard"
+        ],
+        "skin": "#b98563",
+        "hair": "#1b1512",
+        "colors": {
+          "Tabard": "#1f4148",
+          "Gambeson": "#6a5c46",
+          "Hat": "#4a4a4c",
+          "Shield": "#1f4148"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            -18,
+            2019
+          ],
+          "do": "Warm",
+          "seconds": 30,
+          "yaw": 150
+        },
+        {
+          "at": [
+            -21,
+            2016
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 290
+        }
+      ]
+    },
+    {
+      "name": "Lob",
+      "region": "hollin_weald",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#c99b78",
+        "hair": "#a8743a",
+        "colors": {
+          "Tunic": "#4a4630",
+          "Skirt": "#3a3320",
+          "Apron": "#6a5638",
+          "Hat": "#5a3a22",
+          "Robe": "#3e4a30",
+          "Jerkin": "#4a3620"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            812,
+            1828
+          ],
+          "do": "Warm",
+          "seconds": 31,
+          "yaw": 90
+        },
+        {
+          "at": [
+            809,
+            1831
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 230
+        }
+      ]
+    },
+    {
+      "name": "Annis",
+      "region": "hollin_weald",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_tunic",
+          "kit_skirt"
+        ],
+        "skin": "#6b412c",
+        "hair": "#7a3b1e",
+        "colors": {
+          "Tunic": "#4a4630",
+          "Skirt": "#3a3320",
+          "Apron": "#6a5638",
+          "Hat": "#5a3a22",
+          "Robe": "#3e4a30",
+          "Jerkin": "#4a3620"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            818,
+            1824
+          ],
+          "do": "Warm",
+          "seconds": 32,
+          "yaw": 200
+        },
+        {
+          "at": [
+            821,
+            1821
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 340
+        }
+      ]
+    },
+    {
+      "name": "Fern",
+      "region": "hollin_weald",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_belt"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tunic": "#4a4630",
+          "Skirt": "#3a3320",
+          "Apron": "#6a5638",
+          "Hat": "#5a3a22",
+          "Robe": "#3e4a30",
+          "Jerkin": "#4a3620"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            794,
+            1812
+          ],
+          "do": "Stand",
+          "seconds": 33,
+          "yaw": 160
+        },
+        {
+          "at": [
+            791,
+            1809
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 300
+        }
+      ]
+    },
+    {
+      "name": "Pask",
+      "region": "hollin_weald",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#8f6042",
+        "hair": "#8a8176",
+        "colors": {
+          "Tunic": "#4a4630",
+          "Skirt": "#3a3320",
+          "Apron": "#6a5638",
+          "Hat": "#5a3a22",
+          "Robe": "#3e4a30",
+          "Jerkin": "#4a3620"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            919,
+            1698
+          ],
+          "do": "Haul",
+          "seconds": 34,
+          "yaw": 130
+        },
+        {
+          "at": [
+            922,
+            1695
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 270
+        }
+      ]
+    },
+    {
+      "name": "Nessa",
+      "region": "hollin_weald",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_tunic",
+          "kit_skirt"
+        ],
+        "skin": "#b98563",
+        "hair": "#1b1512",
+        "colors": {
+          "Tunic": "#4a4630",
+          "Skirt": "#3a3320",
+          "Apron": "#6a5638",
+          "Hat": "#5a3a22",
+          "Robe": "#3e4a30",
+          "Jerkin": "#4a3620"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            934,
+            1710
+          ],
+          "do": "Warm",
+          "seconds": 35,
+          "yaw": 210
+        },
+        {
+          "at": [
+            937,
+            1713
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 350
+        }
+      ]
+    },
+    {
+      "name": "Garrow",
+      "region": "hollin_weald",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_straw",
+          "kit_jerkin",
+          "kit_belt"
+        ],
+        "skin": "#c99b78",
+        "hair": "#a8743a",
+        "colors": {
+          "Tunic": "#4a4630",
+          "Skirt": "#3a3320",
+          "Apron": "#6a5638",
+          "Hat": "#5a3a22",
+          "Robe": "#3e4a30",
+          "Jerkin": "#4a3620"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            940,
+            1702
+          ],
+          "do": "Haul",
+          "seconds": 36,
+          "yaw": 60
+        },
+        {
+          "at": [
+            937,
+            1699
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 200
+        }
+      ]
+    },
+    {
+      "name": "Wenna",
+      "region": "step_tarns",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_coif",
+          "kit_tunic",
+          "kit_skirt",
+          "kit_apron"
+        ],
+        "skin": "#6b412c",
+        "hair": "#7a3b1e",
+        "colors": {
+          "Tunic": "#54606a",
+          "Skirt": "#3e4448",
+          "Apron": "#8a8470",
+          "Hat": "#33464a",
+          "Robe": "#5a6058",
+          "Jerkin": "#4a4034"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1669,
+            1862
+          ],
+          "do": "Haul",
+          "seconds": 37,
+          "yaw": 250
+        },
+        {
+          "at": [
+            1666,
+            1865
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 30
+        }
+      ]
+    },
+    {
+      "name": "Davy",
+      "region": "step_tarns",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "beard_full",
+          "kit_tunic",
+          "kit_apron"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Tunic": "#54606a",
+          "Skirt": "#3e4448",
+          "Apron": "#8a8470",
+          "Hat": "#33464a",
+          "Robe": "#5a6058",
+          "Jerkin": "#4a4034"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1655,
+            1852
+          ],
+          "do": "Warm",
+          "seconds": 38,
+          "yaw": 90
+        },
+        {
+          "at": [
+            1652,
+            1855
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 230
+        }
+      ]
+    },
+    {
+      "name": "Oona",
+      "region": "step_tarns",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_belt"
+        ],
+        "skin": "#8f6042",
+        "hair": "#8a8176",
+        "colors": {
+          "Tunic": "#54606a",
+          "Skirt": "#3e4448",
+          "Apron": "#8a8470",
+          "Hat": "#33464a",
+          "Robe": "#5a6058",
+          "Jerkin": "#4a4034"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1650,
+            1860
+          ],
+          "do": "Stand",
+          "seconds": 39,
+          "yaw": 40
+        },
+        {
+          "at": [
+            1653,
+            1857
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "name": "Kit",
+      "region": "step_tarns",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#b98563",
+        "hair": "#1b1512",
+        "colors": {
+          "Tunic": "#54606a",
+          "Skirt": "#3e4448",
+          "Apron": "#8a8470",
+          "Hat": "#33464a",
+          "Robe": "#5a6058",
+          "Jerkin": "#4a4034"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1690,
+            1833
+          ],
+          "do": "Haul",
+          "seconds": 40,
+          "yaw": 30
+        },
+        {
+          "at": [
+            1687,
+            1830
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 170
+        }
+      ]
     }
   ],
   "chatter": {
@@ -28313,7 +34341,8 @@
         "Ysolde has been up to the stones again before dawn. I saw her lamp.",
         "Count your sheep at night and your blessings in the morning. It should not be the other way about.",
         "Peat burns slow. So do we.",
-        "There is a cairn for everyone who got lost up here. Do not make us build one."
+        "There is a cairn for everyone who got lost up here. Do not make us build one.",
+        "Touch the helmet as you go by. My gran would have your ears otherwise."
       ]
     },
     "glasswater": {
@@ -28326,7 +34355,9 @@
         "No light on the hill tonight either.",
         "You can hear the pines from here when the wind drops. I would rather hear nothing.",
         "My father built half this jetty and fell off the other half.",
-        "Do not swim after you have eaten. Do not swim at all, in fact."
+        "Do not swim after you have eaten. Do not swim at all, in fact.",
+        "The lake used to come up to that post. My girl learned to swim there.",
+        "Eleven soldiers and a bell. I feel safer than I should."
       ]
     },
     "saltfen": {
@@ -28339,7 +34370,8 @@
         "The tide comes up the reeds twice a day, and nobody has ever told it to.",
         "Eel pie, eel broth, eel on a stick. On feast days we have eel.",
         "Corbin built that boat. You can tell, because it is going in a circle.",
-        "If the frogs stop, you stop."
+        "If the frogs stop, you stop.",
+        "The fen keeps what it is given. It was given a lot, that summer."
       ]
     },
     "long_acre": {
@@ -28353,7 +34385,11 @@
         "The rooks are up early. Somebody is in the bottom field.",
         "Hob is a good man. He is not a brave one, and he knows it, so leave him be.",
         "I would ask you to help with the hoeing, but you have the look of a person who breaks hoes.",
-        "My gran could see a light on the hill past Hartwell, all night, every night. Eleven flames, she said."
+        "My gran could see a light on the hill past Hartwell, all night, every night. Eleven flames, she said.",
+        "The mill wheel is hardly turning. I never thought I would miss the noise.",
+        "They take water. Only water. It is worse, somehow.",
+        "You can see a light on the hill past Ashdown, after dark. We have stopped looking.",
+        "We plough round the wagons. Always have. It seems rude to move them now."
       ]
     },
     "warfront_approach": {
@@ -28366,7 +34402,8 @@
         "I was a cooper until spring. I still look at every barrel.",
         "The road is ours by day.",
         "They feed us twice and count us three times.",
-        "If you find a left boot out there, I have the right one."
+        "If you find a left boot out there, I have the right one.",
+        "Those stakes are older than my father. We just stand behind them again."
       ]
     },
     "outer_roads_to_krondor": {
@@ -28379,7 +34416,8 @@
         "Three carts left on market day. We have had two back.",
         "A mule knows more about roads than any captain.",
         "I do not camp near the barrow. Nor does the mule.",
-        "Pay the toll or do not, but there is nobody left to take it."
+        "Pay the toll or do not, but there is nobody left to take it.",
+        "You can hear somebody call the hours, out by Wexcombe. There is nobody there."
       ]
     },
     "sallow_coast": {
@@ -28395,7 +34433,9 @@
         "My cousin says the salt is for luck. My cousin has one shoe.",
         "The clock is slow. The tide is not. Go by the tide.",
         "If you see Pip, you have not seen me.",
-        "They say there is a road through the fen now, with a bridge that stays up."
+        "They say there is a road through the fen now, with a bridge that stays up.",
+        "They came up by the pans, hundreds of them, and drank the sea. Nobody here has slept properly since.",
+        "My cousin is carrying water to the enemy. I asked her why. She said, \"They are thirsty.\""
       ]
     },
     "hartsvale": {
@@ -28410,7 +34450,8 @@
         "There are fourteen in the school now. You can hear the bell from the river.",
         "Sit at the Long Table and you will leave with a cousin.",
         "The abbey was never finished, or else it was, and that is how they liked it.",
-        "There is somebody living up on Evenlight Hill again. With eleven chairs."
+        "There is somebody living up on Evenlight Hill again. With eleven chairs.",
+        "There was a war before this one, you know. It had better weather."
       ]
     },
     "whitefell": {
@@ -28424,7 +34465,8 @@
         "Brannock is alive again. That is twice this year.",
         "I had a carrot once. In Tarnside. I still think about it.",
         "The baker let me stand by the oven. I am never leaving.",
-        "Four hundred steps, and then nothing. My knees will tell you the rest."
+        "Four hundred steps, and then nothing. My knees will tell you the rest.",
+        "There is a blue light down the slope. The dogs will not look at it."
       ]
     },
     "thornwood": {
@@ -28438,7 +34480,8 @@
         "Forty oaks in one night, and not a sound. That is not thieving, that is an army.",
         "There is a light in the Hollow Oak. We leave it be.",
         "Garrick slept in this morning. First time in two winters.",
-        "You can plant a tree for your grandchildren, or you can sit under your grandmother's. I do both."
+        "You can plant a tree for your grandchildren, or you can sit under your grandmother's. I do both.",
+        "Moss on the wall, ivy on the wall. In ten years there will be no wall, only ivy."
       ]
     },
     "ivenwood": {
@@ -28486,7 +34529,8 @@
         "A kite cannot lie. It can be rude.",
         "My aunt was lifted off the High Line once. She said the view was nothing special.",
         "Nobody has flown black since my grandfather's time. Nobody has said why, either.",
-        "If your line goes slack, sit down. It is never good news."
+        "If your line goes slack, sit down. It is never good news.",
+        "The big crossbow still points at the sky. Nobody likes to turn it round."
       ]
     },
     "ringing_hills": {
@@ -28518,7 +34562,9 @@
         "I had a penny yesterday so new that it was warm.",
         "Two men in the crane, and neither of them on speaking terms. It goes round very well.",
         "Never whistle on the water. It is not unlucky. Ned is just tired of it.",
-        "There is grain for the whole road here, if there were a road."
+        "There is grain for the whole road here, if there were a road.",
+        "You feel the drum before you hear it. Then you miss it when it stops.",
+        "Judith Marlowe owes me for nine barrels, and I hope she never pays, if you follow me."
       ]
     },
     "unlit_country": {
@@ -28535,6 +34581,52 @@
         "Somebody in Orrimund still sweeps the steps.",
         "I came for a week, eleven years ago.",
         "You can hear a coin drop in that city from here, at night."
+      ]
+    },
+    "carrow_strand": {
+      "greet": [
+        "Mind the plank.",
+        "Fair tide to you.",
+        "Off the road, are you?",
+        "Morning. Watch the nets."
+      ],
+      "talk": [
+        "Averil has not slept in a bed since spring. She says the ship might need her.",
+        "My roof was my father’s boat. It leaks in exactly the same place.",
+        "The seals come up on the north sand when the wind drops. They have no manners at all.",
+        "If you see a light on the rocks, it is not the harbour. Never go to a light on the rocks.",
+        "There are sixty soldiers in the Stannard. I have counted their hats.",
+        "The deep woman carved something under the keel. She will not say what."
+      ]
+    },
+    "hollin_weald": {
+      "greet": [
+        "Go easy on the bluebells.",
+        "Come to quarrel?",
+        "Mind the smoke.",
+        "Quiet, now. The heap is listening."
+      ],
+      "talk": [
+        "A ribbon on the oak means a grievance. Red is for land, yellow is for geese, and blue is for love.",
+        "Sukey told me the time by the sound of her fire. She was right, too.",
+        "Never step into a toadstool ring. Nothing happens. But my gran would never forgive you.",
+        "They steal the oak and leave the birch. That is how you know that they are not from here.",
+        "The fox has my hen, and I have his path. We are both thinking about it."
+      ]
+    },
+    "step_tarns": {
+      "greet": [
+        "Level as it goes.",
+        "Shut the gate.",
+        "You found us, then.",
+        "Wind is getting up."
+      ],
+      "talk": [
+        "Walk towards the low note. Away from the high one. That is all the map you need.",
+        "Hob will tell you about the gates. You need not ask.",
+        "The goats have been on my roof again. It is the best grass in the valley.",
+        "The bottom tarn was a field once. Then it was a disagreement. Then it was a tarn.",
+        "There is a heron on the second tarn who has not moved since Tuesday."
       ]
     }
   },
@@ -29028,6 +35120,160 @@
         690
       ],
       "radius": 26
+    },
+    "river_picket": {
+      "at": [
+        712,
+        482
+      ],
+      "radius": 15
+    },
+    "hollow_rick": {
+      "at": [
+        806,
+        591
+      ],
+      "radius": 9
+    },
+    "drinking_camp": {
+      "at": [
+        988,
+        590
+      ],
+      "radius": 20
+    },
+    "standing_seam": {
+      "at": [
+        950,
+        490
+      ],
+      "radius": 16
+    },
+    "lindles_landing": {
+      "at": [
+        645,
+        -411
+      ],
+      "radius": 14
+    },
+    "sunk_shore": {
+      "at": [
+        714,
+        -402
+      ],
+      "radius": 13
+    },
+    "salt_rest": {
+      "at": [
+        132,
+        716
+      ],
+      "radius": 15
+    },
+    "blue_hole": {
+      "at": [
+        238,
+        -818
+      ],
+      "radius": 15
+    },
+    "marlowes_ditch": {
+      "at": [
+        1697,
+        801
+      ],
+      "radius": 16
+    },
+    "great_well": {
+      "at": [
+        1752,
+        798
+      ],
+      "radius": 20
+    },
+    "level_stone": {
+      "at": [
+        906,
+        474
+      ],
+      "radius": 12
+    },
+    "slipwater": {
+      "at": [
+        20,
+        1762
+      ],
+      "radius": 30
+    },
+    "the_slips": {
+      "at": [
+        -84,
+        1766
+      ],
+      "radius": 18
+    },
+    "tide_bridge": {
+      "at": [
+        55,
+        1902
+      ],
+      "radius": 14
+    },
+    "the_stannard": {
+      "at": [
+        -20,
+        2015
+      ],
+      "radius": 22
+    },
+    "hollin_moot": {
+      "at": [
+        800,
+        1800
+      ],
+      "radius": 16
+    },
+    "clampfold": {
+      "at": [
+        930,
+        1700
+      ],
+      "radius": 20
+    },
+    "gall_hollow": {
+      "at": [
+        655,
+        1965
+      ],
+      "radius": 13
+    },
+    "overwater": {
+      "at": [
+        1662,
+        1852
+      ],
+      "radius": 20
+    },
+    "weir_camp": {
+      "at": [
+        1868,
+        1872
+      ],
+      "radius": 12
+    },
+    "wind_harp": {
+      "at": [
+        1893,
+        2078
+      ],
+      "radius": 10
+    },
+    "wexcombe_keep": {
+      "at": [
+        1112,
+        188
+      ],
+      "radius": 15
     }
   },
   "landmarks": [
@@ -29470,6 +35716,160 @@
       "at": [
         1040,
         690
+      ]
+    },
+    {
+      "name": "The River Picket",
+      "at": [
+        712,
+        482
+      ]
+    },
+    {
+      "name": "The Hollow Rick",
+      "at": [
+        806,
+        591
+      ]
+    },
+    {
+      "name": "The Drinking Camp",
+      "at": [
+        988,
+        590
+      ]
+    },
+    {
+      "name": "The Standing Seam",
+      "at": [
+        950,
+        490
+      ]
+    },
+    {
+      "name": "Lindle's Landing",
+      "at": [
+        645,
+        -411
+      ]
+    },
+    {
+      "name": "The Sunk Shore",
+      "at": [
+        714,
+        -402
+      ]
+    },
+    {
+      "name": "The Salt Rest",
+      "at": [
+        132,
+        716
+      ]
+    },
+    {
+      "name": "The Blue Hole",
+      "at": [
+        238,
+        -818
+      ]
+    },
+    {
+      "name": "Marlowe's Ditch",
+      "at": [
+        1697,
+        801
+      ]
+    },
+    {
+      "name": "The Great Well",
+      "at": [
+        1752,
+        798
+      ]
+    },
+    {
+      "name": "The Level Stone",
+      "at": [
+        906,
+        474
+      ]
+    },
+    {
+      "name": "Slipwater",
+      "at": [
+        20,
+        1762
+      ]
+    },
+    {
+      "name": "The Slips",
+      "at": [
+        -84,
+        1766
+      ]
+    },
+    {
+      "name": "The Tide Bridge",
+      "at": [
+        55,
+        1902
+      ]
+    },
+    {
+      "name": "The Stannard",
+      "at": [
+        -20,
+        2015
+      ]
+    },
+    {
+      "name": "Hollin Moot",
+      "at": [
+        800,
+        1800
+      ]
+    },
+    {
+      "name": "Clampfold",
+      "at": [
+        930,
+        1700
+      ]
+    },
+    {
+      "name": "Gall Hollow",
+      "at": [
+        655,
+        1965
+      ]
+    },
+    {
+      "name": "Overwater",
+      "at": [
+        1662,
+        1852
+      ]
+    },
+    {
+      "name": "The Broken Weir",
+      "at": [
+        1868,
+        1872
+      ]
+    },
+    {
+      "name": "The Wind Harp",
+      "at": [
+        1893,
+        2078
+      ]
+    },
+    {
+      "name": "Wexcombe Keep",
+      "at": [
+        1112,
+        188
       ]
     }
   ],
@@ -30422,6 +36822,772 @@
       "reach": 2.9,
       "attack": "Attack3",
       "heavy": true
+    },
+    "host_spear": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_robe",
+            "kit_gloves",
+            "held_spear"
+          ],
+          "skin": "#7a4a30",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_veil",
+            "kit_robe",
+            "kit_belt",
+            "held_spear"
+          ],
+          "skin": "#5f3a28",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_tunic",
+            "kit_mantle_b",
+            "held_spear"
+          ],
+          "skin": "#8c5a3c",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        }
+      ],
+      "scale": [
+        0.94,
+        1.04,
+        0.94
+      ],
+      "reach": 2.6,
+      "attack": "Attack2",
+      "struck": "clay"
+    },
+    "host_carrier": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_tunic",
+            "kit_apron",
+            "kit_gloves",
+            "held_mace"
+          ],
+          "skin": "#6b412c",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a",
+            "Apron": "#6a4a34"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_veil",
+            "kit_tunic",
+            "kit_skirt",
+            "kit_mantle_b",
+            "held_mace"
+          ],
+          "skin": "#7a4a30",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a",
+            "Skirt": "#8a4a30"
+          }
+        }
+      ],
+      "scale": [
+        1.06,
+        1.02,
+        1.06
+      ],
+      "reach": 2.2,
+      "attack": "Attack2",
+      "struck": "clay"
+    },
+    "the_ladler": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_full",
+          "hat_hood",
+          "kit_robe",
+          "kit_mantle_b",
+          "kit_belt",
+          "held_mace"
+        ],
+        "skin": "#5f3a28",
+        "hair": "#d8d0c0",
+        "colors": {
+          "Hat": "#e4dcc8",
+          "Robe": "#8a4a30",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#e4dcc8",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        }
+      },
+      "scale": [
+        1.14,
+        1.14,
+        1.14
+      ],
+      "reach": 2.6,
+      "attack": "Attack3",
+      "heavy": true,
+      "struck": "clay"
+    },
+    "well_keeper": {
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_veil",
+          "kit_robe",
+          "kit_cloak",
+          "kit_gloves",
+          "held_staff"
+        ],
+        "skin": "#54402f",
+        "hair": "#d8d0c0",
+        "colors": {
+          "Hat": "#e4dcc8",
+          "Robe": "#e4dcc8",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#a85c3c",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        },
+        "glow": "#9fe0ea"
+      },
+      "scale": [
+        1.1,
+        1.24,
+        1.1
+      ],
+      "reach": 3.0,
+      "attack": "Attack3",
+      "heavy": true,
+      "struck": "clay"
+    },
+    "host_digger": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_tunic",
+            "kit_belt",
+            "held_axe"
+          ],
+          "skin": "#6b412c",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_veil",
+            "kit_tunic",
+            "kit_apron",
+            "held_axe"
+          ],
+          "skin": "#7a4a30",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a",
+            "Apron": "#6a4a34"
+          }
+        }
+      ],
+      "scale": [
+        1,
+        1.02,
+        1
+      ],
+      "reach": 2.2,
+      "attack": "Attack2",
+      "struck": "clay"
+    },
+    "host_rimewalker": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_robe",
+            "kit_cloak",
+            "kit_gloves",
+            "held_axe"
+          ],
+          "skin": "#5f3a28",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#8a4a30",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_robe",
+            "kit_mantle_b",
+            "kit_gloves",
+            "held_spear"
+          ],
+          "skin": "#6b412c",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        }
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "reach": 2.4,
+      "attack": "Attack2",
+      "struck": "clay"
+    },
+    "host_ropehand": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hair_cropped",
+            "kit_tunic",
+            "kit_gloves",
+            "kit_belt",
+            "held_mace"
+          ],
+          "skin": "#54402f",
+          "hair": "#2a1d16",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_veil",
+            "kit_tunic",
+            "kit_gloves",
+            "held_spear"
+          ],
+          "skin": "#6b412c",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Hat": "#cbbfa6",
+            "Robe": "#cbbfa6",
+            "Jerkin": "#8a4a30",
+            "Cloak": "#d8cfba",
+            "Glove": "#8a4a30",
+            "Tunic": "#b9a98a"
+          }
+        }
+      ],
+      "scale": [
+        1.08,
+        1.05,
+        1.08
+      ],
+      "reach": 2.4,
+      "attack": "Attack2",
+      "struck": "clay"
+    },
+    "sluice_master": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_full",
+          "hat_hood",
+          "kit_tunic",
+          "kit_apron",
+          "kit_gloves",
+          "held_axe"
+        ],
+        "skin": "#7a4a30",
+        "hair": "#d8d0c0",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#8a4a30",
+          "Apron": "#4a3024"
+        }
+      },
+      "scale": [
+        1.2,
+        1.16,
+        1.2
+      ],
+      "reach": 2.7,
+      "attack": "Attack3",
+      "heavy": true,
+      "struck": "clay"
+    },
+    "ice_tapper": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_cloak",
+          "kit_gloves",
+          "held_axe"
+        ],
+        "skin": "#5f3a28",
+        "hair": "#d8d0c0",
+        "colors": {
+          "Hat": "#8a4a30",
+          "Robe": "#e4dcc8",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#e4dcc8",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        },
+        "glow": "#9fe0ea"
+      },
+      "scale": [
+        1.16,
+        1.2,
+        1.16
+      ],
+      "reach": 2.8,
+      "attack": "Attack3",
+      "heavy": true,
+      "struck": "clay"
+    },
+    "rope_master": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_full",
+          "hair_tied",
+          "kit_robe",
+          "kit_belt",
+          "kit_gloves",
+          "held_mace"
+        ],
+        "skin": "#54402f",
+        "hair": "#d8d0c0",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#a85c3c",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#b9a98a"
+        }
+      },
+      "scale": [
+        1.24,
+        1.22,
+        1.24
+      ],
+      "reach": 2.9,
+      "attack": "Attack3",
+      "heavy": true,
+      "struck": "clay"
+    },
+    "wrecker": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_cap",
+            "beard_short",
+            "kit_jerkin",
+            "kit_belt",
+            "held_falchion"
+          ],
+          "skin": "#b98563",
+          "hair": "#3a2a1c",
+          "colors": {
+            "Jerkin": "#2c3a40",
+            "Hat": "#5a2f28"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_jerkin",
+            "kit_gloves",
+            "held_dagger"
+          ],
+          "skin": "#c99b78",
+          "hair": "#1b1512",
+          "colors": {
+            "Jerkin": "#3a3a34",
+            "Hat": "#26343a"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hair_tied",
+            "beard_full",
+            "kit_tunic",
+            "kit_belt",
+            "held_axe"
+          ],
+          "skin": "#8f6042",
+          "hair": "#4a2f1c",
+          "colors": {
+            "Tunic": "#4a4438"
+          }
+        }
+      ],
+      "reach": 2.3,
+      "attack": "Attack2"
+    },
+    "timber_reiver": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "beard_full",
+            "kit_jerkin",
+            "kit_mantle",
+            "held_axe"
+          ],
+          "skin": "#b98563",
+          "hair": "#4a2f1c",
+          "colors": {
+            "Jerkin": "#3e3a24",
+            "Hat": "#2f3a24"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_gambeson",
+            "kit_gloves",
+            "held_axe"
+          ],
+          "skin": "#d0a07e",
+          "hair": "#6a3a1c",
+          "colors": {
+            "Gambeson": "#4a4630",
+            "Hat": "#3a3320"
+          }
+        }
+      ],
+      "scale": [
+        1.04,
+        1.03,
+        1.04
+      ],
+      "reach": 2.5,
+      "attack": "Attack2"
+    },
+    "weir_breaker": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_kettle",
+            "beard_short",
+            "kit_gambeson",
+            "kit_belt",
+            "held_mace"
+          ],
+          "skin": "#b98563",
+          "hair": "#2a1d16",
+          "colors": {
+            "Gambeson": "#5a5044"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_mail",
+            "kit_ringcoat",
+            "kit_gloves",
+            "held_mace"
+          ],
+          "skin": "#8f6042",
+          "hair": "#2a1d16",
+          "colors": {
+            "Ringcoat": "#54483a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_kettle",
+            "kit_jerkin",
+            "kit_greaves",
+            "held_spear"
+          ],
+          "skin": "#c99b78",
+          "hair": "#4a2f1c",
+          "colors": {
+            "Jerkin": "#4a4034"
+          }
+        }
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "reach": 2.5,
+      "attack": "Attack2"
+    },
+    "weir_captain": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_nasal",
+          "beard_full",
+          "kit_ringcoat",
+          "kit_mantle",
+          "kit_greaves",
+          "kit_gloves",
+          "held_longsword"
+        ],
+        "skin": "#a87452",
+        "hair": "#5a3a22",
+        "colors": {
+          "Ringcoat": "#3c2f2a"
+        }
+      },
+      "scale": [
+        1.16,
+        1.14,
+        1.16
+      ],
+      "reach": 3.0,
+      "attack": "Attack3",
+      "heavy": true
+    },
+    "false_reeve": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_short",
+          "kit_ringcoat",
+          "kit_cloak",
+          "kit_gloves",
+          "held_broadsword"
+        ],
+        "skin": "#c99b78",
+        "hair": "#2a1d16",
+        "colors": {
+          "Ringcoat": "#1f3238",
+          "Cloak": "#3a1c20",
+          "Hat": "#3a1c20"
+        }
+      },
+      "scale": [
+        1.12,
+        1.14,
+        1.12
+      ],
+      "reach": 2.9,
+      "attack": "Attack3",
+      "heavy": true
+    },
+    "watch_shade": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_kettle",
+            "kit_gambeson",
+            "kit_tabard",
+            "held_spear"
+          ],
+          "skin": "#8d9690",
+          "hair": "#a9aca4",
+          "colors": {
+            "Gambeson": "#5b5f58",
+            "Tabard": "#6d7168",
+            "Hat": "#4b463f",
+            "Shield": "#6d7168",
+            "Glove": "#3a3a36",
+            "Cloak": "#50544e"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_kettle",
+            "kit_gambeson",
+            "kit_belt",
+            "held_mace"
+          ],
+          "skin": "#87918c",
+          "hair": "#b5b6ac",
+          "colors": {
+            "Gambeson": "#5b5f58",
+            "Tabard": "#6d7168",
+            "Hat": "#4b463f",
+            "Shield": "#6d7168",
+            "Glove": "#3a3a36",
+            "Cloak": "#50544e"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_mail",
+            "beard_full",
+            "kit_gambeson",
+            "kit_tabard",
+            "held_axe"
+          ],
+          "skin": "#929a94",
+          "hair": "#a9aca4",
+          "colors": {
+            "Gambeson": "#5b5f58",
+            "Tabard": "#6d7168",
+            "Hat": "#4b463f",
+            "Shield": "#6d7168",
+            "Glove": "#3a3a36",
+            "Cloak": "#50544e"
+          }
+        }
+      ],
+      "reach": 2.5,
+      "attack": "Attack2"
+    },
+    "watch_bowman": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "kit_gambeson",
+          "kit_cloak",
+          "held_bow"
+        ],
+        "skin": "#8d9690",
+        "hair": "#a9aca4",
+        "colors": {
+          "Gambeson": "#5b5f58",
+          "Tabard": "#6d7168",
+          "Hat": "#4b463f",
+          "Shield": "#6d7168",
+          "Glove": "#3a3a36",
+          "Cloak": "#50544e"
+        }
+      },
+      "reach": 15,
+      "ranged": true
+    },
+    "captain_averley": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_nasal",
+          "beard_full",
+          "kit_ringcoat",
+          "kit_cloak",
+          "kit_greaves",
+          "kit_gloves",
+          "held_longsword"
+        ],
+        "skin": "#8d9690",
+        "hair": "#c4c6bd",
+        "colors": {
+          "Ringcoat": "#565a55",
+          "Gambeson": "#5b5f58",
+          "Tabard": "#6d7168",
+          "Hat": "#4b463f",
+          "Shield": "#6d7168",
+          "Glove": "#3a3a36",
+          "Cloak": "#50544e"
+        },
+        "glow": "#c9d2c4"
+      },
+      "scale": [
+        1.14,
+        1.18,
+        1.14
+      ],
+      "reach": 2.9,
+      "attack": "Attack3",
+      "heavy": true,
+      "taunt": "Stand to! Nobody passes until I am relieved!",
+      "calls": {
+        "watch_shade": 2
+      }
     }
   },
   "encounters": [
@@ -31783,6 +38949,224 @@
       "foes": {
         "draughtling": 3
       }
+    },
+    {
+      "at": [
+        752,
+        484
+      ],
+      "radius": 6,
+      "foes": {
+        "host_spear": 3
+      }
+    },
+    {
+      "at": [
+        742,
+        573
+      ],
+      "radius": 7,
+      "foes": {
+        "host_carrier": 2
+      }
+    },
+    {
+      "at": [
+        988,
+        590
+      ],
+      "radius": 11,
+      "foes": {
+        "host_spear": 3,
+        "host_carrier": 2,
+        "the_ladler": 1
+      }
+    },
+    {
+      "at": [
+        950,
+        495
+      ],
+      "radius": 7,
+      "foes": {
+        "host_spear": 2,
+        "well_keeper": 1
+      }
+    },
+    {
+      "at": [
+        690,
+        -399
+      ],
+      "radius": 7,
+      "foes": {
+        "host_digger": 3
+      }
+    },
+    {
+      "at": [
+        715,
+        -400
+      ],
+      "radius": 8,
+      "foes": {
+        "host_digger": 2,
+        "sluice_master": 1
+      }
+    },
+    {
+      "at": [
+        238,
+        -817
+      ],
+      "radius": 10,
+      "foes": {
+        "host_rimewalker": 4,
+        "ice_tapper": 1
+      }
+    },
+    {
+      "at": [
+        1752,
+        800
+      ],
+      "radius": 12,
+      "foes": {
+        "host_ropehand": 5,
+        "rope_master": 1
+      }
+    },
+    {
+      "at": [
+        -64,
+        1700
+      ],
+      "radius": 8,
+      "foes": {
+        "wrecker": 3
+      }
+    },
+    {
+      "at": [
+        -70,
+        1838
+      ],
+      "radius": 8,
+      "foes": {
+        "wrecker": 3
+      }
+    },
+    {
+      "at": [
+        240,
+        1790
+      ],
+      "radius": 8,
+      "foes": {
+        "wrecker": 3
+      }
+    },
+    {
+      "at": [
+        70,
+        1962
+      ],
+      "radius": 6,
+      "foes": {
+        "wrecker": 2,
+        "false_reeve": 1
+      }
+    },
+    {
+      "at": [
+        400,
+        1716
+      ],
+      "radius": 8,
+      "foes": {
+        "corrupted_wolf": 3
+      }
+    },
+    {
+      "at": [
+        655,
+        1965
+      ],
+      "radius": 10,
+      "foes": {
+        "timber_reiver": 4
+      }
+    },
+    {
+      "at": [
+        1030,
+        1742
+      ],
+      "radius": 8,
+      "foes": {
+        "timber_reiver": 3
+      }
+    },
+    {
+      "at": [
+        560,
+        1800
+      ],
+      "radius": 8,
+      "foes": {
+        "corrupted_wolf": 3
+      }
+    },
+    {
+      "at": [
+        952,
+        1500
+      ],
+      "radius": 8,
+      "foes": {
+        "timber_reiver": 3
+      }
+    },
+    {
+      "at": [
+        1868,
+        1872
+      ],
+      "radius": 9,
+      "foes": {
+        "weir_breaker": 3,
+        "weir_captain": 1
+      }
+    },
+    {
+      "at": [
+        1600,
+        1690
+      ],
+      "radius": 8,
+      "foes": {
+        "weir_breaker": 3
+      }
+    },
+    {
+      "at": [
+        1790,
+        2000
+      ],
+      "radius": 8,
+      "foes": {
+        "weir_breaker": 3
+      }
+    },
+    {
+      "at": [
+        1078,
+        120
+      ],
+      "radius": 7,
+      "foes": {
+        "road_reaver": 3
+      }
     }
   ],
   "fauna": [
@@ -32487,6 +39871,285 @@
       ],
       "radius": 14,
       "count": 5
+    },
+    {
+      "kind": "seal",
+      "at": [
+        -106,
+        1680
+      ],
+      "radius": 9,
+      "count": 6
+    },
+    {
+      "kind": "seal",
+      "at": [
+        -104,
+        1836
+      ],
+      "radius": 8,
+      "count": 4
+    },
+    {
+      "kind": "gull",
+      "at": [
+        -100,
+        1760
+      ],
+      "radius": 16,
+      "count": 7
+    },
+    {
+      "kind": "gull",
+      "at": [
+        -20,
+        2015
+      ],
+      "radius": 20,
+      "count": 6
+    },
+    {
+      "kind": "heron",
+      "at": [
+        150,
+        1890
+      ],
+      "radius": 12,
+      "count": 2
+    },
+    {
+      "kind": "heron",
+      "at": [
+        1700,
+        1826
+      ],
+      "radius": 10,
+      "count": 2
+    },
+    {
+      "kind": "heron",
+      "at": [
+        1812,
+        1856
+      ],
+      "radius": 10,
+      "count": 1
+    },
+    {
+      "kind": "goat",
+      "at": [
+        1780,
+        2000
+      ],
+      "radius": 14,
+      "count": 6
+    },
+    {
+      "kind": "goat",
+      "at": [
+        1850,
+        2050
+      ],
+      "radius": 14,
+      "count": 5
+    },
+    {
+      "kind": "goat",
+      "at": [
+        1590,
+        1800
+      ],
+      "radius": 14,
+      "count": 5
+    },
+    {
+      "kind": "goat",
+      "at": [
+        1270,
+        1765
+      ],
+      "radius": 8,
+      "count": 3
+    },
+    {
+      "kind": "fox",
+      "at": [
+        700,
+        1830
+      ],
+      "radius": 14,
+      "count": 1
+    },
+    {
+      "kind": "fox",
+      "at": [
+        880,
+        1770
+      ],
+      "radius": 14,
+      "count": 1
+    },
+    {
+      "kind": "fox",
+      "at": [
+        300,
+        1790
+      ],
+      "radius": 14,
+      "count": 1
+    },
+    {
+      "kind": "deer",
+      "at": [
+        740,
+        1700
+      ],
+      "radius": 14,
+      "count": 5
+    },
+    {
+      "kind": "deer",
+      "at": [
+        1000,
+        1790
+      ],
+      "radius": 14,
+      "count": 4
+    },
+    {
+      "kind": "rabbit",
+      "at": [
+        160,
+        1800
+      ],
+      "radius": 16,
+      "count": 6
+    },
+    {
+      "kind": "rabbit",
+      "at": [
+        600,
+        1740
+      ],
+      "radius": 14,
+      "count": 4
+    },
+    {
+      "kind": "sheep",
+      "at": [
+        1600,
+        1890
+      ],
+      "radius": 16,
+      "count": 7
+    },
+    {
+      "kind": "hen",
+      "at": [
+        30,
+        1776
+      ],
+      "radius": 6,
+      "count": 5
+    },
+    {
+      "kind": "hen",
+      "at": [
+        922,
+        1708
+      ],
+      "radius": 5,
+      "count": 4
+    },
+    {
+      "kind": "heron",
+      "at": [
+        240,
+        452
+      ],
+      "radius": 20,
+      "count": 3
+    },
+    {
+      "kind": "heron",
+      "at": [
+        700,
+        -410
+      ],
+      "radius": 14,
+      "count": 2
+    },
+    {
+      "kind": "heron",
+      "at": [
+        1000,
+        512
+      ],
+      "radius": 12,
+      "count": 2
+    },
+    {
+      "kind": "fox",
+      "at": [
+        560,
+        330
+      ],
+      "radius": 14,
+      "count": 1
+    },
+    {
+      "kind": "fox",
+      "at": [
+        760,
+        900
+      ],
+      "radius": 14,
+      "count": 1
+    },
+    {
+      "kind": "fox",
+      "at": [
+        330,
+        -480
+      ],
+      "radius": 14,
+      "count": 1
+    },
+    {
+      "kind": "goat",
+      "at": [
+        1130,
+        60
+      ],
+      "radius": 14,
+      "count": 5
+    },
+    {
+      "kind": "goat",
+      "at": [
+        330,
+        -760
+      ],
+      "radius": 14,
+      "count": 4
+    },
+    {
+      "kind": "seal",
+      "at": [
+        -108,
+        950
+      ],
+      "radius": 8,
+      "count": 4
+    },
+    {
+      "kind": "seal",
+      "at": [
+        -112,
+        760
+      ],
+      "radius": 8,
+      "count": 3
     }
   ],
   "dungeons": {
@@ -32558,6 +40221,16 @@
       "back": [
         1040,
         675
+      ]
+    },
+    "wexcombe_keep": {
+      "at": [
+        1106,
+        192.5
+      ],
+      "back": [
+        1110,
+        186
       ]
     }
   },
@@ -32769,6 +40442,50 @@
     "evenlight_rule": [
       1048,
       711
+    ],
+    "soundings": [
+      722.5,
+      478.5
+    ],
+    "named_wells": [
+      991,
+      597
+    ],
+    "three_letters": [
+      1693,
+      790
+    ],
+    "wall_of_mothers": [
+      1764,
+      799
+    ],
+    "terms": [
+      909,
+      470.5
+    ],
+    "promise": [
+      -28,
+      1752
+    ],
+    "hat_roll": [
+      -28,
+      2006
+    ],
+    "goose_ruling": [
+      806,
+      1814
+    ],
+    "gate_marks": [
+      1885,
+      2085
+    ],
+    "summer_stone": [
+      1121,
+      166
+    ],
+    "last_orders": [
+      1118,
+      184
     ]
   },
   "chests": [
@@ -33192,6 +40909,56 @@
         "healing_potion",
         "merrythought_pie"
       ]
+    },
+    {
+      "at": [
+        -34,
+        2008
+      ],
+      "items": [
+        "healing_potion",
+        "honey_cake"
+      ]
+    },
+    {
+      "at": [
+        664,
+        1980
+      ],
+      "items": [
+        "healing_potion",
+        "true_penny"
+      ]
+    },
+    {
+      "at": [
+        1906,
+        2084
+      ],
+      "items": [
+        "healing_potion",
+        "saffron_loaf"
+      ]
+    },
+    {
+      "at": [
+        -112,
+        1700
+      ],
+      "items": [
+        "traveler_rations",
+        "old_ring"
+      ]
+    },
+    {
+      "at": [
+        1100,
+        196
+      ],
+      "items": [
+        "healing_potion",
+        "traveler_rations"
+      ]
     }
   ],
   "boards": [
@@ -33348,6 +41115,33 @@
         "bounty_unlit_road",
         "bounty_shades_city"
       ]
+    },
+    {
+      "at": [
+        8,
+        1767
+      ],
+      "bounties": [
+        "bounty_wreckers"
+      ]
+    },
+    {
+      "at": [
+        935,
+        1709
+      ],
+      "bounties": [
+        "bounty_reivers"
+      ]
+    },
+    {
+      "at": [
+        1670,
+        1845
+      ],
+      "bounties": [
+        "bounty_weirmen"
+      ]
     }
   ],
   "smallTalk": {
@@ -33446,6 +41240,17 @@
         230
       ],
       "height": 70
+    },
+    {
+      "at": [
+        1900,
+        2070
+      ],
+      "radius": [
+        370,
+        250
+      ],
+      "height": 24
     }
   ],
   "greens": [

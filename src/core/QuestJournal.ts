@@ -42,9 +42,16 @@ export class QuestJournal {
     private readonly events: EventBus = new EventBus(),
   ) {}
 
-  public startQuest(questId: string): QuestEventResult {
+  /** What a notice board has up: the work not yet taken, or, once all of it is done, all of it again. */
+  public offered(questIds: string[]): string[] {
+    const fresh = questIds.filter((id) => !this.activeQuests.has(id))
+    return fresh.length || questIds.some((id) => !this.activeQuests.get(id)!.completed) ? fresh : questIds
+  }
+
+  /** `again` takes up work that was finished before, and pays for it again. */
+  public startQuest(questId: string, again = false): QuestEventResult {
     const existing = this.activeQuests.get(questId)
-    if (existing) {
+    if (existing && !(again && existing.completed)) {
       return {}
     }
 

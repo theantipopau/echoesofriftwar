@@ -1,6 +1,6 @@
 import type { Biome } from '../world/terrain'
-import { arrange, choose, type Note } from './score'
-import { drone, level, LOOPS, pipe, pluck, RATE, SOUNDS, type Wave } from './synth'
+import { arrange, battle, BATTLE_BEAT, choose, cue, harmony, type CueName, type Note, type Part, type TuneName } from './score'
+import { INSTRUMENTS, LOOPS, RATE, SOUNDS, type Wave } from './synth'
 
 export interface Spot {
   x: number
@@ -13,6 +13,11 @@ export interface Surroundings {
   /** How hard it is raining, and whether it is blowing a gale. */
   rain: number
   gale: number
+  hail: number
+  /** Dust or ash on the wind. */
+  grit: number
+  /** Rain that has stopped falling but not finished dripping. */
+  wet: number
   leaves: number
   night: number
   biome: Biome
@@ -28,16 +33,21 @@ export interface Surroundings {
   crowdSize: number
   anvil: Spot | null
   animal: { kind: string; at: Spot } | null
-  fighting: boolean
+  /** How bad the fight is, from 0 for none to 1 for the worst. */
+  threat: number
+  /** Whether this is a place the war has reached. */
+  war: boolean
 }
 
 const VARIATIONS = 4
 /** Metres at which a sound has faded to nothing. */
-const REACH: Record<string, number> = { howl: 120, anvil: 75, gull: 90, cow: 70, horse: 70, sheep: 60, owl: 90, bird: 60, shout: 45, growl: 40, thunder: 110, burst: 55 }
+const REACH: Record<string, number> = { howl: 120, anvil: 75, gull: 90, cow: 70, horse: 70, sheep: 60, owl: 90, bird: 60, shout: 45, growl: 40, thunder: 110, burst: 55, horn: 150, slam: 45, creak: 40, flurry: 40, step_dirt: 22 }
 const LOUD: Record<string, number> = {
   step_grass: 0.16, step_dirt: 0.2, step_stone: 0.24, step_wood: 0.27, step_sand: 0.16, step_snow: 0.2, step_water: 0.3, roll: 0.22, swing: 0.3, hit: 0.6, clang: 0.26, anvil: 0.4, fall: 0.5,
   bird: 0.14, owl: 0.26, gull: 0.24, frog: 0.18, drip: 0.18, tap: 0.18, page: 0.2, pickup: 0.3, quest: 0.42, complete: 0.45, level: 0.5, growl: 0.45, hurt: 0.4, howl: 0.35,
   gather: 0.3, flare: 0.4, burst: 0.65, frost: 0.45, ward: 0.42, mend: 0.36, roots: 0.5, thunder: 0.8, treasure: 0.4, rumble: 0.75,
+  step_mud: 0.26, step_leaves: 0.2, step_crust: 0.2, puddle: 0.2, gear: 0.07, land: 0.34, pant: 0.12, heave: 0.42, grunt: 0.24, clay: 0.42, flesh: 0.5, slam: 0.7, pass: 0.34, horn: 0.5,
+  heart: 0.5, creak: 0.16, flurry: 0.22, crackle: 0.3,
 }
 /** Notes of the scale each country improvises on, in semitones above its own low string. */
 const MODES: Record<Biome | 'under', { root: number; scale: number[]; pace: number }> = {
@@ -55,6 +65,8 @@ const MODES: Record<Biome | 'under', { root: number; scale: number[]; pace: numb
   steppe: { root: 130.8, scale: [0, 2, 4, 7, 9], pace: 0.46 },
   under: { root: 98, scale: [0, 1, 5, 7, 8], pace: 0.9 },
 }
+/** What a blow sounds like, by what it lands on. */
+const STRUCK: Record<string, string> = { clay: 'clay', hide: 'flesh' }
 const any = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]
 
 /** The ears of the game. Silent until the first key or click, as browsers insist. */
@@ -66,17 +78,29 @@ export class Sound {
   private music!: GainNode
   private echo!: GainNode
   private readonly buffers = new Map<string, AudioBuffer>()
+  /** Sounds are made off to one side, for a long one takes longer than a frame. */
+  private readonly workshop = new Worker(new URL('./workshop.ts', import.meta.url), { type: 'module' })
+  private readonly ordered = new Set<string>()
   private readonly loops = new Map<string, { gain: GainNode; pan: StereoPannerNode }>()
   private readonly ear = { x: 0, z: 0, yaw: 0 }
   private volume = 0
   private tunes = 0
   private callIn = 3
   private anvilIn = 1
-  private restFor = 6
+  private restFor = 2
   private beatIn = 0
   private beat = 0
+  private foot = 1
+  private ducked = 1
+  /** What the last fight was like, so that winning it can be marked. */
+  private worst = 0
 
   constructor() {
+    this.workshop.onmessage = ({ data: { key, wave } }: MessageEvent<{ key: string; wave: Wave }>) => {
+      const buffer = this.context!.createBuffer(1, wave.length, RATE)
+      buffer.getChannelData(0).set(wave)
+      this.buffers.set(key, buffer)
+    }
     const wake = () => {
       this.open()
       void this.context?.resume()
@@ -97,8 +121,19 @@ export class Sound {
   setVolumes(volume: number, music: number): void {
     ;[this.volume, this.tunes] = [volume, music]
     if (!this.context) return
-    this.effects.gain.setTargetAtTime(volume, this.context.currentTime, 0.05)
-    this.music.gain.setTargetAtTime(volume * music, this.context.currentTime, 0.05)
+    this.mix(0.05)
+  }
+
+  /** Stand back while somebody is speaking. */
+  duck(speaking: boolean): void {
+    this.ducked = speaking ? 0.4 : 1
+    if (this.context) this.mix(speaking ? 0.15 : 0.7)
+  }
+
+  private mix(seconds: number): void {
+    const now = this.context!.currentTime
+    this.effects.gain.setTargetAtTime(this.volume * (0.4 + 0.6 * this.ducked), now, seconds)
+    this.music.gain.setTargetAtTime(this.volume * this.tunes * this.ducked, now, seconds)
   }
 
   private open(): void {
@@ -125,17 +160,19 @@ export class Sound {
     this.music.connect(air).connect(hall)
     this.effects.gain.value = this.music.gain.value = 0
     this.setVolumes(this.volume, this.tunes)
+    // One of everything, the band first. Other variations are made as they are wanted.
+    for (const name of Object.keys(INSTRUMENTS)) this.buffer(`play:${name}`)
+    for (const name of Object.keys(SOUNDS)) this.buffer(`${name}:0`)
+    for (const name of Object.keys(LOOPS)) this.buffer(`loop:${name}`)
   }
 
-  private buffer(key: string, make: () => Wave): AudioBuffer {
-    let buffer = this.buffers.get(key)
-    if (!buffer) {
-      const wave = make()
-      buffer = this.context!.createBuffer(1, wave.length, RATE)
-      buffer.getChannelData(0).set(wave)
-      this.buffers.set(key, buffer)
+  /** A sound, if it has been made. If not, it is ordered, and will be there next time. */
+  private buffer(key: string): AudioBuffer | undefined {
+    if (!this.ordered.has(key)) {
+      this.ordered.add(key)
+      this.workshop.postMessage(key)
     }
-    return buffer
+    return this.buffers.get(key)
   }
 
   /** Loudness and side of something at a distance. */
@@ -149,7 +186,7 @@ export class Sound {
   }
 
   /** Play something once. Without a place, it is in your head: menus and good news. */
-  play(name: string, at?: Spot, loudness = 1): void {
+  play(name: string, at?: Spot, loudness = 1, pitch = 1, side = 0): void {
     this.heard.push(name)
     if (this.heard.length > 200) this.heard.shift()
     if (!this.context || !this.running || !SOUNDS[name]) return
@@ -157,7 +194,53 @@ export class Sound {
     const gain = spot.gain * loudness * (LOUD[name] ?? 0.35)
     if (gain < 0.004) return
     const v = Math.floor(Math.random() * VARIATIONS)
-    this.start(this.buffer(`${name}${v}`, () => level(SOUNDS[name](v), 0.95)), gain, spot.pan, 0.94 + Math.random() * 0.12, 0, this.effects)
+    const buffer = this.buffer(`${name}:${v}`) ?? this.buffer(`${name}:0`)
+    if (buffer) this.start(buffer, gain, spot.pan + side, pitch * (0.94 + Math.random() * 0.12), 0, this.effects)
+  }
+
+  /** A footfall. `effort` is 0 at a walk and 1 at a sprint; `wet` is how much rain is lying. Your own feet need no place. */
+  step(ground: string, effort: number, wet: number, at?: Spot, weight = 1): void {
+    this.foot = -this.foot
+    const side = at ? 0 : this.foot * 0.09
+    // Harder feet are louder and lower, and so are heavier ones.
+    const pitch = (1.05 - effort * 0.1) / Math.sqrt(weight)
+    this.play(ground, at, (0.62 + effort * 0.75) * weight, pitch, side)
+    if (wet > 0.35 && !['step_water', 'step_snow', 'step_wood', 'step_mud'].includes(ground)) this.play('puddle', at, wet * (0.5 + effort * 0.7), 1, side)
+    if (!at) this.play('gear', undefined, 0.35 + effort * 1.1, 1, side)
+    if (weight > 1.3) this.play('land', at, (weight - 1) * 0.6, 0.8)
+  }
+
+  /** A blow landing: the edge on what they wear, the weight behind it, and the ground under a finisher. */
+  blow(at: Spot, struck: string, finisher: boolean): void {
+    this.play('hit', at, finisher ? 1 : 0.8, finisher ? 0.86 : 1)
+    this.play(STRUCK[struck] ?? 'clang', at, finisher ? 1.1 : 0.7, finisher ? 0.9 : 1)
+    if (finisher) this.play('slam', at)
+  }
+
+  /** A few bars to mark a moment. Whatever tune was playing gives way. */
+  cue(name: CueName): void {
+    this.heard.push(`cue_${name}`)
+    if (!this.context || !this.running) return
+    const parts = cue(name)
+    this.tune = null
+    this.beat = 0
+    this.restFor = Math.max(this.restFor, 4)
+    for (const part of parts) this.perform(part)
+  }
+
+  /** The country's own scale, which every part is written in. */
+  private mode = MODES.farm
+
+  private perform({ instrument, degree, late, gain, seconds }: Part): void {
+    const { root, scale } = this.mode
+    const played = INSTRUMENTS[instrument]
+    const buffer = this.buffer(played ? `play:${instrument}` : `${instrument}:${Math.floor(Math.random() * 2)}`) ?? this.buffer(`${instrument}:0`)
+    if (!buffer) return
+    const semitones = Math.floor(degree / scale.length) * 12 + scale[((degree % scale.length) + scale.length) % scale.length]
+    const pitch = played ? (root * 2 ** (semitones / 12)) / played.as : 1
+    // Where they sit: low strings and drums in the middle, the rest to either side.
+    const seat = { section: -0.35, spiccato: -0.25, horns: 0.35, choir: 0.1, pipe: 0.18, rim: 0.3, cymbal: 0.4 }[instrument] ?? 0
+    this.start(buffer, gain, seat, pitch, late, this.music, Math.min(seconds, buffer.duration / pitch - 0.3))
   }
 
   /** `hold` lets go of a long sound after so many seconds. */
@@ -182,8 +265,10 @@ export class Sound {
     if (!voice) {
       if (loudness < 0.005) return
       const context = this.context!
+      const buffer = this.buffer(`loop:${name}`)
+      if (!buffer) return
       const source = context.createBufferSource()
-      source.buffer = this.buffer(name, () => level(LOOPS[name](), 0.9, false))
+      source.buffer = buffer
       source.loop = true
       voice = { gain: context.createGain(), pan: context.createStereoPanner() }
       voice.gain.gain.value = 0
@@ -209,7 +294,9 @@ export class Sound {
     }
     this.loop('wind', open * around.wind * 0.3 * gust)
     this.loop('rain', open * around.rain * 0.34)
-    this.loop('roof', indoors ? around.rain * 0.4 : 0)
+    this.loop('hail', open * around.hail * 0.42)
+    this.loop('grit', open * around.grit * 0.3 * gust)
+    this.loop('roof', indoors ? Math.max(around.rain, around.hail) * 0.4 : 0)
     this.loop('gale', (indoors ? 0.3 : open) * around.gale * 0.26 * gust)
     this.loop('leaves', open * around.leaves * (0.10 + 0.16 * around.gale))
     this.loop('crickets', open * Math.max(0, night - 0.35) * (biome === 'snow' || around.rain > 0.2 ? 0 : biome === 'high' || biome === 'moor' ? 0.02 : 0.06))
@@ -229,7 +316,22 @@ export class Sound {
       this.callIn = (1.6 + Math.random() * 4) * (around.hour > 4.5 && around.hour < 8 ? 0.4 : 1)
       this.call(around)
     }
+    if ((this.gustIn -= delta) < 0) {
+      this.gustIn = 5 + Math.random() * 9
+      this.stir(around)
+    }
     this.score(delta, around)
+  }
+
+  private gustIn = 4
+  /** What the wind and the wet do to things: old trees lean, leaves go by, and eaves drip for a while after rain. */
+  private stir({ underground, indoors, leaves, gale, rain, wet }: Surroundings): void {
+    if (underground || indoors) return
+    const angle = Math.random() * 6.28
+    const near = { x: this.ear.x + Math.cos(angle) * 9, z: this.ear.z + Math.sin(angle) * 9 }
+    if (gale > 0.3 && leaves > 0.3) this.play(Math.random() < 0.5 ? 'creak' : 'flurry', near, 0.6 + gale)
+    else if (gale > 0.3) this.play('flurry', near, gale, 0.8)
+    if (rain < 0.1 && wet > 0.25) for (const late of [0, 0.7, 1.9]) setTimeout(() => this.play('drip', near, wet), late * 1000)
   }
 
   /** Whatever is about says something: a beast, a bird, or water off a roof of stone. */
@@ -251,31 +353,33 @@ export class Sound {
     if (Math.random() < 0.25 + leaves * 0.7 + (hour > 4.5 && hour < 8 ? 0.4 : 0)) this.play('bird', near(12 + Math.random() * 18))
   }
 
-  /** Music: a drum while you fight; otherwise one of our tunes on harp and pipe over a bowed string, then a rest. */
-  private score(delta: number, { fighting, underground, indoors, biome, night, crowdSize }: Surroundings): void {
+  /** Music: the band while you fight, and otherwise one of our tunes over slow strings, then a rest. */
+  private score(delta: number, { threat, underground, indoors, biome, night, crowdSize, war }: Surroundings): void {
+    this.mode = MODES[underground && !indoors ? 'under' : biome]
     if ((this.beatIn -= delta) > 0) return
     if (this.volume * this.tunes < 0.01) return void (this.beatIn = 1)
-    const { root, scale, pace } = MODES[underground && !indoors ? 'under' : biome]
-    const note = (degree: number, gain: number, late = 0) => {
-      const semitones = Math.floor(degree / scale.length) * 12 + scale[((degree % scale.length) + scale.length) % scale.length]
-      const octave = Math.max(0, Math.min(2, Math.floor(semitones / 12)))
-      const buffer = this.buffer(`string${octave}`, () => level(pluck(110 * 2 ** octave, 3.2, 0.42 - octave * 0.08, octave + 5), 0.9))
-      this.start(buffer, gain, (Math.random() - 0.5) * 0.4, ((root / 110) * 2 ** (semitones / 12)) / 2 ** octave, late, this.music)
-    }
-    const sing = (name: string, make: () => Wave, at: number, degree: number, gain: number, seconds: number) => {
-      const semitones = Math.floor(degree / scale.length) * 12 + scale[degree % scale.length]
-      this.start(this.buffer(name, () => level(make(), 0.9)), gain, name === 'pipe' ? 0.18 : -0.1, (root * 2 ** (semitones / 12)) / at, 0, this.music, seconds)
-    }
-    if (fighting) {
-      if (this.beat % 32 === 0) sing('drone', () => drone(73.4, 9), 146.8, 0, 0.30, 6)
-      this.tune = null
-      const n = this.beat++ % 16
-      if ([0, 3, 6, 8, 11, 14].includes(n)) this.start(this.buffer(`drum${n % 3}`, () => level(SOUNDS.drum(n % 3), 0.95)), n % 8 ? 0.42 : 0.7, 0, 1, 0, this.music)
-      if (n % 8 === 0) note(n ? -3 : 0, 0.32)
-      if (n % 4 === 2 && Math.random() < 0.6) note(Math.floor(Math.random() * 4), 0.2)
-      this.restFor = 9
-      this.beatIn = 0.21
+    const { scale, pace } = this.mode
+    const play = (instrument: string, degree: number, gain: number, seconds: number, late = 0) => this.perform({ instrument, degree, gain, seconds, late })
+    const harp = (degree: number, gain: number, late = 0) => play(`string${Math.max(0, Math.min(2, Math.floor(degree / scale.length)))}`, degree, gain, 3, late)
+    if (threat > 0) {
+      if (!this.worst) {
+        this.cue('roused')
+        this.beat = 0
+        this.worst = threat
+        this.beatIn = BATTLE_BEAT * 4
+        return
+      }
+      this.worst = Math.max(this.worst, threat)
+      for (const part of battle(this.beat++, threat)) this.perform(part)
+      this.beatIn = Math.max(-BATTLE_BEAT, this.beatIn) + BATTLE_BEAT
       return
+    }
+    if (this.worst) {
+      // A skirmish just stops. Something worse is worth a chord.
+      if (this.worst > 0.35) this.cue('won')
+      this.worst = this.beat = 0
+      this.tune = null
+      this.restFor = 9
     }
     if (this.restFor > 0) {
       this.restFor -= 0.5
@@ -285,26 +389,35 @@ export class Sound {
     }
     // Sixteen beats to a phrase, four phrases to a tune. Biomes with fewer notes in their scale bend it to suit.
     const n = this.beat++
-    this.tune ??= arrange(choose(biome, underground && !indoors, night, crowdSize))
+    if (!this.tune) this.tune = arrange((this.playing = choose(biome, underground && !indoors, night, crowdSize, war)))
     const beatSeconds = pace * (night > 0.6 ? 1.3 : 1)
     if (n % 8 === 0) {
-      note(0, 0.24)
-      note(scale.length > 5 ? 4 : 3, 0.12, 0.04)
+      harp(0, 0.2)
+      harp(scale.length > 5 ? 4 : 3, 0.1, 0.04)
     }
-    if (n % 16 === 0) sing('drone', () => drone(73.4, 9), 146.8, 0, 0.17, beatSeconds * 15)
+    const chord = harmony(this.playing, n)
+    if (chord !== null) {
+      // The strings come in under the second phrase, and stay. The war's tune has them all the way through.
+      const full = war || n >= 16 ? 1 : 0.45
+      play('basses', chord, 0.13 * full, beatSeconds * 7.6)
+      play('section', chord + 2, 0.09 * full, beatSeconds * 7.6)
+      play('section', chord + 4, 0.08 * full, beatSeconds * 7.6)
+      if (war && n >= 32) play('choir', chord, 0.07, beatSeconds * 7.2)
+    }
     for (const { degree, beats, voice } of this.tune[n]) {
-      if (voice === 'harp') note(degree, 0.26)
-      else sing('pipe', () => pipe(293.7, 5), 146.8, degree, 0.13, beatSeconds * beats * 0.92)
+      if (voice === 'harp') harp(degree, 0.26)
+      else play(voice, degree, voice === 'horns' ? 0.17 : 0.13, beatSeconds * beats * 0.92)
     }
     // Now and then the harp fills a gap, so no two hearings are the same.
-    if (!this.tune[n].length && Math.random() < 0.14) note(any([0, 2, 4]), 0.10)
+    if (!this.tune[n].length && Math.random() < 0.14) harp(any([0, 2, 4]), 0.10)
     const over = n === this.tune.length - 1
     this.beatIn = beatSeconds * (n % 16 === 15 ? 1.5 : 1)
     if (!over) return
     this.tune = null
-    this.restFor = 16 + Math.random() * 26
+    this.restFor = 14 + Math.random() * 20
   }
 
+  private playing: TuneName = 'road'
   private tune: Note[][] | null = null
   private clock = 0
 }

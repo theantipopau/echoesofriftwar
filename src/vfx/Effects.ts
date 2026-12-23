@@ -526,12 +526,15 @@ export class Trail {
   }
 }
 
+const WEDGE = new THREE.CircleGeometry(1, 40, -Math.PI / 2 - 0.8, 1.6).rotateX(-Math.PI / 2)
+const WHOLE = new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2)
+
 export class Telegraph {
   readonly mesh: THREE.Mesh<THREE.CircleGeometry, THREE.ShaderMaterial>
 
   constructor(private readonly terrain: Terrain) {
     this.mesh = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 40, -Math.PI / 2 - 0.8, 1.6).rotateX(-Math.PI / 2),
+      WEDGE,
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -553,7 +556,8 @@ export class Telegraph {
   }
 
   /** Progress 0 hides it. Lies along the slope of the ground. */
-  show(progress: number, at: THREE.Vector3, yaw: number, reach: number): void {
+  show(progress: number, at: THREE.Vector3, yaw: number, reach: number, round = false): void {
+    this.mesh.geometry = round ? WHOLE : WEDGE
     this.mesh.visible = progress > 0
     if (!this.mesh.visible) return
     const { terrain } = this
@@ -566,7 +570,6 @@ export class Telegraph {
 
   dispose(): void {
     this.mesh.removeFromParent()
-    this.mesh.geometry.dispose()
     this.mesh.material.dispose()
   }
 }

@@ -13,6 +13,11 @@ export interface EnemyBehaviorProfile {
   knockbackStrength: number
 }
 
+/** After it rallies, a leader's first blow and every third one after comes down on the ground all round it. */
+const SLAM_EVERY = 3
+export const SLAM_WINDUP_SECONDS = 1.25
+export const SLAM_DAMAGE = 1.5
+
 /** Seconds a hit interrupts an enemy for. */
 const HIT_STAGGER_SECONDS = 0.12
 
@@ -29,6 +34,9 @@ export class EnemyState {
   private windup = 0
   private primed = false
   private stagger = 0
+  private rallied = false
+  private blows = 0
+  private slam = false
 
   constructor(readonly data: EnemyData, private readonly events: EventBus = new EventBus()) {
     this.profile = createBehaviorProfile(data)
@@ -50,7 +58,7 @@ export class EnemyState {
    * Try to attack a target `distance` away: starts a windup, then reports the
    * strike on the first call after it ends. Leaving range cancels the attack.
    */
-  tryAttack(distance: number): 'none' | 'windup' | 'strike' {
+  tryAttack(distance: number, canSlam = false): 'none' | 'windup' | 'strike' {
     if (distance > this.profile.attackRange) {
       this.cancelAttack()
       return 'none'
@@ -62,11 +70,12 @@ export class EnemyState {
 
     if (this.primed) {
       this.primed = false
-      this.cooldown = this.profile.attackCooldownSeconds
+      this.cooldown = this.profile.attackCooldownSeconds * (this.rallied ? 0.55 : 1)
       return 'strike'
     }
 
-    this.windup = this.profile.attackWindupSeconds
+    this.slam = canSlam && this.rallied && this.blows++ % SLAM_EVERY === 0
+    this.windup = this.getWindupSeconds()
     return 'windup'
   }
 
@@ -85,6 +94,12 @@ export class EnemyState {
     return amount
   }
 
+  /** True once, when a leader is first brought to half its health: it gives you less rest from then on. */
+  rally(): boolean {
+    if (this.rallied || !this.data.isElite || this.isDead() || this.health > this.data.stats.maxHealth / 2) return false
+    return (this.rallied = true)
+  }
+
   getHealth(): number {
     return this.health
   }
@@ -101,9 +116,18 @@ export class EnemyState {
     return this.windup > 0
   }
 
+  /** Whether the blow now being struck is one that lands all round. */
+  isSlam(): boolean {
+    return this.slam
+  }
+
+  getWindupSeconds(): number {
+    return this.slam ? SLAM_WINDUP_SECONDS : this.profile.attackWindupSeconds
+  }
+
   /** 0 at the start of the windup, 1 as the strike lands, 0 when idle. */
   getWindupProgress(): number {
-    return this.windup > 0 ? 1 - this.windup / this.profile.attackWindupSeconds : 0
+    return this.windup > 0 ? 1 - this.windup / this.getWindupSeconds() : 0
   }
 
   private cancelAttack(): void {

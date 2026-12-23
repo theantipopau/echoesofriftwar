@@ -8,6 +8,16 @@ the game. Each fact is marked with how well it is supported:
 - **M** remembered from the novels, not yet checked against the text. Check these
   against a copy of *Magician* before treating them as settled.
 
+## The Grey Summer
+
+Made up for this game, and not a war from the novels. Do not tie it to one, or give it people or battles from them.
+
+- **Sixty years ago** the sky tore open over the eastern hills for ninety days, the first time it ever did. What came through had no shape until it
+  put on a dead soldier's coat. The tear closed by itself. The Tamsek dug too fast and broke through into the wrong place, then did not dig for thirty years.
+- It left broken walls, burnt wagons, stakes, great crossbows, and spears with helmets on them. People touch the helmets as they pass: "it is manners".
+- **Wexcombe Keep**, south of the old tollhouse, was told to hold until relieved. Nobody came. **Captain Averley** is still on watch below it, and
+  **Nan Averley**, seventy-one, has come to fetch her father. The dungeon is The Long Watch and the quest is Nobody Told Them.
+
 ## When and where
 
 The game is set in the first year of the Riftwar's open fighting, in the reign
@@ -138,6 +148,45 @@ The player's spells, the six armour sets and the named weapons are also this gam
   nasal helm, simple greaves. No full plate. Nothing of metal for the Tsurani.
 - A named weapon does one odd thing, and its description never explains why.
 
+## The war with the Dry Host
+
+The main story, and the opening. All of it was made up for this game.
+
+- **The Tamsek**, whom soldiers call the Dry Host, come from a red country whose rivers died. They dug one well for ninety
+  years, and it came out in our hills. They want water, not land. Seven such wells were dug.
+- **The Standing Seam** is the bottom of that well: a tear in the air above Low Tarn, with water climbing into it. It
+  closes slowly when nobody keeps it.
+- They wear undyed linen, chalk and red clay, and work in reed, hide, clay and bleached poles. Nothing lacquered, nothing dyed bright.
+  Do not give them ranks, words, houses, gods or gear from the novels' invaders, and do not make them one people with those.
+- **The Ladler** says who drinks. **The Keeper of the Long Well** holds the Seam open. **Ommer Tey** is a digger who let go of the rope.
+- **Captain Maren Oakhurst** holds the River Picket at Millbrook with nineteen spears. She was a surveyor, and measures things.
+- The line runs: The River Runs Short, A Short Muster, What They Carry, The Drinking Camp, The Standing Seam, Up the War Road.
+  The last hands the player to the Muster Camp and the older war quests.
+- **The other wells.** Glasswater (the Sunk Shore), the Sallow Coast (the Salt Rest, where nobody fights), Whitefell (the Blue Hole)
+  and Broadmere (the Great Well). One is in the Tamsek's own country, one fell in, and Low Tarn is the smallest.
+- The second half runs: Seven Wells, then The Sunk Shore, Sweet Water and The Blue Hole in any order, then A Tally of Wells,
+  The Great Well and The Level Stone. It ends in a truce: one rope, from dawn until noon, measured by both sides.
+- The fronts know of one another. Ommer Tey's father is at the Great Well, the ditch knits for Skarne, and Lew Tansley writes down
+  the dead of every camp. Give any new front a tie of that kind.
+- What people say is in `quotes.json`: some on the loading screen, some under a place's name. Write new lines; never quote a book.
+- The lamps, Wilmot Reave, the Iven and Evenlight Hill are side stories.
+- Do not name or allude to characters from the novels.
+
+## The south country
+
+Our own invention, all of it: the land's shape, the names, the people and the story. It is not taken from any map of Midkemia, the
+novels' or a reader's. It lies south of the farms, between Z 1300 and 2140.
+
+- **Carrow Strand**: a shipwrights' coast. Slipwater is the town, the Slips are its yard, the Tide Bridge crosses the estuary and the
+  Stannard is an old round fort that keeps the harbour chain. Ships are built planks first, then ribs, as clinker ships were.
+- **Hollin Weald**: a wood worked by charcoal-burners and by people who grow crooked oak on purpose, for ships' ribs. Hollin Moot meets
+  under an oak. Clampfold is the burners' hearth.
+- **The Step Tarns**: four lakes held one above another by sluice gates, reached through the Hollin Gap. Overwater keeps the gates, and the
+  Wind Harp says when the weather is turning.
+- **The story**: Averil Stroud is building the ship that will carry the truce to the Dry Host's own shore. She needs a clear beach,
+  crooked wood, fresh water and an open harbour. Those are the four main quests between the truce and the first tide.
+- **Foes**: wreckers, timber-reivers and weir-breakers. They are people making money out of a war, not a side in it.
+
 ## The story
 
 The quests and dialogue are original. They use the war, the places and the peoples of the setting.
@@ -149,7 +198,7 @@ because an army has eaten the deer; the inland road to Jonril is cut and its bea
 hero finds the camp, recovers a courier's satchel from goblins, relights the beacons, and lays to
 rest something that grave robbers woke.
 
-- Nobody in Crydee knows what a rift is. People guess. The word does not appear in dialogue.
+- Nobody in Crydee knows what a rift is. People guess. The word does not appear in dialogue. In Long Acre they say "the Seam".
 - People say "outlanders" near the coast. They learn the name "Tsurani" from prisoners inland.
 - Strange things come from the setting's own old dangers (goblins, wraiths), not from the rift.
 
@@ -189,7 +238,7 @@ Two peoples who will fight you, also inventions:
 - **The Unlit** are Iven who broke their own lamps and were put out of Ivenwood for it. Pale, dark-clad, quick.
 - **The Penny Company** are toll-takers hired by Maud Farthing. They wear a yellow tabard with a gate on it.
 
-The goblins and trolls you meet have bodies designed for this game. The opening, its first quest
+The goblins and trolls you meet have bodies designed for this game. The lamp story
 ("Eleven Lamps"), Wilmot Reave and the clips in `src/data/content/tales.json` are inventions as well.
 
 The game is called "Echoes of the Riftwar", by its owner's choice. "Riftwar" is Raymond E. Feist's series name, so ask before releasing under it.

@@ -997,6 +997,21 @@ def quilt_material():
     return image_material('Gambeson', 256, quilt, 1)
 
 
+def ringed_material():
+    """Quilted linen with iron rings sewn on in staggered rows, each held by a stitch."""
+    def sewn(np, u, v):
+        cloth = 0.40 + 0.20 * np.abs(np.sin(u * np.pi * 12)) ** 0.5 + 0.03 * np.sin(u * 900) * np.sin(v * 900)
+        row = np.floor(v * 12)
+        x, y = (u * 12 + (row % 2) * 0.5) % 1 - 0.5, (v * 12) % 1 - 0.5
+        r = np.hypot(x, y)
+        ring = np.exp(-((r - 0.30) / 0.070) ** 2)
+        shade = np.exp(-(np.hypot(x - 0.03, y + 0.07) - 0.31) ** 2 / 0.018) * 0.22
+        stitch = np.exp(-((x / 0.035) ** 2 + ((y - 0.30) / 0.09) ** 2))
+        k = (cloth - shade) * (1 - ring) + ring * (0.95 + 0.25 * np.sign(y) * np.abs(y)) - 0.5 * stitch
+        return np.clip(k, 0.04, 1)[..., None] * np.ones(3)
+    return image_material('Ringcoat', 512, sewn, 0.78, 0.25)
+
+
 def leather_material():
     def hide(np, u, v):
         grain = 0.80 + 0.10 * np.sin(u * 60 + 3 * np.sin(v * 31)) * np.sin(v * 53 + 2 * np.sin(u * 23))
@@ -1146,6 +1161,11 @@ def clothes(tailor, woman):
     quilt = quilt_material()
     out['kit_gambeson'] = [tailor.shell('g', TOP + [(0.94, 0.046, 1.05), (0.82, 0.062, 1.13), (0.68, 0.066, 1.22)], quilt)] + [
         tailor.sleeve('s', s, 0.115, 0.66, 0.016, quilt, 14, 18, 0.94) for s in 'lr'] + [belt(tailor, 1.05, 0.026, leather)]
+    ringed = ringed_material()
+    slit = lambda a, z: z < 0.92 and min(abs(a - t) for t in (0, 180, 270, 360)) < 6
+    out['kit_ringcoat'] = [tailor.shell('n', TOP + [(0.94, 0.048, 1.05), (0.82, 0.064, 1.13), (0.66, 0.070, 1.23), (0.56, 0.072, 1.27)], ringed, slit)] + [
+        tailor.sleeve('s', s, 0.115, 0.50, 0.019, ringed, 12, 18, 1.02) for s in 'lr'] + [tailor.sleeve('u', s, 0.46, 0.655, 0.011, quilt, 9, 16, 0.90) for s in 'lr'] + [
+        tailor.shell('neck', [(1.556, -0.070, 0.90), (1.530, -0.028, 0.98), (1.500, 0.016, 1.03), (1.465, 0.026, 1.06), (1.450, 0.016, 1.05)], leather, sides=40), belt(tailor, 1.05, 0.030, leather)]
     jerkin = leather_material()
     sides = lambda a, z: z < 0.98 and min(abs(a - t) for t in (0, 180, 360)) < 14
     out['kit_jerkin'] = [tailor.shell('j', TOP + [(0.94, 0.044, 1.05), (0.80, 0.060, 1.14)], jerkin, sides), belt(tailor, 1.05, 0.024, leather)] + [

@@ -23,6 +23,10 @@ export interface SaveExtra {
   hour: number
   playSeconds: number
   trackedQuestId: string | null
+  /** How hard the war is. Missing from older saves, which take the first. */
+  hardship?: string
+  /** Decides which houses hide a chest. */
+  seed?: number
   /** Missing from older saves, which wake to clear weather. */
   weather?: WeatherSnapshot
 }

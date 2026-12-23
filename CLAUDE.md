@@ -13,7 +13,7 @@ It is being rebuilt from Babylon.js: `/three.html` is the new game, `/` is the o
 | `src/render/` | Stage, shaders, asset loading, camera, world view | world, core |
 | `src/actors/` | Player, foes, fauna, character animation | render, world, core |
 | `src/vfx/`, `src/ui/` | Particles, trails and spell effects; HUD and input | |
-| `src/audio/` | Synthesised sounds and music | |
+| `src/audio/` | Synthesised sounds, music and spoken lines. `voices.json` casts the voices, `spoken.json` lists the recordings (`scripts/record_voices.py`), `music.json` holds the tunes | |
 | `src/three.ts` | Wires it all together and runs the loop | everything |
 | `src/entities/`, `src/systems/`, `src/main.ts` | The Babylon game. Fix faults only; do not extend | |
 | `scripts/blender/three/` | Python that builds every new model and animation | |
@@ -41,4 +41,4 @@ npm run build
 
 For anything visible, start `npm run dev` and run `npm run playtest`. It plays the game with real
 keys in Chrome, checks the outcomes and saves screenshots to `build/logs/screens`. Look at them.
-`PART=walk`, `talk`, `fight`, `war`, `book`, `delve`, `roam`, `evenlight`, `pad`, `touch` or `rain` runs one part; run up to three side by side.
+`PART=walk`, `talk`, `fight`, `war`, `book`, `delve`, `roam`, `evenlight`, `host`, `fronts`, `south`, `keep`, `pad`, `touch`, `rain` or `sound` runs one part; run up to three side by side.

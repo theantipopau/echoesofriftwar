@@ -14,7 +14,7 @@ const KINDS: Array<[RegExp, Kind]> = [
   [/thatch|straw|turf|wicker/i, 'thatch'],
   [/plaster/i, 'plaster'],
   [/brick|rock|stone|tile|trim/i, 'stone'],
-  [/cloth|wool|tunic|robe|cloak|tabard|skirt|gambeson|linen|sack|canvas|sail|hat|gown|peasant|ranger/i, 'cloth'],
+  [/cloth|wool|tunic|robe|cloak|tabard|skirt|gambeson|ringcoat|linen|sack|canvas|sail|hat|gown|peasant|ranger/i, 'cloth'],
 ]
 
 /** Colour and height at a point `p`, in metres. `tone` multiplies the colour, `relief` is the bump. */

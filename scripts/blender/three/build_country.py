@@ -18,7 +18,7 @@ from mathutils import Euler, Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_world as w  # noqa: E402
-from build_world import (COLLIDERS, OUT, animal, ball, bark, boulder, box, branch, broadleaf, cards, collide, drum, export, finish, gable, gable_end,  # noqa: E402
+from build_world import (COLLIDERS, OUT, animal, ball, bark, boulder, box, branch, broadleaf, cards, collide, drum, export, finish, gable, gable_end, limb,  # noqa: E402
                          leaf_material, mass, material, pine, planks, rod, stone, thatch, tuft)
 
 
@@ -340,26 +340,26 @@ def beasts():
         'body': ((0, 0, 1.0), [ball((0, 0.05, 1.05), (0.34, 0.80, 0.40), brown, 16), ball((0, -0.55, 1.10), (0.29, 0.36, 0.38), brown, 14), ball((0, 0.65, 1.12), (0.30, 0.28, 0.34), cream, 14), ball((0, 0.42, 0.70), (0.15, 0.17, 0.11), cream, 10), rod((0, 0.92, 1.25), (0, 1.02, 0.55), 0.025, 0.02, brown, 5), ball((0, 1.02, 0.50), (0.04, 0.04, 0.10), hoof, 7)]),
         'head': ((0, -0.85, 1.25), [rod((0, -0.70, 1.15), (0, -1.02, 1.32), 0.21, 0.15, brown, 10), ball((0, -1.16, 1.27), (0.13, 0.24, 0.15), brown, 12), ball((0, -1.36, 1.19), (0.10, 0.09, 0.09), cream, 10)] + [rod((s * 0.10, -1.04, 1.40), (s * 0.30, -1.08, 1.54), 0.03, 0.006, horn, 6) for s in (-1, 1)] + [ball((s * 0.20, -1.00, 1.33), (0.09, 0.03, 0.05), brown, 7) for s in (-1, 1)]),
         **{f'leg{i}': leg(x, y, 0.88, brown, 0.085, hoof) for i, (x, y) in enumerate(((-0.19, -0.55), (0.19, -0.55), (-0.19, 0.62), (0.19, 0.62)))},
-    })
+    }, eyes=(-1.10, 1.325, 0.027, (0.045, 0.022, 0.010)))
     for name, hide, mane in (('horse', (0.17, 0.085, 0.040), (0.03, 0.022, 0.018)), ('horse_grey', (0.36, 0.35, 0.33), (0.12, 0.12, 0.12))):
         body, hair = coat(name + 'Hide', hide), coat(name + 'Mane', mane)
         animal(name, {
             'body': ((0, 0, 1.2), [ball((0, 0, 1.22), (0.27, 0.74, 0.32), body, 16), ball((0, -0.52, 1.26), (0.24, 0.32, 0.34), body, 14), ball((0, 0.58, 1.30), (0.26, 0.32, 0.32), body, 14), rod((0, 0.86, 1.42), (0, 1.06, 0.72), 0.07, 0.035, hair, 7)]),
             'head': ((0, -0.72, 1.42), [rod((0, -0.60, 1.30), (0, -1.02, 1.92), 0.21, 0.115, body, 11), rod((0, -0.98, 1.95), (0, -1.40, 1.66), 0.115, 0.070, body, 10), ball((0, -1.40, 1.66), (0.072, 0.075, 0.075), hair, 9), rod((0, -0.48, 1.55), (0, -0.92, 2.04), 0.045, 0.045, hair, 6)] + [rod((s * 0.06, -0.94, 2.02), (s * 0.08, -0.93, 2.17), 0.03, 0.006, body, 5) for s in (-1, 1)]),
             **{f'leg{i}': leg(x, y, 1.12, body, 0.085, hoof) for i, (x, y) in enumerate(((-0.15, -0.54), (0.15, -0.54), (-0.15, 0.62), (0.15, 0.62)))},
-        })
+        }, eyes=(-1.09, 1.895, 0.024, (0.040, 0.018, 0.008)))
     feather, comb, beak = coat('HenFeather', (0.38, 0.17, 0.06)), coat('HenComb', (0.55, 0.05, 0.03)), coat('HenBeak', (0.62, 0.40, 0.10))
     animal('hen', {
         'body': ((0, 0, 0.2), [ball((0, 0, 0.22), (0.10, 0.15, 0.11), feather, 11), rod((0, 0.10, 0.25), (0, 0.24, 0.38), 0.07, 0.03, feather, 7)]),
         'head': ((0, -0.10, 0.28), [rod((0, -0.09, 0.26), (0, -0.14, 0.38), 0.05, 0.032, feather, 7), ball((0, -0.15, 0.39), (0.034, 0.042, 0.036), feather, 8), rod((0, -0.18, 0.39), (0, -0.225, 0.38), 0.012, 0.002, beak, 5), ball((0, -0.145, 0.43), (0.008, 0.028, 0.020), comb, 6)]),
         **{f'leg{i}': leg(x, 0.0, 0.13, beak, 0.012) for i, x in enumerate((-0.045, 0.045))},
-    })
+    }, eyes=(-0.160, 0.398, 0.0065, (0.55, 0.22, 0.03)))
     fur, tail = coat('RabbitFur', (0.24, 0.17, 0.11)), coat('RabbitTail', (0.70, 0.66, 0.58))
     animal('rabbit', {
         'body': ((0, 0, 0.13), [ball((0, 0.02, 0.13), (0.075, 0.14, 0.09), fur, 10), ball((0, 0.15, 0.14), (0.035, 0.035, 0.035), tail, 7)]),
         'head': ((0, -0.10, 0.18), [ball((0, -0.13, 0.20), (0.045, 0.06, 0.05), fur, 9)] + [rod((s * 0.02, -0.11, 0.23), (s * 0.03, -0.07, 0.35), 0.016, 0.010, fur, 5) for s in (-1, 1)]),
         **{f'leg{i}': leg(x, y, 0.08, fur, 0.02) for i, (x, y) in enumerate(((-0.04, -0.08), (0.04, -0.08), (-0.05, 0.08), (0.05, 0.08)))},
-    })
+    }, eyes=(-0.148, 0.215, 0.0105, (0.045, 0.020, 0.010)))
 
     eye, tooth = material('BeastEye', (1.0, 0.45, 0.05), rough=0.4, glow=3), material('Tooth', (0.62, 0.56, 0.44), rough=0.5)
 
@@ -561,7 +561,7 @@ def monsters():
         'head': ((0, -0.52, 0.86), [ball((0, -0.70, 0.88), (0.15, 0.20, 0.13), stem, 12), rod((0, -0.80, 0.93), (0, -1.10, 0.86), 0.10, 0.03, stem, 8), rod((0, -0.78, 0.80), (0, -1.00, 0.72), 0.07, 0.02, stem, 7)] + [ball((s * 0.09, -0.83, 0.95), (0.026, 0.020, 0.022), amber, 7) for s in (-1, 1)]
                  + [branch([(s * 0.07, -0.62, 0.98), (s * 0.20, -0.55, 1.18), (s * 0.14, -0.70, 1.38)], [0.04, 0.026, 0.004], briar, 6) for s in (-1, 1)]),
         **{f'leg{i}': stick(x, y) for i, (x, y) in enumerate(((-0.17, -0.34), (0.17, -0.34), (-0.17, 0.40), (0.17, 0.40)))},
-    })
+    }, soft=False)
 
     # Slagback: slow, low and broad, under plates of cooled rock with the fire still in them.
     crust, belly = coat('SlagCrust', (0.050, 0.046, 0.048), 0.8), coat('SlagHide', (0.13, 0.085, 0.07))
@@ -576,7 +576,7 @@ def monsters():
         'head': ((0, -0.82, 0.76), [ball((0, -1.02, 0.72), (0.27, 0.30, 0.22), belly, 14), boulder((0, -1.02, 0.86), (0.27, 0.27, 0.13), 31, 4, 0.3, crust), rod((0, -1.20, 0.66), (0, -1.42, 0.60), 0.17, 0.12, crust, 9), ball((0, -1.36, 0.53), (0.10, 0.10, 0.03), ember, 9)]
                  + [ball((s * 0.17, -1.22, 0.79), (0.032, 0.026, 0.026), ember, 8) for s in (-1, 1)] + [rod((s * 0.14, -1.38, 0.56), (s * 0.24, -1.52, 0.80), 0.042, 0.006, tooth, 6) for s in (-1, 1)]),
         **{f'leg{i}': leg(x, y, 0.66, crust, 0.15, crust) for i, (x, y) in enumerate(((-0.42, -0.50), (0.42, -0.50), (-0.42, 0.52), (0.42, 0.52)))},
-    })
+    }, soft=False)
 
     # Shard lizard: long and flat, with a row of glass along its back.
     scale, under = coat('ShardScale', (0.075, 0.085, 0.080), 0.45), coat('ShardBelly', (0.26, 0.24, 0.18))
@@ -588,7 +588,7 @@ def monsters():
         'head': ((0, -0.55, 0.38), [rod((0, -0.45, 0.36), (0, -0.78, 0.41), 0.16, 0.14, scale, 10), ball((0, -0.86, 0.42), (0.155, 0.17, 0.10), scale, 12), rod((0, -0.92, 0.42), (0, -1.24, 0.38), 0.115, 0.055, scale, 9), rod((0, -0.88, 0.33), (0, -1.20, 0.31), 0.085, 0.040, under, 8)] + [ball((s * 0.11, -0.93, 0.49), (0.028, 0.030, 0.026), amber, 8) for s in (-1, 1)]
                  + [rod((s * 0.06, -1.10 - k * 0.05, 0.36), (s * 0.065, -1.11 - k * 0.05, 0.30), 0.010, 0.001, tooth, 4) for s in (-1, 1) for k in range(3)]),
         **{f'leg{i}': crawl(x, y) for i, (x, y) in enumerate(((-0.17, -0.34), (0.17, -0.34), (-0.17, 0.36), (0.17, 0.36)))},
-    })
+    }, soft=False)
 
     # Fen gulper: mostly mouth.
     slime, pale_, wart = coat('GulperHide', (0.10, 0.13, 0.055), 0.35), coat('GulperThroat', (0.42, 0.38, 0.22), 0.4), coat('GulperWart', (0.17, 0.17, 0.07), 0.4)
@@ -628,11 +628,13 @@ def monsters():
                  + [ball((x, y, z), (0.16, 0.22, 0.07), moss, 9) for x, y, z in ((0.05, -0.50, 1.93), (-0.08, 0.60, 1.89), (0.06, 0.15, 1.97))]),
         'head': ((0, -0.72, 1.85), antlers + [branch([(0, -0.62, 1.72), (0, -0.88, 2.05), (0, -1.12, 2.32)], [0.24, 0.17, 0.13], bone, 10), ball((0, -1.22, 2.34), (0.115, 0.18, 0.13), bone, 12), rod((0, -1.32, 2.30), (0, -1.66, 2.10), 0.095, 0.050, bone, 9)] + [ball((s * 0.085, -1.36, 2.35), (0.024, 0.026, 0.026), flame, 7) for s in (-1, 1)]),
         **{f'leg{i}': ((x, y, 1.42), [branch([(x, y, 1.50), (x * 1.05, y + 0.05, 0.92), (x, y + 0.12 * (1 if y > 0 else 0.3), 0.72), (x, y, 0.05)], [0.13, 0.075, 0.062, 0.045], bone, 8), ball((x, y - 0.04, 0.05), (0.065, 0.085, 0.055), moss, 7)]) for i, (x, y) in enumerate(((-0.20, -0.52), (0.20, -0.52), (-0.20, 0.66), (0.20, 0.66)))},
-    })
+    }, soft=False)
 
 
 def quadruped_leg(x, y, top, mat, r, foot=None):
-    parts = [rod((x, y, top), (x, y + 0.02, top * 0.50), r * 1.25, r * 0.72, mat, 8), rod((x, y + 0.02, top * 0.50), (x, y, 0.03), r * 0.66, r * 0.50, mat, 7), ball((x, y + 0.02, top * 0.50), (r * 0.74,) * 3, mat, 7)]
+    if y:  # birds stand on two plain ones
+        return limb(x, y, top, mat, r, foot)
+    parts = [rod((x, y, top), (x, y + 0.02, top * 0.50), r * 1.25, r * 0.72, mat, 8), rod((x, y + 0.02, top * 0.50), (x, y, min(0.03, r * 0.3)), r * 0.66, r * 0.50, mat, 7), ball((x, y + 0.02, top * 0.50), (r * 0.74,) * 3, mat, 7)]
     parts.append(ball((x, y - r * 0.3, r * 0.4), (r * 0.72, r * 0.95, r * 0.45), foot or mat, 7))
     return ((x, y, top), parts)
 

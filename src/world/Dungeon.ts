@@ -71,12 +71,14 @@ export interface RoomData {
 export interface RoomPlan {
   pieces: Array<{ asset: string; at: Point; yaw: number }>
   toWorld: (at: Point) => Point
+  /** The clearest spot along the walls. */
+  nook: Point
   /** Just inside the door. */
   door: Point
 }
 
 /** The inside of a house, put up in the same far place as the dungeons. */
-export function planRoom({ tiles: [across, deep], wall, goods }: RoomData): RoomPlan {
+export function planRoom({ tiles: [across, deep], wall, goods, stand }: RoomData): RoomPlan {
   const origin = UNDERGROUND_X + 500
   const toWorld = ([x, z]: Point): Point => [origin + x, z]
   const [w, d] = [across * WALL, deep * WALL]
@@ -91,5 +93,10 @@ export function planRoom({ tiles: [across, deep], wall, goods }: RoomData): Room
   for (let k = 0; k < deep; k++) {
     for (const side of [-1, 1]) pieces.push({ asset: wall, at: toWorld([(side * w) / 2, -d / 2 + (k + 0.5) * WALL]), yaw: -90 * side })
   }
-  return { pieces, toWorld, door: toWorld([doorX, d / 2 - 0.9]) }
+  // The spot along the walls with most room round it, for whatever somebody wanted out of sight.
+  const busy: Point[] = [...goods.map(({ at }) => at), stand, [doorX, d / 2 - 0.9]]
+  const clear = ([x, z]: Point) => Math.min(...busy.map(([a, b]) => Math.hypot(a - x, b - z)))
+  const spots = Array.from({ length: 24 }, (_, i): Point => [((i % 12) / 11 - 0.5) * (w - 2), (i < 12 ? -0.5 : 0.5) * (d - 1.7)])
+  const nook = spots.reduce((best, spot) => (clear(spot) > clear(best) ? spot : best))
+  return { pieces, toWorld, nook, door: toWorld([doorX, d / 2 - 0.9]) }
 }

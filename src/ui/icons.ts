@@ -1,4 +1,6 @@
+import { baseOf } from '../core/Fortune'
 import type { ItemData } from '../data/types'
+import { assetUrl } from '../render/assets'
 
 /** Line drawings on a 24 unit square, one for each sort of thing that can be carried. */
 const PATHS: Record<string, string> = {
@@ -13,12 +15,23 @@ const PATHS: Record<string, string> = {
   feet: 'M9 4h5v10l5 3v3H8z',
   relic: 'M12 3l6 6-6 12L6 9zM6 9h12',
   consumable: 'M4 13c0-6 16-6 16 0zM4 13c0 8 16 8 16 0M9 10v1M14 9v1',
+  roll: 'M19 12a7 7 0 1 1-3-5.7M19 3v5h-5M9 12h6',
   other: 'M6 9h12v11H6zM9 9c0-6 6-6 6 0',
 }
 
-export function itemIcon(item: ItemData): SVGSVGElement {
-  const part = item.visual?.part ?? ''
-  const kind = /axe/.test(part) ? 'axe' : /staff|spear/.test(part) ? 'staff' : /^hat_/.test(part) ? 'head' : /shield/.test(part) ? 'shield' : /glove/.test(part) ? 'hands' : /cloak/.test(part) ? 'cloak' : /greave/.test(part) ? 'feet' : PATHS[item.type] ? item.type : 'other'
+/** A picture made by `npm run assets:icons`. */
+export function picture(kind: 'items' | 'skills', id: string): HTMLImageElement {
+  const image = document.createElement('img')
+  image.src = assetUrl(`ui/${kind}/${id}.webp`)
+  image.className = 'icon'
+  image.alt = ''
+  image.draggable = false
+  return image
+}
+
+export const itemIcon = (item: ItemData): HTMLImageElement => picture('items', baseOf(item.id))
+
+export function icon(kind: string): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('viewBox', '0 0 24 24')
   svg.setAttribute('class', 'icon')

@@ -1,6 +1,6 @@
 /**
  * Plays the Three.js game with real keys and checks what happened:
- *   PART=walk|talk|fight|war|book|delve|roam|evenlight|pad|touch|rain node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
+ *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|keep|pad|touch|rain|sound node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
  * The parts are independent, so run them side by side.
  */
 import assert from 'node:assert/strict'
@@ -62,20 +62,20 @@ export default async ({ page, shot, go }) => {
   }
 
   if (runs('talk')) {
-    // A new game starts under Wilmot's lamp, with what the past gave you.
-    check('you start in Millbrook', await read(() => Math.hypot(game.player.position.x - 646, game.player.position.z - 418) < 6 && game.state.getInventory().length > 0))
+    // A new game starts at the river picket, with what the past gave you.
+    check('you start at the river picket', await read(() => Math.hypot(game.player.position.x - 708, game.player.position.z - 480) < 6 && game.state.getInventory().length > 0))
     const lesson = () => page.locator('.lesson').innerText()
     check('the first lesson is walking', /walk about/i.test(await lesson()))
     await hold('KeyW', 400)
     await page.waitForTimeout(200)
-    check('and the next is talking', /wilmot/i.test(await lesson()), await lesson())
+    check('and the next is talking', /oakhurst/i.test(await lesson()), await lesson())
     await shot('lesson', 200)
-    await read(() => { const { x, z } = game.people.all.find((p) => p.data?.id === 'wilmot_reave').position; game.player.place(x + 1.4, z, -1.57) })
+    await read(() => { const { x, z } = game.people.all.find((p) => p.data?.id === 'maren_oakhurst').position; game.player.place(x + 1.4, z, -1.57) })
     await page.waitForTimeout(400)
     await page.keyboard.press('KeyE')
     await page.waitForTimeout(400)
-    for (const key of ['Digit2', 'Digit1']) { await page.keyboard.press(key); await page.waitForTimeout(300) }
-    check('Wilmot gives the first quest', await read(() => game.questJournal.getViewState().some((q) => q.id === 'quest_dark_lamps')))
+    for (const key of ['Digit1', 'Digit1']) { await page.keyboard.press(key); await page.waitForTimeout(300) }
+    check('the captain gives the first quest', await read(() => game.questJournal.getViewState().some((q) => q.id === 'quest_river_short')))
     await page.keyboard.press('Escape')
 
     // Into a house, to bed, and out again, all with E.
@@ -107,7 +107,7 @@ export default async ({ page, shot, go }) => {
   await shot('talk', 300)
   await page.keyboard.press('Digit1')
   await page.waitForTimeout(300)
-  check('the elder gives a quest', await read(() => game.questJournal.getViewState().some((q) => q.id !== 'quest_dark_lamps')))
+  check('the elder gives a quest', await read(() => game.questJournal.getViewState().some((q) => q.id !== 'quest_river_short')))
   if (await page.locator('.talk').isVisible()) await page.keyboard.press('KeyE')
 
   }
@@ -214,6 +214,15 @@ export default async ({ page, shot, go }) => {
   check('you wake at the castle', Math.hypot(woke.x - 103, woke.z - 3) < 3)
   await page.keyboard.press('KeyI')
   await shot('pack', 300)
+  // The pack says what a thing would change, and then it is so.
+  const promised = await read(() => { const { state, items } = game; state.addToInventory(items.getItem('mail_shirt')); return state.getDerivedStats().defense })
+  await page.keyboard.press('KeyI')
+  await page.keyboard.press('KeyI')
+  await page.locator('.goods .item', { hasText: 'Mail Shirt' }).hover()
+  const change = Number(await page.locator('.about .up, .about .down').first().innerText().then((text) => text.replace('\u2212', '-')))
+  await page.locator('.goods .item', { hasText: 'Mail Shirt' }).click()
+  check('the pack foretells what armour changes', change !== 0 && (await read(() => game.state.getDerivedStats().defense)) === promised + change, `${promised} ${change}`)
+  await read(() => { game.state.unequipToInventory('chest'); game.state.consumeItem('mail_shirt') })
   await page.keyboard.press('KeyI')
 
   // A save survives a reload.
@@ -352,29 +361,240 @@ export default async ({ page, shot, go }) => {
     check('a save made below wakes at the way in', await read(() => game.player.position.x < game.UNDERGROUND_X))
   }
 
+  const quest = (id) => read((id) => ({ on: game.questJournal.hasActiveQuest(id), done: game.questJournal.hasCompletedQuest(id) }), id)
+  const say = async (id, ...picks) => {
+    await read((id) => { game.setHour(11); const { x, z } = game.people.all.find((p) => p.data?.id === id).position; game.player.place(x + 1.3, z, -1.57); game.settle() }, id)
+    await page.waitForTimeout(400)
+    await page.keyboard.press('KeyE')
+    for (const pick of picks) await page.locator('.talk button', { hasText: pick }).click({ timeout: 4000 })
+    await page.waitForTimeout(300)
+    if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+  }
+  /** Fight, with the keys, until nothing named `id` is left standing or `limit` of them have fallen. */
+  const slay = async (id, limit = 99) => {
+    const left = () => read((id) => game.foes.all.filter((f) => f.data.id === id && f.isAlive()).length, id)
+    const began = await left()
+    for (let i = 0; i < 12 && (await left()) > Math.max(0, began - limit); i++) {
+      await read((id) => { const { player, foes } = game; const f = foes.all.filter((f) => f.data.id === id && f.isAlive()).sort((a, b) => a.position.distanceTo(player.position) - b.position.distanceTo(player.position))[0]; if (!f) return; player.place(f.position.x + 2, f.position.z, 0); game.settle(); game.rig.snap(player.position) }, id)
+      await brawl(id, 28)
+    }
+    return began - (await left())
+  }
+
+  if (runs('host')) {
+    // The war from the first morning to the War Road, played.
+    await read(() => { game.state.isDead = () => false })
+    const captain = 'maren_oakhurst'
+    await say(captain, 'What are we guarding', 'I will see them off')
+    check('the captain sends you to the river', (await quest('quest_river_short')).on)
+    check('the strangers can be driven off the bank', (await slay('host_spear', 3)) >= 3)
+    await say(captain, 'They are off the bank')
+    check('and she hears of it', (await quest('quest_river_short')).done)
+    await say(captain, 'What do you need', 'I will ask them')
+    for (const id of ['jory_slate', 'constance_ivery', 'agnes_wheatley']) await say(id)
+    await say(captain, 'They have given what they can')
+    check('Millbrook answers the muster', (await quest('quest_short_muster')).done)
+    await say(captain, 'What is it', 'I will follow the road')
+    check('the water-bearers can be stopped', (await slay('host_carrier', 2)) >= 2)
+    await say('ommer_tey', 'Where do you come from')
+    await say(captain, 'I believe her')
+    check('the digger is found and spoken for', (await quest('quest_what_they_carry')).done)
+    await say(captain, 'What do we do about it', 'I will find the ladle')
+    await go(985, 600, 180)
+    await page.waitForTimeout(400)
+    check('the Ladler can be beaten', (await slay('the_ladler')) === 1)
+    await say(captain, 'The Ladler is dead')
+    check('the camp is broken', (await quest('quest_drinking_camp')).done)
+    await say(captain, 'the tear on the hill', 'I will climb it')
+    await go(953, 499, 0)
+    await page.waitForTimeout(400)
+    check('the Keeper can be beaten', (await slay('well_keeper')) === 1)
+    await say('ommer_tey', 'What will the Seam do now')
+    await say(captain, 'I have asked')
+    check('the Seam is answered for', (await quest('quest_standing_seam')).done)
+    await say(captain, 'What now', 'I will carry the word north')
+    await go(740, -36, 0)
+    await page.waitForTimeout(400)
+    await say('camp_marshal_iona')
+    check('and the War Road is told', (await quest('quest_up_the_war_road')).done)
+  }
+
+  if (runs('south')) {
+    // The south country, from a bare ship to the first tide. Then a notice that goes up again, and a harder war.
+    await read(() => { game.state.addExperience(9000); game.state.isDead = () => false })
+    const done = async (words, id) => check(words, (await quest(id)).done)
+    const visit = async (x, z) => { await go(x, z, 0); await page.waitForTimeout(500) }
+    await visit(14, 1770)
+    await say('averil_stroud', 'What is stopping you', 'I will clear the beach')
+    await visit(-64, 1712)
+    check('the wreckers can be driven off', (await slay('wrecker', 3)) >= 3)
+    await visit(-84, 1766)
+    await say('averil_stroud', 'The beach is clear')
+    await done('the keel is laid', 'quest_dry_keel')
+
+    await say('averil_stroud', 'Why do you want crooked wood', 'I will ask politely')
+    await say('gethin_marl')
+    await visit(655, 1978)
+    check('the timber-reivers can be beaten', (await slay('timber_reiver', 4)) >= 4)
+    await say('averil_stroud', 'Gethin will send the ribs')
+    await done('the ship has her ribs', 'quest_crooked_wood')
+
+    await say('hob_tarnley', 'The ship needs water', 'I will turn him out')
+    await visit(1868, 1884)
+    check('Hask can be beaten', (await slay('weir_captain')) >= 1)
+    await visit(1893, 2078)
+    await say('hob_tarnley', 'The gate is yours')
+    await done('the tarns are holding', 'quest_four_gates')
+
+    await say('averil_stroud', 'Is she ready', 'I will move him')
+    await visit(70, 1974)
+    check('the false reeve can be beaten', (await slay('false_reeve')) >= 1)
+    await say('edda_stannard')
+    await say('averil_stroud', 'The chain is up')
+    await done('and she goes out on the tide', 'quest_first_tide')
+
+    const board = async () => { await visit(8, 1768.2); await page.keyboard.press('KeyE'); await page.waitForTimeout(250) }
+    await board()
+    await page.locator('.talk button').first().click()
+    await page.locator('.talk button', { hasText: 'Take it down' }).click({ timeout: 4000 })
+    check('a notice can be taken', (await quest('bounty_wreckers')).on)
+    await read(() => { for (let i = 0; i < 3; i++) game.questJournal.onEnemyKilled('wrecker', game.state) })
+    await done('and done', 'bounty_wreckers')
+    await board()
+    await page.locator('.talk button').first().click()
+    await page.locator('.talk button', { hasText: 'Take it down' }).click({ timeout: 4000 })
+    check('and is put up again for whoever wants more', await read(() => game.questJournal.needsKill('wrecker')))
+    if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
+
+    const strength = () => read(() => { const { x, z } = game.player.position; const foe = game.foes.spawn('wrecker', x + 30, z); const { maxHealth } = foe.state.data.stats; foe.state.takeDamage(9999); return maxHealth })
+    const fair = await strength()
+    await page.keyboard.press('Escape')
+    await page.locator('.hardship input').nth(3).check({ timeout: 4000 })
+    await shot('south_war', 300)
+    await page.keyboard.press('Escape')
+    const last = await strength()
+    check('the war can be made harder', last > fair * 3, `${fair} to ${last}`)
+  }
+
+  if (runs('keep')) {
+    // Wexcombe Keep: an old order, a fight that changes halfway, and what may be found by looking.
+    await read(() => { game.state.addExperience(9000); game.state.isDead = () => false })
+    await go(1112, 160, 180, 14)
+    await shot('keep_gate', 900)
+    await say('nan_averley', 'Why are you camped here', 'I will relieve him')
+    check('the errand is taken', (await quest('quest_late_relief')).on)
+    await go(1106, 190, 0)
+    await page.waitForTimeout(500)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(700)
+    check('the stair goes down', await read(() => game.player.position.x > game.UNDERGROUND_X))
+    await shot('keep_below', 500)
+    const shades = () => read(() => game.foes.all.filter((f) => f.data.id === 'watch_shade' && f.isAlive()).length)
+    const before = await shades()
+    const rally = await read(() => {
+      const boss = game.foes.all.find((f) => f.data.id === 'captain_averley')
+      const { x, z } = boss.position
+      game.player.place(x - 3, z, 1.57)
+      game.settle()
+      boss.takeHit(Math.ceil(boss.state.getHealth() * 0.55), game.player.position, false)
+      return boss.isAlive()
+    })
+    await page.waitForTimeout(300)
+    check('the captain calls his watch at half his health', rally && (await shades()) === before + 2, `${before} to ${await shades()}`)
+    await shot('keep_captain', 300)
+    // Stand still for the slam, to see that it warns, and lands.
+    const boss = (what) => read((what) => { const f = game.foes.all.find((f) => f.data.id === 'captain_averley'); return what === 'near' ? (game.player.place(f.position.x - 2, f.position.z, 1.57), game.settle()) : f.state.isSlam() && f.state.getWindupProgress() }, what)
+    await read(() => game.state.heal(9999))
+    await boss('near')
+    let warned = 0
+    for (let i = 0; i < 160 && warned < 0.6; i++) { warned = (await boss()) || 0; await page.waitForTimeout(40) }
+    await page.screenshot({ path: 'build/logs/screens/keep_slam.png' })
+    const whole = await read(() => game.state.getHealth())
+    await page.waitForTimeout(900)
+    await page.screenshot({ path: 'build/logs/screens/keep_slammed.png' })
+    check('he strikes the ground, after a fair warning', warned >= 0.6 && (await read(() => game.state.getHealth())) < whole, `${whole} health before`)
+    check('and can be beaten', (await slay('captain_averley')) >= 1)
+    await page.waitForTimeout(400)
+    const glitter = () => read(() => [...game.state.getInventory(), ...game.things.map((t) => t.item).filter(Boolean)].map((i) => i.id))
+    console.log('     carried', JSON.stringify(await glitter()))
+    await read(() => { const [x, z] = game.layout.dungeons.wexcombe_keep.back; game.surface(); game.player.place(x, z, 0); game.settle() })
+    await say('nan_averley', 'Captain Averley is relieved')
+    check('and Nan is told', (await quest('quest_late_relief')).done)
+
+    // A chest that somebody hid.
+    const house = await read(() => game.hidden()[0])
+    await go(house.at[0], house.at[1], 0)
+    await page.waitForTimeout(400)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(700)
+    check('a house with a secret can be entered', (await read(() => game.house())) !== null)
+    await read(() => { const chest = game.things.find((t) => t.prompt() === 'Open the chest under the blanket'); game.player.place(chest.at[0], chest.at[1] + 1.1, 3.14); game.settle() })
+    await shot('keep_chest', 400)
+    const had = await read(() => game.state.getInventory().length)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(300)
+    const found = await read(() => game.state.getInventory().at(-1))
+    check('and holds something rare', (await read(() => game.state.getInventory().length)) === had + 1 && found.id.split('~').length === 3, `${found.name}, ${found.rarity}`)
+    await page.keyboard.press('KeyI')
+    await shot('keep_pack', 500)
+    check('with its picture', await read(() => [...document.querySelectorAll('img.icon')].every((i) => !i.complete || i.naturalWidth > 0)))
+    await page.keyboard.press('Escape')
+    await page.reload()
+    await page.waitForFunction(() => window.game && document.querySelector('#loading.done'), null, { timeout: 60000 })
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForTimeout(500)
+    check('it is still there after loading, and so is the empty chest', await read((id) => game.state.getInventory().some((i) => i.id === id), found.id))
+  }
+
+  if (runs('fronts')) {
+    // The Seven Wells, from the War Road to the truce. The first six war quests are taken as done; the rest is played.
+    await read(() => { game.state.addExperience(9000); game.state.isDead = () => false; for (const id of ['quest_river_short', 'quest_short_muster', 'quest_what_they_carry', 'quest_drinking_camp', 'quest_standing_seam', 'quest_up_the_war_road']) { game.questJournal.completedQuestIds.add(id) } })
+    const done = async (words, id) => check(words, (await quest(id)).done)
+    const boss = async (id, x, z) => { await go(x, z, 180); await page.waitForTimeout(400); check(`${id} can be beaten`, (await slay(id)) === 1) }
+    await say('camp_marshal_iona', 'Who would know how many', 'I will ask Ommer')
+    await say('ommer_tey', 'I have written it down')
+    await say('camp_marshal_iona', 'Seven wells')
+    await done('the wells are counted', 'quest_seven_wells')
+
+    await say('ivo_lindle', 'Where is the water going', 'I will shut his sluice')
+    await boss('sluice_master', 711, -396)
+    await say('ivo_lindle', 'The sluice is shut')
+    await done('Glasswater is holding', 'quest_sunk_shore')
+
+    await say('nerys_coll', 'What do they need', 'I will see it done')
+    await say('isha_vell')
+    await go(-42, 860, 0)
+    await page.waitForTimeout(500)
+    await say('nerys_coll', 'The barrels are on their way')
+    await done('the Salt Rest has water', 'quest_sweet_water')
+
+    await say('wystan_hallam', 'What is below the road', 'I will stop him')
+    check('the ice-cutters can be beaten', (await slay('host_rimewalker', 3)) >= 3)
+    await boss('ice_tapper', 236, -822)
+    await say('wystan_hallam', 'The cutting has stopped')
+    await done('the pass is safe', 'quest_blue_hole')
+
+    await say('camp_marshal_iona', 'Where is the last one', 'I will find her')
+    await say('judith_marlowe')
+    await done('Captain Marlowe is not alone', 'quest_tally_of_wells')
+    await say('judith_marlowe', 'How do we take the Great Well', 'I will speak to him')
+    await say('orro_tey')
+    await boss('rope_master', 1748, 802)
+    await say('judith_marlowe', 'The Rope-Master is dead')
+    await done('the drum stops', 'quest_great_well')
+    await say('judith_marlowe', 'What happens now', 'I will ask them all')
+    await say('orro_tey')
+    await say('ommer_tey')
+    await go(909, 477, 0)
+    await page.waitForTimeout(500)
+    await say('maren_oakhurst', 'They will come')
+    await done('and there is a truce', 'quest_level_stone')
+  }
+
   if (runs('evenlight')) {
     // Charlotte's story from the first candle to the lit lantern. The ten keepers' own errands are taken as done; the rest is played.
-    const quest = (id) => read((id) => ({ on: game.questJournal.hasActiveQuest(id), done: game.questJournal.hasCompletedQuest(id) }), id)
     const lantern = () => read(() => !game.world.promised.some((place) => place.asset === 'evenlight_fire'))
-    const say = async (id, ...picks) => {
-      await read((id) => { game.setHour(11); const { x, z } = game.people.all.find((p) => p.data?.id === id).position; game.player.place(x + 1.3, z, -1.57); game.settle() }, id)
-      await page.waitForTimeout(400)
-      await page.keyboard.press('KeyE')
-      for (const pick of picks) await page.locator('.talk button', { hasText: pick }).click({ timeout: 4000 })
-      await page.waitForTimeout(300)
-      if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
-      await page.waitForTimeout(200)
-    }
-    /** Fight, with the keys, until nothing named `id` is left standing or `limit` of them have fallen. */
-    const slay = async (id, limit = 99) => {
-      const left = () => read((id) => game.foes.all.filter((f) => f.data.id === id && f.isAlive()).length, id)
-      const began = await left()
-      for (let i = 0; i < 12 && (await left()) > Math.max(0, began - limit); i++) {
-        await read((id) => { const { player, foes } = game; const f = foes.all.filter((f) => f.data.id === id && f.isAlive()).sort((a, b) => a.position.distanceTo(player.position) - b.position.distanceTo(player.position))[0]; player.place(f.position.x + 2, f.position.z, 0); game.settle(); game.rig.snap(player.position) }, id)
-        await brawl(id, 28)
-      }
-      return began - (await left())
-    }
     // By now a player is some levels along, and carries what they found on the way.
     await read(() => { game.state.addExperience(9000); game.state.isDead = () => false })
 
@@ -532,6 +752,63 @@ export default async ({ page, shot, go }) => {
     await tapOn('.level')
     await shot('touch_pack', 300)
     check('the level ring opens the pack', await page.locator('.panel[data-page=pack]').isVisible())
+  }
+
+  if (runs('sound')) {
+    // What each ground, blow and sky sounds like. A test machine may have no voices, so two are lent to it.
+    await read(() => {
+      const lines = (window.lines = [])
+      const lent = [{ name: 'Test Hazel', lang: 'en-GB', localService: true }, { name: 'Test George', lang: 'en-GB', localService: true }]
+      window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
+      game.voice.synth = { getVoices: () => lent, speak: (line) => { lines.push([line.voice.name, line.text]); setTimeout(() => line.onend?.(), 400) }, cancel: () => {} }
+      game.state.takeDamage = () => 0
+      game.setHour(11)
+      game.weather.set('clear', 24, true)
+    })
+    await page.waitForTimeout(4000)
+    const ready = await read(() => [game.sound.buffers.size, game.sound.ordered.size])
+    check('the workshop has made what was ordered', ready[0] > 60 && ready[0] >= ready[1] - 6, ready.join(' of '))
+    const treads = {}
+    for (const [name, x, z] of [['road', 717, 470], ['wood', 560, 330], ['salt', 132, 716], ['ice', 221, -835]]) {
+      await go(x, z, 0)
+      await read(() => { game.sound.heard.length = 0 })
+      await page.keyboard.down('KeyW')
+      await page.waitForTimeout(1800)
+      await page.keyboard.up('KeyW')
+      treads[name] = await read(() => [...new Set(game.sound.heard.filter((sound) => sound.startsWith('step_')))])
+    }
+    check('different ground sounds different', new Set(Object.values(treads).flat()).size >= 3, JSON.stringify(treads))
+    check('a kit moves with its wearer', await read(() => game.sound.heard.includes('gear')))
+
+    for (const [kind, part] of [['hail', 'hail'], ['dust', 'grit'], ['storm', 'rain']]) {
+      await go(740, 452, 60)
+      await read((kind) => game.weather.set(kind, 24, true), kind)
+      await page.waitForTimeout(2600)
+      const heard = await read((part) => game.sound.levels[part], part)
+      check(`${kind} is heard`, heard > 0.05, String(heard))
+      if (kind === 'storm') await read(() => game.stage.strike(500))
+      await shot(`sky_${kind}`, 0)
+    }
+    await read(() => game.weather.set('clear', 24, true))
+
+    await go(752, 478, 0)
+    await read(() => { game.sound.heard.length = 0 })
+    await page.waitForTimeout(2500)
+    const fight = await read(() => [game.sound.heard.includes('cue_roused'), game.sound.worst])
+    check('the band comes in when they come at you', fight[0] && fight[1] > 0, JSON.stringify(fight))
+    await slay('host_spear')
+    await page.waitForTimeout(1500)
+    check('and stops when it is over', await read(() => game.sound.worst === 0))
+
+    await read(() => { const { x, z } = game.people.all.find((p) => p.data?.id === 'maren_oakhurst').position; game.player.place(x + 1.3, z, -1.57); game.settle() })
+    await page.waitForTimeout(400)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(150)
+    const spoken = await read(() => [window.lines.length, /voice\/\w+\.ogg$/.test(game.voice.playing?.src ?? '') && !game.voice.playing.paused, game.voice.speaking, game.sound.ducked])
+    check('the captain speaks aloud, and the world stands back for her', spoken[0] === 0 && spoken[1] && spoken[2] && spoken[3] < 1, JSON.stringify(spoken))
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+    check('and stops when you walk away', await read(() => !game.voice.speaking && game.sound.ducked === 1))
   }
 
   if (runs('rain')) {

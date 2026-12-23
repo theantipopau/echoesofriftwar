@@ -44,6 +44,9 @@ try {
   }, [x, z, yaw, distance])
   if (scenario) await (await import(pathToFileURL(resolve(scenario)).href)).default({ page, shot, go })
   else await shot('start')
+} catch (error) {
+  problems.push(`the script stopped: ${error.message}`)
+  process.exitCode = 1
 } finally {
   console.log('PROBLEMS', problems.length, [...new Set(problems)].slice(0, 8).join('\n---\n'))
   await browser.close()

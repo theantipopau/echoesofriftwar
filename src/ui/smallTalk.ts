@@ -34,7 +34,7 @@ export function boardTalk(bounties: QuestData[]): NpcData {
   const tree: NpcData['dialogueTree'] = {
     start: {
       id: 'start',
-      text: bounties.length ? 'Work, with pay. Take a notice down if you mean to do it.' : 'Every notice has been taken down. Most of them by you.',
+      text: bounties.length ? 'Work, with pay. Take a notice down if you mean to do it.' : 'Every notice has been taken down. New ones go up when the last of the work is done.',
       options: [...bounties.map((quest) => ({ id: quest.id, text: quest.title, next: quest.id })), { id: 'leave', text: 'Leave it.' }],
     },
   }
@@ -43,7 +43,7 @@ export function boardTalk(bounties: QuestData[]): NpcData {
     tree[quest.id] = {
       id: quest.id,
       text: `${quest.description} (${description} ${count ?? 1} wanted.)`,
-      options: [{ id: 'take', text: 'Take it down.', actions: [`startQuest:${quest.id}`] }, { id: 'back', text: 'Put it back.', next: 'start' }],
+      options: [{ id: 'take', text: 'Take it down.', actions: [`startQuest:${quest.id}:again`] }, { id: 'back', text: 'Put it back.', next: 'start' }],
     }
   }
   return someone('', 'Notice board', tree)

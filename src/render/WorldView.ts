@@ -38,11 +38,13 @@ interface Layer {
 }
 
 const CELLS = 18
-const LAND_CHUNK = 32
+const LAND_CHUNK = 64
 const LIGHTS = 5
 /** How far off a tree loses its inner branches, and the ground three triangles in four, in metres. */
 const FAR_TREES = 75
 const FAR_LAND = 320
+/** A small plant is not drawn once it is this many times its own size away, where it would be a speck. */
+const SPECK = 110
 const GRASS = 34000
 const radians = THREE.MathUtils.degToRad
 const patch = (x: number, z: number, scale: number, offset = 0) => noise(x * scale + offset, z * scale)
@@ -59,6 +61,7 @@ const TREES: PlantRule[] = [
   { asset: 'oak_a', chance: (s) => broad(s) * (patch(s.x, s.z, 0.02) > -0.05 ? 0.30 : 0.06), size: [0.85, 1.35], trunk: 0.5, shadow: true },
   { asset: 'oak_b', chance: (s) => broad(s) * 0.20, size: [0.8, 1.2], trunk: 0.42, shadow: true },
   { asset: 'maple', chance: (s) => (s.share.coast ? 0 : broad(s) * (patch(s.x, s.z, 0.03, 80) > 0.25 ? 0.22 : 0.02)), size: [0.8, 1.2], trunk: 0.36, shadow: true },
+  { asset: 'hawthorn', chance: (s) => (s.snow > 0.2 || s.ash > 0.2 || s.marsh > 0.4 ? 0 : s.forest > 0.03 && s.forest < 0.45 ? 0.045 * (1 - blight(s)) : 0.004 * meadow(s)), size: [0.8, 1.35], trunk: 0.24, shadow: true },
   { asset: 'birch', chance: (s) => (s.snow > 0.2 ? 0 : s.forest > 0.05 && s.forest < 0.75 && s.ash < 0.3 ? 0.17 * (1 - 0.7 * blight(s)) : 0.01 * s.forest), size: [0.8, 1.2], trunk: 0.24, shadow: true },
   { asset: 'pine_a', chance: (s) => s.forest * (1 - 0.75 * (s.share.elder ?? 0)) * (conifers(s) ? 0.38 : patch(s.x, s.z, 0.02) <= -0.05 ? 0.42 : 0.07), size: [0.85, 1.4], trunk: 0.42, shadow: true },
   { asset: 'pine_b', chance: (s) => s.forest * (1 - 0.75 * (s.share.elder ?? 0)) * (s.z < -100 || conifers(s) ? 0.22 : 0.05), size: [0.8, 1.3], trunk: 0.36, shadow: true },
@@ -69,8 +72,20 @@ const UNDERGROWTH: PlantRule[] = [
   { asset: 'heather', chance: (s) => (s.snow > 0.3 || s.ash > 0.3 ? 0 : s.heath * (patch(s.x, s.z, 0.05, 20) > -0.1 ? 0.55 : 0.12) + (s.forest < 0.2 && patch(s.x, s.z, 0.05, 20) > 0.25 ? 0.2 : 0)), size: [0.7, 1.4] },
   { asset: 'moor_grass', chance: (s) => s.heath * 0.30 + (s.share.high ?? 0) * 0.12 + s.steppe * 0.42, size: [0.8, 1.5] },
   { asset: 'bracken', chance: (s) => (s.forest > 0.12 && s.snow < 0.3 && s.ash < 0.3 ? 0.30 * (1 - 0.85 * blight(s)) : 0), size: [0.8, 1.5] },
+  { asset: 'tall_fern', chance: (s) => (s.forest > 0.4 && s.snow < 0.1 && s.ash < 0.2 && patch(s.x, s.z, 0.045, 330) > 0.05 ? 0.22 * (1 - blight(s)) : 0), size: [0.7, 1.3] },
+  { asset: 'bramble', chance: (s) => (s.forest > 0.08 && s.forest < 0.6 && s.snow < 0.1 && s.ash < 0.2 ? 0.075 : (s.share.scar ?? 0) * 0.05), size: [0.7, 1.3] },
+  { asset: 'nettles', chance: (s) => (s.snow > 0.1 || s.ash > 0.2 || s.heath > 0.5 ? 0 : patch(s.x, s.z, 0.07, 360) > 0.32 ? 0.11 : 0.004), size: [0.7, 1.2] },
+  { asset: 'cow_parsley', chance: (s) => meadow(s) * (patch(s.x, s.z, 0.05, 390) > 0.25 ? 0.13 : 0.008), size: [0.7, 1.2] },
+  { asset: 'lent_lilies', chance: (s) => (s.forest < 0.4 && s.snow < 0.1 && s.ash < 0.1 && s.heath < 0.4 && patch(s.x, s.z, 0.06, 420) > 0.38 ? 0.16 : 0), size: [0.8, 1.3] },
+  { asset: 'ivy_stump', chance: (s) => (s.forest > 0.35 && s.snow < 0.1 && s.ash < 0.2 ? 0.010 : 0), size: [0.7, 1.2], shadow: true },
   { asset: 'mushrooms', chance: (s) => (s.forest > 0.5 ? 0.02 : 0), size: [0.9, 1.6] },
   { asset: 'gorse', chance: (s) => (s.snow > 0.2 || s.marsh > 0.4 ? 0 : s.ash > 0.4 ? 0 : s.forest < 0.1 && s.share.coast ? 0.045 : 0.010), size: [0.8, 1.7], shadow: true },
+  { asset: 'bluebells', chance: (s) => (s.forest > 0.3 && s.snow < 0.1 && !s.share.pine && patch(s.x, s.z, 0.035, 210) > 0.12 ? 0.34 : 0), size: [0.8, 1.4] },
+  { asset: 'foxglove', chance: (s) => (s.forest > 0.1 && s.forest < 0.8 && s.snow < 0.1 && s.ash < 0.2 && patch(s.x, s.z, 0.06, 240) > 0.3 ? 0.10 : 0), size: [0.7, 1.15] },
+  { asset: 'toadstool_ring', chance: (s) => (s.forest > 0.55 && s.snow < 0.1 ? 0.004 : 0), size: [0.7, 1.3] },
+  { asset: 'thrift', chance: (s) => ((s.share.coast ?? 0) > 0.6 && s.forest < 0.1 && patch(s.x, s.z, 0.06, 270) > 0.1 ? 0.13 : 0), size: [0.8, 1.6] },
+  { asset: 'sea_holly', chance: (s) => ((s.share.coast ?? 0) > 0.6 && s.height > 0.8 && s.height < 5 ? 0.06 : 0), size: [0.8, 1.4] },
+  { asset: 'cotton_grass', chance: (s) => (s.heath > 0.4 && s.snow < 0.2 && patch(s.x, s.z, 0.05, 300) > 0.2 ? 0.20 : s.marsh * 0.04), size: [0.8, 1.3] },
   { asset: 'flowers_white', chance: (s) => meadow(s) * (patch(s.x, s.z, 0.05, 50) > 0.2 ? 0.16 : 0.01), size: [0.8, 1.3] },
   { asset: 'flowers_blue', chance: (s) => meadow(s) * (patch(s.x, s.z, 0.045, 90) > 0.3 ? 0.18 : 0.01), size: [0.8, 1.3] },
   { asset: 'flowers_red', chance: (s) => meadow(s) * (patch(s.x, s.z, 0.04, 130) > 0.35 ? 0.16 : 0), size: [0.8, 1.3] },
@@ -101,7 +116,7 @@ const MOOR_GRASS = new THREE.Color(0.30, 0.23, 0.09)
 const GOLD_GRASS = new THREE.Color(0.46, 0.33, 0.115)
 
 /** Plants whose stems are plain mesh but still bend in the wind. */
-const SWAYING = new Set(['reeds', 'wheat', 'moor_grass', 'flowers_white', 'flowers_blue', 'flowers_red'])
+const SWAYING = new Set(['reeds', 'wheat', 'moor_grass', 'flowers_white', 'flowers_blue', 'flowers_red', 'bluebells', 'foxglove', 'thrift', 'sea_holly', 'cotton_grass', 'nettles', 'cow_parsley', 'lent_lilies'])
 
 /** The triangles of a mesh that belong to connected parts of at least `least` triangles. */
 export function largeParts(geometry: THREE.BufferGeometry, least: number): number[] {
@@ -469,6 +484,8 @@ export class WorldView {
       mesh.castShadow = shadow
       mesh.receiveShadow = true
       mesh.computeBoundingSphere()
+      node.geometry.computeBoundingSphere()
+      mesh.userData.size = node.geometry.boundingSphere!.radius
       this.scene.add(mesh)
       meshes.push(mesh)
     })
@@ -577,6 +594,12 @@ export class WorldView {
     }
     for (const mesh of this.land) drawn(mesh, mesh.geometry.boundingSphere!.center, mesh.geometry.boundingSphere!.radius, FAR_LAND)
     for (const { meshes } of this.layers[0].live.values()) for (const mesh of meshes) drawn(mesh, mesh.boundingSphere!.center, mesh.boundingSphere!.radius, FAR_TREES)
+    for (const { meshes } of this.layers[1].live.values()) {
+      for (const mesh of meshes) {
+        const { center, radius } = mesh.boundingSphere!
+        mesh.visible = Math.hypot(center.x - focus.x, center.z - focus.z) - radius < mesh.userData.size * SPECK * this.reach
+      }
+    }
     for (const { object, reach } of this.placed) object.visible = Math.hypot(object.position.x - focus.x, object.position.z - focus.z) < reach
     this.flames.sort((a, b) => a.at.distanceToSquared(focus) / a.reach - b.at.distanceToSquared(focus) / b.reach)
     this.lights.forEach((light, i) => {

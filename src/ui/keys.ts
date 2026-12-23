@@ -5,8 +5,8 @@ export type Device = 'keys' | 'pad' | 'touch'
 
 /** What to call each action, where it is not simply the letter on the key. An empty name is not shown. */
 const NAMES: Record<Device, Record<string, string>> = {
-  keys: { Escape: 'Esc' },
-  pad: { KeyE: 'A', KeyK: 'Y', KeyI: 'Y', KeyM: 'View', Escape: 'B', Digit1: '\u2191', Digit2: '\u2192', Digit3: '\u2193', Digit4: '\u2190', Digit5: 'LB', Digit6: 'RB' },
+  keys: { Escape: 'Esc', Mouse0: 'Click' },
+  pad: { Mouse0: 'X', Space: 'B', KeyE: 'A', KeyK: 'Y', KeyI: 'Y', KeyM: 'View', Escape: 'B', Digit1: '\u2191', Digit2: '\u2192', Digit3: '\u2193', Digit4: '\u2190', Digit5: 'LB', Digit6: 'RB' },
   touch: { KeyE: 'Tap' },
 }
 const plain = (code: string) => code.replace(/^(Key|Digit)/, '')

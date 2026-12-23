@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { EnemyState } from '../core/EnemyState'
+import { EnemyState, SLAM_DAMAGE } from '../core/EnemyState'
 import type { EventBus } from '../core/events'
 import type { EnemyData } from '../data/types'
 import type { GameAssets } from '../render/assets'
@@ -24,6 +24,9 @@ const WAKE = 135
 const SLEEP = 190
 /** Foes allowed to swing at once: the rest circle and wait their turn. */
 const ATTACKERS = 2
+/** How much further than its arm a leader's slam reaches. */
+const SLAM_REACH = 2.4
+const SLAM_COLOR = new THREE.Color(1, 0.35, 0.1)
 const ARROW_SPEED = 25
 /** Slow enough to step aside from. */
 const BOLT_SPEED = 12
@@ -40,6 +43,12 @@ export interface FoeWorld {
   getEnemy: (id: string) => EnemyData | undefined
   isActive: (questId: string) => boolean
   noise: (sound: string, at: THREE.Vector3) => void
+  /** A leader is at half its health, and means it now. */
+  rallied: (foe: Foe) => void
+  /** A leader has struck the ground. */
+  slammed: (at: THREE.Vector3) => void
+  /** Told of a footfall by anyone in a hurry. */
+  step: (at: THREE.Vector3, weight: number) => void
 }
 
 /** What the foes are fighting. */
@@ -70,7 +79,7 @@ export class Foe implements Target {
   private readonly wander = new THREE.Vector3()
   private readonly blade = { base: new THREE.Vector3(), tip: new THREE.Vector3() }
   private readonly side = Math.random() < 0.5 ? -1 : 1
-  private readonly pace: number
+  private pace: number
   private rest = Math.random() * 4
   private hurt = 0
   private swing = 0
@@ -121,6 +130,11 @@ export class Foe implements Target {
     this.state.takeDamage(damage, interrupts)
     this.hunting = true
     this.character.flash()
+    if (this.look.heavy && this.state.rally()) {
+      this.pace *= 1.2
+      this.cry()
+      this.world.rallied(this)
+    }
     if (!graze) this.knock.set(this.position.x - from.x, 0, this.position.z - from.z).setLength((finisher ? 9 : 4.5) * (this.look.heavy ? 0.35 : 1) * (this.held > 0 ? 0 : 1))
     if (!this.isAlive()) {
       this.seconds = 0
@@ -132,6 +146,8 @@ export class Foe implements Target {
     } else if (interrupts) {
       this.hurt = HURT_SECONDS
       this.swing = 0
+      this.committed = false
+      this.telegraph.show(0, this.position, 0, 1)
       this.character.play('Hit', { fadeIn: 0.03 })
     }
   }
@@ -182,6 +198,10 @@ export class Foe implements Target {
       this.character.face.gaze = this.hunting ? this.gaze.copy(prey.position).setY(prey.position.y + 1.6) : null
     }
     this.character.update(delta * pace, this.speed / pace)
+    if (this.speed > 1.8 && (this.stride += this.speed * delta) > 1.6 * this.character.root.scale.x) {
+      this.stride = 0
+      this.world.step(this.position, this.look.heavy ? 1.7 : 0.9)
+    }
     this.trail.update(delta, this.swing > 0 && !this.look.ranged && this.character.getBlade(this.blade.base, this.blade.tip) ? this.blade : null)
   }
 
@@ -203,7 +223,7 @@ export class Foe implements Target {
     if (state.isWindingUp()) {
       // Tracks you early in the windup, then commits: that is the moment to dodge.
       if (state.getWindupProgress() < 0.65) this.yaw = turnTowards(this.yaw, facing, delta * 5)
-      if (!look.ranged) this.telegraph.show(state.getWindupProgress(), this.position, this.yaw, look.reach + 0.4)
+      if (!look.ranged) this.telegraph.show(state.getWindupProgress(), this.position, this.yaw, this.span(), state.isSlam())
     } else {
       this.yaw = turnTowards(this.yaw, facing, delta * 8)
     }
@@ -212,17 +232,18 @@ export class Foe implements Target {
     const inReach = distance < look.reach && (!look.ranged || distance > 3)
     if (wasWinding || mayAttack || state.getWindupProgress() > 0) {
       // Once it starts it swings, whether or not you are still there.
-      const result = state.tryAttack(inReach || this.committed ? 0 : Infinity)
+      const result = state.tryAttack(inReach || this.committed ? 0 : Infinity, look.heavy && !look.ranged)
       if (result === 'windup') {
         this.committed = true
         const hitAt = clipInfo[clip].hit![0]
-        character.play(clip, { rate: hitAt / state.profile.attackWindupSeconds, fadeIn: 0.12 })
+        character.play(clip, { rate: hitAt / state.getWindupSeconds(), fadeIn: 0.12 })
+        if (state.isSlam()) this.world.noise('rumble', this.position)
       } else if (result === 'strike') {
         this.committed = false
         this.telegraph.show(0, this.position, 0, 1)
         character.setRate(1)
         this.swing = clipInfo[clip].duration - clipInfo[clip].hit![0]
-        this.world.noise(look.bolt ? 'flare' : look.ranged ? 'bow' : 'swing', this.position)
+        this.world.noise(look.bolt ? 'flare' : look.ranged ? 'bow' : look.heavy ? 'heave' : 'swing', this.position)
         if (look.ranged) loose(this)
         else this.land(prey, facing)
         return
@@ -241,13 +262,23 @@ export class Foe implements Target {
 
   private committed = false
 
+  /** How far the blow being struck reaches. */
+  private span(): number {
+    return this.look.reach + (this.state.isSlam() ? SLAM_REACH : 0.4)
+  }
+
   private land(prey: Prey, facing: number): void {
     const gap = Math.hypot(prey.position.x - this.position.x, prey.position.z - this.position.z)
     const off = Math.abs(Math.atan2(Math.sin(facing - this.yaw), Math.cos(facing - this.yaw)))
-    if (gap < this.look.reach + 0.4 && off < 0.95 && Math.abs(prey.position.y - this.position.y) < 1.8) {
-      prey.hit(this.state.attackDamage, this.position, this.look.heavy ? 9 : 4.5)
+    const slam = this.state.isSlam()
+    if (gap < this.span() && (slam || off < 0.95) && Math.abs(prey.position.y - this.position.y) < 1.8) {
+      prey.hit(this.state.attackDamage * (slam ? SLAM_DAMAGE : 1), this.position, this.look.heavy ? 9 : 4.5)
     }
-    if (this.look.heavy) this.world.effects.dust(this.position.clone().add(new THREE.Vector3(Math.sin(this.yaw) * 1.6, 0.1, Math.cos(this.yaw) * 1.6)), 14)
+    if (slam) {
+      this.world.effects.ring(this.position, SLAM_COLOR, this.span(), 0.7)
+      for (let i = 0; i < 10; i++) this.world.effects.dust(new THREE.Vector3(Math.sin(i * 0.628), 0.03, Math.cos(i * 0.628)).multiplyScalar(this.span() * 0.8).add(this.position), 5)
+      this.world.slammed(this.position)
+    } else if (this.look.heavy) this.world.effects.dust(this.position.clone().add(new THREE.Vector3(Math.sin(this.yaw) * 1.6, 0.1, Math.cos(this.yaw) * 1.6)), 14)
   }
 
   /** Amble about camp until something comes. */
@@ -267,6 +298,7 @@ export class Foe implements Target {
   }
 
   private stuck = 0
+  private stride = 0
   private readonly gaze = new THREE.Vector3()
 
   dispose(): void {

@@ -1,0 +1,483 @@
+{
+  "timbres": {
+    "high": [
+      "Sonia",
+      "Libby",
+      "Maisie",
+      "Hazel",
+      "Susan",
+      "Serena",
+      "Kate",
+      "Martha",
+      "Moira",
+      "Fiona",
+      "Karen",
+      "Tessa",
+      "Catherine",
+      "Zira",
+      "Aria",
+      "Jenny",
+      "Samantha",
+      "Victoria",
+      "Female"
+    ],
+    "low": [
+      "Ryan",
+      "Thomas",
+      "George",
+      "Daniel",
+      "Oliver",
+      "Arthur",
+      "Rishi",
+      "Gordon",
+      "James",
+      "David",
+      "Mark",
+      "Guy",
+      "Alex",
+      "Fred",
+      "Male"
+    ]
+  },
+  "accents": [
+    "en-GB",
+    "en-IE",
+    "en-AU",
+    "en-ZA",
+    "en-IN",
+    "en-US",
+    "en"
+  ],
+  "narrator": {
+    "timbre": "low",
+    "pitch": 0.72,
+    "rate": 0.84
+  },
+  "people": {
+    "maren_oakhurst": {
+      "timbre": "high",
+      "pitch": 0.82,
+      "rate": 0.94
+    },
+    "ommer_tey": {
+      "timbre": "high",
+      "pitch": 1.02,
+      "rate": 0.86
+    },
+    "camp_marshal_iona": {
+      "timbre": "high",
+      "pitch": 0.7,
+      "rate": 0.9
+    },
+    "lew_tansley": {
+      "timbre": "low",
+      "pitch": 1.18,
+      "rate": 1.04
+    },
+    "ivo_lindle": {
+      "timbre": "low",
+      "pitch": 0.78,
+      "rate": 0.86
+    },
+    "petra_dunmow": {
+      "timbre": "high",
+      "pitch": 0.88,
+      "rate": 1.02
+    },
+    "nerys_coll": {
+      "timbre": "high",
+      "pitch": 1.1,
+      "rate": 0.96
+    },
+    "isha_vell": {
+      "timbre": "high",
+      "pitch": 0.74,
+      "rate": 0.76
+    },
+    "wystan_hallam": {
+      "timbre": "low",
+      "pitch": 0.62,
+      "rate": 0.84
+    },
+    "judith_marlowe": {
+      "timbre": "high",
+      "pitch": 0.78,
+      "rate": 1.0
+    },
+    "orro_tey": {
+      "timbre": "low",
+      "pitch": 0.68,
+      "rate": 0.74
+    },
+    "dilly_orchard": {
+      "timbre": "high",
+      "pitch": 1.28,
+      "rate": 1.08
+    },
+    "averil_stroud": {
+      "timbre": "high",
+      "pitch": 0.84,
+      "rate": 1.02
+    },
+    "imma_dar": {
+      "timbre": "high",
+      "pitch": 0.8,
+      "rate": 0.84
+    },
+    "edda_stannard": {
+      "timbre": "high",
+      "pitch": 0.72,
+      "rate": 0.96
+    },
+    "gethin_marl": {
+      "timbre": "low",
+      "pitch": 0.7,
+      "rate": 0.82
+    },
+    "sukey_ash": {
+      "timbre": "high",
+      "pitch": 0.92,
+      "rate": 0.88
+    },
+    "hob_tarnley": {
+      "timbre": "low",
+      "pitch": 0.9,
+      "rate": 1.0
+    },
+    "elowen_fell": {
+      "timbre": "high",
+      "pitch": 1.06,
+      "rate": 0.84
+    },
+    "nan_averley": {
+      "timbre": "high",
+      "pitch": 0.86,
+      "rate": 0.84
+    },
+    "captain_rennic": {
+      "timbre": "low",
+      "pitch": 0.82,
+      "rate": 0.95
+    },
+    "chronicler_nara": {
+      "timbre": "high",
+      "pitch": 0.98,
+      "rate": 0.94
+    },
+    "veteran_kess": {
+      "timbre": "high",
+      "pitch": 0.7,
+      "rate": 0.9
+    },
+    "beren_thal": {
+      "timbre": "low",
+      "pitch": 0.76,
+      "rate": 0.9
+    },
+    "elira_voss": {
+      "timbre": "high",
+      "pitch": 1.04,
+      "rate": 1.0
+    },
+    "brother_caldus": {
+      "timbre": "low",
+      "pitch": 0.8,
+      "rate": 0.84
+    },
+    "torvin_hale": {
+      "timbre": "low",
+      "pitch": 0.68,
+      "rate": 0.95
+    }
+  },
+  "recorded": {
+    "narrator": {
+      "blend": {
+        "bm_george": 0.7,
+        "bm_lewis": 0.3
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 0.86,
+      "tone": -1.2
+    },
+    "maren_oakhurst": {
+      "blend": {
+        "bf_emma": 0.7,
+        "af_kore": 0.3
+      },
+      "accent": "en-gb",
+      "pace": 0.96,
+      "tone": -0.8
+    },
+    "camp_marshal_iona": {
+      "blend": {
+        "bf_isabella": 0.6,
+        "af_nova": 0.4
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.92,
+      "tone": -1.4
+    },
+    "lew_tansley": {
+      "blend": {
+        "bm_fable": 0.8,
+        "am_puck": 0.2
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 1.0,
+      "tone": 0.4
+    },
+    "ivo_lindle": {
+      "blend": {
+        "bm_lewis": 0.7,
+        "am_onyx": 0.3
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.88,
+      "tone": -0.6
+    },
+    "petra_dunmow": {
+      "blend": {
+        "bf_alice": 0.6,
+        "af_sarah": 0.4
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 1.03
+    },
+    "nerys_coll": {
+      "blend": {
+        "bf_lily": 0.7,
+        "af_heart": 0.3
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.96
+    },
+    "wystan_hallam": {
+      "blend": {
+        "bm_george": 0.5,
+        "am_fenrir": 0.5
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.86,
+      "tone": -1.6
+    },
+    "judith_marlowe": {
+      "blend": {
+        "bf_emma": 0.5,
+        "bf_alice": 0.5
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 1.0,
+      "tone": -0.4
+    },
+    "dilly_orchard": {
+      "blend": {
+        "bf_lily": 0.6,
+        "af_sky": 0.4
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 1.08,
+      "tone": 1.0
+    },
+    "ommer_tey": {
+      "blend": {
+        "hf_alpha": 0.55,
+        "if_sara": 0.45
+      },
+      "accent": "en-gb",
+      "pace": 0.9
+    },
+    "isha_vell": {
+      "blend": {
+        "if_sara": 0.6,
+        "hf_beta": 0.4
+      },
+      "accent": "en-gb",
+      "pace": 0.8,
+      "tone": -0.8
+    },
+    "orro_tey": {
+      "blend": {
+        "im_nicola": 0.55,
+        "hm_omega": 0.45
+      },
+      "accent": "en-gb",
+      "pace": 0.82,
+      "tone": -1.4
+    },
+    "imma_dar": {
+      "blend": {
+        "hf_beta": 0.55,
+        "ef_dora": 0.45
+      },
+      "accent": "en-gb",
+      "pace": 0.9,
+      "tone": -0.6
+    },
+    "averil_stroud": {
+      "blend": {
+        "bf_isabella": 0.55,
+        "af_bella": 0.45
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 1.02,
+      "tone": -0.4
+    },
+    "edda_stannard": {
+      "blend": {
+        "bf_alice": 0.7,
+        "bf_emma": 0.3
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 0.97,
+      "tone": -1.0
+    },
+    "gethin_marl": {
+      "blend": {
+        "bm_lewis": 0.5,
+        "bm_george": 0.5
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.82,
+      "tone": -1.8
+    },
+    "sukey_ash": {
+      "blend": {
+        "bf_lily": 0.5,
+        "af_nicole": 0.2,
+        "bf_isabella": 0.3
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.88
+    },
+    "hob_tarnley": {
+      "blend": {
+        "bm_daniel": 0.6,
+        "bm_fable": 0.4
+      },
+      "accent": "en-gb-scotland",
+      "pace": 1.0
+    },
+    "elowen_fell": {
+      "blend": {
+        "bf_lily": 0.6,
+        "af_aoede": 0.4
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.86,
+      "tone": 0.6
+    },
+    "nan_averley": {
+      "blend": {
+        "bf_emma": 0.5,
+        "bf_lily": 0.5
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.84,
+      "tone": -1.0
+    },
+    "captain_rennic": {
+      "blend": {
+        "bm_daniel": 0.6,
+        "am_michael": 0.4
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 0.95,
+      "tone": -1.0
+    },
+    "chronicler_nara": {
+      "blend": {
+        "bf_alice": 0.6,
+        "af_bella": 0.4
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 0.94,
+      "tone": 0.2
+    },
+    "veteran_kess": {
+      "blend": {
+        "bf_isabella": 0.6,
+        "af_sarah": 0.4
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.9,
+      "tone": -1.8
+    },
+    "beren_thal": {
+      "blend": {
+        "bm_lewis": 0.6,
+        "am_fenrir": 0.4
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.9,
+      "tone": -1.2
+    },
+    "elira_voss": {
+      "blend": {
+        "bf_lily": 0.5,
+        "af_kore": 0.5
+      },
+      "accent": "en-gb",
+      "pace": 1.0,
+      "tone": 0.3
+    },
+    "brother_caldus": {
+      "blend": {
+        "bm_george": 0.6,
+        "bm_fable": 0.4
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.84,
+      "tone": -0.6
+    },
+    "torvin_hale": {
+      "blend": {
+        "am_onyx": 0.5,
+        "bm_daniel": 0.5
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.95,
+      "tone": -1.6
+    }
+  },
+  "greetings": {
+    "accents": {
+      "harrow_moor": "en-gb-x-gbclan",
+      "glasswater": "en-gb",
+      "saltfen": "en-gb-x-gbcwmd",
+      "long_acre": "en-gb-x-gbcwmd",
+      "sallow_coast": "en-gb-x-gbclan",
+      "hartsvale": "en-gb",
+      "thornwood": "en-gb-x-gbclan",
+      "whitefell": "en-gb-scotland",
+      "ivenwood": "en-gb-x-rp",
+      "cinderlow": "en-gb-x-gbcwmd",
+      "amber_downs": "en-gb-scotland",
+      "ringing_hills": "en-gb-scotland",
+      "broadmere": "en-gb-x-gbclan",
+      "unlit_country": "en-gb-x-rp",
+      "crydee": "en-gb-x-gbclan",
+      "forest_outskirts": "en-gb-x-gbcwmd",
+      "warfront_approach": "en-gb",
+      "outer_roads_to_krondor": "en-gb-x-rp"
+    },
+    "woman": [
+      "bf_emma",
+      "bf_isabella",
+      "bf_alice",
+      "bf_lily",
+      "af_heart",
+      "af_bella",
+      "af_kore"
+    ],
+    "man": [
+      "bm_george",
+      "bm_lewis",
+      "bm_daniel",
+      "bm_fable",
+      "am_michael",
+      "am_fenrir",
+      "am_puck"
+    ]
+  }
+}

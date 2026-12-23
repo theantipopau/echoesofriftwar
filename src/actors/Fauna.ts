@@ -13,9 +13,15 @@ const HABITS: Record<string, { range: number; shy: number; bolt: number }> = {
   horse_grey: { range: 9, shy: 2.5, bolt: 5 },
   hen: { range: 4, shy: 2.2, bolt: 2.6 },
   rabbit: { range: 8, shy: 9, bolt: 6.5 },
+  goat: { range: 11, shy: 4, bolt: 5.5 },
+  fox: { range: 16, shy: 13, bolt: 8 },
+  heron: { range: 3, shy: 9, bolt: 3 },
+  seal: { range: 2, shy: 5, bolt: 1.4 },
 }
 
 interface Grazer {
+  /** Metres from the ground to the origin of the model. */
+  stand: number
   kind: string
   root: THREE.Object3D
   head?: THREE.Object3D
@@ -56,11 +62,13 @@ export class Fauna {
     }
   }
 
+  /** The models hang from the middle of the back, so each must be lifted by the height of its own. */
   private addGrazer(kind: string, source: THREE.Object3D, [x, z]: Point, range: number, shy: number, bolt: number): void {
     const root = source.clone()
     const home = new THREE.Vector3(x, 0, z)
-    root.position.set(x, this.terrain.height(x, z), z)
     root.scale.multiplyScalar(0.88 + Math.random() * 0.24)
+    const stand = source.position.y * (root.scale.y / source.scale.y)
+    root.position.set(x, this.terrain.height(x, z) + stand, z)
     this.scene.add(root)
     const legs: THREE.Object3D[] = []
     let head: THREE.Object3D | undefined
@@ -68,7 +76,7 @@ export class Fauna {
       if (/_leg\d$/.test(node.name)) legs.push(node)
       if (/_head$/.test(node.name)) head = node
     })
-    this.grazers.push({ kind, root, head, legs, home, range, goal: home.clone(), yaw: Math.random() * 6.28, rest: Math.random() * 8, speed: 0, phase: Math.random() * 6, shy, bolt })
+    this.grazers.push({ kind, stand, root, head, legs, home, range, goal: home.clone(), yaw: Math.random() * 6.28, rest: Math.random() * 8, speed: 0, phase: Math.random() * 6, shy, bolt })
   }
 
   /** One of the beasts within earshot, if there are any. */
@@ -116,7 +124,7 @@ export class Fauna {
     }
     animal.speed = THREE.MathUtils.damp(animal.speed, want, 5, delta)
     const [x, z] = [root.position.x + Math.sin(animal.yaw) * animal.speed * delta, root.position.z + Math.cos(animal.yaw) * animal.speed * delta]
-    if (this.terrain.waterLevel(x, z) < this.terrain.height(x, z) && this.terrain.slope(x, z) < 1) root.position.set(x, this.terrain.height(x, z), z)
+    if (this.terrain.waterLevel(x, z) < this.terrain.height(x, z) && this.terrain.slope(x, z) < 1) root.position.set(x, this.terrain.height(x, z) + animal.stand, z)
     else goal.copy(root.position)
 
     animal.phase += delta * (2.5 + animal.speed * 2)

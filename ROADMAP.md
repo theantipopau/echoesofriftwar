@@ -72,3 +72,43 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - Rain and snow stop at roofs. Townsfolk hurry home in a storm and come out again after it; the watch and people with work to give stay out. A save keeps the weather.
 - Far people are drawn without eyes, brows, buckles and belts.
 - `PART=pad`, `touch` and `rain` check all this. The controller is a pretend one and the touches come from Chrome.
+
+## The war comes first
+
+- A new game opens at the River Picket by Millbrook. Six new main quests carry the war with the Dry Host from the river to the War Road.
+- The lamps and Evenlight Hill are side stories now. Nothing was taken out, and older saves still load.
+- `npm run assets:war` builds the Seam and the host's shelters, water frames and banners.
+- `PART=host` plays the whole line.
+- Still to do: the river does not look lower, and no Seam changes once its keeper falls.
+- The Seven Wells: four more fronts, seven new places, nine new people, eleven quests and a truce at the end. `PART=fronts` plays the main line.
+- Quotes show on the loading screen and under the names of places.
+
+## Heard and seen
+
+- Twelve people of the war, and a narrator, can be heard in significant quests. The voices are the ones already on the player's machine, so they differ from one to the next, and a machine with none is silent. There is a slider for them.
+- Footsteps change with the ground, the wet and the pace. Blows sound different on clay, wood, shell and flesh. Battle music grows with the danger.
+- New weather: hail, dust, falling ash, blown leaves, rings where rain lands, and lightning that can be seen.
+- `PART=sound` checks what is played and when. Nobody has yet judged it by ear.
+- The interface was redrawn again, in blackened iron and brass: a rod of gauges, a bar for strong foes, a figure with its gear around it, comparison with what is worn, and talk across the foot of the screen. The look is described in `docs/ART_BIBLE.md`.
+
+## The south, spoken
+
+- Three new lands south of the farms, with four main quests, two side quests, seven people, five foes and three notice boards. `PART=south` plays the main line.
+- About sixty things stand along the older roads as well.
+- 269 lines are recorded: every word of the war's own people and the narrator, and the first words of everyone else outside Crydee and the old war road.
+  `scripts/record_voices.py` makes them with the Kokoro voice model. Anything not recorded still falls back to the machine's voices.
+- After changing dialogue, run the recorder and then `--list`, or `tests/spoken.test.ts` fails.
+- The interface has pictures of every item and skill, and a forged frame.
+- A notice board puts its work up again once all of it is done. The menu has four strengths of war: tougher foes teach more and leave more.
+- Still to do: nobody has judged the voices by ear. Crydee's people and the old war road have no recordings.
+
+## The Grey Summer, and finds worth the walk
+
+- An older war of our own, sixty years back, seen in some eighty ruins along the roads and heard from people in ten regions.
+- Wexcombe Keep: a dungeon, a quest and a leader who calls for help at half his health. `PART=keep` plays it.
+- Rare, epic and legendary finds, drawn at random from foes, leaders and chests, and a chest hidden in about three houses in ten, different in each new story.
+- Every leader now fights faster once at half its health.
+- After that, every third blow of a leader who fights hand to hand is a slam: a full circle of orange, a longer warning, and harm to anyone still inside it.
+- Rare finds throw up light and motes, and are named across the screen when you pick them up.
+- The ground is drawn in larger tiles, and small plants are not drawn once too far off to see: about a fifth fewer draws in open country.
+- Grazing animals stand on their feet. They had always been sunk by the length of their legs.

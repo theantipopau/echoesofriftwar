@@ -21,6 +21,10 @@
     "assets:country": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_country.py --",
     "assets:street": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_street.py",
     "assets:east": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_east.py",
+    "assets:war": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_war.py",
+    "assets:south": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_south.py",
+    "assets:ruins": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_ruins.py",
+    "assets:icons": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/render_icons.py",
     "assets:world": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_world.py --",
     "playtest": "node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs"
   },

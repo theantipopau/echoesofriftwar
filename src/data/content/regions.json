@@ -199,7 +199,8 @@
     "npcPool": [
       "captain_rennic",
       "scout_tavia",
-      "camp_marshal_iona"
+      "camp_marshal_iona",
+      "lew_tansley"
     ],
     "connectedRegionIds": [
       "forest_outskirts",
@@ -402,14 +403,18 @@
       "road_reaver",
       "ashbound_deserter",
       "siege_hound",
-      "relay_saboteur"
+      "relay_saboteur",
+      "watch_shade",
+      "watch_bowman",
+      "captain_averley"
     ],
     "npcPool": [
       "roadwarden_serik",
       "caravan_handler_lysa",
       "relay_scout_miren",
       "veteran_kess",
-      "merchant_aldric"
+      "merchant_aldric",
+      "nan_averley"
     ],
     "connectedRegionIds": [
       "warfront_approach"
@@ -467,6 +472,15 @@
         "position": {
           "x": 1080,
           "y": 292
+        }
+      },
+      {
+        "id": "wexcombe_keep",
+        "name": "Wexcombe Keep",
+        "type": "ruin",
+        "position": {
+          "x": 300,
+          "y": 300
         }
       }
     ],
@@ -706,14 +720,18 @@
     "enemyPool": [
       "corrupted_wolf",
       "forest_spider",
-      "bandit"
+      "bandit",
+      "host_digger",
+      "sluice_master"
     ],
     "npcPool": [
       "osric_fenn",
       "perrin_hollis",
       "maud_astley",
       "lorcan_weir",
-      "addison_greystone"
+      "addison_greystone",
+      "ivo_lindle",
+      "petra_dunmow"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -741,6 +759,24 @@
         "type": "fort",
         "position": {
           "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "lindles_landing",
+        "name": "Lindle's Landing",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "sunk_shore",
+        "name": "The Sunk Shore",
+        "type": "rift",
+        "position": {
+          "x": 300,
           "y": 300
         }
       }
@@ -821,14 +857,20 @@
     "enemyPool": [
       "bandit",
       "goblin",
-      "corrupted_wolf"
+      "corrupted_wolf",
+      "host_spear",
+      "host_carrier",
+      "the_ladler",
+      "well_keeper"
     ],
     "npcPool": [
       "hob_garland",
       "agnes_wheatley",
       "wilmot_reave",
       "jory_slate",
-      "constance_ivery"
+      "constance_ivery",
+      "maren_oakhurst",
+      "ommer_tey"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -856,6 +898,51 @@
         "type": "ruin",
         "position": {
           "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "river_picket",
+        "name": "The River Picket",
+        "type": "fort",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "hollow_rick",
+        "name": "The Hollow Rick",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "drinking_camp",
+        "name": "The Drinking Camp",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "standing_seam",
+        "name": "The Standing Seam",
+        "type": "rift",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "level_stone",
+        "name": "The Level Stone",
+        "type": "camp",
+        "position": {
+          "x": 300,
           "y": 300
         }
       }
@@ -888,7 +975,9 @@
       "nell_tansy",
       "ambrose_kell",
       "pip_arrow",
-      "flynn_swiftwater"
+      "flynn_swiftwater",
+      "nerys_coll",
+      "isha_vell"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -934,6 +1023,15 @@
         "type": "camp",
         "position": {
           "x": 840,
+          "y": 300
+        }
+      },
+      {
+        "id": "salt_rest",
+        "name": "The Salt Rest",
+        "type": "camp",
+        "position": {
+          "x": 300,
           "y": 300
         }
       }
@@ -1036,14 +1134,17 @@
     "enemyPool": [
       "snow_wolf",
       "claim_jumper",
-      "rift_hound"
+      "rift_hound",
+      "host_rimewalker",
+      "ice_tapper"
     ],
     "npcPool": [
       "hesper_dunn",
       "brannock_tew",
       "ottoline_frey",
       "ruald_stane",
-      "freya_winterhand"
+      "freya_winterhand",
+      "wystan_hallam"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1080,6 +1181,15 @@
         "type": "ruin",
         "position": {
           "x": 680,
+          "y": 300
+        }
+      },
+      {
+        "id": "blue_hole",
+        "name": "The Blue Hole",
+        "type": "rift",
+        "position": {
+          "x": 300,
           "y": 300
         }
       }
@@ -1465,14 +1575,19 @@
     "enemyPool": [
       "fen_gulper",
       "coiner",
-      "road_reaver"
+      "road_reaver",
+      "host_ropehand",
+      "rope_master"
     ],
     "npcPool": [
       "quillon_reed",
       "ned_sparrow",
       "mabyn_crane",
       "tilda_heron",
-      "olivia_starling"
+      "olivia_starling",
+      "judith_marlowe",
+      "orro_tey",
+      "dilly_orchard"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1500,6 +1615,24 @@
         "type": "ruin",
         "position": {
           "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "id": "marlowes_ditch",
+        "name": "Marlowe's Ditch",
+        "type": "fort",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "great_well",
+        "name": "The Great Well",
+        "type": "rift",
+        "position": {
+          "x": 300,
           "y": 300
         }
       }
@@ -1568,6 +1701,178 @@
         "type": "ruin",
         "position": {
           "x": 680,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "carrow_strand",
+    "name": "Carrow Strand",
+    "description": "A shore that builds ships, and has never been asked to build one for its enemies.",
+    "biome": "coast",
+    "dangerLevel": 6,
+    "recommendedLevel": 6,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "wrecker",
+      "false_reeve"
+    ],
+    "npcPool": [
+      "averil_stroud",
+      "imma_dar",
+      "edda_stannard"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "slipwater",
+        "name": "Slipwater",
+        "type": "town",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "the_slips",
+        "name": "The Slips",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "tide_bridge",
+        "name": "The Tide Bridge",
+        "type": "ruin",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "the_stannard",
+        "name": "The Stannard",
+        "type": "fort",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "hollin_weald",
+    "name": "Hollin Weald",
+    "description": "Old forest with its own law. The law is mostly about wood.",
+    "biome": "forest",
+    "dangerLevel": 7,
+    "recommendedLevel": 7,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "timber_reiver",
+      "corrupted_wolf"
+    ],
+    "npcPool": [
+      "gethin_marl",
+      "sukey_ash"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "hollin_moot",
+        "name": "Hollin Moot",
+        "type": "town",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "clampfold",
+        "name": "Clampfold",
+        "type": "town",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "gall_hollow",
+        "name": "Gall Hollow",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      }
+    ],
+    "fastTravelNodes": [],
+    "transitionPoints": [],
+    "specialEncounters": [],
+    "startPosition": {
+      "x": 200,
+      "y": 300
+    }
+  },
+  {
+    "id": "step_tarns",
+    "name": "The Step Tarns",
+    "description": "Four lakes, one above another, and somebody at each gate to let the water down.",
+    "biome": "moor",
+    "dangerLevel": 8,
+    "recommendedLevel": 8,
+    "unlockedByDefault": true,
+    "enemyPool": [
+      "weir_breaker",
+      "weir_captain"
+    ],
+    "npcPool": [
+      "hob_tarnley",
+      "elowen_fell"
+    ],
+    "connectedRegionIds": [],
+    "pointsOfInterest": [
+      {
+        "id": "overwater",
+        "name": "Overwater",
+        "type": "town",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "weir_camp",
+        "name": "The Broken Weir",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "wind_harp",
+        "name": "The Wind Harp",
+        "type": "ruin",
+        "position": {
+          "x": 300,
           "y": 300
         }
       }

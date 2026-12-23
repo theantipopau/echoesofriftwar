@@ -24,7 +24,7 @@ export interface GameAssets {
   colliders: Record<string, ColliderBox[]>
 }
 
-const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street', 'east']
+const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street', 'east', 'war', 'south', 'ruins']
 
 /** Draw none of a wall when the camera is behind it. Its face is hidden anyway, but the edges of its posts would hang in the air. */
 function seenFromInside(material: THREE.Material): void {

@@ -1368,5 +1368,239 @@
         "oneTime": true
       }
     ]
+  },
+  {
+    "id": "long_watch",
+    "name": "The Long Watch",
+    "description": "The cellars of Wexcombe Keep, where the garrison went down for one night, sixty years ago.",
+    "entryRegionId": "outer_roads_to_krondor",
+    "entryPoiId": "wexcombe_keep",
+    "questId": "quest_late_relief",
+    "completionEncounterId": "captain_averley",
+    "rewardItemId": "watch_token",
+    "returnOffset": {
+      "x": 0,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 2,
+      "y": 0
+    },
+    "rooms": [
+      {
+        "id": "watch_stair",
+        "kind": "entrance",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "watch_barrack",
+        "kind": "passage",
+        "position": {
+          "x": 34,
+          "y": 0
+        },
+        "size": {
+          "width": 26,
+          "height": 22
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "watch_stores",
+        "kind": "passage",
+        "position": {
+          "x": 34,
+          "y": 36
+        },
+        "size": {
+          "width": 24,
+          "height": 22
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "watch_chapel",
+        "kind": "passage",
+        "position": {
+          "x": 34,
+          "y": -36
+        },
+        "size": {
+          "width": 22,
+          "height": 22
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "watch_wall",
+        "kind": "corrupted",
+        "position": {
+          "x": 72,
+          "y": 0
+        },
+        "size": {
+          "width": 28,
+          "height": 24
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "watch_post",
+        "kind": "final",
+        "position": {
+          "x": 112,
+          "y": 0
+        },
+        "size": {
+          "width": 34,
+          "height": 32
+        },
+        "ceilingHeight": 7
+      }
+    ],
+    "corridors": [
+      {
+        "id": "watch_stair_watch_barrack",
+        "fromRoomId": "watch_stair",
+        "toRoomId": "watch_barrack",
+        "width": 9
+      },
+      {
+        "id": "watch_barrack_watch_stores",
+        "fromRoomId": "watch_barrack",
+        "toRoomId": "watch_stores",
+        "width": 9
+      },
+      {
+        "id": "watch_barrack_watch_chapel",
+        "fromRoomId": "watch_barrack",
+        "toRoomId": "watch_chapel",
+        "width": 9
+      },
+      {
+        "id": "watch_barrack_watch_wall",
+        "fromRoomId": "watch_barrack",
+        "toRoomId": "watch_wall",
+        "width": 9
+      },
+      {
+        "id": "watch_wall_watch_post",
+        "fromRoomId": "watch_wall",
+        "toRoomId": "watch_post",
+        "width": 9
+      }
+    ],
+    "encounters": [
+      {
+        "id": "watch_first",
+        "position": {
+          "x": 35,
+          "y": 0
+        },
+        "enemyIds": [
+          "watch_shade",
+          "watch_shade",
+          "watch_shade"
+        ],
+        "title": "The Barrack"
+      },
+      {
+        "id": "watch_second",
+        "position": {
+          "x": 34,
+          "y": 37
+        },
+        "enemyIds": [
+          "watch_shade",
+          "watch_shade",
+          "watch_bowman"
+        ],
+        "title": "The Stores"
+      },
+      {
+        "id": "watch_third",
+        "position": {
+          "x": 34,
+          "y": -37
+        },
+        "enemyIds": [
+          "watch_shade",
+          "watch_bowman",
+          "watch_bowman"
+        ],
+        "title": "The Chapel"
+      },
+      {
+        "id": "watch_fourth",
+        "position": {
+          "x": 73,
+          "y": 0
+        },
+        "enemyIds": [
+          "watch_shade",
+          "watch_shade",
+          "watch_shade",
+          "watch_bowman"
+        ],
+        "title": "The Inner Wall"
+      },
+      {
+        "id": "captain_averley",
+        "position": {
+          "x": 114,
+          "y": 0
+        },
+        "enemyIds": [
+          "captain_averley"
+        ],
+        "title": "The Last Post"
+      }
+    ],
+    "interactables": [
+      {
+        "id": "watch_way_out",
+        "kind": "exit",
+        "label": "The Keep Stair",
+        "position": {
+          "x": -4,
+          "y": 0
+        },
+        "activation": "interact",
+        "message": "Daylight. Somebody has hung washing on the wall."
+      },
+      {
+        "id": "watch_roster",
+        "kind": "rift_node",
+        "label": "The Roster",
+        "position": {
+          "x": 43,
+          "y": 6
+        },
+        "activation": "auto",
+        "message": "A list of forty names for the night watch. Every name has been ticked, every night, for sixty years. The ink ran out long ago. The rest are scratches."
+      },
+      {
+        "id": "watch_cache",
+        "kind": "cache",
+        "label": "The Pay Chest",
+        "position": {
+          "x": 122,
+          "y": -9
+        },
+        "activation": "interact",
+        "message": "Sixty years of wages, counted into forty heaps. Nobody has touched one of them.",
+        "grantsItemId": "old_ring",
+        "requiresEncounterId": "captain_averley",
+        "oneTime": true
+      }
+    ]
   }
 ]

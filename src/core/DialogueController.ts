@@ -258,7 +258,8 @@ export class DialogueController {
       }
 
       if (action.startsWith('startQuest:')) {
-        this.applyQuestResult(this.world.questJournal.startQuest(action.split(':')[1]))
+        const [, questId, again] = action.split(':')
+        this.applyQuestResult(this.world.questJournal.startQuest(questId, again === 'again'))
         return
       }
 

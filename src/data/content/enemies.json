@@ -1255,5 +1255,369 @@
     ],
     "spriteKey": "enemy_the_draught",
     "isElite": true
+  },
+  {
+    "id": "host_spear",
+    "name": "Host Spear",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 36,
+      "attack": 6,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_host_spear"
+  },
+  {
+    "id": "host_carrier",
+    "name": "Host Water-Bearer",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 54,
+      "attack": 7,
+      "speed": 52
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.35
+      }
+    ],
+    "spriteKey": "enemy_host_carrier"
+  },
+  {
+    "id": "the_ladler",
+    "name": "The Ladler",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 150,
+      "attack": 11,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_the_ladler",
+    "isElite": true
+  },
+  {
+    "id": "well_keeper",
+    "name": "Keeper of the Long Well",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 210,
+      "attack": 13,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "salt_charm",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_well_keeper",
+    "isElite": true
+  },
+  {
+    "id": "host_digger",
+    "name": "Host Digger",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 52,
+      "attack": 9,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.25
+      }
+    ],
+    "spriteKey": "enemy_host_digger"
+  },
+  {
+    "id": "host_rimewalker",
+    "name": "Host Ice-Cutter",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 66,
+      "attack": 11,
+      "speed": 58
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.3
+      }
+    ],
+    "spriteKey": "enemy_host_rimewalker"
+  },
+  {
+    "id": "host_ropehand",
+    "name": "Host Rope-Hand",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 92,
+      "attack": 15,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.3
+      }
+    ],
+    "spriteKey": "enemy_host_ropehand"
+  },
+  {
+    "id": "sluice_master",
+    "name": "The Sluice-Master",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 190,
+      "attack": 13,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_sluice_master",
+    "isElite": true
+  },
+  {
+    "id": "ice_tapper",
+    "name": "The Ice-Tapper",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 250,
+      "attack": 16,
+      "speed": 60
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_ice_tapper",
+    "isElite": true
+  },
+  {
+    "id": "rope_master",
+    "name": "The Rope-Master",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 360,
+      "attack": 20,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "harness_buckle",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_rope_master",
+    "isElite": true
+  },
+  {
+    "id": "wrecker",
+    "name": "Wrecker",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 120,
+      "attack": 13,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.25
+      },
+      {
+        "itemId": "traveler_rations",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_wrecker"
+  },
+  {
+    "id": "timber_reiver",
+    "name": "Timber Reiver",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 150,
+      "attack": 15,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.25
+      },
+      {
+        "itemId": "honey_cake",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_timber_reiver"
+  },
+  {
+    "id": "weir_breaker",
+    "name": "Weir-Breaker",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 178,
+      "attack": 17,
+      "speed": 60
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.3
+      }
+    ],
+    "spriteKey": "enemy_weir_breaker"
+  },
+  {
+    "id": "weir_captain",
+    "name": "Hask, the Weir-Captain",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 430,
+      "attack": 22,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "tarnkeepers_hood",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_weir_captain",
+    "isElite": true
+  },
+  {
+    "id": "false_reeve",
+    "name": "The False Sea-Reeve",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 480,
+      "attack": 23,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "ringed_coat",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_false_reeve",
+    "isElite": true
+  },
+  {
+    "id": "watch_shade",
+    "name": "Shade of the Watch",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 62,
+      "attack": 9,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_watch_shade"
+  },
+  {
+    "id": "watch_bowman",
+    "name": "Bowman of the Watch",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 50,
+      "attack": 9,
+      "speed": 60
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_watch_bowman"
+  },
+  {
+    "id": "captain_averley",
+    "name": "Captain Averley, the Unrelieved",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 300,
+      "attack": 15,
+      "speed": 60
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "last_relief",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_captain_averley",
+    "isElite": true
   }
 ]

@@ -27,7 +27,7 @@ export const DEFAULT_HERO: HeroLook = {
   cloth: '#4a5a5c', legs: '#4a3a2c', cloak: '#5a3a2c', tabard: false, field: '#6a3a2c', ink: '#e6d8b4', emblem: 'gate',
 }
 
-const TOPS = new Set(['kit_mail', 'kit_gambeson', 'kit_plates', 'kit_jerkin', 'kit_robe'])
+const TOPS = new Set(['kit_mail', 'kit_gambeson', 'kit_ringcoat', 'kit_plates', 'kit_jerkin', 'kit_robe'])
 
 /** The hero as a body to draw: their choices, and what they carry. */
 export function composeHero(hero: HeroLook, equipment: Array<ItemData | undefined>): Look {

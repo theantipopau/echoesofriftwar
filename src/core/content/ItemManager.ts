@@ -1,5 +1,6 @@
 import itemsData from '../../data/content/items.json'
 import type { ItemData } from '../../data/types'
+import { forge } from '../Fortune'
 
 export default class ItemManager {
   private items: Record<string, ItemData> = {}
@@ -12,7 +13,7 @@ export default class ItemManager {
   }
 
   getItem(id: string): ItemData | undefined {
-    return this.items[id]
+    return this.items[id] ?? forge(id, (base) => this.items[base])
   }
 
   getItems(): ItemData[] {

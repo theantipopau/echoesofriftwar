@@ -783,11 +783,85 @@ def nature():
 
 # --- animals: rigid parts, moved in code by node name ----------------------------------------
 
-def animal(name, parts):
-    """`parts` maps a node name to (pivot, meshes). The first is the root."""
-    root = None
+def flesh(name, meshes, limit=2200):
+    """Melt the balls and rods a beast is blocked out from into one body: skin runs over the joints, and muscle shows under it.
+    Thin things, such as horns, toes and beaks, are left as they are."""
+    from mathutils.bvhtree import BVHTree
+    size = max(max(m.dimensions) for m in meshes)
+    grain = max(0.002, min(0.030, size / 60))
+    thick = [m for m in meshes if min(m.dimensions) > grain * 3.2]
+    if not thick:
+        return meshes
+    body = join(thick, name)
+    skins, corners, faces, kinds = list(body.data.materials), [v.co.copy() for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons], [p.material_index for p in body.data.polygons]
+    was = BVHTree.FromPolygons(corners, faces)
+    bpy.ops.object.select_all(action='DESELECT')
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    for kind, setup in (('REMESH', dict(mode='VOXEL', voxel_size=grain)), ('CORRECTIVE_SMOOTH', None), ('DECIMATE', None)):
+        if kind == 'CORRECTIVE_SMOOTH':
+            kind, setup = 'SMOOTH', dict(factor=0.5, iterations=7)
+        if kind == 'DECIMATE':
+            setup = dict(ratio=min(1, limit / max(1, triangles([body]))))
+        step = body.modifiers.new(kind, kind)
+        for key, value in setup.items():
+            setattr(step, key, value)
+        bpy.ops.object.modifier_apply(modifier=step.name)
+    mesh = body.data
+    for v in mesh.vertices:  # flanks, ribs and folds, finer than the blocking
+        n = noise.noise(v.co * (2.2 / size) * 2.6) * 0.012 + noise.noise(v.co * (9 / size)) * 0.007
+        v.co += v.normal * n * size
+    mesh.materials.clear()
+    for skin in skins:
+        mesh.materials.append(skin)
+    for p in mesh.polygons:
+        p.use_smooth = True
+        p.material_index = kinds[was.find_nearest(p.center)[2]]
+    layer = mesh.uv_layers.new(name='UVMap') if not mesh.uv_layers else mesh.uv_layers[0]
+    for p in mesh.polygons:
+        for loop in p.loop_indices:
+            co = mesh.vertices[mesh.loops[loop].vertex_index].co
+            layer.data[loop].uv = ((co.x + co.y) * 1.3, co.z * 1.3)
+    return [body, *(m for m in meshes if m not in thick)]
+
+
+def limb(x, y, top, mat, r, foot=None):
+    """A beast's leg with its joints: shoulder, knee and fetlock in front, or thigh, hock and fetlock behind. It faces -Y."""
+    hind = y > 0
+    # Along the leg: how far down, how far back, and how thick, in shares of its height and of `r`.
+    line = ((-0.10, 0.00, 2.0), (0.16, -0.05, 1.85), (0.36, -0.03, 1.15), (0.53, 0.13, 0.80), (0.60, 0.13, 0.66), (0.84, 0.05, 0.52), (0.95, 0.00, 0.60)) if hind else \
+        ((-0.08, 0.02, 1.65), (0.14, 0.02, 1.45), (0.34, 0.03, 0.98), (0.52, 0.00, 0.80), (0.60, 0.01, 0.62), (0.84, 0.01, 0.50), (0.95, -0.02, 0.60))
+    # The thick end lies flat against the body, not out to the side.
+    spots = [(Vector((x - math.copysign(max(0, thick - 1) * r * 0.45, x), y + back * top, max(r * 0.5, top * (1 - down)))), thick * r) for down, back, thick in line]
+    parts = [rod(a, b, ra, rb, mat, 9) for (a, ra), (b, rb) in zip(spots, spots[1:])] + [ball(at, (thick * 0.98,) * 3, mat, 9) for at, thick in spots[:-1]]
+    hoof = Vector((x, spots[-1][0].y - r * 0.25, r * 0.42))
+    return ((x, y, top), parts + [ball(hoof, (r * 0.74, r * 0.98, r * 0.50), foot or mat, 9)])
+
+
+def add_eyes(obj, y, z, r, color):
+    """An eye on each side of a head, set where the skin really is: a lid, a wet iris, a pupil and a glint."""
+    from mathutils.bvhtree import BVHTree
+    skin = BVHTree.FromPolygons([v.co.copy() for v in obj.data.vertices], [tuple(p.vertices) for p in obj.data.polygons])
+    iris, dark = material('Eye' + ''.join(f'{round(c * 99):02d}' for c in color), color, rough=0.08), material('EyePupil', (0.004, 0.004, 0.005), rough=0.05)
+    glint, lid = material('EyeGlint', (0.9, 0.9, 0.86), rough=0.2, glow=0.6), material('EyeLid', (0.035, 0.026, 0.020), rough=0.8)
+    parts = [obj]
+    for s in (-1, 1):
+        at, normal, _, _ = skin.ray_cast(Vector((s * 2, y, z)), Vector((-s, 0, 0)))
+        if not at:
+            continue
+        out = (normal if normal.x * s > 0 else Vector((s, 0, 0))).normalized()
+        out = (out + Vector((s * 0.6, -0.25, 0))).normalized()
+        parts += [ball(at - out * r * 0.25, (r * 1.22, r * 1.42, r * 1.12), lid, 10), ball(at + out * r * 0.18, (r, r, r), iris, 12), ball(at + out * r * 0.62, (r * 0.62,) * 3, dark, 10), ball(at + out * r * 1.10 + Vector((0, -r * 0.18, r * 0.32)), (r * 0.17,) * 3, glint, 6)]
+    return join(parts, obj.name)
+
+
+def animal(name, parts, soft=True, eyes=None):
+    """`parts` maps a node name to (pivot, meshes). The first is the root. Things of stone and thorn are not `soft`."""
+    root, face = None, 'head' if 'head' in parts else 'body'
     for part, (pivot, meshes) in parts.items():
-        obj = join(meshes, f'{name}_{part}')
+        obj = join(flesh(f'{name}_{part}', meshes, 500 if part.startswith('leg') else 2200) if soft else meshes, f'{name}_{part}')
+        if eyes and part == face:
+            obj = add_eyes(obj, *eyes)
         obj.data.transform(Matrix.Translation(-Vector(pivot)))
         obj.location = pivot
         if root:
@@ -803,8 +877,7 @@ def fauna():
     hide, pale, dark = material('DeerHide', (0.30, 0.16, 0.07), rough=0.95), material('DeerPale', (0.55, 0.45, 0.32), rough=1), material('Hoof', (0.03, 0.025, 0.02), rough=0.7)
     antler = material('Antler', (0.42, 0.33, 0.20), rough=0.8)
 
-    def leg(x, y, top, mat, r, foot=dark):
-        return ((x, y, top), [rod((x, y, top), (x, y + 0.03, top * 0.5), r, r * 0.55, mat, 7), rod((x, y + 0.03, top * 0.5), (x, y, 0.07), r * 0.55, r * 0.42, mat, 6), rod((x, y, 0.09), (x, y - 0.02, 0), r * 0.5, r * 0.62, foot, 6)])
+    leg = lambda x, y, top, mat, r: limb(x, y, top, mat, r * 0.8, dark)
 
     rack = []
     for s in (-1, 1):
@@ -816,14 +889,14 @@ def fauna():
         'head': ((0, -0.50, 1.18), [rod((0, -0.46, 1.10), (0, -0.80, 1.52), 0.135, 0.075, hide, 9), ball((0, -0.90, 1.55), (0.075, 0.15, 0.085), hide, 10), ball((0, -1.02, 1.51), (0.045, 0.07, 0.045), dark, 8)]
                  + [rod((s * 0.05, -0.82, 1.60), (s * 0.20, -0.78, 1.68), 0.035, 0.004, hide, 5) for s in (-1, 1)] + rack),
         **{f'leg{i}': leg(x, y, 0.92, hide, 0.075) for i, (x, y) in enumerate(((-0.12, -0.38), (0.12, -0.38), (-0.12, 0.40), (0.12, 0.40)))},
-    })
+    }, eyes=(-0.92, 1.580, 0.020, (0.05, 0.022, 0.010)))
     wool, face = material('Fleece', (0.58, 0.54, 0.45), rough=1), material('SheepFace', (0.08, 0.065, 0.055), rough=0.9)
     fleece = boulder((0, 0, 0.62), (0.27, 0.46, 0.27), 3, 3, 0.16, wool)
     animal('sheep', {
         'body': ((0, 0, 0.62), [fleece]),
         'head': ((0, -0.40, 0.74), [ball((0, -0.54, 0.76), (0.075, 0.14, 0.09), face, 10), ball((0, -0.42, 0.82), (0.11, 0.10, 0.10), wool, 8)] + [rod((s * 0.05, -0.48, 0.80), (s * 0.17, -0.46, 0.76), 0.03, 0.005, face, 5) for s in (-1, 1)]),
         **{f'leg{i}': leg(x, y, 0.46, face, 0.04) for i, (x, y) in enumerate(((-0.13, -0.26), (0.13, -0.26), (-0.13, 0.26), (0.13, 0.26)))},
-    })
+    }, eyes=(-0.575, 0.785, 0.016, (0.42, 0.24, 0.05)))
     white, grey, beak = material('GullWhite', (0.80, 0.80, 0.78), rough=0.9), material('GullGrey', (0.34, 0.37, 0.41), rough=0.9), material('Beak', (0.75, 0.42, 0.04), rough=0.6)
 
     def wing(s):
@@ -835,7 +908,7 @@ def fauna():
     animal('gull', {
         'body': ((0, 0, 0), [ball((0, 0, 0), (0.075, 0.21, 0.075), white, 10), ball((0, -0.20, 0.035), (0.05, 0.065, 0.05), white, 8), rod((0, -0.25, 0.03), (0, -0.33, 0.02), 0.016, 0.003, beak, 5), rod((0, 0.16, 0), (0, 0.34, 0.01), 0.04, 0.05, white, 5)]),
         'wing_l': wing(1), 'wing_r': wing(-1),
-    })
+    }, eyes=(-0.222, 0.048, 0.008, (0.55, 0.42, 0.08)))
 
 
 GROUPS = {'town': town, 'castle': castle, 'props': props, 'nature': nature, 'fauna': fauna}

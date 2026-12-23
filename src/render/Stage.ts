@@ -46,7 +46,9 @@ export class Stage {
   private readonly now: Hour = { ...DAY, zenith: DAY.zenith.clone(), horizon: DAY.horizon.clone(), glow: DAY.glow.clone(), cloud: DAY.cloud.clone(), light: DAY.light.clone() }
   private environment: THREE.WebGLRenderTarget | null = null
   private litHour = NaN
-  private readonly downpour = new Downpour(this.scene)
+  readonly downpour = new Downpour(this.scene)
+  private readonly bolt = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 6, 8), fog: false, side: THREE.DoubleSide }))
+  private readonly dusty = new THREE.Color(0.40, 0.31, 0.19)
   private readonly grey = new THREE.Color()
   /** Lightning: 1 as it strikes, gone in half a second. */
   private flash = 0
@@ -64,7 +66,8 @@ export class Stage {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 20), skyMaterial(this.sunward, this.now))
     this.sky.frustumCulled = false
     this.pmrem = new THREE.PMREMGenerator(this.renderer)
-    this.scene.add(this.sky)
+    this.bolt.visible = this.bolt.frustumCulled = false
+    this.scene.add(this.sky, this.bolt)
     this.scene.fog = this.fog
 
     this.sun.castShadow = true
@@ -156,6 +159,8 @@ export class Stage {
     this.fill.intensity = now.fill * (this.indoors ? 2.6 : 1) * (1 + dull * 0.35) + this.flash * 9
     uniforms.uFlash.value = this.flash
     this.fog.color.copy(now.horizon).lerp(now.glow, 0.06).multiplyScalar(0.72)
+    // A dust storm is lit by the day behind it, and is only dark at night.
+    if (air?.dust) this.fog.color.lerp(this.grey.copy(this.downpour.loose.color).lerp(this.dusty, 0.5).multiplyScalar(0.12 + 0.75 * (1 - this.night)), air.dust * 0.85)
     // Mist lies on the ground for an hour or two after dawn.
     const dawn = underground ? 0 : smoothstep(4.5, 6, hourOfDay) * smoothstep(9, 7, hourOfDay)
     const haze = Math.min(1, (air?.fog ?? 0) + (air?.rain ?? 0) * 0.12)
@@ -184,12 +189,36 @@ export class Stage {
   /** In a house, where daylight finds its way in. */
   indoors = false
 
-  strike(): void {
+  /** Lightning, so many metres off. Within a mile it can be seen coming down. */
+  strike(metres = Infinity): void {
     this.flash = 1
+    if (metres > 1600) return
+    const { position: eye } = this.camera
+    const ahead = this.camera.getWorldDirection(new THREE.Vector3())
+    // Somewhere in front, or nobody would ever see one.
+    const angle = Math.atan2(ahead.x, ahead.z) + (Math.random() - 0.5) * 1.1
+    // Any further, and it falls behind hills that the rain has already hidden.
+    const away = THREE.MathUtils.clamp(metres * 0.4, 110, 230)
+    const [across, points] = [new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle)), [] as number[]]
+    const fork = (from: THREE.Vector3, steps: number, wide: number, lean: number) => {
+      const at = from.clone()
+      for (let i = 0; i < steps; i++) {
+        const to = at.clone().addScaledVector(across, (Math.random() - 0.5 + lean) * away * 0.055)
+        to.y -= away * (0.035 + Math.random() * 0.03)
+        const [a, b] = [across.clone().multiplyScalar(wide * (1 - i / steps * 0.6)), across.clone().multiplyScalar(wide * (1 - (i + 1) / steps * 0.6))]
+        for (const p of [at.clone().sub(a), at.clone().add(a), to.clone().sub(b), at.clone().add(a), to.clone().add(b), to.clone().sub(b)]) points.push(p.x, p.y, p.z)
+        at.copy(to)
+        if (steps > 9 && Math.random() < 0.3) fork(at, 5, wide * 0.5, Math.random() < 0.5 ? -0.8 : 0.8)
+      }
+    }
+    fork(new THREE.Vector3(eye.x + Math.sin(angle) * away, eye.y + away * 0.62, eye.z + Math.cos(angle) * away), 15, away * 0.0022, 0)
+    this.bolt.geometry.dispose()
+    this.bolt.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
+    this.bolt.visible = true
   }
 
   private air: Weather['air'] | null = null
-  private readonly STILL: Weather['air'] = { cover: 0, rain: 0, snow: 0, fog: 0, wind: 0, storm: 0 }
+  private readonly STILL: Weather['air'] = { cover: 0, rain: 0, snow: 0, fog: 0, wind: 0, storm: 0, hail: 0, dust: 0 }
 
   /** How far from the focus shadows fall. Wide views need more, and get softer edges for it. */
   setShadowReach(reach: number): void {
@@ -210,6 +239,7 @@ export class Stage {
     this.sky.position.copy(this.camera.position)
     // A strike flickers: down, up again, and away.
     this.flash = Math.max(0, this.flash - delta * (this.flash > 0.55 && this.flash < 0.7 ? 0.9 : 2.4))
+    if (this.flash < 0.35) this.bolt.visible = false
     this.grey.copy(this.fog.color).multiplyScalar(1.5).addScalar(0.03 + this.flash * 0.5)
     this.downpour.update(this.renderer, delta, this.camera.position, this.air ?? this.STILL, this.grey, this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)))
     this.renderer.info.reset()

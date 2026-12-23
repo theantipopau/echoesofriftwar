@@ -1,3 +1,4 @@
+import { baseOf } from './Fortune'
 import { PLAYER_SETTINGS } from '../config/gameBalance'
 import type { EquipmentSlot, ItemData, ItemStats, SetData, SkillData, SkillEffect, SpellData } from '../data/types'
 import { EventBus } from './events'
@@ -159,7 +160,7 @@ export class PlayerState {
 
   /** Every set with a piece worn, and how many. */
   getWornSets(): Array<{ set: SetData; count: number }> {
-    const worn = new Set(Object.values(this.equipment).map((item) => item?.id))
+    const worn = new Set(Object.values(this.equipment).map((item) => item && baseOf(item.id)))
     return this.sets.map((set) => ({ set, count: set.pieces.filter((id) => worn.has(id)).length })).filter(({ count }) => count > 0)
   }
 
@@ -453,7 +454,7 @@ export class PlayerState {
   }
 }
 
-function resolveEquipmentSlot(item: ItemData): EquipmentSlot | null {
+export function resolveEquipmentSlot(item: ItemData): EquipmentSlot | null {
   if (item.slot) return item.slot
   if (item.type === 'weapon') return 'weapon'
   if (item.type === 'armor') return 'chest'

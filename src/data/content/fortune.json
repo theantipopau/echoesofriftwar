@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "foe": { "chance": 0.045, "tiers": { "rare": 0.86, "epic": 0.125, "legendary": 0.015 } },
+    "boss": { "chance": 1, "tiers": { "rare": 0.48, "epic": 0.4, "legendary": 0.12 } },
+    "chest": { "chance": 0.45, "tiers": { "rare": 0.76, "epic": 0.2, "legendary": 0.04 } },
+    "hidden": { "chance": 1, "tiers": { "rare": 0.6, "epic": 0.31, "legendary": 0.09 } }
+  },
+  "strength": { "rare": 1, "epic": 1.8, "legendary": 2.8 },
+  "houses": 0.3,
+  "words": { "chest": "Open the chest under the blanket", "empty": "Nothing but moths." },
+  "marks": [
+    { "id": "keen", "name": "Keen {item}", "for": ["weapon"], "stats": { "attack": 2 } },
+    { "id": "heavy", "name": "{item} of the Long Watch", "for": ["weapon"], "stats": { "attack": 1, "maxHealth": 9 } },
+    { "id": "quiet", "name": "Quiet {item}", "for": ["weapon"], "stats": { "attack": 1, "focus": 8 } },
+    { "id": "sworn", "name": "Sworn {item}", "for": ["weapon"], "stats": { "attack": 1, "defense": 1 } },
+    { "id": "stout", "name": "Stout {item}", "for": ["armor", "relic"], "stats": { "defense": 1, "maxHealth": 6 } },
+    { "id": "hearth", "name": "{item} of the Kept Hearth", "for": ["armor", "relic"], "stats": { "maxHealth": 14 } },
+    { "id": "lantern", "name": "{item} of the Clear Head", "for": ["armor", "relic"], "stats": { "focus": 9, "spellPower": 0.03 } },
+    { "id": "drover", "name": "Drover\u2019s {item}", "for": ["armor", "relic"], "stats": { "defense": 1, "focus": 5 } },
+    { "id": "ember", "name": "{item} of the Grey Summer", "for": ["weapon"], "only": "legendary", "stats": { "attack": 2 }, "power": { "kind": "burn", "amount": 6, "text": "What it cuts burns for three seconds." } },
+    { "id": "rime", "name": "{item} of the First Frost", "for": ["weapon"], "only": "legendary", "stats": { "attack": 2 }, "power": { "kind": "chill", "amount": 3, "text": "What it strikes is slowed for three seconds." } },
+    { "id": "relief", "name": "{item} of the Late Relief", "for": ["weapon"], "only": "legendary", "stats": { "attack": 2 }, "power": { "kind": "leech", "amount": 0.1, "text": "A tenth of each blow comes back to you as health." } },
+    { "id": "wexcombe", "name": "Wexcombe {item}", "for": ["armor", "relic"], "only": "legendary", "stats": { "defense": 1, "maxHealth": 9, "focus": 5 } }
+  ]
+}

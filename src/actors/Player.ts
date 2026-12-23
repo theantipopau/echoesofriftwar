@@ -28,6 +28,17 @@ export interface Target {
   isAlive(): boolean
 }
 
+/** What is underfoot at a place, as the name of a footstep. */
+export function footing(terrain: Terrain, { x, y, z }: THREE.Vector3): string {
+  if (x > UNDERGROUND_X) return 'step_stone'
+  if (terrain.waterLevel(x, z) > y + 0.03) return 'step_water'
+  if (y > terrain.height(x, z) + 0.12) return 'step_wood'
+  const cover = terrain.coverAt(x, z)
+  const kinds = [['step_snow', cover.snow], ['step_stone', cover.rock], ['step_sand', cover.sand], ['step_dirt', cover.dirt + cover.field], ['step_mud', cover.marsh], ['step_crust', cover.ash + cover.steppe * 0.8], ['step_leaves', cover.forest * 0.8]] as const
+  const [kind, share] = kinds.reduce((a, b) => (b[1] > a[1] ? b : a))
+  return share > 0.45 ? kind : 'step_grass'
+}
+
 export class Player {
   readonly position = new THREE.Vector3()
   readonly velocity = new THREE.Vector3()
@@ -136,16 +147,8 @@ export class Player {
 
   /** Told of every noise the player makes. */
   onNoise: (sound: string) => void = () => {}
-  /** What is underfoot, as the name of a footstep. */
-  private footing(): string {
-    const { x, y, z } = this.position
-    if (x > UNDERGROUND_X) return 'step_stone'
-    if (this.terrain.waterLevel(x, z) > y + 0.03) return 'step_water'
-    if (y > this.terrain.height(x, z) + 0.12) return 'step_wood'
-    const cover = this.terrain.coverAt(x, z)
-    const [kind, share] = ([['step_snow', cover.snow], ['step_stone', cover.rock], ['step_sand', cover.sand], ['step_dirt', cover.dirt + cover.field]] as const).reduce((a, b) => (b[1] > a[1] ? b : a))
-    return share > 0.45 ? kind : 'step_grass'
-  }
+  /** Told of every footfall: what it fell on, and how hard, from 0 at a walk to 1 at a sprint. */
+  onStep: (ground: string, effort: number) => void = () => {}
 
   /** True for a moment after a roll, when the next blow counts for more. */
   justRolled = 0
@@ -206,6 +209,7 @@ export class Player {
 
     this.lunge = Math.max(0, this.lunge - delta * 26)
     this.fall = this.grounded ? 2 : Math.min(30, this.fall + GRAVITY * delta)
+    const [aloft, fell] = [!this.grounded, this.fall]
     this.grounded = this.physics.move(
       this.mover,
       this.position,
@@ -213,6 +217,7 @@ export class Player {
       -this.fall * delta,
       (this.velocity.z + Math.cos(this.yaw) * this.lunge) * delta,
     )
+    if (aloft && this.grounded && fell > 7) this.onNoise('land')
     this.footsteps(delta, rolling)
     this.sync()
     const heading = Math.atan2(this.velocity.x, this.velocity.z) - this.yaw
@@ -258,7 +263,8 @@ export class Player {
       }
     }
     this.character.play(swing.clip, { fadeIn: 0.05 })
-    this.onNoise('swing')
+    this.onNoise(swing.damage > 1.5 ? 'heave' : 'swing')
+    if (swing.damage > 1.5) this.onNoise('grunt')
   }
 
   private angleTo(target: Target): number {
@@ -283,7 +289,7 @@ export class Player {
     this.stepTimer += delta * speed
     if (rolling || speed < 1.5 || this.stepTimer < 1.5 || !this.grounded) return
     this.stepTimer = 0
-    this.onNoise(this.footing())
+    this.onStep(footing(this.terrain, this.position), THREE.MathUtils.clamp((speed - 2) / (SPRINT - 2), 0, 1))
     const water = this.terrain.waterLevel(this.position.x, this.position.z)
     if (water > this.position.y + 0.03) this.effects.splash(new THREE.Vector3(this.position.x, water + 0.05, this.position.z))
     else if (speed > 6) this.effects.dust(this.position, 2)

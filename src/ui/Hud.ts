@@ -5,6 +5,7 @@ import type { DialogueViewState, QuestViewState } from '../core/viewTypes'
 import type { SpellData } from '../data/types'
 import type { Point, Terrain } from '../world/terrain'
 import { el, lamp } from './dom'
+import { picture } from './icons'
 import { cap, currentDevice } from './keys'
 import { arrow, drawMap } from './map'
 import './hud.css'
@@ -26,6 +27,8 @@ export interface ScreenFoe {
   key: object
   name: string
   health: number
+  /** Somebody with a name, whose life is shown across the top. */
+  boss: boolean
   x: number
   y: number
 }
@@ -40,7 +43,11 @@ const ROLES: Record<string, string> = { merchant: 'Trader', trainer: 'Teacher' }
 /** Everything drawn in HTML over the world while you play. */
 export class Hud implements GameUi {
   private readonly health = bar('health')
+  private readonly life = el('span')
   private readonly stamina = bar('stamina')
+  private readonly boss = el('div', 'boss')
+  private readonly bossLife = bar('health')
+  private readonly bossName = el('span')
   private readonly focus = bar('focus')
   private readonly spellBar = el('div', 'spells')
   private readonly slots: Array<{ spell: SpellData; root: HTMLElement; wait: HTMLElement }>
@@ -72,26 +79,31 @@ export class Hud implements GameUi {
     this.minimap.width = this.minimap.height = 180
     const vitals = el('div', 'vitals')
     const gauges = el('div', 'gauges')
-    gauges.append(this.health.root, this.stamina.root, this.focus.root)
-    vitals.append(this.level, gauges, this.points)
+    gauges.append(this.stamina.root, this.focus.root)
+    const life = el('div', 'life')
+    life.append(this.health.root, this.life)
+    vitals.append(life, this.level, gauges, this.points)
+    this.boss.append(this.bossName, this.bossLife.root)
+    const acts = [['follow_through', 'Mouse0', 'Strike'], ['light_feet', 'Space', 'Roll']].map(([mark, key, name]) => {
+      const slot = el('div', 'slot act')
+      slot.setAttribute('aria-label', name)
+      slot.append(picture('skills', mark), cap(key))
+      return slot
+    })
     this.slots = spells.map((spell, i) => {
-      const slot = el('div', 'spell')
-      const [icon, wait] = [document.createElementNS('http://www.w3.org/2000/svg', 'svg'), el('i')]
-      icon.setAttribute('viewBox', '0 0 24 24')
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-      line.setAttribute('d', spell.icon)
-      icon.append(line)
+      const slot = el('div', 'slot spell')
+      const wait = el('i')
       slot.style.setProperty('--spell', spell.color)
       slot.setAttribute('aria-label', spell.name)
-      slot.append(icon, wait, cap(`Digit${i + 1}`))
+      slot.append(picture('skills', `${spell.id}_art`), wait, cap(`Digit${i + 1}`))
       return { spell, root: slot, wait }
     })
-    this.spellBar.append(...this.slots.map(({ root: slot }) => slot))
+    this.spellBar.append(...acts, ...this.slots.map(({ root: slot }) => slot))
     this.talk.setAttribute('role', 'dialog')
     this.toasts.setAttribute('role', 'status')
     this.lesson.setAttribute('role', 'status')
-    this.lesson.hidden = this.prompt.hidden = this.talk.hidden = this.debug.hidden = this.fallen.hidden = true
-    root.append(this.scene, this.edge, vitals, this.spellBar, this.tracker, this.minimap, this.clock, this.toasts, this.place, this.prompt, this.lesson, this.fallen, this.debug, this.talk)
+    this.lesson.hidden = this.prompt.hidden = this.talk.hidden = this.debug.hidden = this.fallen.hidden = this.boss.hidden = true
+    root.append(this.scene, this.edge, vitals, this.spellBar, this.tracker, this.minimap, this.clock, this.boss, this.toasts, this.place, this.prompt, this.lesson, this.fallen, this.debug, this.talk)
   }
 
   private readonly lesson = el('div', 'lesson')
@@ -153,14 +165,17 @@ export class Hud implements GameUi {
     this.optionIds = view.options.map((option) => option.id)
     this.talk.hidden = false
     this.root.classList.add('talking')
-    this.onSpeech(view.text)
+    this.onSpeech(view.text, view.npcId)
   }
 
-  /** Told what is being said, so that lips can move with it. */
-  onSpeech: (text: string) => void = () => {}
+  /** Told what is being said and by whom, so that it can be heard, and lips can move with it. */
+  onSpeech: (text: string, npcId?: string) => void = () => {}
+  /** Told when a talk is over. */
+  onSilence: () => void = () => {}
   private optionIds: string[] = []
 
   hideDialogue(): void {
+    this.onSilence()
     this.talk.hidden = true
     this.root.classList.remove('talking')
     this.choose = this.closeTalk = null
@@ -197,6 +212,9 @@ export class Hud implements GameUi {
   update(player: PlayerState, quests: QuestViewState[], tracked: string | null, needed: (level: number) => number): void {
     this.health.set(player.getHealth() / player.getMaxHealth())
     this.stamina.set(player.getMana() / player.getMaxMana())
+    const left = String(Math.ceil(player.getHealth()))
+    if (this.life.textContent !== left) this.life.textContent = left
+    this.root.classList.toggle('low', !player.isDead() && player.getHealth() < player.getMaxHealth() * 0.3)
     const level = String(player.getLevel())
     if (this.level.textContent !== level) {
       this.level.textContent = level
@@ -246,7 +264,7 @@ export class Hud implements GameUi {
       context.translate(90 + dx * 1.5 * pull, 90 + dz * 1.5 * pull)
       context.rotate(Math.PI / 4)
       context.fillStyle = '#ffcb6b'
-      context.strokeStyle = '#14222a'
+      context.strokeStyle = '#12171a'
       context.fillRect(-5, -5, 10, 10)
       context.strokeRect(-5, -5, 10, 10)
       context.restore()
@@ -289,8 +307,15 @@ export class Hud implements GameUi {
   }
 
   showFoes(foes: ScreenFoe[]): void {
+    const boss = foes.find((foe) => foe.boss)
+    if (this.boss.hidden === !!boss) this.boss.hidden = !boss
+    if (boss) {
+      if (this.bossName.textContent !== boss.name) this.bossName.textContent = boss.name
+      this.bossLife.set(boss.health)
+    }
     const seen = new Set<object>()
     for (const foe of foes) {
+      if (foe === boss) continue
       seen.add(foe.key)
       let view = this.foes.get(foe.key)
       if (!view) {
@@ -327,8 +352,11 @@ export class Hud implements GameUi {
     this.fallen.hidden = !fallen
   }
 
-  announcePlace(name: string): void {
-    this.place.textContent = name
+  /** A name across the top of the view, with what it is, or what somebody once said about it. */
+  announcePlace(name: string, quote?: { text: string; by: string }, what = ''): void {
+    this.place.replaceChildren(...(what ? [el('small', '', what)] : []), el('span', '', name))
+    this.place.classList.toggle('quoted', !!quote)
+    if (quote) this.place.append(Object.assign(document.createElement('q'), { textContent: quote.text }), Object.assign(document.createElement('cite'), { textContent: quote.by }))
     this.place.classList.remove('show')
     void this.place.offsetWidth // restart the animation
     this.place.classList.add('show')
@@ -369,10 +397,10 @@ export function timeOfDay(hour: number): string {
 }
 
 function glyph(context: CanvasRenderingContext2D, x: number, y: number, text: string): void {
-  context.font = '700 18px Optima, Candara, sans-serif'
+  context.font = '700 18px "Palatino Linotype", Palatino, Georgia, serif'
   context.textAlign = 'center'
   context.lineWidth = 3
-  context.strokeStyle = '#14222a'
+  context.strokeStyle = '#12171a'
   context.fillStyle = '#ffcb6b'
   context.strokeText(text, x, y + 6)
   context.fillText(text, x, y + 6)

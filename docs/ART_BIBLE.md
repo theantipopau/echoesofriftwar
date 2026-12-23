@@ -3,6 +3,13 @@
 What the Three.js version looks like, and what a new asset must meet. What things *are* (kit,
 peoples, places) is in [LORE_BIBLE.md](LORE_BIBLE.md); that document wins.
 
+## Ruins, eyes and finds
+
+- `build_ruins.py` makes what the Grey Summer left, and the wilder plants. Iron there is red with rust, timber is grey, and ivy grows from the foot of a wall up.
+- Every animal has eyes: `animal(..., eyes=(y, z, size, colour))` sets a lid, an iris, a pupil and a glint on the skin, wherever that turns out to be.
+- A leaf card must come first in the list given to `finish`, or its texture is lost.
+- A rare find wears the picture of the plain thing it was made from. `fortune.json` holds the chances, the marks and the names.
+
 ## Look
 
 The aim is natural rather than cartoon: muted dyes, weathered timber and stone, thin grass, rough
@@ -95,11 +102,18 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 
 ## The interface
 
-- Glass at dusk: blue-green panels (`--glass`) over the world, pale text, and one warm colour, `--lamp`.
-- A lit lamp means done: quest steps, skill ranks, the steps of making a hero, and the loading bar all use it. Do not use the lamp colour for decoration. It also marks the main button and the chosen option.
-- One typeface, Optima or Candara, already on the player's machine. Nothing is downloaded.
+- A soldier's kit: blackened iron plates (`--plate`, `--beaten`) edged in worn brass with the corners cut off (`--frame`). Every frame, texture and icon is made for this game. Do not copy another game's frames, icons or layout.
+- Gauges are notched like the rod the picket measures its river with. Health lies to the left of the level, stamina and focus to the right, and all three drain towards the middle.
+- A filled diamond means done: quest steps, skill ranks and the steps of making a hero. `--lamp` is kept for that, for experience, for the main button and for the chosen option. Brass is the colour for decoration.
+- Two typefaces, both already on the player's machine: `--title` (Sitka or Palatino) for names and headings, `--face` (Optima or Candara) for everything that is read. Nothing is downloaded.
+- Numbers that are compared sit in columns, aligned right. The pack shows what a thing would change against what is worn: green for better, red for worse, always with a sign, so colour is never the only clue.
+- A foe marked `heavy` has its life across the top of the screen. The edge of the screen pulses red below 30% health.
 - Over the world, show only what is needed now: health, breath, one quest with its distance, the map and one hint. Everything else is in the book, and the list of keys is in its menu.
 - All colours are variables at the top of `src/ui/hud.css`.
+
+- `npm run assets:icons` takes the pictures in Blender: each thing worn or wielded from the model the player wears, each trinket from a
+  model in `render_icons.py`, each skill as a mark raised on a forged disc, and the frame round the panels. A new item or skill needs a run of
+  it (`-- <id>` for one). An item without a `visual.part` also needs a model in `THINGS`.
 
 ## Age and stubble
 
@@ -130,3 +144,12 @@ Do not recolour the tear: it is the only gold in the mark.
 
 - `OcclusionPass` finds three things from depth at half size: shade in corners, small shadows close to things, and shafts of light past whatever stands before the sun. It has no sun indoors or underground.
 - A place with `after` in `country.json` is put up when that quest is finished, and not before.
+
+## The south country
+
+`npm run assets:south` builds it. Fresh wood is pale and orange, tarred sail is red-brown, and turf roofs sit low. The may tree is the one white
+thing in the wood, so keep it rare. Roadside things (fingerposts, shrines, carts, stiles, camps) stand along every road, old and new, and none
+of them carries a light: lamps belong to the lamplighters' story.
+
+Beasts are made in one skin: `flesh()` in `build_world.py` melts the parts together, then colours each face from the part it came from.
+Shelled things (thornlings, slagbacks, shard-lizards) keep their hard edges with `soft=False`.

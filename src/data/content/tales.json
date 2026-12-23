@@ -1,99 +1,99 @@
 [
   {
     "id": "prologue",
-    "name": "The Lamps",
+    "name": "The Long Well",
     "shots": [
       {
         "eye": [
           [
-            760,
-            1290,
-            9
-          ],
-          [
-            790,
-            1262,
-            7
-          ]
-        ],
-        "aim": [
-          800,
-          1245,
-          5
-        ],
-        "hour": 20.3,
-        "sky": "clear",
-        "seconds": 7,
-        "text": "Long before there were kings to pay for it, there was a lit road."
-      },
-      {
-        "eye": [
-          [
-            1085,
-            1190,
-            7
-          ],
-          [
-            1062,
-            1178,
-            4
-          ]
-        ],
-        "aim": [
-          1058,
-          1160,
-          2
-        ],
-        "hour": 20.6,
-        "sky": "mist",
-        "seconds": 7,
-        "text": "The Iven hung one lamp for each of their dead, so that nobody they loved would ever stop being useful."
-      },
-      {
-        "eye": [
-          [
-            700,
-            430,
-            22
-          ],
-          [
-            668,
-            415,
-            12
-          ]
-        ],
-        "aim": [
-          640,
-          398,
-          2
-        ],
-        "hour": 19.4,
-        "sky": "cloudy",
-        "seconds": 7,
-        "text": "The road ran south to north. Villages grew beside it, and forgot who had lit it."
-      },
-      {
-        "eye": [
-          [
-            752,
-            318,
+            925,
+            515,
             16
           ],
           [
-            745,
-            322,
-            12
+            934,
+            508,
+            11
           ]
         ],
         "aim": [
-          725,
-          332,
-          7
+          950,
+          488,
+          5
         ],
-        "hour": 21,
+        "hour": 19.6,
         "sky": "cloudy",
         "seconds": 7,
-        "text": "Then, one autumn in Long Acre, the lamps began to go out."
+        "text": "Another people dug a well. They dug for ninety years, because everything above it had died."
+      },
+      {
+        "eye": [
+          [
+            957,
+            503,
+            3
+          ],
+          [
+            954,
+            498,
+            3
+          ]
+        ],
+        "aim": [
+          950,
+          488,
+          4.5
+        ],
+        "hour": 20.2,
+        "sky": "cloudy",
+        "seconds": 7,
+        "text": "One morning the well had no bottom. It had our hills in it."
+      },
+      {
+        "eye": [
+          [
+            1016,
+            612,
+            14
+          ],
+          [
+            1006,
+            606,
+            8
+          ]
+        ],
+        "aim": [
+          986,
+          586,
+          2
+        ],
+        "hour": 18.2,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "They did not come for our land. They came for the rivers."
+      },
+      {
+        "eye": [
+          [
+            688,
+            470,
+            10
+          ],
+          [
+            697,
+            474,
+            6
+          ]
+        ],
+        "aim": [
+          714,
+          484,
+          2
+        ],
+        "hour": 7.6,
+        "sky": "clear",
+        "seconds": 7,
+        "text": "The Kingdom called for a hundred spears to hold the water. Nineteen came, and then you."
       }
     ]
   },
