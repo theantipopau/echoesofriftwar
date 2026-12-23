@@ -49,6 +49,10 @@ const LIT: Partial<Record<Kind, string>> = {
     float edge = smoothstep(-0.42, 0.05, facing_) * (1.0 - smoothstep(0.05, 0.50, facing_));
     float through = pow(clamp(dot(eye, -sun), 0.0, 1.0), 3.0) * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 2.0);
     reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * (vec3(0.055, 0.017, 0.010) * edge + vec3(0.16, 0.045, 0.022) * through);`,
+  // Loose fibres catch the light at the edge of wool, most of all against the sun.
+  cloth: `vec3 sun = directionalLights[0].direction, eye = normalize(vViewPosition);
+    float fuzz = pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 3.0), behind = 0.35 + 0.65 * clamp(dot(eye, -sun) * 0.5 + 0.5, 0.0, 1.0);
+    reflectedLight.directDiffuse += (diffuseColor.rgb * 0.7 + 0.02) * directionalLights[0].color * fuzz * behind * smoothstep(-0.35, 0.35, dot(normal, sun)) * 0.10;`,
   // Two bands across the strands: a pale one, and one that has been through the hair.
   hair: `vec3 sun = directionalLights[0].direction, eye = normalize(vViewPosition), upward = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
     vec3 strand = normalize(upward - normal * dot(upward, normal) + 0.0001), midway = normalize(sun + eye);

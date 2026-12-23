@@ -20,7 +20,9 @@ import { worldLayout as layout } from '../src/world/layout'
  * It may only pick options that are on screen, from people who are really there,
  * go to places that are on the map, and fight what lives somewhere.
  */
-it('every quest can be taken and finished by a player', async () => {
+// Two quests are the two answers to one question, so the world is walked once for each.
+it.each(['quest_no_quarter', 'quest_shared_fire'])('every quest but %s can be taken and finished by a player', async (refused) => {
+  const asked = questsData.filter(({ id }) => id !== refused)
   const [items, npcs, enemies, regions, quests, dungeons] = [new ItemManager(), new NPCManager(), new EnemyManager(), new RegionManager(), new QuestManager(), new DungeonContentManager()]
   await Promise.all([items, npcs, enemies, regions, quests, dungeons].map((manager) => manager.load()))
   const events = new EventBus()
@@ -74,7 +76,7 @@ it('every quest can be taken and finished by a player', async () => {
     const start = (dialogue as unknown as { selectStartNode: (npc: NpcData) => string }).selectStartNode(data)
     const useful = ways(data, start).find(({ actions }) => actions.some((action) => {
       const [verb, target] = action.split(':')
-      return (verb === 'startQuest' && !questJournal.hasActiveQuest(target) && !questJournal.hasCompletedQuest(target)) || (verb === 'talk' && wanted().some((objective) => objective.type === 'talk' && objective.targetId === target))
+      return (verb === 'startQuest' && target !== refused && !questJournal.hasActiveQuest(target) && !questJournal.hasCompletedQuest(target)) || (verb === 'talk' && wanted().some((objective) => objective.type === 'talk' && objective.targetId === target))
     }))
     if (!useful) return
     dialogue.startDialogue({ getData: () => data, getName: () => data.name, getRole: () => data.role, getDialogueTree: () => data.dialogueTree, endConversation: () => {} })
@@ -113,8 +115,8 @@ it('every quest can be taken and finished by a player', async () => {
         } else unmet.add(`${id}: ${targetId} is not on the map`)
       }
     }
-    if (questsData.every(({ id }) => questJournal.hasCompletedQuest(id))) break
+    if (asked.every(({ id }) => questJournal.hasCompletedQuest(id))) break
   }
-  const unfinished = questsData.filter(({ id }) => !questJournal.hasCompletedQuest(id)).map(({ id }) => `${id} (${questJournal.hasActiveQuest(id) ? 'stuck' : 'never offered'})`)
+  const unfinished = asked.filter(({ id }) => !questJournal.hasCompletedQuest(id)).map(({ id }) => `${id} (${questJournal.hasActiveQuest(id) ? 'stuck' : 'never offered'})`)
   expect({ unfinished, unmet: unfinished.length ? [...unmet] : [] }).toEqual({ unfinished: [], unmet: [] })
 })

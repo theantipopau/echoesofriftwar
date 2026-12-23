@@ -17,11 +17,13 @@ the wells, and a truce measured by both sides with one rope. South of the farms,
 
 ## What is in it
 
-- One open country of 21 regions, with 116 people to talk to and 156 quests and notices
+- One open country of 21 regions, with 119 people to talk to and 162 quests and notices
 - Sword combat with combos and rolls, six spells, skills, armour sets and four strengths of war
 - Eight dungeons, and some 25 named leaders who fight harder once they are at half their health
 - Rare, epic and legendary finds, and chests hidden in different houses each time you begin
-- 337 recorded lines of speech in many accents; music and sounds made by the game itself
+- Four rivals who remember whether you beat them, fled or let them go, and a companion you can win over
+- 421 recorded lines of speech in many accents; music and sounds made by the game itself
+- Four picture settings, from phones and older computers to "ultra"
 - Weather, a day and a night, animals, and ruins of a war sixty years gone
 - Keyboard and mouse, controller, or touch; four save slots, kept in your own browser
 

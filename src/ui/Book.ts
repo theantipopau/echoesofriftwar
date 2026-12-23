@@ -1,3 +1,4 @@
+import type { Rivalry } from '../actors/Rivalry'
 import { baseOf } from '../core/Fortune'
 import { resolveEquipmentSlot, type PlayerState } from '../core/PlayerState'
 import { SLOTS, type SaveSlots, type SlotId } from '../core/SaveSlots'
@@ -10,7 +11,7 @@ import type { Hardship } from '../core/Hardship'
 import { icon, itemIcon, picture } from './icons'
 import { questSteps, timeOfDay } from './Hud'
 import { arrow } from './map'
-import { changeSettings, settings } from './settings'
+import { QUALITIES, changeSettings, settings } from './settings'
 
 export type Page = 'pack' | 'skills' | 'journal' | 'map' | 'menu'
 export interface LoreData {
@@ -29,6 +30,8 @@ export interface BookWorld {
   tracked: () => string | null
   track: (questId: string) => void
   goal: () => Point | null
+  /** Rivals met so far, and what lies between you. */
+  rivals: () => ReturnType<Rivalry['known']>
   lore: LoreData[]
   hasRead: (loreId: string) => boolean
   skills: { branches: Array<{ id: string; name: string; description: string }>; skills: SkillData[] }
@@ -69,7 +72,7 @@ export class Book {
   private readonly body = el('div', 'page')
   private readonly tabs = el('div', 'tabs')
   private open: Page | null = null
-  private section: 'quests' | 'done' | 'lore' = 'quests'
+  private section: 'quests' | 'done' | 'rivals' | 'lore' = 'quests'
   private chosen: string | null = null
 
   constructor(root: HTMLElement, private readonly world: BookWorld) {
@@ -263,13 +266,15 @@ export class Book {
   private journal(): HTMLElement[] {
     const { world } = this
     const quests = world.quests()
+    const rivals = world.rivals()
     const lists = {
       quests: quests.filter((quest) => !quest.complete).map(({ id, title }) => ({ id, title })),
       done: quests.filter((quest) => quest.complete).map(({ id, title }) => ({ id, title })),
+      rivals: rivals.map(({ id, name }) => ({ id, title: name })),
       lore: world.lore.filter(({ id }) => world.hasRead(id)).map(({ id, title }) => ({ id, title })),
     }
     const sections = el('div', 'sections')
-    for (const [id, name] of [['quests', `Quests, ${lists.quests.length}`], ['done', `Finished, ${lists.done.length}`], ['lore', `Things read, ${lists.lore.length} of ${world.lore.length}`]] as const) {
+    for (const [id, name] of [['quests', `Quests, ${lists.quests.length}`], ['done', `Finished, ${lists.done.length}`], ['rivals', `Rivals, ${rivals.length}`], ['lore', `Things read, ${lists.lore.length} of ${world.lore.length}`]] as const) {
       const pick = button(name, () => {
         this.section = id
         this.chosen = null
@@ -294,7 +299,13 @@ export class Book {
     const quest = quests.find(({ id }) => id === this.chosen)
     const lore = world.lore.find(({ id }) => id === this.chosen)
     if (this.section === 'lore' && lore) detail.append(el('h3', '', lore.title), el('small', '', lore.place), el('p', 'script', lore.text))
-    else if (quest) {
+    else if (this.section === 'rivals' && rivals.length) {
+      const { name, bouts, lost, spared, last, friend } = rivals.find(({ id }) => id === this.chosen)!
+      detail.append(el('h3', '', name), el('p', '', last === 'slain' ? 'Dead, by your hand.' : friend ? 'You let them go once too often to be enemies. If you are hard pressed in the open, they may come.' : { won: 'They beat you, and will say so.', lost: 'You beat them, and they got away. They will come better dressed.', fled: 'You left before it was settled.', spared: 'You had them beaten, and let them go. They have not decided what to make of it.' }[last]))
+      const table = el('dl', 'tally')
+      for (const [what, times] of [['Meetings', bouts], ['Beaten', lost], ['Spared', spared]] as const) table.append(el('dt', '', what), el('dd', '', String(times)))
+      detail.append(table)
+    } else if (quest) {
       detail.append(el('h3', '', quest.title), el('p', '', quest.description ?? ''))
       const steps = el('div', 'steps-left')
       steps.append(...questSteps(quest, true))
@@ -304,7 +315,7 @@ export class Book {
         world.track(quest.id)
         this.render()
       }, 'primary'))
-    } else detail.append(el('p', 'empty', { quests: 'No quests yet. Look for people with a yellow mark, and for notice boards.', done: 'Nothing finished yet.', lore: 'What you read on lecterns, stones and cairns is kept here.' }[this.section]))
+    } else detail.append(el('p', 'empty', { quests: 'No quests yet. Look for people with a yellow mark, and for notice boards.', done: 'Nothing finished yet.', rivals: 'Nobody has a grudge against you yet. Give it time.', lore: 'What you read on lecterns, stones and cairns is kept here.' }[this.section]))
     const columns = el('div', list.length ? 'columns' : 'columns bare')
     columns.append(index, detail)
     return [sections, columns]
@@ -462,7 +473,7 @@ export function settingsForm(): HTMLElement {
     form.append(label)
   }
   const quality = el('select')
-  for (const value of ['low', 'medium', 'high'] as const) quality.append(new Option(value[0].toUpperCase() + value.slice(1), value, false, settings.quality === value))
+  for (const value of QUALITIES) quality.append(new Option(value[0].toUpperCase() + value.slice(1), value, false, settings.quality === value))
   quality.addEventListener('change', () => changeSettings({ quality: quality.value as typeof settings.quality }))
   line('Picture quality', quality)
   const slider = (key: 'cameraSpeed' | 'textSize' | 'volume' | 'music' | 'voice', min: number, max: number) => {

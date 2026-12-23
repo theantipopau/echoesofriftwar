@@ -1,4 +1,5 @@
 import fortune from './data/content/fortune.json'
+import rivalData from './data/content/rivals.json'
 import { isHidden, rollFind } from './core/Fortune'
 import * as THREE from 'three'
 import { Sound, type Surroundings } from './audio/Sound'
@@ -7,6 +8,8 @@ import { Fauna } from './actors/Fauna'
 import { Foes, type Foe } from './actors/Foes'
 import { composeHero, DEFAULT_HERO, type HeroLook } from './actors/heroLook'
 import { Magic } from './actors/Magic'
+import { Ally } from './actors/Ally'
+import { RIVAL, Rivalry } from './actors/Rivalry'
 import { People, type Person } from './actors/People'
 import { footing, Player } from './actors/Player'
 import { PLAYER_SETTINGS } from './config/gameBalance'
@@ -50,7 +53,7 @@ import quotes from './data/content/quotes.json'
 import tales from './data/content/tales.json'
 import { Story, type Tale } from './ui/Story'
 import interiors from './data/content/worlds/interiors.json'
-import { worldLayout as layout, type Look } from './world/layout'
+import { worldLayout as layout, type AllyData, type Look } from './world/layout'
 import { Character } from './actors/Character'
 import { Physics } from './world/Physics'
 import { Weather } from './core/Weather'
@@ -195,7 +198,7 @@ async function start(): Promise<void> {
   const people = new People(scene, assets, terrain, physics, layout, allNpcs())
   people.remark = () => weather.remark()
   /** Changes in the world bring new people to it. */
-  const arrivals = () => allNpcs().forEach((data) => people.addResident(data))
+  const arrivals = () => allNpcs().forEach((data) => (layout.leaves[data.id]?.some((tag) => regionProgression.hasWorldStateTag(tag)) ? people.dismiss(data.id) : people.addResident(data)))
   events.on('WorldStateChanged', arrivals)
 
   function snapshot(): Omit<GameSaveSnapshot, 'version' | 'savedAtIso'> {
@@ -207,7 +210,7 @@ async function start(): Promise<void> {
       questJournal: questJournal.getSnapshot(),
       regionProgression: regionProgression.getSnapshot(),
       world: { environmentMode: 'region', activeDungeon: null, dungeonAutoVisitedIds: [] },
-      extra: { name: heroName, look: hero, hour, playSeconds, trackedQuestId: tracked, weather: weather.getSnapshot(), hardship, seed },
+      extra: { name: heroName, look: hero, hour, playSeconds, trackedQuestId: tracked, weather: weather.getSnapshot(), hardship, seed, grudges: rivalry.grudges },
     }
   }
   function save(slot: SlotId = 'auto'): boolean {
@@ -229,6 +232,7 @@ async function start(): Promise<void> {
       if (extra.weather) weather.restore(extra.weather)
       hardship = extra.hardship ?? gameData.hardships[0].id
       seed = extra.seed ?? seed
+      rivalry.grudges = extra.grudges ?? {}
     }
     const { x, z } = saved.position
     const { bounds } = layout
@@ -247,6 +251,7 @@ async function start(): Promise<void> {
       sound.play('slam', at)
       rig.shake(Math.max(0, 0.9 - at.distanceTo(player.position) * 0.05))
     },
+    yielded: (foe) => rivalry.yielded(foe),
     rallied: (foe) => {
       const { calls, taunt } = foe.look
       if (taunt) hud.showNotification(`${foe.data.name}: ${taunt}`, 'warning')
@@ -258,6 +263,73 @@ async function start(): Promise<void> {
     },
     isActive: (id) => questJournal.hasActiveQuest(id) && !questJournal.hasCompletedQuest(id),
   }, layout.encounters)
+
+  // --- Rivals and friends
+  /** What people in a fight say, over their heads and aloud. */
+  const calls: Array<{ who: { position: THREE.Vector3 }; text: string; left: number }> = []
+  const callOut = (id: string, text: string, who: { position: THREE.Vector3 } | null) => {
+    if (who) {
+      const old = calls.findIndex((call) => call.who === who)
+      if (old >= 0) calls.splice(old, 1)
+      calls.push({ who, text, left: 2.5 + text.length * 0.06 })
+    } else hud.showNotification(text, 'info')
+    if (!hud.isTalking()) voice.speak(id, text)
+  }
+  const rivalry = new Rivalry({
+    foes, terrain, looks: layout.foes, say: callOut,
+    getEnemy: (id) => { const enemy = enemies.getEnemy(id); return enemy && harden(enemy, gameData.hardships.find((step) => step.id === hardship)) },
+    beaten: (foe) => state.addExperience(Math.round(foe.data.stats.maxHealth * EXPERIENCE_PER_HEALTH)),
+  }, rivalData.rivals as unknown as ConstructorParameters<typeof Rivalry>[1], rivalData)
+  /** Whoever is walking with the player. `until` says when a visitor has done what they came for. */
+  let ally: { body: Ally; data: AllyData | null; until: (() => boolean) | null; quiet: number } | null = null
+  const partWith = () => {
+    if (!ally) return
+    ally.body.dispose()
+    ally = null
+  }
+  const join = (id: string, look: Look, line: string, power: number, data: AllyData | null, until: (() => boolean) | null) => {
+    partWith()
+    const beside = player.position.clone().add(new THREE.Vector3(Math.cos(player.yaw) * 2.2, 0, -Math.sin(player.yaw) * 2.2))
+    const body = new Ally({ scene, assets, physics, terrain }, id, look, beside, (foe, from) => {
+      const damage = Math.max(1, Math.round(state.getDerivedStats().attack * power * (0.85 + Math.random() * 0.3)))
+      foe.takeHit(damage, from, false)
+      effects.sparks(chest.copy(foe.position).setY(foe.position.y + foe.character.height * 0.6), lean.copy(foe.position).sub(from).setY(0).normalize(), 0.7)
+      sound.blow(foe.position, foe.look.struck ?? (foe.look.beast ? 'hide' : 'mail'), !foe.isAlive())
+      number(chest.setY(foe.position.y + foe.character.height), String(damage), '')
+      if (!foe.isAlive()) fell(foe)
+    })
+    ally = { body, data, until, quiet: 6 }
+    if (line) callOut(id, line, body)
+  }
+  /** Who should be beside the player, and who should not. */
+  function company(delta: number, open: boolean): void {
+    const hunted = foes.all.some((foe) => foe.hunting && foe.isAlive())
+    rivalry.update(delta, player.position, region.dangerLevel, open && !hunted && !layout.landmarks.some(({ at }) => flat(at, player.position) < 60))
+    for (const [id, data] of Object.entries(layout.allies)) {
+      const walks = regionProgression.hasWorldStateTag(data.tag)
+      const quest = data.beside.find((one) => questJournal.hasActiveQuest(one) && !questJournal.hasCompletedQuest(one) && flat(data.at[one], player.position) < 45)
+      if (ally?.data === data ? false : walks || (quest && questJournal.hasCompletedQuest(data.needs))) join(id, data.look, walks && !quest ? '' : data.arrive, data.power, data, walks ? null : () => !quest || flat(data.at[quest], player.position) > 80)
+    }
+    if (!ally && hunted && !delve && !room && state.getHealth() < state.getMaxHealth() * 0.35 && !state.isDead()) {
+      const friend = rivalry.help()
+      if (friend) {
+        join(friend.id, friend.look, friend.line, 0.8, null, () => !foes.all.some((foe) => foe.hunting && foe.isAlive()))
+        state.heal(state.getMaxHealth() * 0.35)
+        effects.heal(player.position.clone().setY(player.position.y + 1))
+      }
+    }
+    if (ally) {
+      ally.body.update(delta, player.position, player.yaw, foes.all)
+      ally.quiet -= delta
+      const { barks } = ally.data ?? { barks: [] }
+      if (hunted && barks.length && ally.quiet < 0) {
+        ally.quiet = 14 + Math.random() * 10
+        callOut(ally.body.id, barks[Math.floor(Math.random() * barks.length)], ally.body)
+      }
+      if (ally.until?.() && ally.quiet < 0) partWith()
+    }
+    for (let i = calls.length - 1; i >= 0; i--) if ((calls[i].left -= delta) < 0) calls.splice(i, 1)
+  }
 
   stage.downpour.ground = (x, z) => Math.max(terrain.height(x, z), terrain.waterLevel(x, z))
 
@@ -356,6 +428,7 @@ async function start(): Promise<void> {
       hitStop = 0.05
       if (state.isDead()) {
         player.die()
+        rivalry.end('won')
         magic.clear()
         book.close()
         hud.hideDialogue()
@@ -612,7 +685,7 @@ async function start(): Promise<void> {
       close: () => {
         lower()
         dim()
-        foes.dismiss((foe) => foe.encounter === -2)
+        foes.dismiss((foe) => foe.encounter === -2 || foe.encounter === RIVAL)
         inside.forEach((thing) => things.splice(things.indexOf(thing), 1))
       },
     }
@@ -646,6 +719,7 @@ async function start(): Promise<void> {
   }
   const book = new Book(hudRoot, {
     player: state, heroName: () => heroName, portrait: () => { const look = composeHero(hero, Object.values(state.getEquipment())); return portraits.of(`hero:${JSON.stringify(look)}`, look, true) }, quests: () => questJournal.getViewState(), tracked: () => tracked, track: (id) => (tracked = id), goal,
+    rivals: () => rivalry.known(),
     lore, hasRead: (id) => regionProgression.hasWorldStateTag(`lore:${id}`), skills,
     map: hud.map, terrain, marks: layout.landmarks,
     people: () => people.all.flatMap((person) => (person.data ? [{ at: [person.position.x, person.position.z] as Point, mark: marksFor.get(person) ?? null }] : [])),
@@ -731,7 +805,7 @@ async function start(): Promise<void> {
     sound.setVolumes(settings.volume, settings.music)
     voice.setVolume(settings.volume * settings.voice)
     stage.setQuality(settings.quality)
-    world.reach = { low: 0.5, medium: 0.75, high: 1 }[settings.quality]
+    world.reach = { low: 0.5, medium: 0.75, high: 1, ultra: 1.35 }[settings.quality]
     rig.speed = settings.cameraSpeed
     rig.steady = !settings.shake
     document.documentElement.style.setProperty('--text', String(settings.textSize))
@@ -824,7 +898,7 @@ async function start(): Promise<void> {
     for (const fire of world.fires) if (fire.distanceTo(focus) < 90) effects.fire(fire, delta)
     world.update(time, focus, stage.night)
     listen(delta, focus)
-    effects.update(delta, window.innerHeight * stage.renderer.getPixelRatio(), camera.fov)
+    effects.update(delta, stage.lines, camera.fov)
     stage.setHour(told ? told.shot.hour : creating ? 10 : gameData.titleScene.hour, false, told ? weather : null)
     input.takeCamera(delta)
     input.endFrame()
@@ -874,6 +948,7 @@ async function start(): Promise<void> {
         else if (answer === 'unknown') hud.showNotification(`You have not learned ${asked.name}. Press K to see The Quiet Art.`, 'info')
       }
       magic.update(delta)
+      company(delta, !delve && !room && !talking && !state.isDead())
       room?.update(delta)
       if (!delve && !room) {
         people.rain = Math.max(weather.air.rain, weather.air.snow * 0.5, weather.air.hail, weather.air.dust * 0.6)
@@ -912,9 +987,19 @@ async function start(): Promise<void> {
         if (text) [thing, range, prompt] = [candidate, gap, text]
       }
     }
+    const spare = free && rivalry.canSpare(player.position)
+    const walking = ally?.data && regionProgression.hasWorldStateTag(ally.data.tag) ? ally : null
+    const part = free && !prompt && walking !== null && Math.hypot(player.velocity.x, player.velocity.z) < 0.2 && walking.body.position.distanceTo(player.position) < 2.6 && !foes.all.some((foe) => foe.hunting && foe.isAlive())
+    if (spare) prompt = `Let ${rivalry.name()} go`
+    else if (part) prompt = `Part with ${npcs.getNpc(walking.body.id)?.name}`
     hud.setPrompt(prompt)
     if (free && input.wasPressed('KeyE')) {
-      if (thing) thing.use()
+      if (spare) rivalry.spare()
+      else if (part) {
+        callOut(walking.body.id, walking.data!.part, null)
+        partWith()
+        regionProgression.clearWorldStateTag(walking.data!.tag)
+      } else if (thing) thing.use()
       else if (person) talkTo(person)
     }
 
@@ -964,17 +1049,28 @@ async function start(): Promise<void> {
     stage.downpour.loose.color.set(color)
     Object.assign(stage.downpour.loose, { size, amount: loose })
     stage.setHour(hour, delve !== null || room !== null, weather)
+    stage.settleMist(valley(player.position), real)
     strain(real)
     listen(real, player.position)
     world.update(time, player.position, stage.night)
     rig.update(real, player.position, player.velocity, input.takeCamera(real), time, talking && partner ? partner.position : null)
-    effects.update(delta, window.innerHeight * stage.renderer.getPixelRatio(), camera.fov)
+    effects.update(delta, stage.lines, camera.fov)
     overlay(real)
     input.endFrame()
     if ((autosave -= real) < 0) {
       autosave = AUTOSAVE_SECONDS
       save()
     }
+  }
+
+  /** The low ground hereabouts, where mist would lie. */
+  const valley = ({ x, z }: { x: number; z: number }): number => {
+    let floor = Infinity
+    for (let i = 0; i < 12; i++) for (const reach of [28, 60]) {
+      const [px, pz] = [x + Math.cos(i * 0.524) * reach, z + Math.sin(i * 0.524) * reach]
+      floor = Math.min(floor, Math.max(terrain.height(px, pz), terrain.waterLevel(px, pz)))
+    }
+    return floor
   }
 
   let windIn = 0
@@ -1040,6 +1136,10 @@ async function start(): Promise<void> {
     const above = (person: Person, lift: number) => toScreen(chest.copy(person.position).setY(person.position.y + lift))
     const visible = people.all.filter((person) => person.character && person.position.distanceTo(player.position) < 45)
     hud.showBubbles(hud.isTalking() || delve || room ? [] : [
+      ...calls.flatMap((call) => {
+        const screen = toScreen(chest.copy(call.who.position).setY(call.who.position.y + 2.3))
+        return screen ? [{ key: call, text: call.text, kind: 'speech' as const, x: screen[0], y: screen[1] }] : []
+      }),
       ...people.speeches.filter(({ person }) => person.position.distanceTo(player.position) < 20).flatMap((speech) => {
         const screen = above(speech.person, 2.15)
         return screen ? [{ key: speech, text: speech.text, kind: 'speech' as const, x: screen[0], y: screen[1] }] : []
@@ -1077,7 +1177,7 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV || import.meta.env.MODE === 'playtest') {
     Object.assign(window, { game: {
       player, foes, rig, stage, state, things, terrain, layout, questJournal, session, step, input, people, book, world, items, dialogue, sound, voice, weather, magic, effects, spells, drop, UNDERGROUND_X,
-      setHour: (value: number) => (hour = value), getHour: () => hour, settle: () => world.settle(player.position), house: () => room?.name ?? null, surface: () => surface(), hidden: () => doors.filter(({ house }) => isHidden(seed, house)), descend: (id: string) => descend(dungeons.getDungeon(id)!), goal,
+      setHour: (value: number) => (hour = value), getHour: () => hour, settle: () => world.settle(player.position), house: () => room?.name ?? null, surface: () => surface(), hidden: () => doors.filter(({ house }) => isHidden(seed, house)), descend: (id: string) => descend(dungeons.getDungeon(id)!), goal, rivalry, regionProgression, ally: () => ally?.body ?? null, callsNow: () => calls.map(({ text }) => text),
     } })
   }
 

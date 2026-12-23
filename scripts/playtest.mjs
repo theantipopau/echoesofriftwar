@@ -1,6 +1,6 @@
 /**
  * Plays the Three.js game with real keys and checks what happened:
- *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|keep|pad|touch|rain|sound node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
+ *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|rift|keep|pad|touch|rain|sound node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
  * The parts are independent, so run them side by side.
  */
 import assert from 'node:assert/strict'
@@ -418,6 +418,114 @@ export default async ({ page, shot, go }) => {
     await page.waitForTimeout(400)
     await say('camp_marshal_iona')
     check('and the War Road is told', (await quest('quest_up_the_war_road')).done)
+  }
+
+  if (runs('rift')) {
+    // The thin sky: the lost patrol, the market, the Seam, somebody at your side, and a rival who keeps coming back.
+    await read(() => { game.state.addExperience(9000); game.state.isDead = () => false; game.rivalry.update = () => {} })
+    const tags = (tag) => read((tag) => game.regionProgression.hasWorldStateTag(tag), tag)
+    const finish = (...ids) => read((ids) => game.questJournal.restoreFromSnapshot({ ...game.questJournal.getSnapshot(), completedQuestIds: [...game.questJournal.getSnapshot().completedQuestIds, ...ids] }), ids)
+    await finish('quest_seven_wells', 'quest_level_stone')
+    await say('bettrys_penhale', 'Who is leaving them', 'I will go and ask')
+    await go(684, 118, 180, 15)
+    await shot('rift_camp', 1500)
+    await say('oshe_karrun', 'I will tell my serjeant')
+    await shot('rift_oshe', 300)
+    await say('bettrys_penhale', 'They are lost')
+    check('the quiet camp is found', (await quest('quest_quiet_camp')).done)
+    await say('idri_vael', 'What do the bowls', 'I will take the bowl')
+    await go(950, 502, 180)
+    await page.waitForTimeout(500)
+    await say('ommer_tey', 'somebody else had made it thin')
+    await say('idri_vael', 'It leans')
+    check('the thin sky is explained', (await quest('quest_thin_sky')).done)
+    await say('oshe_karrun', 'Neighbours', 'She will not laugh')
+    await say('bettrys_penhale', 'She will be glad')
+    await say('oshe_karrun', 'She wrote it down')
+    check('there is a truce', (await quest('quest_shared_fire')).done)
+    await say('oshe_karrun', 'Walk with me', 'Come on')
+    await page.waitForTimeout(500)
+    check('Oshe walks with you, and is no longer in camp', await read(() => game.ally()?.id === 'oshe_karrun' && !game.people.all.some((p) => p.data?.id === 'oshe_karrun')))
+    await go(700, 82, 0, 7)
+    await hold('KeyW', 1500)
+    await shot('rift_ally', 900)
+    check('and keeps up', await read(() => game.ally().position.distanceTo(game.player.position) < 6))
+
+    await say('bettrys_penhale', 'You look worse', 'I will shut it')
+    await go(994, 266, 180, 16)
+    await shot('rift_market', 1200)
+    // Stand still, and let her do some of it.
+    const health = () => read(() => game.foes.all.filter((f) => f.encounter >= 0 && f.position.distanceTo(game.player.position) < 40).reduce((sum, f) => sum + f.state.getHealth(), 0))
+    await go(994, 246, 180, 9)
+    const before = await health()
+    await page.waitForTimeout(5000)
+    await shot('rift_beside', 10)
+    check('she fights beside you', (await health()) < before, `${before} to ${await health()}`)
+    check('the Quartermaster can be beaten', (await slay('the_quartermaster')) === 1)
+    await say('bettrys_penhale', 'Corley Vant has')
+    check('the market is shut', (await quest('quest_sold_twice')).done)
+
+    await say('idri_vael', 'Is it over', 'I will clear')
+    await go(952, 503, 180, 12)
+    await shot('rift_borrower', 1500)
+    check('the Borrower can be beaten', (await slay('the_borrower')) === 1)
+    await say('idri_vael', 'Shut the door')
+    check('the Seam is shut', (await quest('quest_last_seam')).done)
+
+    // Part with her, and she is back in her own camp.
+    await go(700, 82, 0)
+    await page.waitForTimeout(1500)
+    check('you can part', /Part with Oshe/.test(await page.locator('.prompt').innerText()), await page.locator('.prompt').innerText())
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(400)
+    check('and she goes home', await read(() => !game.ally() && game.people.all.some((p) => p.data?.id === 'oshe_karrun')))
+
+    // A rival: met, beaten, spared, met again in better clothes, spared again, and then a friend.
+    await read(() => { delete game.rivalry.update })
+    const meet = () => read(() => { game.foes.dismiss(() => true); const f = game.rivalry.meet(game.player.position, 6, 'sefa_quillan'); return f && { health: f.data.stats.maxHealth, said: game.callsNow() } })
+    const field = async () => { await go(640, 560, 180); await page.waitForTimeout(300) }
+    const face = () => read(() => { const { foe } = game.rivalry; game.player.place(foe.position.x + 2, foe.position.z, -1.57); game.settle(); game.rig.distance = game.rig.wanted = 7; game.rig.snap(game.player.position) })
+    const wearDown = () => read(() => { const { foe } = game.rivalry; for (let i = 0; i < 60 && !foe.yielded; i++) foe.takeHit(12, game.player.position, false) })
+    const spare = async () => {
+      await face()
+      await page.waitForTimeout(400)
+      const prompt = await page.locator('.prompt').innerText()
+      await page.keyboard.press('KeyE')
+      await page.waitForTimeout(200)
+      return prompt
+    }
+    await field()
+    const first = await meet()
+    check('a rival finds you', first?.said.length === 1, JSON.stringify(first))
+    await face()
+    await shot('rift_rival', 700)
+    await wearDown()
+    await page.waitForTimeout(400)
+    check('she gives in, and stops', await read(() => game.rivalry.foe.yielded && game.rivalry.foe.isAlive()))
+    check('and can be spared', /Let Sefa Quillan go/.test(await spare()))
+    check('which is remembered', await read(() => game.rivalry.grudges.sefa_quillan.last === 'spared'))
+    await field()
+    const second = await meet()
+    check('she comes back stronger, and says something else', second.health > first.health && second.said.at(-1) !== first.said[0], JSON.stringify(second))
+    await face()
+    await shot('rift_rival_again', 700)
+    await wearDown()
+    await page.waitForTimeout(1200)
+    await spare()
+    await read(() => { game.foes.dismiss(() => true); const { player, foes, state } = game; foes.spawn('turncoat', player.position.x + 3, player.position.z); foes.all.at(-1).hunting = true; state.takeDamage(state.getMaxHealth() * 0.8) })
+    await page.waitForTimeout(600)
+    check('twice spared, she comes when you are hard pressed', await read(() => game.ally()?.id === 'sefa_quillan'))
+    await shot('rift_friend', 700)
+    await read(() => game.foes.dismiss(() => true))
+    await meet()
+    await read(() => { for (let i = 0; i < 200 && game.rivalry.foe?.isAlive(); i++) { game.rivalry.foe.safe = 0; game.rivalry.foe.takeHit(20, game.player.position, false) } })
+    await page.waitForTimeout(300)
+    check('and she can be killed, for good', await read(() => game.rivalry.grudges.sefa_quillan.last === 'slain'))
+    await page.keyboard.press('KeyL')
+    await page.getByRole('button', { name: /Rivals, 1/ }).click()
+    await shot('rift_journal', 400)
+    await page.keyboard.press('Escape')
+    check('there is no truce with a broken word', !(await tags('patrol_hostile')))
   }
 
   if (runs('south')) {

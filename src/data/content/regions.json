@@ -194,13 +194,18 @@
       "trench_raider",
       "ashbound_deserter",
       "siege_hound",
-      "war_wretch"
+      "war_wretch",
+      "patrol_blade",
+      "oshe_foe"
     ],
     "npcPool": [
       "captain_rennic",
       "scout_tavia",
       "camp_marshal_iona",
-      "lew_tansley"
+      "lew_tansley",
+      "bettrys_penhale",
+      "oshe_karrun",
+      "idri_vael"
     ],
     "connectedRegionIds": [
       "forest_outskirts",
@@ -250,6 +255,15 @@
         "position": {
           "x": 1060,
           "y": 250
+        }
+      },
+      {
+        "id": "quiet_camp",
+        "name": "The Quiet Camp",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
         }
       }
     ],
@@ -406,7 +420,10 @@
       "relay_saboteur",
       "watch_shade",
       "watch_bowman",
-      "captain_averley"
+      "captain_averley",
+      "turncoat",
+      "turncoat_archer",
+      "the_quartermaster"
     ],
     "npcPool": [
       "roadwarden_serik",
@@ -478,6 +495,15 @@
         "id": "wexcombe_keep",
         "name": "Wexcombe Keep",
         "type": "ruin",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "back_market",
+        "name": "The Back Market",
+        "type": "camp",
         "position": {
           "x": 300,
           "y": 300
@@ -861,7 +887,9 @@
       "host_spear",
       "host_carrier",
       "the_ladler",
-      "well_keeper"
+      "well_keeper",
+      "hollow_coat",
+      "the_borrower"
     ],
     "npcPool": [
       "hob_garland",

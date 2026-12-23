@@ -93,6 +93,12 @@ export class People {
     if (routine && look) this.add(data, data.name, data.regionId, look, routine)
   }
 
+  /** Somebody has gone elsewhere. */
+  dismiss(id: string): void {
+    const index = this.all.findIndex((person) => person.data?.id === id)
+    if (index >= 0) this.all.splice(index, 1)[0].character?.dispose()
+  }
+
   private add(data: NpcData | null, name: string, region: string, look: Look | string, routine: Spot[]): void {
     const spot = data ? 0 : Math.floor(Math.random() * routine.length)
     const { at, yaw = 0, seconds } = routine[spot]

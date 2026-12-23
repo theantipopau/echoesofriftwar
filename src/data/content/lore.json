@@ -376,5 +376,17 @@
     "title": "The Last Orders",
     "place": "Wexcombe Keep",
     "text": "\"Hold until relieved. Relief will be with you by the end of the week.\" The page has been folded and unfolded so often that it has come apart in four pieces, and somebody has sewn them together again."
+  },
+  {
+    "id": "idris_paper",
+    "title": "A Sheet of Eleven Circles",
+    "place": "The Quiet Camp",
+    "text": "The same bowl, drawn eleven times. In the first the water is level. In the last it stands nearly on its side. Underneath, in careful letters that somebody has been practising: \"It is one cloth. It is one cloth. Why did nobody tell us that it is one cloth?\""
+  },
+  {
+    "id": "price_list",
+    "title": "The Quartermaster’s Prices",
+    "place": "The Back Market",
+    "text": "\"Water, a cup: one silver. Water, clean: two. Map, ours: four. Map, theirs: four. Both maps: seven, as a kindness. Man, sound: ask. Man, sound, if his own side is also asking: ask again.\""
   }
 ]

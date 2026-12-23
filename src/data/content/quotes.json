@@ -103,6 +103,18 @@
     {
       "text": "It is not for luck. It is manners.",
       "by": "Veteran Kess, on touching the helmets"
+    },
+    {
+      "text": "It is one cloth.",
+      "by": "Idri Vael"
+    },
+    {
+      "text": "Walk loudly. People who mean harm are quieter.",
+      "by": "Oshe Karrun"
+    },
+    {
+      "text": "He never once lost anything by accident.",
+      "by": "Serjeant Penhale, on the Quartermaster"
     }
   ],
   "places": {
@@ -153,6 +165,14 @@
     "Millbrook": {
       "text": "You never hear a mill until it stops.",
       "by": "Agnes Wheatley"
+    },
+    "The Quiet Camp": {
+      "text": "One of the good cups is chipped, and that one is yours.",
+      "by": "Oshe Karrun"
+    },
+    "The Back Market": {
+      "text": "Ask him what he was offered for you.",
+      "by": "Serjeant Penhale"
     }
   }
 }

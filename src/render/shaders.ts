@@ -63,7 +63,7 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
           tilt = mix(ta, tb, k);
           return mix(a, b, k) / max(textureLod(uShot, vec3(0.5, 0.5, layer), 12.0).rgb, 0.01);
         }
-        vec3 gTilt;`)
+        vec3 gTilt; float gStone;`)
       .replace('#include <color_fragment>', /* glsl */ `
         vec2 p = vWorld.xz, px = dFdx(p), py = dFdy(p), t;
         float broad = fbm(p * 0.045), mid = fbm(p * 0.42), fine = fbm(p * 2.6), turns = vnoise(p * 0.31 + 5.0);
@@ -104,6 +104,26 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
           ground = mix(ground, c * mix(vec3(0.140, 0.136, 0.128), vec3(0.275, 0.262, 0.240), fbm(vec2(p.x + p.y, vWorld.y * 2.2) * 0.3)), rock);
           gTilt = mix(gTilt, lean * 1.4, rock);
         }
+        // Pebbles on worn earth and by the water, and leaves under trees. Too small to see from far off, so not drawn there.
+        float closeBy = 1.0 - smoothstep(9.0, 20.0, length(vViewPosition));
+        gStone = 0.0;
+        if (closeBy > 0.01) {
+          float stony = max(dirt * 0.55, sand * 0.4) * (1.0 - snow) * (1.0 - rock) * (1.0 - muddy) * smoothstep(0.42, 0.66, vnoise(p * 0.5 + 40.0));
+          float strewn = max(litter * 0.75, smoothstep(0.02, 0.25, vGround.w) * 0.22) * (1.0 - snow) * (1.0 - rock) * (1.0 - bogs);
+          for (int k = 0; k < 2; k++) {
+            vec2 s = p * (k == 0 ? 7.0 : 15.0) + float(k) * 31.0, cell = floor(s); float a = hash21(cell), b = hash21(cell + 57.0), turn = a * 6.283;
+            vec2 off = fract(s) - 0.5 - 0.34 * (vec2(b, hash21(cell + 13.0)) - 0.5); off = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * off;
+            if (b < stony) {
+              float d = length(off * vec2(1.0, 1.25 + a * 0.5)), size = 0.16 + 0.18 * hash21(cell + 3.0), body = smoothstep(size, size * 0.80, d) * closeBy;
+              ground = mix(ground * (1.0 - 0.45 * smoothstep(size * 1.7, size, d) * closeBy), mix(vec3(0.15, 0.14, 0.125), vec3(0.34, 0.32, 0.29), a) * (0.8 + 0.4 * fine), body);
+              gTilt = mix(gTilt, vec3(off.x, 0.0, off.y) / size * 0.9, body); gStone = max(gStone, body);
+            } else if (a < strewn) {
+              float d = abs(off.y) - 0.15 * (1.0 - pow(abs(off.x) / 0.36, 2.0)), leaf = step(abs(off.x), 0.36) * smoothstep(0.02, -0.02, d) * closeBy;
+              vec3 hue = mix(vec3(0.26, 0.115, 0.032), vec3(0.32, 0.225, 0.060), hash21(cell + 21.0)) * (0.65 + 0.5 * b);
+              ground = mix(ground, hue * (1.0 - 0.35 * smoothstep(0.02, 0.0, abs(off.y))), leaf); gTilt = mix(gTilt, vec3(off.y, 0.0, a - 0.5) * 1.2, leaf);
+            }
+          }
+        }
         LAY(snow, 7.0, 3.5, vec3(0.37, 0.41, 0.47))
         ground *= mix(0.55, 1.0, smoothstep(-0.7, 0.5, vWorld.y));  // wet and dark near the tideline
         // Rain soaks the earth dark, then stands in the hollows of flat ground.
@@ -128,6 +148,8 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
 /** Sea and river: ripples, depth colour, and foam wherever it meets land. */
 export function waterMaterial(heightmap: THREE.DataTexture, bounds: THREE.Vector4): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.13, metalness: 0, transparent: true, color: 0xffffff })
+  // Water takes away from the picture's alpha, which nothing else does, so the last pass can tell where to mirror the banks.
+  Object.assign(material, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = frameUniforms.uTime
     shader.uniforms.uGust = frameUniforms.uGust

@@ -45,6 +45,8 @@ export interface FoeWorld {
   noise: (sound: string, at: THREE.Vector3) => void
   /** A leader is at half its health, and means it now. */
   rallied: (foe: Foe) => void
+  /** A rival has had enough, and is waiting to hear what happens to them. */
+  yielded: (foe: Foe) => void
   /** A leader has struck the ground. */
   slammed: (at: THREE.Vector3) => void
   /** Told of a footfall by anyone in a hurry. */
@@ -72,6 +74,13 @@ export class Foe implements Target {
   burning = 0
   burnRate = 0
   burnDue = 0
+  /** The share of their health at which they give in, if they are the sort to. */
+  mercy = 0
+  yielded = false
+  /** Making off, and no longer anybody's quarry. */
+  leaving = false
+  /** Seconds for which nothing can hurt it. */
+  safe = 0
   private readonly mover: Mover
   private readonly telegraph: Telegraph
   private readonly trail: Trail
@@ -126,11 +135,22 @@ export class Foe implements Target {
 
   /** `graze` is harm too slight to stop what it is doing. */
   takeHit(damage: number, from: THREE.Vector3, finisher: boolean, graze = false): void {
+    if (this.safe > 0 || this.leaving) return
     const interrupts = !graze && (finisher || !this.look.heavy)
-    this.state.takeDamage(damage, interrupts)
+    const left = this.state.getHealth()
+    const giving = this.mercy > 0 && !this.yielded && left - damage <= this.data.stats.maxHealth * this.mercy
+    this.state.takeDamage(giving ? Math.min(damage, left - 1) : damage, interrupts || giving)
     this.hunting = true
     this.character.flash()
-    if (this.look.heavy && this.state.rally()) {
+    if (giving) {
+      this.yielded = true
+      this.burning = 0
+      this.swing = 0
+      this.committed = false
+      this.telegraph.show(0, this.position, 0, 1)
+      this.world.yielded(this)
+    }
+    if (this.look.heavy && !this.yielded && this.state.rally()) {
       this.pace *= 1.2
       this.cry()
       this.world.rallied(this)
@@ -160,15 +180,20 @@ export class Foe implements Target {
     this.held = Math.max(0, this.held - delta)
     this.burning = Math.max(0, this.burning - delta)
     this.hurt = Math.max(0, this.hurt - delta)
+    this.safe = Math.max(0, this.safe - delta)
     this.knock.multiplyScalar(Math.max(0, 1 - delta * 9))
     const distance = Math.hypot(prey.position.x - this.position.x, prey.position.z - this.position.z)
     const step = new THREE.Vector3()
 
     if (this.isAlive()) {
       const strayed = this.position.distanceTo(this.home) > LEASH
-      if (!prey.alive || strayed) this.hunting = false
+      if (!prey.alive || strayed || this.yielded) this.hunting = false
       else if (distance < NOTICE && Math.abs(prey.position.y - this.position.y) < 6) this.hunting = true
-      if (this.hurt <= 0) this.think(delta, prey, distance, mayAttack, step, loose)
+      if (this.leaving) {
+        this.yaw = turnTowards(this.yaw, Math.atan2(this.position.x - prey.position.x, this.position.z - prey.position.z), delta * 6)
+        step.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(5.6)
+      } else if (this.yielded) this.yaw = turnTowards(this.yaw, Math.atan2(prey.position.x - this.position.x, prey.position.z - this.position.z), delta * 4)
+      else if (this.hurt <= 0) this.think(delta, prey, distance, mayAttack, step, loose)
       for (const other of others) {
         if (other === this || !other.isAlive()) continue
         const [dx, dz] = [this.position.x - other.position.x, this.position.z - other.position.z]
@@ -194,7 +219,7 @@ export class Foe implements Target {
     this.character.root.rotation.y = this.yaw
     this.speed = THREE.MathUtils.damp(this.speed, this.isAlive() ? Math.hypot(step.x - this.knock.x, step.z - this.knock.z) : 0, 12, delta)
     if (this.character instanceof Character && this.character.face) {
-      this.character.face.mood = !this.isAlive() ? 'dead' : this.hunting ? 'fierce' : 'grim'
+      this.character.face.mood = !this.isAlive() ? 'dead' : this.yielded ? 'plain' : this.hunting ? 'fierce' : 'grim'
       this.character.face.gaze = this.hunting ? this.gaze.copy(prey.position).setY(prey.position.y + 1.6) : null
     }
     this.character.update(delta * pace, this.speed / pace)
@@ -353,9 +378,10 @@ export class Foes {
     })
   }
 
-  spawn(id: string, x: number, z: number, encounter = -1, key = String(encounter)): Foe | null {
-    const data = this.world.getEnemy(id)
-    const look = this.world.looks[id]
+  /** `as` dresses or hardens this one differently from others of its kind. */
+  spawn(id: string, x: number, z: number, encounter = -1, key = String(encounter), as?: { data: EnemyData; look: FoeLook }): Foe | null {
+    const data = as?.data ?? this.world.getEnemy(id)
+    const look = as?.look ?? this.world.looks[id]
     if (!data || !look) {
       console.warn(`No foe "${id}" for the Three.js world`)
       return null
@@ -372,6 +398,7 @@ export class Foes {
 
   update(delta: number, prey: Prey): void {
     this.stir(prey.position)
+    this.dismiss((foe) => foe.leaving && foe.position.distanceTo(prey.position) > 45)
     let slots = ATTACKERS - this.all.filter((foe) => foe.isAlive() && foe.isAttacking() && !foe.look.ranged).length
     const near = [...this.all].sort((a, b) => a.position.distanceToSquared(prey.position) - b.position.distanceToSquared(prey.position))
     for (const foe of near) {

@@ -80,6 +80,10 @@ export class RegionProgression {
     return this.evaluateUnlocks()
   }
 
+  public clearWorldStateTag(tag: string): void {
+    if (this.worldStateTags.delete(tag)) this.events.emit('WorldStateChanged', { tag })
+  }
+
   public hasWorldStateTag(tag: string): boolean {
     return this.worldStateTags.has(tag)
   }

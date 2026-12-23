@@ -142,7 +142,9 @@ Do not recolour the tear: it is the only gold in the mark.
 
 ## Light on the screen
 
-- `OcclusionPass` finds three things from depth at half size: shade in corners, small shadows close to things, and shafts of light past whatever stands before the sun. It has no sun indoors or underground.
+- `OcclusionPass` finds three things from depth at half size: shade in corners, small shadows close to things, and shafts of light past whatever stands before the sun. It has no sun indoors or underground. It also lays mist in low ground and mirrors the banks in water, which it knows by the picture's alpha: water is the only thing that lowers it, so nothing else may.
+- Shadows come in two sets. The first is sharp and reaches `SHADOW_REACH`; the second reaches 150 m and is redrawn every 45 frames. It belongs to a black light, which must stay the second directional light.
+- `UpscalePass` blows a smaller picture up to the screen and sharpens it. Low draws at 0.7 of the screen, and ultra above it.
 - A place with `after` in `country.json` is put up when that quest is finished, and not before.
 
 ## The south country

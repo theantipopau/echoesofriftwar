@@ -1619,5 +1619,222 @@
     ],
     "spriteKey": "enemy_captain_averley",
     "isElite": true
+  },
+  {
+    "id": "turncoat",
+    "name": "Turncoat",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 64,
+      "attack": 10,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "trench_knife",
+        "chance": 0.06
+      }
+    ],
+    "spriteKey": "enemy_turncoat"
+  },
+  {
+    "id": "turncoat_archer",
+    "name": "Turncoat Archer",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 48,
+      "attack": 9,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.18
+      }
+    ],
+    "spriteKey": "enemy_turncoat_archer"
+  },
+  {
+    "id": "the_quartermaster",
+    "name": "Corley Vant, the Quartermaster",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 290,
+      "attack": 14,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "two_coats",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_the_quartermaster",
+    "isElite": true
+  },
+  {
+    "id": "patrol_blade",
+    "name": "Soldier of the Quiet Camp",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 66,
+      "attack": 11,
+      "speed": 72
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      }
+    ],
+    "spriteKey": "enemy_patrol_blade"
+  },
+  {
+    "id": "oshe_foe",
+    "name": "Oshe Karrun",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 280,
+      "attack": 15,
+      "speed": 72
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_oshe_foe",
+    "isElite": true
+  },
+  {
+    "id": "hollow_coat",
+    "name": "Hollow Coat",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 70,
+      "attack": 12,
+      "speed": 72
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.25
+      }
+    ],
+    "spriteKey": "enemy_hollow_coat"
+  },
+  {
+    "id": "the_borrower",
+    "name": "The Borrower",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 460,
+      "attack": 18,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "morning_after",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_the_borrower",
+    "isElite": true
+  },
+  {
+    "id": "osk_rudkin",
+    "name": "Osk Rudkin",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 190,
+      "attack": 12,
+      "speed": 66
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_osk_rudkin",
+    "isElite": true
+  },
+  {
+    "id": "sefa_quillan",
+    "name": "Sefa Quillan",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 150,
+      "attack": 11,
+      "speed": 74
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_sefa_quillan",
+    "isElite": true
+  },
+  {
+    "id": "brother_ambrel",
+    "name": "Brother Ambrel",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 170,
+      "attack": 12,
+      "speed": 60
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_brother_ambrel",
+    "isElite": true
+  },
+  {
+    "id": "veth_ommin",
+    "name": "Veth Ommin",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 180,
+      "attack": 13,
+      "speed": 72
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_veth_ommin",
+    "isElite": true
   }
 ]

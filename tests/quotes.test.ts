@@ -3,6 +3,7 @@ import { breaths, cast } from '../src/audio/speech'
 import music from '../src/data/content/music.json'
 import npcs from '../src/data/content/npcs.json'
 import quests from '../src/data/content/quests.json'
+import rivals from '../src/data/content/rivals.json'
 import voices from '../src/data/content/voices.json'
 import country from '../src/data/content/worlds/country.json'
 import quotes from '../src/data/content/quotes.json'
@@ -16,7 +17,7 @@ it('every quoted place is on the map, and every quote says who said it', () => {
 
 describe('voices and the war', () => {
   it('casts only people who exist, and marks only places and quests that do', () => {
-    const [folk, places, tasks] = [npcs.map(({ id }) => id), country.landmarks.map(({ name }) => name), quests.map(({ id }) => id)]
+    const [folk, places, tasks] = [[...npcs, ...rivals.rivals].map(({ id }) => id), country.landmarks.map(({ name }) => name), quests.map(({ id }) => id)]
     for (const id of Object.keys(voices.people)) expect(folk).toContain(id)
     for (const name of music.war) expect(places).toContain(name)
     for (const id of music.triumphs) expect(tasks).toContain(id)

@@ -6,10 +6,16 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import type { Weather } from '../core/Weather'
 import { noise, smoothstep } from '../world/terrain'
 import { Downpour } from './Downpour'
+import type { Quality } from '../ui/settings'
 import { OcclusionPass } from './OcclusionPass'
+import { UpscalePass } from './UpscalePass'
 import { frameUniforms, skyMaterial, type SkyColors } from './shaders'
 
-export const SHADOW_REACH = 34
+export const SHADOW_REACH = 26
+/** The second, coarser set of shadows, for everything further off. */
+const FAR_REACH = 150
+/** Frames between its redrawings: the sun is slow, and so are trees. */
+const FAR_EVERY = 45
 
 interface Hour extends SkyColors {
   light: THREE.Color
@@ -29,6 +35,28 @@ const CAVE = hour([0, 0, 0], [0.012, 0.011, 0.012], [0, 0, 0], [0, 0, 0], 0x5a6b
 // Distant hills keep a trace of their own colour, so the country has a skyline, until mist takes them.
 THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor = min(fogFactor, mix(0.90, 1.0, smoothstep(0.004, 0.011, fogDensity)));\n\tgl_FragColor.rgb = mix(')
 
+// The second light gives no light of its own, only its shadows, which take over where the first light's end.
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
+  /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*?\)) : 1\.0;\s*#endif\s*(RE_Direct\([^;]*\);)/,
+  (_, near: string, shine: string) => `
+		#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0
+		if ( receiveShadow ) {
+			vec2 off = abs( vDirectionalShadowCoord[ 0 ].xy / vDirectionalShadowCoord[ 0 ].w - 0.5 );
+			float edge = smoothstep( 0.42, 0.49, max( off.x, off.y ) ), shade = edge < 1.0 ? ${near} : 1.0;
+			if ( edge > 0.0 ) {
+				DirectionalLightShadow wide = directionalLightShadows[ 1 ];
+				shade = mix( shade, getShadow( directionalShadowMap[ 1 ], wide.shadowMapSize, wide.shadowIntensity, wide.shadowBias, wide.shadowRadius, vDirectionalShadowCoord[ 1 ] ), edge );
+			}
+			directLight.color *= shade;
+		}
+		#else
+		directLight.color *= ( directLight.visible && receiveShadow ) ? ${near} : 1.0;
+		#endif
+		#endif
+		#if NUM_DIR_LIGHT_SHADOWS < 2 || UNROLLED_LOOP_INDEX != 1
+		${shine}
+		#endif`)
+
 /** Renderer, light, sky and post-processing. */
 export class Stage {
   readonly scene = new THREE.Scene()
@@ -37,6 +65,9 @@ export class Stage {
   private readonly composer: EffectComposer
   private readonly occlusion = new OcclusionPass(this.camera)
   private readonly sun = new THREE.DirectionalLight(0xffdfb4, 3.5)
+  private readonly far = new THREE.DirectionalLight(0x000000, 0)
+  private farDue = 0
+  private readonly upscale = new UpscalePass()
   private readonly sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>
   private readonly fill = new THREE.HemisphereLight(0xbcd2e8, 0x4f4a34, 0.75)
   private readonly lit = new THREE.Scene()
@@ -78,7 +109,14 @@ export class Stage {
     const { camera } = this.sun.shadow
     camera.near = 1
     camera.far = 260
-    this.scene.add(this.sun, this.sun.target, this.fill)
+    this.far.castShadow = true
+    this.far.shadow.mapSize.set(2048, 2048)
+    this.far.shadow.bias = -0.0008
+    this.far.shadow.normalBias = 0.25
+    this.far.shadow.radius = 1.6
+    this.far.shadow.autoUpdate = false
+    Object.assign(this.far.shadow.camera, { left: -FAR_REACH, right: FAR_REACH, bottom: -FAR_REACH, top: FAR_REACH, near: 1, far: 520 })
+    this.scene.add(this.sun, this.sun.target, this.far, this.far.target, this.fill)
 
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) })
     this.composer = new EffectComposer(this.renderer, target)
@@ -86,15 +124,22 @@ export class Stage {
     this.composer.addPass(this.occlusion)
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.6, 1.0))
     this.composer.addPass(new OutputPass())
+    this.composer.addPass(this.upscale)
     this.resize()
     window.addEventListener('resize', () => this.resize())
   }
 
-  private sharpness = 1.5
+  /** Most pixels to a point: on the screen, and in the picture before it is blown up to fit. */
+  private sharpness = { screen: 1.5, picture: 1.5 }
 
-  setQuality(quality: 'low' | 'medium' | 'high'): void {
-    this.sharpness = { low: 0.75, medium: 1, high: 1.5 }[quality]
-    this.shadowSize = quality === 'low' ? 1024 : 2048
+  setQuality(quality: Quality): void {
+    this.sharpness = { low: { screen: 1, picture: 0.7 }, medium: { screen: 1.5, picture: 1 }, high: { screen: 1.5, picture: 1.5 }, ultra: { screen: 2, picture: 2 } }[quality]
+    this.shadowSize = { low: 1024, medium: 2048, high: 2048, ultra: 4096 }[quality]
+    this.far.visible = quality !== 'low'
+    this.far.shadow.mapSize.setScalar(quality === 'ultra' ? 4096 : 2048)
+    this.far.shadow.map?.dispose()
+    this.far.shadow.map = null
+    this.farDue = 0
     this.sun.shadow.mapSize.set(this.shadowSize, this.shadowSize)
     this.sun.shadow.map?.dispose()
     this.sun.shadow.map = null
@@ -103,12 +148,20 @@ export class Stage {
   }
 
   private shadowSize = 2048
+  /** Rows of pixels in the picture, for things whose size is given in pixels. */
+  lines = 1
 
   resize(): void {
     const { innerWidth: width, innerHeight: height } = window
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.sharpness))
+    const { screen, picture } = this.sharpness
+    const ratio = Math.min(window.devicePixelRatio, screen)
+    // Low goes below the screen's own sharpness, and ultra above it.
+    const drawn = picture < 1 ? Math.min(ratio, 1) * picture : picture === 2 ? Math.min(2, ratio * 1.4) : Math.min(ratio, picture)
+    this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(width, height)
-    this.composer.setPixelRatio(this.renderer.getPixelRatio())
+    this.upscale.enabled = drawn !== ratio
+    this.lines = height * drawn
+    this.composer.setPixelRatio(drawn)
     this.composer.setSize(width, height)
     this.camera.aspect = width / Math.max(1, height)
     this.camera.updateProjectionMatrix()
@@ -156,6 +209,7 @@ export class Stage {
     sun.toward.copy(this.sunward)
     sun.strength = underground || this.indoors ? 0 : Math.min(1, this.sun.intensity / 3)
     sun.glow.copy(now.glow)
+    this.occlusion.mist.color.copy(this.fog.color).multiplyScalar(1.25).lerp(now.glow, 0.10 * (1 - this.night))
     this.fill.intensity = now.fill * (this.indoors ? 2.6 : 1) * (1 + dull * 0.35) + this.flash * 9
     uniforms.uFlash.value = this.flash
     this.fog.color.copy(now.horizon).lerp(now.glow, 0.06).multiplyScalar(0.72)
@@ -165,6 +219,8 @@ export class Stage {
     const dawn = underground ? 0 : smoothstep(4.5, 6, hourOfDay) * smoothstep(9, 7, hourOfDay)
     const haze = Math.min(1, (air?.fog ?? 0) + (air?.rain ?? 0) * 0.12)
     this.fog.density = now.fog * (1 + overcast * 0.5 + dawn * 1.3) + haze ** 1.5 * 0.019
+    // It pools in low ground from evening until the sun is well up, and after rain.
+    this.occlusion.mist.amount = underground || this.indoors ? 0 : (0.10 + 0.55 * Math.max(dawn, dark * 0.7, smoothstep(17.5, 19.5, hourOfDay) * 0.6) + 0.35 * (weather?.wet ?? 0)) * (1 - (air?.wind ?? 0) * 0.6)
     uniforms.uHaze.value = smoothstep(0.25, 1, haze) * 0.96
     uniforms.uHazeColor.value.copy(this.fog.color)
     frameUniforms.uWet.value = underground ? 0 : (weather?.wet ?? 0)
@@ -217,6 +273,12 @@ export class Stage {
     this.bolt.visible = true
   }
 
+  /** Let the mist sink or rise to the height of the ground it would lie on, slowly unless it is far out. */
+  settleMist(floor: number, delta: number): void {
+    const { mist } = this.occlusion
+    mist.floor = Math.abs(floor - mist.floor) > 25 ? floor : THREE.MathUtils.damp(mist.floor, floor, 0.4, delta)
+  }
+
   private air: Weather['air'] | null = null
   private readonly STILL: Weather['air'] = { cover: 0, rain: 0, snow: 0, fog: 0, wind: 0, storm: 0, hail: 0, dust: 0 }
 
@@ -236,12 +298,19 @@ export class Stage {
     const texel = (this.sun.shadow.camera.right * 2) / this.shadowSize
     this.sun.target.position.set(Math.round(focus.x / texel) * texel, Math.round(focus.y), Math.round(focus.z / texel) * texel)
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunward, 120)
+    if (this.far.visible && this.farDue-- <= 0) {
+      this.farDue = FAR_EVERY
+      const grain = (FAR_REACH * 2) / this.far.shadow.mapSize.x
+      this.far.target.position.set(Math.round(focus.x / grain) * grain, Math.round(focus.y), Math.round(focus.z / grain) * grain)
+      this.far.position.copy(this.far.target.position).addScaledVector(this.sunward, 260)
+      this.far.shadow.needsUpdate = true
+    }
     this.sky.position.copy(this.camera.position)
     // A strike flickers: down, up again, and away.
     this.flash = Math.max(0, this.flash - delta * (this.flash > 0.55 && this.flash < 0.7 ? 0.9 : 2.4))
     if (this.flash < 0.35) this.bolt.visible = false
     this.grey.copy(this.fog.color).multiplyScalar(1.5).addScalar(0.03 + this.flash * 0.5)
-    this.downpour.update(this.renderer, delta, this.camera.position, this.air ?? this.STILL, this.grey, this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)))
+    this.downpour.update(this.renderer, delta, this.camera.position, this.air ?? this.STILL, this.grey, this.lines / (2 * Math.tan((this.camera.fov * Math.PI) / 360)))
     this.renderer.info.reset()
     this.composer.render(delta)
   }

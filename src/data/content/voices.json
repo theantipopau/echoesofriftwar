@@ -188,6 +188,41 @@
       "timbre": "low",
       "pitch": 0.68,
       "rate": 0.95
+    },
+    "oshe_karrun": {
+      "timbre": "high",
+      "pitch": 0.76,
+      "rate": 0.88
+    },
+    "idri_vael": {
+      "timbre": "low",
+      "pitch": 1.08,
+      "rate": 1.02
+    },
+    "bettrys_penhale": {
+      "timbre": "high",
+      "pitch": 0.84,
+      "rate": 0.96
+    },
+    "osk_rudkin": {
+      "timbre": "low",
+      "pitch": 0.8,
+      "rate": 0.96
+    },
+    "sefa_quillan": {
+      "timbre": "high",
+      "pitch": 0.8,
+      "rate": 1.0
+    },
+    "brother_ambrel": {
+      "timbre": "high",
+      "pitch": 0.8,
+      "rate": 0.88
+    },
+    "veth_ommin": {
+      "timbre": "high",
+      "pitch": 0.8,
+      "rate": 0.9
     }
   },
   "recorded": {
@@ -438,6 +473,69 @@
       "accent": "en-gb-scotland",
       "pace": 0.95,
       "tone": -1.6
+    },
+    "oshe_karrun": {
+      "blend": {
+        "af_kore": 0.55,
+        "bf_isabella": 0.45
+      },
+      "accent": "en-us",
+      "pace": 0.88,
+      "tone": -1.6
+    },
+    "idri_vael": {
+      "blend": {
+        "am_puck": 0.5,
+        "bm_fable": 0.5
+      },
+      "accent": "en-us",
+      "pace": 1.02,
+      "tone": 0.8
+    },
+    "bettrys_penhale": {
+      "blend": {
+        "bf_emma": 0.5,
+        "af_nova": 0.5
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 0.96,
+      "tone": -1.0
+    },
+    "osk_rudkin": {
+      "blend": {
+        "bm_lewis": 0.5,
+        "am_fenrir": 0.5
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.96,
+      "tone": -2.0
+    },
+    "sefa_quillan": {
+      "blend": {
+        "af_heart": 0.5,
+        "bf_alice": 0.5
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 1.0,
+      "tone": -0.4
+    },
+    "brother_ambrel": {
+      "blend": {
+        "bm_george": 0.7,
+        "am_onyx": 0.3
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 0.88,
+      "tone": -1.2
+    },
+    "veth_ommin": {
+      "blend": {
+        "af_nicole": 0.3,
+        "af_sarah": 0.7
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.9,
+      "tone": -0.8
     }
   },
   "greetings": {

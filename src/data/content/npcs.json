@@ -15463,6 +15463,18 @@
     "shortBio": "A well-digger who let go of the rope.",
     "conditionalStartNodes": [
       {
+        "nodeId": "thin",
+        "activeQuestIds": [
+          "quest_thin_sky"
+        ],
+        "blockedQuestIds": [
+          "quest_thin_sky"
+        ],
+        "blockedWorldStateTags": [
+          "ommer_thin"
+        ]
+      },
+      {
         "nodeId": "kept",
         "requiredQuestIds": [
           "quest_level_stone"
@@ -15792,6 +15804,32 @@
           {
             "id": "leave",
             "text": "I am sorry.",
+            "next": "end"
+          }
+        ]
+      },
+      "thin": {
+        "id": "thin",
+        "text": "At the end? It is a strange thing to ask. At the end it was easy. My grandmother broke forty picks on a yard of that rock. My last yard, I put my hand on it and it fell away like bread. We sang. We thought that somebody had forgiven us. Why do you look like that?",
+        "options": [
+          {
+            "id": "told",
+            "text": "Because somebody else had made it thin.",
+            "next": "thin_2",
+            "actions": [
+              "talk:ommer_thin",
+              "setWorldState:ommer_thin"
+            ]
+          }
+        ]
+      },
+      "thin_2": {
+        "id": "thin_2",
+        "text": "Then it was never our digging. Ninety years, and it was never our digging. No. Do not be kind about it. Go and tell your mapmaker, and leave me with the cup a while.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I am sorry, Ommer.",
             "next": "end"
           }
         ]
@@ -18425,6 +18463,893 @@
           {
             "id": "chat_1",
             "text": "Was it the same as the wells?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bettrys_penhale",
+    "name": "Serjeant Bettrys Penhale",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "warfront_approach",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "She counts spades. It is how she found out that somebody was helping.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "war_busy",
+        "activeQuestIds": [
+          "quest_no_quarter"
+        ],
+        "blockedQuestIds": [
+          "quest_no_quarter"
+        ]
+      },
+      {
+        "nodeId": "truce",
+        "activeQuestIds": [
+          "quest_shared_fire"
+        ],
+        "blockedQuestIds": [
+          "quest_shared_fire"
+        ],
+        "blockedWorldStateTags": [
+          "bettrys_wrote"
+        ]
+      },
+      {
+        "nodeId": "after_1",
+        "requiredQuestIds": [
+          "quest_sold_twice"
+        ]
+      },
+      {
+        "nodeId": "busy_1",
+        "activeQuestIds": [
+          "quest_sold_twice"
+        ]
+      },
+      {
+        "nodeId": "ready_1",
+        "requiredQuestIds": [
+          "quest_quiet_camp"
+        ]
+      },
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_quiet_camp"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_quiet_camp"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_seven_wells"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Watch your step, and count your spades.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Nothing. That is what is wrong. Eight mornings running there has been a row of Dry Host spades outside my picket. Cleaned. Laid straight. And one more of their digging parties gone.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "If you have come about the spades, get in line. There is no line. Nobody else cares about the spades.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What is wrong with the spades?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "Somebody south of the palisade who does not want to be thanked. My scouts found a camp. Eleven beds, no rubbish, and not one piece of iron in it. Outlanders, then, from the other war. But they are not fighting us. Go and ask them why. Keep your sword down unless they do not.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go and ask.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_quiet_camp"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "South of the palisade, off the road. The tidy one. You will know it by how little there is to see.",
+        "options": [
+          {
+            "id": "report",
+            "text": "They are lost, and they want to go home.",
+            "next": "check_0",
+            "actions": [
+              "talk:bettrys_penhale_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "You have not been. You have not got the look of somebody who has been told off for walking on a clean floor.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "Lost. Well. I have been a serjeant for nineteen years, and I never had a word for what to do with an enemy who tidies up. There is a boy of theirs by the wagon, by the way. We caught him drawing. He says that he is measuring the sky.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What is wrong with the spades?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "If you have come about the spades, get in line. There is no line. Nobody else cares about the spades.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Who is leaving them?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What is wrong with the spades?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_1": {
+        "id": "offer_1",
+        "text": "A water cart went out on Tuesday, and I bought it back on Thursday. The same cart. There is a market in the hollow south of the eastern road, run by a man named Corley Vant, who was quartermaster to my own company. Deserters, from our side and from theirs. They sell water, maps and people, and they sell each of them twice. Shut it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will shut it.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_sold_twice"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_1": {
+        "id": "busy_1",
+        "text": "South off the eastern road, before you come to Wexcombe. If he offers you a price, ask him what he was offered for you.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Corley Vant has made his last sale.",
+            "next": "check_1",
+            "actions": [
+              "talk:bettrys_penhale_1"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_1": {
+        "id": "check_1",
+        "text": "My cart is back up for sale. So he is not dead, is he?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_1": {
+        "id": "after_1",
+        "text": "Good. He was a good quartermaster. That is the worst of it. He never once lost anything by accident.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What is wrong with the spades?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_1": {
+        "id": "ready_1",
+        "text": "Lost. Well. I have been a serjeant for nineteen years, and I never had a word for what to do with an enemy who tidies up. There is a boy of theirs by the wagon, by the way. We caught him drawing. He says that he is measuring the sky.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You look worse than usual.",
+            "next": "offer_1"
+          },
+          {
+            "id": "chat_0",
+            "text": "What is wrong with the spades?",
+            "next": "chat_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "truce": {
+        "id": "truce",
+        "text": "They want what? Say it again, slowly, I am writing it down. \"Neighbours.\" Is that how it is spelt? I have never had to spell it before, not in a report. Fine. It is written. If a captain asks, I shall say it was here when I came.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "She will be glad that you did not laugh.",
+            "next": "end",
+            "actions": [
+              "talk:bettrys_truce",
+              "setWorldState:bettrys_wrote"
+            ]
+          }
+        ]
+      },
+      "noquarter": {
+        "id": "noquarter",
+        "text": "So it is done. I will send somebody for them, with proper blankets. I went out this morning to count, you know. There was nothing outside the picket. I had got used to it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "So had I.",
+            "next": "end"
+          }
+        ]
+      },
+      "war_busy": {
+        "id": "war_busy",
+        "text": "You told them there would be no truce. All right. It is allowed. I do not have to like it.",
+        "options": [
+          {
+            "id": "report",
+            "text": "It is over.",
+            "next": "war_check",
+            "actions": [
+              "talk:bettrys_war"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "war_check": {
+        "id": "war_check",
+        "text": "There is still smoke down there, and it is still very tidy smoke.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "oshe_karrun",
+    "name": "Oshe Karrun",
+    "role": "quest",
+    "faction": "The Quiet Camp",
+    "regionId": "warfront_approach",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "She led forty people through a door in the air. She has eleven left, and she knows what each of them likes to eat.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "sealed",
+        "requiredQuestIds": [
+          "quest_last_seam",
+          "quest_shared_fire"
+        ]
+      },
+      {
+        "nodeId": "friend",
+        "requiredQuestIds": [
+          "quest_shared_fire"
+        ]
+      },
+      {
+        "nodeId": "waiting",
+        "activeQuestIds": [
+          "quest_shared_fire"
+        ]
+      },
+      {
+        "nodeId": "choice",
+        "requiredQuestIds": [
+          "quest_thin_sky"
+        ]
+      },
+      {
+        "nodeId": "first",
+        "activeQuestIds": [
+          "quest_quiet_camp"
+        ],
+        "blockedQuestIds": [
+          "quest_quiet_camp"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Walk loudly.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Because they are digging. We came through one door, and that was one too many. Every hole they cut, the door behind us shakes. I wish to go home through it while it is still a door.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "Some of your people. Some of theirs. Four to a fever, one to a river, because none of us can swim. I have the names. I say them in the morning, before the water boils. It takes exactly that long.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You walk loudly. Good. People who mean harm are quieter. Sit, if you like. Not there, that is where Tamo sits, and he is particular.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why do you fight the Dry Host?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "What happened to the rest of you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "first": {
+        "id": "first",
+        "text": "You were sent about the spades. I am Oshe Karrun. There were forty of us, and an order to go forward and an order to come back, and only the first order arrived. I am not your friend. But I have been your neighbour for eight nights, and I hope that you have slept.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "Why do you fight the Dry Host?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "What happened to the rest of you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will tell my serjeant.",
+            "next": "end"
+          }
+        ]
+      },
+      "choice": {
+        "id": "choice",
+        "text": "So the boy has shown you his bowls. Then you know. Both our wars are standing on the same thin ice. Now your captains know where I sleep, and I must ask it plainly. What are we to be?",
+        "options": [
+          {
+            "id": "peace",
+            "text": "Neighbours. Stand with us.",
+            "next": "peace",
+            "actions": [
+              "startQuest:quest_shared_fire"
+            ]
+          },
+          {
+            "id": "war",
+            "text": "You came here in arms. There is no truce.",
+            "next": "war",
+            "actions": [
+              "startQuest:quest_no_quarter",
+              "setWorldState:patrol_hostile"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I need to think about it.",
+            "next": "end"
+          }
+        ]
+      },
+      "peace": {
+        "id": "peace",
+        "text": "Then somebody must say it to somebody who writes things down, or it is only two people being polite. Tell your serjeant. If she does not laugh, come back, and I will get out the good cups.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "She will not laugh.",
+            "next": "end"
+          }
+        ]
+      },
+      "war": {
+        "id": "war",
+        "text": "No. I thought not. Thank you for saying it to my face. Go and stand over there, and we will all stand up, and then we will do it properly.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Stand up, then.",
+            "next": "end"
+          }
+        ]
+      },
+      "waiting": {
+        "id": "waiting",
+        "text": "Has she laughed?",
+        "options": [
+          {
+            "id": "report",
+            "text": "She wrote it down.",
+            "next": "waiting_check",
+            "actions": [
+              "talk:oshe_karrun_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I have not asked her yet.",
+            "next": "end"
+          }
+        ]
+      },
+      "waiting_check": {
+        "id": "waiting_check",
+        "text": "You have not been to her. You are a poor liar. It is a good quality in a neighbour.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will go now.",
+            "next": "end"
+          }
+        ]
+      },
+      "friend": {
+        "id": "friend",
+        "text": "The good cups are a gift from Tamo’s mother, and one of them is chipped, and that one is yours. If you are going somewhere foolish, I would sooner walk beside you than hear about it.",
+        "options": [
+          {
+            "id": "walk",
+            "text": "Walk with me.",
+            "next": "walk",
+            "actions": [
+              "setWorldState:walks_oshe_karrun"
+            ]
+          },
+          {
+            "id": "chat_0",
+            "text": "Why do you fight the Dry Host?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "What happened to the rest of you?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "Keep the kettle on.",
+            "next": "end"
+          }
+        ]
+      },
+      "walk": {
+        "id": "walk",
+        "text": "Tamo, you have the camp. Do not reorganise it. Lead on. If you want to be rid of me, say so, and I will come back here and pretend that I was tired.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Come on, then.",
+            "next": "end"
+          }
+        ]
+      },
+      "sealed": {
+        "id": "sealed",
+        "text": "It is quieter. Not the camp, the camp was always quiet. The sky. Our own door still stands, over the mountains, and we are still on the wrong side of it. But it has stopped shaking. A person could plan a journey.",
+        "options": [
+          {
+            "id": "walk",
+            "text": "Walk with me a while first.",
+            "next": "walk",
+            "actions": [
+              "setWorldState:walks_oshe_karrun"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "You will get home.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "idri_vael",
+    "name": "Idri Vael",
+    "role": "quest",
+    "faction": "The Quiet Camp",
+    "regionId": "warfront_approach",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Nineteen, and a maker of maps. He was captured because he would not leave until his bowls had stopped moving.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_1",
+        "requiredQuestIds": [
+          "quest_last_seam"
+        ]
+      },
+      {
+        "nodeId": "busy_1",
+        "activeQuestIds": [
+          "quest_last_seam"
+        ]
+      },
+      {
+        "nodeId": "ready_1",
+        "requiredQuestIds": [
+          "quest_thin_sky",
+          "quest_level_stone"
+        ]
+      },
+      {
+        "nodeId": "after_0",
+        "requiredQuestIds": [
+          "quest_thin_sky"
+        ]
+      },
+      {
+        "nodeId": "busy_0",
+        "activeQuestIds": [
+          "quest_thin_sky"
+        ]
+      },
+      {
+        "nodeId": "ready_0",
+        "requiredQuestIds": [
+          "quest_quiet_camp"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Mind the bowls.",
+        "options": []
+      },
+      "chat_0": {
+        "id": "chat_0",
+        "text": "Water keeps still, if the world does. I fill a bowl, and I watch the edge. At home, nothing. Here it trembles. Not from carts. I waited for the carts to stop. I have waited for a great many carts.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "chat_1": {
+        "id": "chat_1",
+        "text": "They tied my hands, but then I could not draw, and the serjeant wanted to see how it came out. So she untied them. Nobody has mentioned it since. I think that we are all embarrassed.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Please do not step there. Or there. That one is only soup, you may step on that one.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are the bowls for?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Are you a prisoner?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_0": {
+        "id": "offer_0",
+        "text": "That something is thin, and I think I know what. I need three things. Set this bowl down by the Seam, where the sky is torn, and look at which way the water leans. Then ask a digger how hard the digging was, at the end. Ask her exactly that. If she says what I am afraid of, come back, and I will tell you the word for it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will take the bowl.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_thin_sky"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_0": {
+        "id": "busy_0",
+        "text": "The Seam first, on the hill above Low Tarn. Then the digger, Ommer Tey. Then me. I am not going anywhere. I am told that I am a prisoner.",
+        "options": [
+          {
+            "id": "report",
+            "text": "It leans to the mountains. And the last yard dug itself.",
+            "next": "check_0",
+            "actions": [
+              "talk:idri_vael_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_0": {
+        "id": "check_0",
+        "text": "Did you ask her exactly? How hard was it, at the end?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_0": {
+        "id": "after_0",
+        "text": "A rift. That is the word. My people made one, a great one, over your mountains, and marched us through. We were told that it was only a door. But the sky is one cloth. Pull a hole in it there, and it goes thin everywhere. Hers had dug for ninety years and struck nothing but rock. Then we opened our door, and in one spring every well broke through. They did not beat your sky. We wore it out for them. And if they go on digging, it will not be seven wells. It will be the Grey Summer, everywhere, and nobody will be left to put up stones.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are the bowls for?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Are you a prisoner?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_0": {
+        "id": "ready_0",
+        "text": "Please do not step there. Or there. That one is only soup, you may step on that one.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What do the bowls tell you?",
+            "next": "offer_0"
+          },
+          {
+            "id": "chat_0",
+            "text": "What are the bowls for?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Are you a prisoner?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer_1": {
+        "id": "offer_1",
+        "text": "They have stopped digging. It has not stopped tearing. Look at this bowl. That is not trembling, that is knocking. Something is on the other side of the Seam, and it has been there since before I was born, and now the cloth is thin enough. A digger told me what came through in the Grey Summer. It had no shape until it found a coat. I have shut the Seam on paper eleven times. I can do it once in the air, if nobody is standing in it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the doorway.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_last_seam"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy_1": {
+        "id": "busy_1",
+        "text": "The Seam, above Low Tarn. Do not lend it anything. If somebody you know walks out of it, it is not somebody you know.",
+        "options": [
+          {
+            "id": "report",
+            "text": "It is gone. Shut the door.",
+            "next": "check_1",
+            "actions": [
+              "talk:idri_vael_1"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check_1": {
+        "id": "check_1",
+        "text": "The bowl is still knocking. It is not gone. Are you sure that it was not only the coat?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_1": {
+        "id": "after_1",
+        "text": "Look. Look at the bowl. Nothing. I have never seen such a boring bowl of water, I could kiss it. The Seam is shut, and the sky will mend, a little each year, if nobody cuts it. There is only one rift left now, and it is ours. I am going to go and tell them what it costs. I am nineteen, and a prisoner, so I expect that they will listen.",
+        "options": [
+          {
+            "id": "chat_0",
+            "text": "What are the bowls for?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Are you a prisoner?",
+            "next": "chat_1"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready_1": {
+        "id": "ready_1",
+        "text": "A rift. That is the word. My people made one, a great one, over your mountains, and marched us through. We were told that it was only a door. But the sky is one cloth. Pull a hole in it there, and it goes thin everywhere. Hers had dug for ninety years and struck nothing but rock. Then we opened our door, and in one spring every well broke through. They did not beat your sky. We wore it out for them. And if they go on digging, it will not be seven wells. It will be the Grey Summer, everywhere, and nobody will be left to put up stones.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "The wells have stopped. Is it over?",
+            "next": "offer_1"
+          },
+          {
+            "id": "chat_0",
+            "text": "What are the bowls for?",
+            "next": "chat_0"
+          },
+          {
+            "id": "chat_1",
+            "text": "Are you a prisoner?",
             "next": "chat_1"
           },
           {

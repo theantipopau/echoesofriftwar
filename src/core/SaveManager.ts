@@ -1,3 +1,4 @@
+import type { Grudges } from './Rivals'
 import type { WeatherSnapshot } from './Weather'
 import type { PlayerSnapshot } from './PlayerState'
 import type { QuestJournalSnapshot } from './QuestJournal'
@@ -27,6 +28,8 @@ export interface SaveExtra {
   hardship?: string
   /** Decides which houses hide a chest. */
   seed?: number
+  /** What lies between the player and each rival. */
+  grudges?: Grudges
   /** Missing from older saves, which wake to clear weather. */
   weather?: WeatherSnapshot
 }

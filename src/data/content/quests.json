@@ -5602,5 +5602,243 @@
       "nan_averley"
     ],
     "branching": false
+  },
+  {
+    "id": "quest_quiet_camp",
+    "title": "The Quiet Camp",
+    "description": "Somebody is killing the Dry Host’s diggers by night, and leaving their spades outside our picket, cleaned.",
+    "objectives": [
+      {
+        "id": "camp",
+        "description": "Find the camp south of the palisade.",
+        "type": "visit",
+        "targetId": "quiet_camp"
+      },
+      {
+        "id": "oshe",
+        "description": "Speak to whoever leads it.",
+        "type": "talk",
+        "targetId": "oshe_karrun"
+      },
+      {
+        "id": "back",
+        "description": "Tell Serjeant Penhale who they are.",
+        "type": "talk",
+        "targetId": "bettrys_penhale_0",
+        "requiredObjectiveIds": [
+          "camp",
+          "oshe"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 340
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "bettrys_penhale",
+      "oshe_karrun"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_sold_twice",
+    "title": "Sold Twice",
+    "description": "Deserters from both armies are selling water, maps and people to anyone who will pay, and then selling them again.",
+    "objectives": [
+      {
+        "id": "market",
+        "description": "Find the Back Market.",
+        "type": "visit",
+        "targetId": "back_market"
+      },
+      {
+        "id": "vant",
+        "description": "Defeat the Quartermaster.",
+        "type": "kill",
+        "targetId": "the_quartermaster",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Serjeant Penhale that the market is shut.",
+        "type": "talk",
+        "targetId": "bettrys_penhale_1",
+        "requiredObjectiveIds": [
+          "market",
+          "vant"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "bettrys_penhale"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_shared_fire",
+    "title": "The Good Cups",
+    "description": "Oshe Karrun wants to know whether eleven lost soldiers can be neighbours. Somebody has to write it down.",
+    "objectives": [
+      {
+        "id": "write",
+        "description": "Have Serjeant Penhale write it down.",
+        "type": "talk",
+        "targetId": "bettrys_truce"
+      },
+      {
+        "id": "back",
+        "description": "Take the answer to Oshe.",
+        "type": "talk",
+        "targetId": "oshe_karrun_0",
+        "requiredObjectiveIds": [
+          "write"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      },
+      {
+        "itemId": "riding_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "oshe_karrun",
+      "bettrys_penhale"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_no_quarter",
+    "title": "No Quarter",
+    "description": "You have told Oshe Karrun that there is no truce. She is waiting for you, properly.",
+    "objectives": [
+      {
+        "id": "oshe",
+        "description": "Defeat Oshe Karrun.",
+        "type": "kill",
+        "targetId": "oshe_foe",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Serjeant Penhale.",
+        "type": "talk",
+        "targetId": "bettrys_war",
+        "requiredObjectiveIds": [
+          "oshe"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "bettrys_penhale"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_thin_sky",
+    "title": "Bowls of Water",
+    "description": "A young mapmaker says that the sky is wearing thin, and that he can prove it with a bowl.",
+    "objectives": [
+      {
+        "id": "seam",
+        "description": "Set the bowl down by the Standing Seam.",
+        "type": "visit",
+        "targetId": "standing_seam"
+      },
+      {
+        "id": "ommer",
+        "description": "Ask Ommer Tey how hard the digging was, at the end.",
+        "type": "talk",
+        "targetId": "ommer_thin"
+      },
+      {
+        "id": "back",
+        "description": "Take both answers to Idri Vael.",
+        "type": "talk",
+        "targetId": "idri_vael_0",
+        "requiredObjectiveIds": [
+          "seam",
+          "ommer"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "idri_vael",
+      "ommer_tey"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_last_seam",
+    "title": "The Last Coat",
+    "description": "The wells are quiet, but something is knocking on the thin place where the first one came through.",
+    "objectives": [
+      {
+        "id": "seam",
+        "description": "Go up to the Standing Seam.",
+        "type": "visit",
+        "targetId": "standing_seam"
+      },
+      {
+        "id": "borrower",
+        "description": "Defeat the Borrower.",
+        "type": "kill",
+        "targetId": "the_borrower",
+        "count": 1
+      },
+      {
+        "id": "back",
+        "description": "Tell Idri Vael that the doorway is clear.",
+        "type": "talk",
+        "targetId": "idri_vael_1",
+        "requiredObjectiveIds": [
+          "seam",
+          "borrower"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1400
+      },
+      {
+        "itemId": "wardens_blade"
+      }
+    ],
+    "linkedNpcs": [
+      "idri_vael"
+    ],
+    "branching": false
   }
 ]

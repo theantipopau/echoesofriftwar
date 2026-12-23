@@ -42,6 +42,9 @@ def script():
             one, two = pick.sample(greetings['woman' if looks[who]['body'] == 'woman' else 'man'], 2)
             share = pick.uniform(0.45, 0.75)
             lines.append((who, tree['start']['text'], {'blend': {one: share, two: 1 - share}, 'accent': greetings['accents'][person['regionId']], 'pace': pick.uniform(0.88, 1.04), 'tone': pick.uniform(-1.5, 1.0)}))
+    # Rivals and those who walk with you also speak outside of any conversation.
+    lines += [(rival['id'], text, cast[rival['id']]) for rival in load('rivals.json')['rivals'] for text in rival['lines'].values()]
+    lines += [(who, text, cast[who]) for who, ally in load('worlds/country.json')['allies'].items() for text in [ally['arrive'], ally['part'], *ally['barks']]]
     return list({key(who, text): (who, text, how) for who, text, how in lines}.items())
 
 

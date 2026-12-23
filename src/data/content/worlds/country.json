@@ -1936,6 +1936,26 @@
       "radius": 22,
       "falloff": 34,
       "height": 56
+    },
+    {
+      "name": "Quiet Camp",
+      "at": [
+        684,
+        104
+      ],
+      "radius": 13,
+      "falloff": 22,
+      "height": 37.4
+    },
+    {
+      "name": "Back Market",
+      "at": [
+        994,
+        248
+      ],
+      "radius": 16,
+      "falloff": 26,
+      "height": 55.9
     }
   ],
   "roads": [
@@ -3785,6 +3805,34 @@
       [
         1115,
         178
+      ]
+    ],
+    [
+      [
+        706,
+        62
+      ],
+      [
+        700,
+        78
+      ],
+      [
+        690,
+        94
+      ]
+    ],
+    [
+      [
+        1004,
+        190
+      ],
+      [
+        1000,
+        212
+      ],
+      [
+        996,
+        232
       ]
     ]
   ],
@@ -17152,6 +17200,176 @@
         196
       ],
       "yaw": 40
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        676,
+        97
+      ],
+      "yaw": 60
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        675,
+        106
+      ],
+      "yaw": 95
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        680,
+        114
+      ],
+      "yaw": 140
+    },
+    {
+      "asset": "host_shelter",
+      "at": [
+        692,
+        113
+      ],
+      "yaw": 215
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        684,
+        104
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "bench",
+      "at": [
+        687,
+        105
+      ],
+      "yaw": -80
+    },
+    {
+      "asset": "bench",
+      "at": [
+        681,
+        103
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "stake_row",
+      "at": [
+        694,
+        96
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "crates",
+      "at": [
+        691,
+        107
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        677,
+        101
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "tent",
+      "at": [
+        982,
+        244
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "tent",
+      "at": [
+        984,
+        256
+      ],
+      "yaw": 120
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        1004,
+        258
+      ],
+      "yaw": 210
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        1006,
+        246
+      ],
+      "yaw": -60
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        984,
+        234
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        990,
+        256
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "crates",
+      "at": [
+        999,
+        256
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "table",
+      "at": [
+        996,
+        254
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        1010,
+        238
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        993,
+        247
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "chest",
+      "at": [
+        1003,
+        254
+      ],
+      "yaw": 200
     }
   ],
   "fences": [
@@ -19169,6 +19387,59 @@
         "Tunic": "#5c4a5e",
         "Skirt": "#4a4a3e",
         "Cloak": "#6a6250"
+      }
+    },
+    "bettrys_penhale": {
+      "body": "woman",
+      "wear": [
+        "hat_kettle",
+        "kit_gambeson",
+        "kit_tabard",
+        "kit_belt",
+        "held_spear"
+      ],
+      "skin": "#e2bda0",
+      "hair": "#94652f",
+      "colors": {
+        "Gambeson": "#6a5f4a",
+        "Tabard": "#7a6a3a",
+        "Hat": "#5b5a55"
+      }
+    },
+    "oshe_karrun": {
+      "body": "woman",
+      "wear": [
+        "hair_tied",
+        "kit_gambeson",
+        "kit_mantle",
+        "kit_belt",
+        "kit_greaves",
+        "held_staff"
+      ],
+      "skin": "#b98563",
+      "hair": "#1f1a18",
+      "colors": {
+        "Gambeson": "#3f5a52",
+        "Slabs": "#6b4a34",
+        "Greaves": "#5a4030",
+        "Belt": "#2c2a26",
+        "Cloak": "#3f5a52"
+      }
+    },
+    "idri_vael": {
+      "body": "man",
+      "wear": [
+        "hair_curly",
+        "kit_gambeson",
+        "kit_belt",
+        "kit_mantle"
+      ],
+      "skin": "#c99b78",
+      "hair": "#1b1512",
+      "colors": {
+        "Gambeson": "#3f5a52",
+        "Cloak": "#8a7a4a",
+        "Belt": "#2c2a26"
       }
     }
   },
@@ -21581,6 +21852,66 @@
         "do": "Warm",
         "seconds": 16,
         "yaw": 190
+      }
+    ],
+    "bettrys_penhale": [
+      {
+        "at": [
+          728,
+          -28
+        ],
+        "do": "Watch",
+        "seconds": 60,
+        "yaw": 150
+      },
+      {
+        "at": [
+          733,
+          -34
+        ],
+        "do": "Warm",
+        "seconds": 18,
+        "yaw": -60
+      }
+    ],
+    "oshe_karrun": [
+      {
+        "at": [
+          688,
+          101
+        ],
+        "do": "Stand",
+        "seconds": 45,
+        "yaw": -60
+      },
+      {
+        "at": [
+          686,
+          106.5
+        ],
+        "do": "Warm",
+        "seconds": 20,
+        "yaw": 200
+      }
+    ],
+    "idri_vael": [
+      {
+        "at": [
+          760,
+          -28
+        ],
+        "do": "Stand",
+        "seconds": 50,
+        "yaw": -120
+      },
+      {
+        "at": [
+          757,
+          -31
+        ],
+        "do": "Warm",
+        "seconds": 16,
+        "yaw": -60
       }
     ]
   },
@@ -34389,7 +34720,8 @@
         "The mill wheel is hardly turning. I never thought I would miss the noise.",
         "They take water. Only water. It is worse, somehow.",
         "You can see a light on the hill past Ashdown, after dark. We have stopped looking.",
-        "We plough round the wagons. Always have. It seems rude to move them now."
+        "We plough round the wagons. Always have. It seems rude to move them now.",
+        "It knocks, up on the hill. Only at night. My dog will not go past the gate."
       ]
     },
     "warfront_approach": {
@@ -34403,7 +34735,9 @@
         "The road is ours by day.",
         "They feed us twice and count us three times.",
         "If you find a left boot out there, I have the right one.",
-        "Those stakes are older than my father. We just stand behind them again."
+        "Those stakes are older than my father. We just stand behind them again.",
+        "The boy with the bowls says that the sky is wearing out. My mother said that about everything.",
+        "Somebody left eleven spades by the picket. Clean ones."
       ]
     },
     "outer_roads_to_krondor": {
@@ -34417,7 +34751,9 @@
         "A mule knows more about roads than any captain.",
         "I do not camp near the barrow. Nor does the mule.",
         "Pay the toll or do not, but there is nobody left to take it.",
-        "You can hear somebody call the hours, out by Wexcombe. There is nobody there."
+        "You can hear somebody call the hours, out by Wexcombe. There is nobody there.",
+        "Never buy water in the hollow. You will meet it again further up the road.",
+        "A man asked me what I would sell. I had my children with me."
       ]
     },
     "sallow_coast": {
@@ -35274,6 +35610,20 @@
         188
       ],
       "radius": 15
+    },
+    "quiet_camp": {
+      "at": [
+        684,
+        104
+      ],
+      "radius": 13
+    },
+    "back_market": {
+      "at": [
+        994,
+        248
+      ],
+      "radius": 15
     }
   },
   "landmarks": [
@@ -35870,6 +36220,20 @@
       "at": [
         1112,
         188
+      ]
+    },
+    {
+      "name": "The Quiet Camp",
+      "at": [
+        684,
+        104
+      ]
+    },
+    {
+      "name": "The Back Market",
+      "at": [
+        994,
+        248
       ]
     }
   ],
@@ -37588,6 +37952,350 @@
       "calls": {
         "watch_shade": 2
       }
+    },
+    "turncoat": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_kettle",
+            "beard_short",
+            "kit_gambeson",
+            "held_falchion"
+          ],
+          "skin": "#d9ae8e",
+          "hair": "#4a2f1c",
+          "colors": {
+            "Gambeson": "#6a5a48",
+            "Tabard": "#5d5650",
+            "Hat": "#3c3832",
+            "Jerkin": "#4a3a2c",
+            "Cloak": "#4a453c",
+            "Shield": "#6a5a48"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_jerkin",
+            "kit_cloak",
+            "held_axe"
+          ],
+          "skin": "#b98563",
+          "hair": "#2e1f16",
+          "colors": {
+            "Gambeson": "#6a5a48",
+            "Tabard": "#5d5650",
+            "Hat": "#3c3832",
+            "Jerkin": "#4a3a2c",
+            "Cloak": "#4a453c",
+            "Shield": "#6a5a48"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_gambeson",
+            "kit_belt",
+            "held_mace"
+          ],
+          "skin": "#e2bda0",
+          "hair": "#6b4526",
+          "colors": {
+            "Gambeson": "#6a5a48",
+            "Tabard": "#5d5650",
+            "Hat": "#3c3832",
+            "Jerkin": "#4a3a2c",
+            "Cloak": "#4a453c",
+            "Shield": "#6a5a48"
+          }
+        }
+      ],
+      "reach": 2.2
+    },
+    "turncoat_archer": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "beard_full",
+          "kit_jerkin",
+          "held_bow"
+        ],
+        "skin": "#c99b78",
+        "hair": "#4a2f1c",
+        "colors": {
+          "Gambeson": "#6a5a48",
+          "Tabard": "#5d5650",
+          "Hat": "#3c3832",
+          "Jerkin": "#4a3a2c",
+          "Cloak": "#4a453c",
+          "Shield": "#6a5a48"
+        }
+      },
+      "reach": 15,
+      "ranged": true
+    },
+    "the_quartermaster": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_cap",
+          "beard_full",
+          "kit_ringcoat",
+          "kit_belt",
+          "kit_cloak",
+          "kit_gloves",
+          "held_longsword"
+        ],
+        "skin": "#d9ae8e",
+        "hair": "#6d6459",
+        "colors": {
+          "Hat": "#6b2f2a",
+          "Ringcoat": "#5a5044",
+          "Cloak": "#6b2f2a",
+          "Belt": "#8a6a3a",
+          "Glove": "#3a2c20"
+        }
+      },
+      "scale": [
+        1.12,
+        1.1,
+        1.12
+      ],
+      "reach": 2.9,
+      "attack": "Attack3",
+      "heavy": true,
+      "taunt": "I have sold better than you, twice!",
+      "calls": {
+        "turncoat": 2
+      }
+    },
+    "patrol_blade": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hat_cap",
+            "kit_gambeson",
+            "kit_belt",
+            "held_staff"
+          ],
+          "skin": "#b98563",
+          "hair": "#1b1512",
+          "colors": {
+            "Gambeson": "#3f5a52",
+            "Cloak": "#4d6158",
+            "Hat": "#33463f",
+            "Jerkin": "#6b4a34",
+            "Belt": "#2c2a26"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hair_tied",
+            "kit_gambeson",
+            "kit_jerkin",
+            "held_club"
+          ],
+          "skin": "#c99b78",
+          "hair": "#1b1512",
+          "colors": {
+            "Gambeson": "#3f5a52",
+            "Cloak": "#4d6158",
+            "Hat": "#33463f",
+            "Jerkin": "#6b4a34",
+            "Belt": "#2c2a26"
+          }
+        }
+      ],
+      "reach": 2.3,
+      "attack": "Attack2",
+      "struck": "clay"
+    },
+    "oshe_foe": {
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_tied",
+          "kit_gambeson",
+          "kit_mantle",
+          "kit_belt",
+          "kit_greaves",
+          "held_staff"
+        ],
+        "skin": "#b98563",
+        "hair": "#1f1a18",
+        "colors": {
+          "Gambeson": "#3f5a52",
+          "Slabs": "#6b4a34",
+          "Greaves": "#5a4030",
+          "Belt": "#2c2a26",
+          "Cloak": "#3f5a52"
+        }
+      },
+      "scale": [
+        1.06,
+        1.06,
+        1.06
+      ],
+      "reach": 2.9,
+      "attack": "Attack3",
+      "heavy": true,
+      "struck": "clay",
+      "taunt": "Then none of us goes home!"
+    },
+    "hollow_coat": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_gloves",
+          "held_dagger"
+        ],
+        "skin": "#1b1e20",
+        "hair": "#1b1e20",
+        "colors": {
+          "Gambeson": "#4c4f4d",
+          "Robe": "#44484a",
+          "Cloak": "#5c605e",
+          "Hat": "#3c3f3f",
+          "Glove": "#2e3030"
+        },
+        "glow": "#aeb9c4"
+      },
+      "reach": 2.2,
+      "attack": "Attack2"
+    },
+    "the_borrower": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_cloak",
+          "kit_gloves",
+          "held_longsword"
+        ],
+        "skin": "#121416",
+        "hair": "#121416",
+        "colors": {
+          "Gambeson": "#4c4f4d",
+          "Robe": "#44484a",
+          "Cloak": "#5c605e",
+          "Hat": "#3c3f3f",
+          "Glove": "#2e3030"
+        },
+        "glow": "#d6e2f0"
+      },
+      "scale": [
+        1.34,
+        1.4,
+        1.34
+      ],
+      "reach": 3.2,
+      "attack": "Attack3",
+      "heavy": true,
+      "taunt": "It is wearing a second coat now. You know the coat.",
+      "calls": {
+        "hollow_coat": 2
+      }
+    },
+    "osk_rudkin": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "beard_full",
+            "kit_jerkin",
+            "kit_belt",
+            "held_hammer"
+          ],
+          "skin": "#d9ae8e",
+          "hair": "#7a4a24",
+          "colors": {
+            "Jerkin": "#5a4030",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        }
+      ],
+      "reach": 2.7,
+      "heavy": true,
+      "attack": "Attack3"
+    },
+    "sefa_quillan": {
+      "looks": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_jerkin",
+            "kit_belt",
+            "held_falchion"
+          ],
+          "skin": "#8f6042",
+          "hair": "#1b1512",
+          "colors": {
+            "Jerkin": "#2f4a4a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        }
+      ],
+      "reach": 2.4,
+      "heavy": true,
+      "attack": "Attack2"
+    },
+    "brother_ambrel": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hair_cropped",
+            "beard_short",
+            "kit_robe",
+            "kit_belt",
+            "held_staff"
+          ],
+          "skin": "#e2bda0",
+          "hair": "#6d6459",
+          "colors": {
+            "Robe": "#5a4a34",
+            "Belt": "#a89a80"
+          }
+        }
+      ],
+      "reach": 2.6,
+      "heavy": true,
+      "attack": "Attack3"
+    },
+    "veth_ommin": {
+      "looks": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_cropped",
+            "kit_tunic",
+            "kit_belt",
+            "held_spear"
+          ],
+          "skin": "#54402f",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Tunic": "#cbbfa6",
+            "Belt": "#8a4a30"
+          }
+        }
+      ],
+      "reach": 2.8,
+      "heavy": true,
+      "attack": "Attack2",
+      "struck": "clay"
     }
   },
   "encounters": [
@@ -39167,6 +39875,52 @@
       "foes": {
         "road_reaver": 3
       }
+    },
+    {
+      "at": [
+        994,
+        240
+      ],
+      "radius": 9,
+      "foes": {
+        "turncoat": 3,
+        "turncoat_archer": 2,
+        "the_quartermaster": 1
+      }
+    },
+    {
+      "at": [
+        1020,
+        222
+      ],
+      "radius": 7,
+      "foes": {
+        "turncoat": 3
+      }
+    },
+    {
+      "at": [
+        684,
+        108
+      ],
+      "radius": 7,
+      "foes": {
+        "patrol_blade": 4,
+        "oshe_foe": 1
+      },
+      "during": "quest_no_quarter"
+    },
+    {
+      "at": [
+        950,
+        493
+      ],
+      "radius": 8,
+      "foes": {
+        "hollow_coat": 2,
+        "the_borrower": 1
+      },
+      "during": "quest_last_seam"
     }
   ],
   "fauna": [
@@ -40486,6 +41240,14 @@
     "last_orders": [
       1118,
       184
+    ],
+    "idris_paper": [
+      690,
+      110
+    ],
+    "price_list": [
+      997,
+      251
     ]
   },
   "chests": [
@@ -40959,6 +41721,16 @@
         "healing_potion",
         "traveler_rations"
       ]
+    },
+    {
+      "at": [
+        1003,
+        254
+      ],
+      "items": [
+        "healing_potion",
+        "healing_potion"
+      ]
     }
   ],
   "boards": [
@@ -41284,5 +42056,60 @@
         7
       ]
     }
-  ]
+  ],
+  "leaves": {
+    "oshe_karrun": [
+      "patrol_hostile",
+      "walks_oshe_karrun"
+    ]
+  },
+  "allies": {
+    "oshe_karrun": {
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_tied",
+          "kit_gambeson",
+          "kit_mantle",
+          "kit_belt",
+          "kit_greaves",
+          "held_staff"
+        ],
+        "skin": "#b98563",
+        "hair": "#1f1a18",
+        "colors": {
+          "Gambeson": "#3f5a52",
+          "Slabs": "#6b4a34",
+          "Greaves": "#5a4030",
+          "Belt": "#2c2a26",
+          "Cloak": "#3f5a52"
+        }
+      },
+      "tag": "walks_oshe_karrun",
+      "needs": "quest_shared_fire",
+      "beside": [
+        "quest_great_well",
+        "quest_last_seam"
+      ],
+      "at": {
+        "quest_great_well": [
+          1752,
+          800
+        ],
+        "quest_last_seam": [
+          950,
+          490
+        ]
+      },
+      "power": 0.5,
+      "arrive": "You did not think that I would let you do this without a witness?",
+      "part": "I shall go and see whether Tamo has moved anything.",
+      "barks": [
+        "Left!",
+        "Behind you. No, my mistake. Now behind you!",
+        "Nine. I am counting for you.",
+        "Do not stand still, it is rude."
+      ]
+    }
+  }
 }

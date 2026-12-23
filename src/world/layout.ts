@@ -63,6 +63,22 @@ export interface FoeLook {
   calls?: Record<string, number>
 }
 
+export interface AllyData {
+  look: Look
+  /** True of the world while they walk with the player. */
+  tag: string
+  /** The quest that made a friend of them. */
+  needs: string
+  /** Quests they turn up for unasked, and where. */
+  beside: string[]
+  at: Record<string, Point>
+  /** Their blow, as a share of the player's. */
+  power: number
+  arrive: string
+  part: string
+  barks: string[]
+}
+
 export interface EncounterData {
   at: Point
   radius: number
@@ -89,6 +105,10 @@ export interface GameLayout extends WorldLayout {
   models: Record<string, { scale?: [number, number, number] }>
   foes: Record<string, FoeLook>
   encounters: EncounterData[]
+  /** People who are not in their place while any of these is true of the world. */
+  leaves: Record<string, string[]>
+  /** People who can walk with the player. */
+  allies: Record<string, AllyData>
   fauna: HerdData[]
   dungeons: Record<string, { at: Point; back: Point }>
   lore: Record<string, Point>

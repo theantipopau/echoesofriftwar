@@ -168,9 +168,27 @@ The main story, and the opening. All of it was made up for this game.
   The Great Well and The Level Stone. It ends in a truce: one rope, from dawn until noon, measured by both sides.
 - The fronts know of one another. Ommer Tey's father is at the Great Well, the ditch knits for Skarne, and Lew Tansley writes down
   the dead of every camp. Give any new front a tie of that kind.
+- **The thin sky** (Bowls of Water) explains the wells. The sky is one cloth. The Tamsek dug for ninety years and struck only rock,
+  but for one spring, the Grey Summer. Then the outlanders opened a great rift of their own, the cloth wore thin everywhere, and every
+  well broke through. The Tamsek did not know. Each new hole makes the next tear bigger, so closing them matters more than winning.
+  Idri Vael, a young mapmaker, proves it with a bowl of water. It is the only place where the word "rift" is spoken.
+- **The Quiet Camp** holds eleven outlander soldiers cut off from home, under Oshe Karrun. They kill well-diggers at night and leave the
+  spades cleaned. They are our own people with our own names: no houses, ranks, gods or words from the novels, and no metal. The player
+  offers a truce (The Good Cups) or refuses one (No Quarter), never both. With a truce Oshe will walk with the player, and comes
+  unasked to the Great Well and to the last fight at the Seam.
+- **The Back Market** sells water, maps and people to all sides, and then sells them again. Corley Vant, once a quartermaster, runs it
+  with deserters from both armies.
+- **The Borrower** (The Last Coat) is what came through in the Grey Summer. It has no shape of its own and wears whatever coat it finds.
 - What people say is in `quotes.json`: some on the loading screen, some under a place's name. Write new lines; never quote a book.
 - The lamps, Wilmot Reave, the Iven and Evenlight Hill are side stories.
 - Do not name or allude to characters from the novels.
+
+## Rivals
+
+Four people with a grudge, in `rivals.json`: Osk Rudkin, Sefa Quillan, Brother Ambrel and Veth Ommin. One finds the player in open country
+every few minutes, and remembers how the last meeting ended: won, lost, fled or spared. Each comes back stronger, better dressed, and with
+something new to say. Beaten, they give in; the player may let them go or not. Twice spared, a rival is a friend, and comes when the player is
+hard pressed. Killed, they stay dead. Keep them few and written by hand. They hold no ranks, lead no army and are never promoted or replaced.
 
 ## The south country
 
@@ -198,7 +216,7 @@ because an army has eaten the deer; the inland road to Jonril is cut and its bea
 hero finds the camp, recovers a courier's satchel from goblins, relights the beacons, and lays to
 rest something that grave robbers woke.
 
-- Nobody in Crydee knows what a rift is. People guess. The word does not appear in dialogue. In Long Acre they say "the Seam".
+- Nobody in Crydee knows what a rift is. People guess. The word is not spoken there. Only Idri Vael, inland, has it. In Long Acre they say "the Seam".
 - People say "outlanders" near the coast. They learn the name "Tsurani" from prisoners inland.
 - Strange things come from the setting's own old dangers (goblins, wraiths), not from the rift.
 

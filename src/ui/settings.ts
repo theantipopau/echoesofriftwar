@@ -1,5 +1,8 @@
+export const QUALITIES = ['low', 'medium', 'high', 'ultra'] as const
+export type Quality = (typeof QUALITIES)[number]
+
 export interface Settings {
-  quality: 'low' | 'medium' | 'high'
+  quality: Quality
   cameraSpeed: number
   shake: boolean
   textSize: number

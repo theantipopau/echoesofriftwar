@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { frameUniforms } from './shaders'
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js'
 
 const toSun = new THREE.Vector3()
@@ -17,6 +18,9 @@ export class OcclusionPass extends Pass {
 
   /** Set by the stage: which way the sun is, in the world, how strong it is (0..1), and the colour it gives the air. */
   readonly sun = { toward: new THREE.Vector3(0, 1, 0), strength: 0, glow: new THREE.Color() }
+
+  /** Mist lying on low ground: how much, its colour, and the height of the valley floor hereabouts. */
+  readonly mist = { amount: 0, color: new THREE.Color(), floor: 0 }
 
   constructor(private readonly camera: THREE.PerspectiveCamera) {
     super()
@@ -67,10 +71,34 @@ export class OcclusionPass extends Pass {
         }`,
     })
     this.apply = new THREE.ShaderMaterial({
-      uniforms: { ...shared, tScene: { value: null }, tShade: { value: this.half.texture }, uStep: { value: new THREE.Vector2() }, uGlow: { value: this.sun.glow } },
+      uniforms: { ...shared, tScene: { value: null }, tShade: { value: this.half.texture }, uStep: { value: new THREE.Vector2() }, uGlow: { value: this.sun.glow }, uMist: { value: new THREE.Vector4() }, uMistColor: { value: this.mist.color }, uEye: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Matrix3() }, uTime: frameUniforms.uTime },
       vertexShader: VERTEX,
       fragmentShader: /* glsl */ `
-        ${DEPTH} uniform sampler2D tScene, tShade; uniform vec2 uStep, uLens; uniform vec4 uSun; uniform vec3 uGlow;
+        ${DEPTH} uniform sampler2D tScene, tShade; uniform vec2 uStep, uLens; uniform vec4 uSun, uMist; uniform vec3 uGlow, uMistColor, uEye; uniform mat3 uTurn; uniform float uTime;
+        float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+        float drift(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+        vec2 seen(vec3 p) { return p.xy / (p.z * uLens) * 0.5 + 0.5; }
+        /** What a ray off the water meets on the screen, and how surely. */
+        vec4 mirror(vec3 from, vec3 way) {
+          float stride = 0.35, dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          vec3 p = from + way * stride * dither;
+          for (int i = 0; i < 26; i++) {
+            p += way * stride;
+            if (p.z < 0.3) break;
+            vec2 uv = seen(p);
+            if (any(greaterThan(abs(uv - 0.5), vec2(0.5)))) break;
+            float past = p.z - away(uv);
+            if (past > 0.0) {
+              if (past > stride * 1.6 + 0.4) return vec4(0.0);
+              for (int k = 0; k < 4; k++) { stride *= 0.5; p += way * (p.z > away(seen(p)) ? -stride : stride); }
+              uv = seen(p);
+              vec2 rim = smoothstep(vec2(0.0), vec2(0.10), uv) * smoothstep(vec2(0.0), vec2(0.10), 1.0 - uv);
+              return vec4(min(textureLod(tScene, uv, 0.0).rgb, vec3(2.0)), rim.x * rim.y);
+            }
+            stride *= 1.22;
+          }
+          return vec4(0.0);
+        }
         void main() {
           vec4 color = texture2D(tScene, vUv);
           float depth = away(vUv), total = 0.0; vec3 shade = vec3(0.0);
@@ -81,6 +109,25 @@ export class OcclusionPass extends Pass {
           }
           color.rgb *= mix(vec3(0.16, 0.15, 0.17), vec3(1.0), shade.r / total);
           color.rgb *= mix(1.0, mix(0.52, 1.0, shade.g / total), uSun.w);
+          vec3 view = vec3((vUv * 2.0 - 1.0) * uLens, 1.0), ray = uTurn * vec3(view.xy, -1.0), spot = uEye + ray * depth;
+          // Water leaves its mark in the alpha: it is the only thing that lowers it.
+          float wet = clamp(1.0 - color.a, 0.0, 1.0);
+          if (wet > 0.4 && depth < 160.0) {
+            float stir = 0.05 / (1.0 + depth * 0.05);
+            vec3 up = normalize(vec3((drift(spot.xz * 1.9 + uTime * 0.5) - 0.5) * stir * 2.0, 1.0, (drift(spot.xz * 2.3 - uTime * 0.4 + 9.0) - 0.5) * stir * 2.0));
+            vec3 off = transpose(uTurn) * reflect(normalize(ray), up);
+            vec4 seenThere = mirror(view * depth, vec3(off.xy, -off.z));
+            float grazing = 0.05 + 0.95 * pow(1.0 - clamp(dot(-normalize(ray), up), 0.0, 1.0), 3.5);
+            color.rgb = mix(color.rgb, seenThere.rgb * vec3(0.80, 0.88, 0.88), seenThere.a * grazing * smoothstep(0.4, 0.8, wet) * smoothstep(160.0, 90.0, depth));
+          }
+          if (uMist.x > 0.01) {
+            // The thickness of a layer that thins with height, along the line of sight.
+            float far_ = min(depth, 260.0), rise = ray.y * far_, soft = uMist.z, top = (uEye.y - uMist.y) / soft;
+            float slab = exp(-clamp(top, -3.0, 40.0)) * (abs(rise) < 0.01 ? 1.0 : (1.0 - exp(-clamp(rise / soft, -12.0, 40.0))) / (rise / soft)) * far_;
+            vec2 q = spot.xz * 0.035 + uTime * vec2(0.012, 0.007);
+            float thick = 1.0 - exp(-min(slab, 400.0) * 0.020 * uMist.x * (0.45 + 1.1 * drift(q) * drift(q * 2.7 + 5.0) * 2.0));
+            color.rgb = mix(color.rgb, uMistColor, min(0.72, thick));
+          }
           // Air between here and there, bright towards the sun.
           float towards = max(0.0, dot(normalize(vec3((vUv * 2.0 - 1.0) * uLens, 1.0)), uSun.xyz));
           float air = 1.0 - exp(-min(depth, 420.0) * 0.006);
@@ -88,7 +135,7 @@ export class OcclusionPass extends Pass {
           float grey = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
           color.rgb = max(vec3(0.0), mix(vec3(grey), color.rgb, 1.18));
           color.rgb = 0.18 * pow(color.rgb / 0.18, vec3(1.22));
-          gl_FragColor = color;
+          gl_FragColor = vec4(color.rgb, 1.0);
         }`,
     })
   }
@@ -107,6 +154,9 @@ export class OcclusionPass extends Pass {
     toSun.copy(this.sun.toward).transformDirection(camera.matrixWorldInverse)
     find.uniforms.uSun.value.set(toSun.x, toSun.y, -toSun.z, this.sun.strength) // z runs away from the eye here
     apply.uniforms.tScene.value = read.texture
+    apply.uniforms.uMist.value.set(this.mist.amount, this.mist.floor, 2.6, 0)
+    apply.uniforms.uEye.value.copy(camera.position)
+    apply.uniforms.uTurn.value.setFromMatrix4(camera.matrixWorld)
     quad.material = find
     renderer.setRenderTarget(this.half)
     quad.render(renderer)

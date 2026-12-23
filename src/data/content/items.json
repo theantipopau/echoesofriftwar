@@ -1988,5 +1988,45 @@
     "visual": {
       "spriteKey": "item_old_ring"
     }
+  },
+  {
+    "id": "two_coats",
+    "name": "The Two-Coat Ledger",
+    "type": "relic",
+    "rarity": "epic",
+    "stats": {
+      "attack": 3,
+      "maxHealth": 18,
+      "defense": 1
+    },
+    "description": "The Quartermaster’s accounts. Every sale is written down twice, once for each army.",
+    "visual": {
+      "spriteKey": "item_old_ring"
+    }
+  },
+  {
+    "id": "morning_after",
+    "name": "The Morning After",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 17,
+      "defense": 1,
+      "maxHealth": 14
+    },
+    "description": "It was in the hand that the coat was holding. Whoever owned it kept it well.",
+    "visual": {
+      "spriteKey": "green_edge",
+      "part": "held_longsword",
+      "colors": {
+        "Blade": "#cdd6df"
+      },
+      "glow": "#3fd09a"
+    },
+    "power": {
+      "kind": "chill",
+      "amount": 3,
+      "text": "What it cuts moves as if through deep water."
+    }
   }
 ]

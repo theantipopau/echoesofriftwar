@@ -1,0 +1,287 @@
+{
+  "every": [
+    240,
+    420
+  ],
+  "mercy": 0.2,
+  "think": 14,
+  "stronger": 0.14,
+  "strongest": 2.2,
+  "friendAfter": 2,
+  "aidRest": 360,
+  "rivals": [
+    {
+      "id": "osk_rudkin",
+      "from": 2,
+      "stages": [
+        {
+          "body": "man",
+          "wear": [
+            "beard_full",
+            "kit_jerkin",
+            "kit_belt",
+            "held_hammer"
+          ],
+          "skin": "#d9ae8e",
+          "hair": "#7a4a24",
+          "colors": {
+            "Jerkin": "#5a4030",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_coif",
+            "beard_full",
+            "kit_gambeson",
+            "kit_belt",
+            "held_hammer"
+          ],
+          "skin": "#d9ae8e",
+          "hair": "#7a4a24",
+          "colors": {
+            "Ringcoat": "#5a5650",
+            "Gambeson": "#7a4a34",
+            "Tabard": "#7a4a34",
+            "Hat": "#4b4a46",
+            "Cloak": "#5b2f2a"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_kettle",
+            "beard_full",
+            "kit_ringcoat",
+            "kit_cloak",
+            "kit_gloves",
+            "held_hammer"
+          ],
+          "skin": "#d9ae8e",
+          "hair": "#7a4a24",
+          "colors": {
+            "Ringcoat": "#5a5650",
+            "Gambeson": "#7a4a34",
+            "Tabard": "#7a4a34",
+            "Hat": "#4b4a46",
+            "Cloak": "#5b2f2a"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "You have the look of somebody carrying supper. I have not had any supper.",
+        "won": "Back again! I told everybody about last time. I made it a better story. I was taller.",
+        "lost": "You broke my nose. It whistles now. Every night, it whistles. I have come about the nose.",
+        "fled": "There you are! You left before the end. It is bad manners, to leave before the end.",
+        "spared": "I have been thinking about why you let me go, and I do not like it. Come on. Properly, this time.",
+        "yield": "All right! All right. I am down. Look at me, I am down.",
+        "mercy": "You are a strange person. I am going to go and have a think, and something to eat.",
+        "friend": "That is my road-robbery, that is. Nobody robs this one but me!",
+        "slain": "Well. That was the end of it, then."
+      }
+    },
+    {
+      "id": "sefa_quillan",
+      "from": 3,
+      "stages": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_jerkin",
+            "kit_belt",
+            "held_falchion"
+          ],
+          "skin": "#8f6042",
+          "hair": "#1b1512",
+          "colors": {
+            "Jerkin": "#2f4a4a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_jerkin",
+            "kit_cloak",
+            "held_falchion"
+          ],
+          "skin": "#8f6042",
+          "hair": "#1b1512",
+          "colors": {
+            "Jerkin": "#2f4a4a",
+            "Hat": "#7a2f3a",
+            "Cloak": "#7a2f3a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_gambeson",
+            "kit_cloak",
+            "kit_gloves",
+            "kit_greaves",
+            "held_sword"
+          ],
+          "skin": "#8f6042",
+          "hair": "#1b1512",
+          "colors": {
+            "Gambeson": "#2f4a4a",
+            "Hat": "#7a2f3a",
+            "Cloak": "#7a2f3a"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "I was paid to find you. I was not paid enough to be rude about it. Good morning.",
+        "won": "I had to tell them that you got up again. It was very bad for my name.",
+        "lost": "Nobody has beaten me since my sister. I have come to see whether it was luck.",
+        "fled": "You run well. I meant to say so at the time.",
+        "spared": "You cost me my fee, and you gave me my neck. I cannot make the sum come out. Let us try it again.",
+        "yield": "Enough. That was not luck. I yield, and I mean it.",
+        "mercy": "Then I owe you one. I hate owing. You will see me again, and you will not enjoy how pleasant I am.",
+        "friend": "There. Now we are even. Do not argue with my arithmetic!",
+        "slain": "Tell them that it was close. Please."
+      }
+    },
+    {
+      "id": "brother_ambrel",
+      "from": 4,
+      "stages": [
+        {
+          "body": "man",
+          "wear": [
+            "hair_cropped",
+            "beard_short",
+            "kit_robe",
+            "kit_belt",
+            "held_staff"
+          ],
+          "skin": "#e2bda0",
+          "hair": "#6d6459",
+          "colors": {
+            "Robe": "#5a4a34",
+            "Belt": "#a89a80"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "beard_short",
+            "kit_robe",
+            "kit_cloak",
+            "held_staff"
+          ],
+          "skin": "#e2bda0",
+          "hair": "#6d6459",
+          "colors": {
+            "Robe": "#4a3a2c",
+            "Hat": "#4a3a2c",
+            "Cloak": "#3a2f26"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_mail",
+            "beard_full",
+            "kit_robe",
+            "kit_mantle",
+            "kit_gloves",
+            "held_mace"
+          ],
+          "skin": "#e2bda0",
+          "hair": "#8d8478",
+          "colors": {
+            "Robe": "#4a3a2c",
+            "Cloak": "#6b5a3e"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "Bless you, traveller. That is the last kind thing that I shall do this morning.",
+        "won": "I prayed for you after the last time. It seems to have worked. How vexing.",
+        "lost": "I have forgiven you. It took nine days. Now I find that I would like to unforgive you.",
+        "fled": "I called after you. I was only going to say that you had dropped something. It was your courage.",
+        "spared": "Mercy! I used to teach it. I had forgotten how heavy it is to be given. Take it back.",
+        "yield": "Stop, stop. I am an old man, and I am out of breath and out of excuses.",
+        "mercy": "I shall have to be better, then. What a dreadful thing to do to a person.",
+        "friend": "I told you that I should have to be better! Stand behind me!",
+        "slain": "Ah. I did wonder what it would be like."
+      }
+    },
+    {
+      "id": "veth_ommin",
+      "from": 5,
+      "stages": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_cropped",
+            "kit_tunic",
+            "kit_belt",
+            "held_spear"
+          ],
+          "skin": "#54402f",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Tunic": "#cbbfa6",
+            "Belt": "#8a4a30"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hair_cropped",
+            "kit_gambeson",
+            "kit_belt",
+            "kit_mantle",
+            "held_spear"
+          ],
+          "skin": "#54402f",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Gambeson": "#b9a98a",
+            "Cloak": "#a85c3c",
+            "Belt": "#8a4a30"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_gambeson",
+            "kit_cloak",
+            "kit_gloves",
+            "held_spear"
+          ],
+          "skin": "#54402f",
+          "hair": "#d8d0c0",
+          "colors": {
+            "Gambeson": "#b9a98a",
+            "Hat": "#a85c3c",
+            "Cloak": "#a85c3c",
+            "Glove": "#8a4a30"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "You closed a well. My brothers carried cups from that well. I have come to ask you about it.",
+        "won": "You lived. The red country would have liked you. It does not like many people.",
+        "lost": "I drank from a river while I healed. I was so angry that it tasted good.",
+        "fled": "You ran, and you did not even spill your water. I respected that. A little.",
+        "spared": "In my country, a life given is a cup given. You do not know what you have made me carry.",
+        "yield": "I have no breath. Do what you came to do.",
+        "mercy": "Then I carry a cup of yours now. I will bring it back full. We always do.",
+        "friend": "I said that I would bring it back full. Drink!",
+        "slain": "Tell the well my name."
+      }
+    }
+  ]
+}
