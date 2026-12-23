@@ -338,6 +338,7 @@ async function start(): Promise<void> {
     sound.play('complete')
     if (questId === tracked) tracked = questJournal.getViewState().find((quest) => !quest.complete && quest.id !== questId)?.id ?? null
     arrivals()
+    world.follow((id) => questJournal.hasCompletedQuest(id))
   })
 
   // --- Where a quest wants you
@@ -592,6 +593,7 @@ async function start(): Promise<void> {
   }
   const begin = () => {
     phase = 'play'
+    world.follow((id) => questJournal.hasCompletedQuest(id))
     // Somebody who has already been given work knows how to walk.
     if (questJournal.getViewState().length && lessons.current()?.id === 'move') for (const { done } of lessonData) lessons.did(done)
     stage.setShadowReach(SHADOW_REACH)

@@ -120,3 +120,13 @@ Do not recolour the tear: it is the only gold in the mark.
 - Orrimund is pale cut stone in level courses, always broken, with cold lamps in rows. Nothing in it is lit.
 - A kite's origin is its peg in the ground, so that it swings about the line.
 - Region edges and mountains must wander. If the map in the Book shows a ruled line, that is a fault.
+
+## Heads
+
+- A man's or woman's skull is measured, not a stretched ball: `SKULL` in `build_people.py` gives its width, front, back and squareness at each height. Features are pushed into that. Goblins and trolls keep the older shape.
+- `HEAD_HEIGHT` in `src/actors/Face.ts` must equal `CENTRE` less how far `seat` lowers a man's head.
+
+## Light on the screen
+
+- `OcclusionPass` finds three things from depth at half size: shade in corners, small shadows close to things, and shafts of light past whatever stands before the sun. It has no sun indoors or underground.
+- A place with `after` in `country.json` is put up when that quest is finished, and not before.

@@ -1131,5 +1131,242 @@
         "oneTime": true
       }
     ]
+  },
+  {
+    "id": "breathing_cellar",
+    "name": "The Breathing Cellar",
+    "description": "A stair under Evenlight Hill, and at the bottom of it something that breathes in.",
+    "entryRegionId": "hartsvale",
+    "entryPoiId": "evenlight_hill",
+    "questId": "quest_draught",
+    "completionEncounterId": "the_draught",
+    "rewardItemId": "draughtstopper",
+    "returnOffset": {
+      "x": 0,
+      "y": 12
+    },
+    "startPosition": {
+      "x": 2,
+      "y": 0
+    },
+    "rooms": [
+      {
+        "id": "cellar_stair",
+        "kind": "entrance",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "cellar_coats",
+        "kind": "passage",
+        "position": {
+          "x": 34,
+          "y": 0
+        },
+        "size": {
+          "width": 28,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "cellar_wicks",
+        "kind": "passage",
+        "position": {
+          "x": 34,
+          "y": -34
+        },
+        "size": {
+          "width": 26,
+          "height": 24
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "cellar_long",
+        "kind": "corrupted",
+        "position": {
+          "x": 72,
+          "y": 2
+        },
+        "size": {
+          "width": 30,
+          "height": 24
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "cellar_shelf",
+        "kind": "passage",
+        "position": {
+          "x": 72,
+          "y": 36
+        },
+        "size": {
+          "width": 24,
+          "height": 20
+        },
+        "ceilingHeight": 7
+      },
+      {
+        "id": "cellar_door",
+        "kind": "final",
+        "position": {
+          "x": 112,
+          "y": 2
+        },
+        "size": {
+          "width": 34,
+          "height": 34
+        },
+        "ceilingHeight": 7
+      }
+    ],
+    "corridors": [
+      {
+        "id": "cellar_stair_cellar_coats",
+        "fromRoomId": "cellar_stair",
+        "toRoomId": "cellar_coats",
+        "width": 9
+      },
+      {
+        "id": "cellar_coats_cellar_wicks",
+        "fromRoomId": "cellar_coats",
+        "toRoomId": "cellar_wicks",
+        "width": 9
+      },
+      {
+        "id": "cellar_coats_cellar_long",
+        "fromRoomId": "cellar_coats",
+        "toRoomId": "cellar_long",
+        "width": 9
+      },
+      {
+        "id": "cellar_long_cellar_shelf",
+        "fromRoomId": "cellar_long",
+        "toRoomId": "cellar_shelf",
+        "width": 9
+      },
+      {
+        "id": "cellar_long_cellar_door",
+        "fromRoomId": "cellar_long",
+        "toRoomId": "cellar_door",
+        "width": 9
+      }
+    ],
+    "encounters": [
+      {
+        "id": "cellar_first",
+        "position": {
+          "x": 36,
+          "y": 0
+        },
+        "enemyIds": [
+          "draughtling",
+          "draughtling",
+          "draughtling",
+          "draughtling"
+        ],
+        "title": "The Coat Room"
+      },
+      {
+        "id": "cellar_dark",
+        "position": {
+          "x": 34,
+          "y": -34
+        },
+        "enemyIds": [
+          "court_shade",
+          "court_shade",
+          "draughtling",
+          "draughtling"
+        ],
+        "title": "The Wick Room"
+      },
+      {
+        "id": "cellar_gale",
+        "position": {
+          "x": 72,
+          "y": 2
+        },
+        "enemyIds": [
+          "draughtling",
+          "draughtling",
+          "draughtling",
+          "draughtling",
+          "lamp_wight"
+        ],
+        "title": "The Long Breath"
+      },
+      {
+        "id": "cellar_cold",
+        "position": {
+          "x": 72,
+          "y": 36
+        },
+        "enemyIds": [
+          "lamp_wight",
+          "lamp_wight",
+          "draughtling"
+        ],
+        "title": "The Cold Shelf"
+      },
+      {
+        "id": "the_draught",
+        "position": {
+          "x": 114,
+          "y": 2
+        },
+        "enemyIds": [
+          "the_draught"
+        ],
+        "title": "The Draught"
+      }
+    ],
+    "interactables": [
+      {
+        "id": "cellar_way_out",
+        "kind": "exit",
+        "label": "The Hill Stair",
+        "position": {
+          "x": -4,
+          "y": 0
+        },
+        "activation": "interact",
+        "message": "Out into the ordinary wind, which wants nothing."
+      },
+      {
+        "id": "cellar_coats_note",
+        "kind": "rift_node",
+        "label": "Eleven Pegs",
+        "position": {
+          "x": 44,
+          "y": 6
+        },
+        "activation": "auto",
+        "message": "Eleven pegs, for eleven coats. All of the coats are gone. Something small has been wearing them."
+      },
+      {
+        "id": "cellar_cache",
+        "kind": "cache",
+        "label": "The Keepers' Shelf",
+        "position": {
+          "x": 122,
+          "y": -9
+        },
+        "activation": "interact",
+        "grantsItemId": "seedlight",
+        "message": "Eleven candle ends, set aside for the morning after the quarrel. Every keeper had come down in secret to say sorry, and found the light already out.",
+        "requiresEncounterId": "the_draught",
+        "oneTime": true
+      }
+    ]
   }
 ]

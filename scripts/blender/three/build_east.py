@@ -216,6 +216,32 @@ def dead_city():
     finish('last_lamp', parts)
 
 
+def hill():
+    """The Evenlight: eleven globes on one iron stem, all at one height. Its flames are a second model, put up when it is lit."""
+    iron, pale, oak = dark(), stone(), planks()
+    glass = material('EvenGlass', (0.42, 0.50, 0.50), 0.0, 0.18)
+    ring = [(math.cos(i / 11 * math.tau), math.sin(i / 11 * math.tau)) for i in range(11)]
+    parts = [drum((0, 0, -0.5 + i * 0.38), 2.5 - i * 0.55, 2.42 - i * 0.55, 0.74, pale, 11, smooth=False) for i in range(3)]
+    parts += [drum((0, 0, 0.9), 0.24, 0.13, 4.6, iron, 12), ball((0, 0, 2.6), (0.27, 0.27, 0.2), iron, 12), ball((0, 0, 5.6), (0.24, 0.24, 0.34), iron, 12)]
+    for x, y in ring:
+        # Each arm dips from the stem, then climbs to hold its globe from beneath.
+        curve = [(0.10, 3.3), (0.55, 2.95), (1.10, 2.95), (1.58, 3.25), (1.75, 3.72)]
+        parts += [rod((x * a, y * a, h), (x * b, y * b, k), 0.045, 0.040, iron, 6) for (a, h), (b, k) in zip(curve, curve[1:])]
+        parts += [drum((x * 1.75, y * 1.75, 3.70), 0.10, 0.17, 0.09, iron, 10), drum((x * 1.75, y * 1.75, 4.24), 0.17, 0.03, 0.17, iron, 10)]
+        parts += [rod((x * 1.75 + a * 0.15, y * 1.75 + b * 0.15, 3.78), (x * 1.75 + a * 0.15, y * 1.75 + b * 0.15, 4.25), 0.010, 0.010, iron, 4) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        parts += [ball((x * 1.75, y * 1.75, 3.93), (0.055, 0.055, 0.15), glass, 8)]
+    parts += [rod((ring[i][0] * 1.10, ring[i][1] * 1.10, 2.95), (ring[(i + 1) % 11][0] * 1.10, ring[(i + 1) % 11][1] * 1.10, 2.95), 0.022, 0.022, iron, 5) for i in range(11)]
+    collide('evenlight', 0, 0, 0, 3.6, 3.6, 1.0)
+    collide('evenlight', 0, 0, 1, 0.6, 0.6, 5)
+    finish('evenlight', parts)
+    finish('evenlight_fire', [ball((x * 1.75, y * 1.75, 3.99), (0.125, 0.125, 0.21), material('LampGlow', (1, 0.55, 0.18), rough=1, glow=4), 12) for x, y in ring])
+
+    parts = [box((0, 0.02, 0.44), (0.74, 0.60, 0.08), oak), box((0, 0.29, 0.92), (0.70, 0.07, 0.86), oak), mass((0, 0.0, 0.05), (0.80, 0.62, 0.74), pale)]
+    parts += [box((s * 0.36, 0.0, 0.66), (0.08, 0.54, 0.07), oak) for s in (-1, 1)] + [box((s * 0.36, -0.22, 0.53), (0.07, 0.07, 0.22), oak) for s in (-1, 1)]
+    collide('light_seat', 0, 0.05, 0, 0.8, 0.7, 1.2)
+    finish('light_seat', parts)
+
+
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
     COLLIDERS.clear()
@@ -223,6 +249,7 @@ if __name__ == '__main__':
     hills()
     piers()
     dead_city()
+    hill()
     for image in bpy.data.images:
         if max(image.size) > 1024:
             image.scale(1024, 1024)

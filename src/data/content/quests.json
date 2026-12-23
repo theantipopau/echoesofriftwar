@@ -4022,5 +4022,535 @@
     ],
     "linkedNpcs": [],
     "branching": false
+  },
+  {
+    "id": "quest_two_pies",
+    "title": "Two Pies",
+    "description": "One pie for a man who forgets lunch, and one for a hill. Do not mix them up.",
+    "objectives": [
+      {
+        "id": "benjamin",
+        "description": "Take a pie to Benjamin Hartwood at the Long Orchard.",
+        "type": "talk",
+        "targetId": "benjamin_hartwood"
+      },
+      {
+        "id": "charlotte",
+        "description": "Take a pie to Charlotte on Evenlight Hill, east of the quarry.",
+        "type": "talk",
+        "targetId": "charlotte_brave"
+      },
+      {
+        "id": "return",
+        "description": "Tell Poppy Merrythought that nobody went hungry.",
+        "type": "talk",
+        "targetId": "poppy_merrythought_return",
+        "requiredObjectiveIds": [
+          "benjamin",
+          "charlotte"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 380
+      },
+      {
+        "itemId": "merrythought_pie"
+      },
+      {
+        "itemId": "merrythought_pie"
+      }
+    ],
+    "linkedNpcs": [
+      "poppy_merrythought",
+      "benjamin_hartwood",
+      "charlotte_brave"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_evenlight",
+    "title": "Nineteen Candles",
+    "description": "Charlotte the Brave means to relight the Evenlight. First she would like one candle to stay lit.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to Evenlight Hill.",
+        "type": "visit",
+        "targetId": "evenlight_hill"
+      },
+      {
+        "id": "clear",
+        "description": "Drive off the draughts around the hill.",
+        "type": "kill",
+        "targetId": "draughtling",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Charlotte that the air is still.",
+        "type": "talk",
+        "targetId": "charlotte_brave_return",
+        "requiredObjectiveIds": [
+          "reach",
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      },
+      {
+        "itemId": "healing_potion"
+      },
+      {
+        "itemId": "honey_cake"
+      }
+    ],
+    "linkedNpcs": [
+      "charlotte_brave"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_draught",
+    "title": "A Gap Under the Door",
+    "description": "Something under Evenlight Hill breathes in, and lights go out.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Find the door under Evenlight Hill.",
+        "type": "visit",
+        "targetId": "evenlight_hill"
+      },
+      {
+        "id": "slay",
+        "description": "Stop the Draught.",
+        "type": "kill",
+        "targetId": "the_draught",
+        "count": 1
+      },
+      {
+        "id": "return",
+        "description": "Tell Charlotte that it has stopped.",
+        "type": "talk",
+        "targetId": "charlotte_brave_return",
+        "requiredObjectiveIds": [
+          "reach",
+          "slay"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1250
+      },
+      {
+        "itemId": "draughtstopper"
+      }
+    ],
+    "linkedNpcs": [
+      "charlotte_brave"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_eleven_flames",
+    "title": "Eleven Flames",
+    "description": "Every chair has a keeper. All that is wanting is a flame that has never gone out.",
+    "objectives": [
+      {
+        "id": "flame",
+        "description": "Ask Mabel Moonwick at Last Lamp for a flame.",
+        "type": "talk",
+        "targetId": "mabel_moonwick"
+      },
+      {
+        "id": "return",
+        "description": "Bring the flame to Charlotte.",
+        "type": "talk",
+        "targetId": "charlotte_brave_return",
+        "requiredObjectiveIds": [
+          "flame"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 1800
+      },
+      {
+        "itemId": "twelfth_light"
+      }
+    ],
+    "linkedNpcs": [
+      "charlotte_brave",
+      "mabel_moonwick"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_eleven_chairs",
+    "title": "All the Same Height",
+    "description": "Benjamin Hartwood had eleven planks of hill oak. The Penny Company took them as a toll.",
+    "objectives": [
+      {
+        "id": "clear",
+        "description": "Drive off the Penny Company on the Hartwell road.",
+        "type": "kill",
+        "targetId": "penny_pike",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Take the planks to Benjamin.",
+        "type": "talk",
+        "targetId": "benjamin_hartwood_return",
+        "requiredObjectiveIds": [
+          "clear"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      },
+      {
+        "itemId": "hartwood_shield"
+      }
+    ],
+    "linkedNpcs": [
+      "benjamin_hartwood"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_straight_beans",
+    "title": "Straight Beans",
+    "description": "Rosa Thornwell keeps very straight rows. So does something else.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Hollow Oak.",
+        "type": "visit",
+        "targetId": "hollow_oak"
+      },
+      {
+        "id": "kill",
+        "description": "Clear the spiders from the oak.",
+        "type": "kill",
+        "targetId": "forest_spider",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Tell Rosa that the beans are safe.",
+        "type": "talk",
+        "targetId": "rosa_thornwell_return",
+        "requiredObjectiveIds": [
+          "reach",
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 520
+      },
+      {
+        "itemId": "thornwell_hood"
+      }
+    ],
+    "linkedNpcs": [
+      "rosa_thornwell"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_white_teeth",
+    "title": "No Bell for Three Nights",
+    "description": "Freya Winterhand walks home to the sound of a bell. Wolves are lying on the rope.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Climb to the Bell Cairn.",
+        "type": "visit",
+        "targetId": "bell_cairn"
+      },
+      {
+        "id": "kill",
+        "description": "Drive the wolves from the cairn.",
+        "type": "kill",
+        "targetId": "snow_wolf",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Tell Freya to listen.",
+        "type": "talk",
+        "targetId": "freya_winterhand_return",
+        "requiredObjectiveIds": [
+          "reach",
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      },
+      {
+        "itemId": "winterhand_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "freya_winterhand"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_blank_corners",
+    "title": "Said to Be",
+    "description": "Olivia Starling will not draw what nobody has looked at. There are three gaps left.",
+    "objectives": [
+      {
+        "id": "line",
+        "description": "Stand on the High Line.",
+        "type": "visit",
+        "targetId": "high_line"
+      },
+      {
+        "id": "heron",
+        "description": "Stand at the Heron Stakes.",
+        "type": "visit",
+        "targetId": "heron_stakes"
+      },
+      {
+        "id": "stage",
+        "description": "Stand in the Empty Theatre.",
+        "type": "visit",
+        "targetId": "empty_theatre"
+      },
+      {
+        "id": "return",
+        "description": "Tell Olivia which way you were facing.",
+        "type": "talk",
+        "targetId": "olivia_starling_return",
+        "requiredObjectiveIds": [
+          "line",
+          "heron",
+          "stage"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 780
+      },
+      {
+        "itemId": "starling_cloak"
+      }
+    ],
+    "linkedNpcs": [
+      "olivia_starling"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_good_sand",
+    "title": "Mostly Lizard",
+    "description": "Leo Emberly needs clean sand for eleven lamp globes. It has been eaten.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go to the Glass Teeth.",
+        "type": "visit",
+        "targetId": "glass_teeth"
+      },
+      {
+        "id": "kill",
+        "description": "Clear the shard lizards off the sand.",
+        "type": "kill",
+        "targetId": "shard_lizard",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Take the sand to Leo.",
+        "type": "talk",
+        "targetId": "leo_emberly_return",
+        "requiredObjectiveIds": [
+          "reach",
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 620
+      },
+      {
+        "itemId": "ember_glass"
+      }
+    ],
+    "linkedNpcs": [
+      "leo_emberly"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_ferry_bell",
+    "title": "Matilda",
+    "description": "Flynn Swiftwater has never been late. His bell is now hanging on a wreck, ringing at the wrong times.",
+    "objectives": [
+      {
+        "id": "reach",
+        "description": "Go out to the Patient Anne.",
+        "type": "visit",
+        "targetId": "patient_anne"
+      },
+      {
+        "id": "kill",
+        "description": "Clear the smugglers off the wreck.",
+        "type": "kill",
+        "targetId": "smuggler",
+        "count": 4
+      },
+      {
+        "id": "return",
+        "description": "Take the bell to Flynn.",
+        "type": "talk",
+        "targetId": "flynn_swiftwater_return",
+        "requiredObjectiveIds": [
+          "reach",
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 560
+      },
+      {
+        "itemId": "fog_bell"
+      }
+    ],
+    "linkedNpcs": [
+      "flynn_swiftwater"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_tenth_stone",
+    "title": "The Tenth Stone",
+    "description": "There are nine stones in the Ring of Nine. Addison Greystone counted ten.",
+    "objectives": [
+      {
+        "id": "ring",
+        "description": "Count the stones in the Ring of Nine.",
+        "type": "visit",
+        "targetId": "ring_of_nine"
+      },
+      {
+        "id": "fold",
+        "description": "Look at the wall of the Shepherd's Fold.",
+        "type": "visit",
+        "targetId": "shepherds_fold"
+      },
+      {
+        "id": "return",
+        "description": "Tell Addison what is missing.",
+        "type": "talk",
+        "targetId": "addison_greystone_return",
+        "requiredObjectiveIds": [
+          "ring",
+          "fold"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 480
+      },
+      {
+        "itemId": "tenth_stone"
+      }
+    ],
+    "linkedNpcs": [
+      "addison_greystone"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_cold_iron",
+    "title": "Under a Bear",
+    "description": "Angus Ironbrow has a sledge of good iron. A bear is sitting on it.",
+    "objectives": [
+      {
+        "id": "kill",
+        "description": "Shift the bears above Tarrowstep.",
+        "type": "kill",
+        "targetId": "rime_bear",
+        "count": 2
+      },
+      {
+        "id": "return",
+        "description": "Tell Angus that his iron is free.",
+        "type": "talk",
+        "targetId": "angus_ironbrow_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 820
+      },
+      {
+        "itemId": "ironbrow_axe"
+      }
+    ],
+    "linkedNpcs": [
+      "angus_ironbrow"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_moon_wax",
+    "title": "The Ends of Ends",
+    "description": "The Unlit took Mabel Moonwick's wax, so that nothing could be made of it.",
+    "objectives": [
+      {
+        "id": "kill",
+        "description": "Drive off the Unlit on the north road.",
+        "type": "kill",
+        "targetId": "unlit_blade",
+        "count": 3
+      },
+      {
+        "id": "return",
+        "description": "Take the wax to Mabel.",
+        "type": "talk",
+        "targetId": "mabel_moonwick_return",
+        "requiredObjectiveIds": [
+          "kill"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 820
+      },
+      {
+        "itemId": "moonwick_candle"
+      }
+    ],
+    "linkedNpcs": [
+      "mabel_moonwick"
+    ],
+    "branching": false
   }
 ]

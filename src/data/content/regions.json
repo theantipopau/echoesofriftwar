@@ -712,7 +712,8 @@
       "osric_fenn",
       "perrin_hollis",
       "maud_astley",
-      "lorcan_weir"
+      "lorcan_weir",
+      "addison_greystone"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -886,7 +887,8 @@
       "ferris_loam",
       "nell_tansy",
       "ambrose_kell",
-      "pip_arrow"
+      "pip_arrow",
+      "flynn_swiftwater"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -962,7 +964,10 @@
       "josceline_marr",
       "piers_amble",
       "wilmot_cray",
-      "hild_farrow"
+      "hild_farrow",
+      "charlotte_brave",
+      "poppy_merrythought",
+      "benjamin_hartwood"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1001,6 +1006,15 @@
           "x": 680,
           "y": 300
         }
+      },
+      {
+        "id": "evenlight_hill",
+        "name": "Evenlight Hill",
+        "type": "camp",
+        "position": {
+          "x": 840,
+          "y": 300
+        }
       }
     ],
     "fastTravelNodes": [],
@@ -1028,7 +1042,8 @@
       "hesper_dunn",
       "brannock_tew",
       "ottoline_frey",
-      "ruald_stane"
+      "ruald_stane",
+      "freya_winterhand"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1094,7 +1109,8 @@
       "corwin_beck",
       "sunniva_marsh",
       "edda_rowntree",
-      "garrick_shaw"
+      "garrick_shaw",
+      "rosa_thornwell"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1246,7 +1262,8 @@
       "marl_fennick",
       "dorrit_vane",
       "hobb_scantling",
-      "pell_ashdown"
+      "pell_ashdown",
+      "leo_emberly"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1396,7 +1413,8 @@
     "npcPool": [
       "joss_hammerlin",
       "thessaly_knapp",
-      "odo_slatter"
+      "odo_slatter",
+      "angus_ironbrow"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1453,7 +1471,8 @@
       "quillon_reed",
       "ned_sparrow",
       "mabyn_crane",
-      "tilda_heron"
+      "tilda_heron",
+      "olivia_starling"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -1511,7 +1530,8 @@
     "npcPool": [
       "emmot_lastlight",
       "sabine_orrery",
-      "jasper_quince"
+      "jasper_quince",
+      "mabel_moonwick"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [

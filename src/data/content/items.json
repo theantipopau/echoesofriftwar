@@ -1668,5 +1668,224 @@
       }
     },
     "slot": "accessory"
+  },
+  {
+    "id": "merrythought_pie",
+    "name": "Merrythought Pie",
+    "type": "consumable",
+    "rarity": "uncommon",
+    "stats": {
+      "maxHealth": 45
+    },
+    "description": "Chicken, leek and a firm opinion.",
+    "loreText": "There may be a message in it.",
+    "visual": {
+      "spriteKey": "item_merrythought_pie"
+    }
+  },
+  {
+    "id": "hartwood_shield",
+    "name": "Hartwood Shield",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 5,
+      "maxHealth": 10
+    },
+    "description": "Hill oak, thirty years seasoned.",
+    "loreText": "It was going to be a door.",
+    "visual": {
+      "spriteKey": "item_hartwood_shield",
+      "layer": "armor",
+      "part": "kit_shield"
+    },
+    "slot": "offhand"
+  },
+  {
+    "id": "thornwell_hood",
+    "name": "Thornwell's Second-Best Hood",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxMana": 14
+    },
+    "description": "It smells of sage, and a little of spider.",
+    "loreText": "The best one is occupied.",
+    "visual": {
+      "spriteKey": "item_thornwell_hood",
+      "layer": "armor",
+      "part": "hat_hood",
+      "colors": {
+        "Hat": "#7a3f58"
+      }
+    },
+    "slot": "head"
+  },
+  {
+    "id": "winterhand_gloves",
+    "name": "Winterhand's Gloves",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxHealth": 14
+    },
+    "description": "Wool, inside fur, inside leather.",
+    "loreText": "They are on a string, so that they can't be taken off to be polite.",
+    "visual": {
+      "spriteKey": "item_winterhand_gloves",
+      "layer": "armor",
+      "part": "kit_gloves",
+      "colors": {
+        "Glove": "#c8ccc8"
+      }
+    },
+    "slot": "hands"
+  },
+  {
+    "id": "starling_cloak",
+    "name": "The Starling Cloak",
+    "type": "armor",
+    "rarity": "rare",
+    "stats": {
+      "defense": 3,
+      "focus": 14
+    },
+    "description": "Dark outside. All the stars are on the lining.",
+    "loreText": "One of them is marked \"said to be\".",
+    "visual": {
+      "spriteKey": "item_starling_cloak",
+      "layer": "armor",
+      "part": "kit_cloak",
+      "colors": {
+        "Cloak": "#1e2a44"
+      }
+    },
+    "slot": "accessory"
+  },
+  {
+    "id": "ember_glass",
+    "name": "Ember Glass",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "spellPower": 0.15,
+      "maxMana": 10
+    },
+    "description": "A glass globe with a spark caught in a bubble.",
+    "loreText": "Nobody knows how. Leo least of all.",
+    "visual": {
+      "spriteKey": "item_ember_glass",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "fog_bell",
+    "name": "A Small Fog Bell",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "speed": 6,
+      "maxHealth": 14
+    },
+    "description": "Matilda's little sister.",
+    "loreText": "It has never been late.",
+    "visual": {
+      "spriteKey": "item_fog_bell",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "tenth_stone",
+    "name": "A Piece of the Tenth Stone",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "defense": 2,
+      "maxHealth": 18
+    },
+    "description": "It leans a little towards north.",
+    "loreText": "Put it down and it stays, because it would rather.",
+    "visual": {
+      "spriteKey": "item_tenth_stone",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "ironbrow_axe",
+    "name": "Ironbrow's Mood",
+    "type": "weapon",
+    "rarity": "epic",
+    "stats": {
+      "attack": 18
+    },
+    "description": "An axe that was made while waiting for something else.",
+    "loreText": "Do not ask it how it is.",
+    "visual": {
+      "spriteKey": "item_ironbrow_axe",
+      "layer": "weapon",
+      "part": "held_axe"
+    }
+  },
+  {
+    "id": "moonwick_candle",
+    "name": "Moonwick Candle",
+    "type": "relic",
+    "rarity": "rare",
+    "stats": {
+      "focus": 16,
+      "maxMana": 16
+    },
+    "description": "Wax and moonlight.",
+    "loreText": "It remembers the way.",
+    "visual": {
+      "spriteKey": "item_moonwick_candle",
+      "layer": "accessory"
+    }
+  },
+  {
+    "id": "draughtstopper",
+    "name": "Draughtstopper",
+    "type": "weapon",
+    "rarity": "epic",
+    "stats": {
+      "attack": 20,
+      "defense": 2
+    },
+    "description": "Broad, plain, and exactly the width of a gap under a door.",
+    "loreText": "It hums on windy nights.",
+    "visual": {
+      "spriteKey": "item_draughtstopper",
+      "layer": "weapon",
+      "part": "held_longsword",
+      "colors": {
+        "Grip": "#7a2f34"
+      }
+    }
+  },
+  {
+    "id": "twelfth_light",
+    "name": "The Twelfth Light",
+    "type": "weapon",
+    "rarity": "legendary",
+    "stats": {
+      "attack": 13,
+      "focus": 30,
+      "maxHealth": 30,
+      "spellPower": 0.25
+    },
+    "description": "A staff made for a keeper whom the book does not name.",
+    "loreText": "No brighter than the other eleven. That is the point of it.",
+    "visual": {
+      "spriteKey": "item_twelfth_light",
+      "layer": "weapon",
+      "part": "held_staff",
+      "colors": {
+        "Wood": "#8a5a34"
+      },
+      "glow": "#ffc46a"
+    },
+    "slot": "weapon"
   }
 ]

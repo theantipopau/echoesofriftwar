@@ -55,3 +55,10 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - 18 regions, 116 quests, 86 people to talk to, 50 kinds of foe and 6 places under the ground.
 - The website (`site/`) has the new name, look, map and pictures. GitHub Pages publishes it from `main`, with the game at `play/three.html`.
 - Nobody has yet played the new story from start to end by hand.
+
+## Evenlight Hill
+
+- Eleven new people with work to give, a new place, a seventh dungeon and a lantern that stays lit when the story is done.
+- 18 regions, 129 quests, 97 people to talk to, 52 kinds of foe and 7 places under the ground.
+- New skulls for men and women, pores and freckles in skin, close shadows, light shafts and haze towards the sun.
+- WebGPU was tried on a test scene of 1,000 objects and was slower here than WebGL (6.6 ms a frame against 3.4). Moving would also mean rewriting every custom shader. Not planned until that changes.

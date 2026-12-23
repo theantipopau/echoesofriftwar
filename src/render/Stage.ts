@@ -149,6 +149,10 @@ export class Stage {
     this.sun.color.copy(now.light)
     // The light swaps from sun to moon near the horizon, so it fades out and in.
     this.sun.intensity = now.power * (1 - overcast * 0.55 - dull * 0.30) * (1 - (air?.fog ?? 0) * 0.45) * (underground ? 1 : smoothstep(0, 0.10, Math.abs(height + 0.08)))
+    const { sun } = this.occlusion
+    sun.toward.copy(this.sunward)
+    sun.strength = underground || this.indoors ? 0 : Math.min(1, this.sun.intensity / 3)
+    sun.glow.copy(now.glow)
     this.fill.intensity = now.fill * (this.indoors ? 2.6 : 1) * (1 + dull * 0.35) + this.flash * 9
     uniforms.uFlash.value = this.flash
     this.fog.color.copy(now.horizon).lerp(now.glow, 0.06).multiplyScalar(0.72)

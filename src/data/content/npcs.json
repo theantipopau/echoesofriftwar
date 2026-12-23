@@ -12574,5 +12574,1939 @@
         ]
       }
     }
+  },
+  {
+    "id": "charlotte_brave",
+    "name": "Charlotte the Brave",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "hartsvale",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Lottie to friends, which is everybody. Has come to relight a lantern that nobody alive has seen burn.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_eleven_flames"
+        ]
+      },
+      {
+        "nodeId": "busy3",
+        "activeQuestIds": [
+          "quest_eleven_flames"
+        ]
+      },
+      {
+        "nodeId": "ready3",
+        "requiredQuestIds": [
+          "quest_evenlight",
+          "quest_draught",
+          "quest_straight_beans",
+          "quest_white_teeth",
+          "quest_blank_corners",
+          "quest_good_sand",
+          "quest_ferry_bell",
+          "quest_tenth_stone",
+          "quest_eleven_chairs",
+          "quest_cold_iron",
+          "quest_two_pies",
+          "quest_moon_wax"
+        ]
+      },
+      {
+        "nodeId": "wait3",
+        "requiredQuestIds": [
+          "quest_evenlight",
+          "quest_draught"
+        ]
+      },
+      {
+        "nodeId": "busy2",
+        "activeQuestIds": [
+          "quest_draught"
+        ]
+      },
+      {
+        "nodeId": "ready2",
+        "requiredQuestIds": [
+          "quest_evenlight"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_evenlight"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "The Evenlight. Eleven flames on one stem. Each had a keeper, and no flame was let burn higher than the next. You could see it from the coast. Then the keepers quarrelled about whose was brightest, and by the morning there was nothing to quarrel about.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I went back into a burning barn for a goat. It was my goat. The goat has never mentioned it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer3": {
+        "id": "offer3",
+        "text": "All ten. I had to sit down. We have the seats, the glass, the iron, the wax and far too much pie. What we do not have is a flame. It cannot be a new one. It has to come from a light that has never gone out, and there is only one of those left. Go to Mabel, at Last Lamp. Ask nicely.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will bring you a flame.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_eleven_flames"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy3": {
+        "id": "busy3",
+        "text": "No hurry. I have only waited all my life.",
+        "options": [
+          {
+            "id": "report",
+            "text": "I have the flame.",
+            "next": "check3",
+            "actions": [
+              "talk:charlotte_brave_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check3": {
+        "id": "check3",
+        "text": "That is a very small lantern, and it is empty. Did you ask nicely?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Everyone sit. Nobody first, nobody last. Now. Oh, look at it. Look at it. Eleven, and not one of them higher than the rest. They will see that from the coast. You had better keep this. It was made for a twelfth keeper, and the book never did say who.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What is this lantern?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do they call you the Brave?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready3": {
+        "id": "ready3",
+        "text": "Warm stone. Feel that? All this time we blamed one another, and it was only a gap under a door. Now I need every chair filled. Ten keepers. You know most of them, I think, or you will. When they have all had your help, come and see me.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Are all the keepers coming?",
+            "next": "offer3"
+          },
+          {
+            "id": "ask",
+            "text": "What is this lantern?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do they call you the Brave?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "wait3": {
+        "id": "wait3",
+        "text": "Warm stone. Feel that? All this time we blamed one another, and it was only a gap under a door. Now I need every chair filled. Ten keepers. You know most of them, I think, or you will. When they have all had your help, come and see me.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What is this lantern?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do they call you the Brave?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer2": {
+        "id": "offer2",
+        "text": "It was not the quarrel. I have been down under the hill. There is a door, and a stair, and something at the bottom that breathes in. The old book calls it the Draught. It lives where a light used to be. Would you hold the door for me? I mean from the inside.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go down.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_draught"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy2": {
+        "id": "busy2",
+        "text": "It is breathing. Put your hand on the door.",
+        "options": [
+          {
+            "id": "report",
+            "text": "It has stopped breathing.",
+            "next": "check2",
+            "actions": [
+              "talk:charlotte_brave_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check2": {
+        "id": "check2",
+        "text": "It has not. I am standing on it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "ready2": {
+        "id": "ready2",
+        "text": "Look at that. A candle, burning, on this hill. Right. I need ten more people. I have written to every family that ever kept a flame. Some of them have even written back, to say that they are busy. If you meet any, be useful to them. It is the only thing that has ever worked on anybody.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What put the lantern out?",
+            "next": "offer2"
+          },
+          {
+            "id": "ask",
+            "text": "What is this lantern?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do they call you the Brave?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Draughts. No, I mean it. Small cold things in borrowed coats, that come up at dusk and blow. I have lit a candle here nineteen nights running. Move them on, and I can at least see what I am doing.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the hill.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_evenlight"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "I can still feel them on the back of my neck.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The draughts are gone.",
+            "next": "check",
+            "actions": [
+              "talk:charlotte_brave_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Then who has just blown out my candle?",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Charlotte. Lottie, if you are staying for supper. Mind the chairs, they are older than the hill.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What is wrong with the hill?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What is this lantern?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Why do they call you the Brave?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "poppy_merrythought",
+    "name": "Poppy Merrythought",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "hartsvale",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Cooks for Hartwell, and for anyone who stands still near the door.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_two_pies"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_two_pies"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "A pie. It is always a pie. A stew is only a pie that has given up.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "My family kept the third flame. We were told it went out because of an argument. In my family an argument is how you say grace.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "No, but you may carry them. This one is for Benjamin, at the Long Orchard, who has forgotten lunch since Tuesday. This one is for Lottie on Evenlight Hill, out past the quarry. Do not mix them up. One of them has a message in it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will deliver the pies.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_two_pies"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "If it has gone cold, I shall know. I will not say anything. But I shall know.",
+        "options": [
+          {
+            "id": "report",
+            "text": "Both pies are delivered.",
+            "next": "check",
+            "actions": [
+              "talk:poppy_merrythought_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "I count two pies and one face like a guilty dog.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Did she find the message? It said yes. Yes, I will come and sit on her cold hill. I would have told you, but then you would not have carried the pie so carefully. Here. This one is yours.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What are you cooking?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you know Evenlight Hill?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "You are thin. Everybody is thin. Hold this spoon.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Is one of those for me?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What are you cooking?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you know Evenlight Hill?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "benjamin_hartwood",
+    "name": "Benjamin Hartwood",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "hartsvale",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A carpenter who measures twice, cuts once, and then goes for a walk to calm down.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_eleven_chairs"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_eleven_chairs"
+        ]
+      },
+      {
+        "nodeId": "for_pie",
+        "activeQuestIds": [
+          "quest_two_pies"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Eleven chairs. All the same height. You would not believe how hard that is. Wood has opinions.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "The apple trees do not ask when it will be finished.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "I had eleven planks of hill oak, seasoned for thirty years. My father laid them down for this. The Penny Company charged me a toll on the road from the quarry, and the toll was the planks. They are burning them to keep warm, I expect. Burning them!",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will get them back.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_eleven_chairs"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "I have started a stool, to keep my hands busy. It is going badly.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The Penny Company have moved on. Here are your planks.",
+            "next": "check",
+            "actions": [
+              "talk:benjamin_hartwood_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "I heard pikes on the road an hour ago. They sounded warm.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Nine, ten, eleven. One is a little scorched. No, leave it. Somebody will like that one best. My father would have. Take the shield. It was going to be a door.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What are you making?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you like it out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "for_pie": {
+        "id": "for_pie",
+        "text": "From Poppy? Is it Thursday? Oh. It is still warm. You must have run.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You seem to be short of wood.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What are you making?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you like it out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Do not sit on that. It is a chair, but it does not know it yet.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You seem to be short of wood.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What are you making?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you like it out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "rosa_thornwell",
+    "name": "Rosa Thornwell",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "thornwood",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Grows physic herbs at Eavesholt, in rows so straight that they alarm people.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_straight_beans"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_straight_beans"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Feverfew, comfrey, sage, and one row of beans for joy.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I am a Thornwell. We came to an arrangement. They scratch strangers, and I do not prune them in public.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "It is not beans, it is web. They come over from the Hollow Oak at night and string it from pole to pole. It is very neat work, and I resent that. Clear them out. And look where you put your feet on the way back.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go to the Hollow Oak.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_straight_beans"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "They did the gate last night. I had to climb over my own gate.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The spiders are gone.",
+            "next": "check",
+            "actions": [
+              "talk:rosa_thornwell_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Then what is that on my hat? Do not tell me. Go back.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Straight poles, and nothing on them but beans. I had a letter from a Charlotte, about a hill and a chair. I said that I could not leave the garden. I can, now. Take my second-best hood. The best one has a spider in it.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What do you grow?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What do you do about the thorns?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Walk between the rows, please. Between. Thank you. That was sage.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Your bean row looks odd.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What do you grow?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What do you do about the thorns?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "freya_winterhand",
+    "name": "Freya Winterhand",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "whitefell",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Leads travellers over the Whitefell. Has brought every one of them back, including those who did not want to come.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_white_teeth"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_white_teeth"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "You do not find it. You remember it, and then you are polite to it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "I took my glove off to shake hands with a man in January. We both regretted it. He has the rest of the story.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "There is a cairn up there with a bell in it. When I am out late, my brother rings it, and I walk to the sound. For three nights there has been no bell. He is home. He is safe. But there are wolves lying round the cairn, and he can't get to the rope.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will clear the cairn.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_white_teeth"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "I listened again last night. Only wolves.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The wolves are gone from the cairn.",
+            "next": "check",
+            "actions": [
+              "talk:freya_winterhand_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Then he would be ringing it. He is not patient.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "There. Hear it? That is him. He rings it like a man beating a carpet. I have a letter here about keeping a flame on some hill in the farm country. I thought, who needs a light so badly? And then for three nights I had no bell. Tell her yes. Take the gloves. I have learned my lesson.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "How do you find the path in the snow?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "How did you get your name?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Show me your boots. No. Show me your other boots. You have no other boots. Well, it has been nice to meet you.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You keep looking at the ridge.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "How do you find the path in the snow?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "How did you get your name?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "olivia_starling",
+    "name": "Olivia Starling",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "broadmere",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Makes maps at Nine Piers. Will not draw anything on trust.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_blank_corners"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_blank_corners"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "It is a map of all the parts that somebody has actually looked at. You would be surprised how small it is.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Other people draw a sea monster. I write \"I do not know\". It has cost me a great deal of trade.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Three, yes. I have eleven people's word for what is there, and eleven different maps. The High Line, on the Downs. The Heron Stakes, up the lake. The Empty Theatre, out in the dark country. Go and stand in each one. Then come back and tell me which way you were facing.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go and look.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_blank_corners"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Still white. I do not mind white. It is honest.",
+        "options": [
+          {
+            "id": "report",
+            "text": "I have stood in all three.",
+            "next": "check",
+            "actions": [
+              "talk:olivia_starling_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "You have stood in fewer than three. You hesitated.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "North, west, and with your back to the stage. Good. Done. I have wanted to ink that corner for nine years. I shall have to go somewhere now, shan't I? There is a woman on a hill with an empty chair, and I have it down here as \"Evenlight, said to be\". I do not like \"said to be\". Take the cloak. It has all the stars on the inside.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Is that a map of the whole country?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What is in the corners?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Do not breathe on the ink. You may breathe that way.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "There are three gaps in your map.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Is that a map of the whole country?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "What is in the corners?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "leo_emberly",
+    "name": "Leo Emberly",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "cinderlow",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Blows glass at Anneal. Has eyebrows on alternate months.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_good_sand"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_good_sand"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Sand, ash, heat, and not sneezing.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Only the middle part. The beginning is sand, and the end is a vase.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "No sand! There is one place where it is clean enough for lamp glass, and that is the Glass Teeth. And the shard lizards have worked out that it is warm there. They lie on it. They eat it. I have to make eleven globes that all let out the same light, and my whole supply is inside a lizard.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will see to the lizards.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_good_sand"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "I am down to blowing beads. Look at this. It is a very small vase.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The Glass Teeth are clear, and here is a sack of sand.",
+            "next": "check",
+            "actions": [
+              "talk:leo_emberly_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "This is lizard. I mean that it is mostly lizard. Try again.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Look at that. It runs like water. Eleven globes, and I shall not make a favourite. Well. I shall not tell anybody which. I will carry them to the hill myself, on foot, in straw, humming. Keep this one. It has a bubble in it, and the bubble has a spark in it, and I do not know how.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What makes good glass?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Is it dangerous work?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Stand back a little. A little more. You are fond of that coat, I take it?",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "You have the furnace lit, but nothing in it.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What makes good glass?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Is it dangerous work?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "flynn_swiftwater",
+    "name": "Flynn Swiftwater",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "sallow_coast",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Runs the ferry at Merrowquay. Has never been late, and will tell you so for the whole crossing.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_ferry_bell"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_ferry_bell"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "There and back. People always ask about the \"there\". It is the \"back\" that takes the skill.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Once I was early. We do not talk about it. A man was left on the quay with one foot out.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "No! You did not! Because it has been stolen! Smugglers had it off its post in the fog, and hung it on the Patient Anne so that boats would think she was me. Two have steered for her already. I will not have a wreck ringing my bell. It has my grandmother's name on it.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will fetch your bell.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_ferry_bell"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "I have been shouting \"ding\". It is not the same.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The smugglers are gone. Here is your bell.",
+            "next": "check",
+            "actions": [
+              "talk:flynn_swiftwater_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "I can hear it out there now. It is ringing late. LATE.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "There she is. \"Matilda\". Good evening, Matilda. You know, a lamp on a hill is only a bell for people who are looking the other way. I had a letter about that. I said that I was working. But the tide is out from ten until four. Here, have the little one. It is for fog.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Where does the ferry go?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Have you never been late?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Tide in four minutes. That is long enough for a hello.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "I did not hear a bell.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Where does the ferry go?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Have you never been late?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "addison_greystone",
+    "name": "Addison Greystone",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "glasswater",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Builds dry stone walls and counts standing stones. Comes to a different number every time.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_tenth_stone"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_tenth_stone"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "Mortar is for people who do not trust their stones. You choose the right one, you put it down, and it stays, because it would rather.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "Only what might move.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "The Ring of Nine, up on the moor. There are nine stones. It is the name. Last week I counted ten. I am a careful person, so I went away, had an egg, and counted again. Ten. Go up there and count them for me. Then look in at the Shepherd's Fold, because I have a horrible idea about where it came from.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will go and count.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_tenth_stone"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Do not tell me a number from memory. Go and look.",
+        "options": [
+          {
+            "id": "report",
+            "text": "There are nine in the ring, and a gap in the wall at the Shepherd's Fold.",
+            "next": "check",
+            "actions": [
+              "talk:addison_greystone_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "You have not been to both. A person who has been to both looks more confused.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "A gap the size of a stone. I KNEW it. That is my wall. I built it in the spring, and one of the big ones never would settle. It has gone up the hill to be with the others. And gone home again, by the sound of it. Well, I can't be angry. I have a letter from a hill that wants a keeper, and I have not settled either. Have this. It came off the tenth. It is a good stone. It leans a little towards north.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Why no mortar?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you count everything?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Forty-one, forty-two. Hello. Forty-one.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "What have you lost count of?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Why no mortar?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you count everything?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "angus_ironbrow",
+    "name": "Angus Ironbrow",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "ringing_hills",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A smith at Tarrowstep. Frowns at iron until it bends.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_cold_iron"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_cold_iron"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "A stem with eleven arms. It has to hold eleven lamps dead level in a gale. Whoever made the first one was a genius, or had a lot of time.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "This is my market face. You should see me on a Monday.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "Because my iron is under a bear. Two bears. I had a sledge of it coming down past the high valleys, the good grey stuff, and the lad left it when they came out of the snow. I do not blame him. I have told him so, every day. Shift the bears, and I will fetch the sledge.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will shift the bears.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_cold_iron"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "Still cold. I hit it anyway, for practice.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The bears have gone.",
+            "next": "check",
+            "actions": [
+              "talk:angus_ironbrow_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "Somebody saw a bear on that road this morning. It was sitting on my sledge. It looked comfortable.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "Ha! I mean, good. Not a scratch on it. One of the bars has been licked. The arms will be level by the week's end, and I will bring them down to your Charlotte myself, because no carter alive will keep them straight. Here. An axe. I made it while I was waiting, and I was in a mood.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "What are you forging?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Are you always this cheerful?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Speak up, or do not speak. I have been next to bells for thirty years.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "Then why is your anvil cold?",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "What are you forging?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Are you always this cheerful?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mabel_moonwick",
+    "name": "Mabel Moonwick",
+    "role": "quest",
+    "faction": "Free Villages",
+    "regionId": "unlit_country",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Makes the candles at Last Lamp. Works at night, to see whether they are any good.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "for_flame",
+        "activeQuestIds": [
+          "quest_eleven_flames"
+        ]
+      },
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_moon_wax"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_moon_wax"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go safely.",
+        "options": []
+      },
+      "news": {
+        "id": "news",
+        "text": "You cannot carry a tower to bed. Somebody has to make the small ones.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Good to know.",
+            "next": "end"
+          }
+        ]
+      },
+      "topic_0": {
+        "id": "topic_0",
+        "text": "It is very good for business.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will remember that.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "I keep bees by the north road. The Unlit found the hives. They do not want the honey. They have carried off the wax, all of it, only so that nothing can be made of it. I find that so sad that I can't be frightened of them. You could be frightened for me, if you like, and go anyway.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will get the wax back.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_moon_wax"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Not today.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "I am down to the ends of ends. This one is mostly string.",
+        "options": [
+          {
+            "id": "report",
+            "text": "The Unlit are gone, and here is your wax.",
+            "next": "check",
+            "actions": [
+              "talk:mabel_moonwick_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I am still at it.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "They came back in the night. I heard them not singing.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "You will hear from me.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "It still smells of clover. They had not even melted it. I think one of them had been holding a piece. Look, there is a thumb. Eleven candles, then, all poured from one pot. I will send them to the hill with the next cart, and follow when the bees are asleep. Take this. It is only wax and moonlight. But it remembers the way.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Why candles, beside a lamp like that?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you mind the dark out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "Look after yourself.",
+            "next": "end"
+          }
+        ]
+      },
+      "for_flame": {
+        "id": "for_flame",
+        "text": "Lottie sent you? For a flame. Then it is really happening. Emmot, hold the ladder! Here. It came down from the Last Lamp just now, and the Last Lamp has never once been out. Keep it out of the wind. Talk to it a little. They like that.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Of course.",
+            "next": "end"
+          }
+        ]
+      },
+      "start": {
+        "id": "start",
+        "text": "Shh. This one is just setting. There. Now you may be as loud as you like.",
+        "options": [
+          {
+            "id": "ask_quest",
+            "text": "There is hardly any wax on your shelf.",
+            "next": "offer"
+          },
+          {
+            "id": "ask",
+            "text": "Why candles, beside a lamp like that?",
+            "next": "news"
+          },
+          {
+            "id": "topic_0",
+            "text": "Do you mind the dark out here?",
+            "next": "topic_0"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
   }
 ]

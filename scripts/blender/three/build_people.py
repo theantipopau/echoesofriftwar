@@ -50,13 +50,13 @@ def features(woman):
     w = 1 if woman else 0
     return [
         ((0.36, -0.90, 0.25), 0.26, 0.09, (0, -0.0055 + 0.003 * w, 0)),      # brow
-        ((0.39, -0.90, 0.10), 0.16, 0.10, (0, 0.0150, 0)),                   # eye socket
+        ((0.42, -0.90, 0.10), 0.17, 0.10, (0, 0.0135, 0)),                   # eye socket
         ((0.0, -1.0, 0.07), 0.080, 0.13, (0, -0.0105, 0)),                   # bridge
         ((0.0, -1.0, -0.10), 0.078, 0.10, (0, -0.0140 + 0.002 * w, 0)),      # length of the nose
         ((0.0, -1.0, -0.205), 0.088, 0.062, (0, -0.0170 + 0.004 * w, 0.001 + 0.001 * w)),  # tip
-        ((0.115, -0.99, -0.235), 0.052, 0.045, (0.0015, -0.0105 + 0.002 * w, 0)),  # wings
+        ((0.130, -0.99, -0.240), 0.058, 0.048, (0.0030, -0.0125 + 0.002 * w, 0)),  # wings
         ((0.0, -0.97, -0.300), 0.120, 0.028, (0, 0.0050, 0)),                # under the nose
-        ((0.60, -0.78, -0.06), 0.24, 0.17, (0.004, -0.0050, 0)),             # cheekbone
+        ((0.66, -0.74, -0.02), 0.22, 0.14, (0.0040, -0.0050, 0)),            # cheekbone
         ((0.62, -0.72, -0.42), 0.24, 0.20, (-0.0035 - 0.003 * w, 0.003, 0)),  # hollow
         ((0.28, -0.94, -0.33), 0.050, 0.090, (0, 0.0018 - 0.0008 * w, 0)),   # fold beside the mouth
         ((0.0, -0.96, -0.430), 0.270, 0.150, (0, -0.0050, 0)),               # the mouth stands forward
@@ -65,8 +65,8 @@ def features(woman):
         ((0.0, -0.96, -0.446), 0.210, 0.017, (0, 0.0056, 0)),                # between them
         ((0.0, -0.95, -0.492), 0.135, 0.034, (0, -0.0058 - 0.0015 * w, 0)),  # lower lip
         ((0.0, -0.94, -0.570), 0.160, 0.036, (0, 0.0042, 0)),                # below it
-        ((0.0, -0.84, -0.760), 0.19 - 0.04 * w, 0.15, (0, -0.0105 + 0.003 * w, 0)),  # chin
-        ((0.66, -0.25, -0.62), 0.24, 0.20, (0.0075 - 0.0055 * w, 0, 0)),     # corner of the jaw
+        ((0.0, -0.84, -0.780), 0.19 - 0.04 * w, 0.13, (0, -0.0085 + 0.002 * w, 0)),  # chin
+        ((0.70, -0.20, -0.60), 0.22, 0.17, (0.0045 - 0.0035 * w, 0, 0)),     # corner of the jaw
         ((0.86, -0.45, 0.28), 0.20, 0.20, (-0.0035, 0, 0)),                  # temple
         ((0.20, -0.97, -0.440), 0.050, 0.035, (0, 0.0012, 0.0012 + 0.0010 * w)),  # corners of the mouth, turned up a little
         ((0.0, 0.92, 0.25), 0.60, 0.50, (0, 0.0100, 0)),                     # back of the skull
@@ -99,6 +99,31 @@ VARIANTS = {
     ],
 }
 LIPS_MEET = -0.0553
+EYE_OUT = 0.425  # how far to the side an eye is, as a direction
+LID = 0.40  # how wide an eye is open, in radians above its middle
+
+# The skull without its features, measured at heights from the middle of the head, in metres:
+# height, half the width, depth in front, depth behind, squareness of the outline seen from above.
+SKULL = [
+    (-0.124, 0.014, 0.046, 0.008, 2.2), (-0.116, 0.030, 0.074, 0.018, 2.2), (-0.105, 0.040, 0.083, 0.028, 2.15), (-0.090, 0.0495, 0.0865, 0.042, 2.05),
+    (-0.070, 0.0580, 0.0880, 0.060, 1.95), (-0.050, 0.0632, 0.0900, 0.076, 1.95), (-0.025, 0.0676, 0.0940, 0.092, 2.0),
+    (0.000, 0.0706, 0.0975, 0.101, 2.1), (0.030, 0.0745, 0.0990, 0.106, 2.2), (0.055, 0.0755, 0.0955, 0.102, 2.2),
+    (0.080, 0.0695, 0.0835, 0.090, 2.15), (0.100, 0.0560, 0.0640, 0.071, 2.1), (0.116, 0.0340, 0.0380, 0.043, 2.0), (0.124, 0.0040, 0.0040, 0.004, 2.0),
+]
+
+
+def outline(z):
+    """One level of `SKULL`, on a smooth curve through its rows."""
+    k = max(1, next((i for i, row in enumerate(SKULL) if row[0] >= z), len(SKULL) - 1))
+    a, b = SKULL[k - 1], SKULL[k]
+    before, after = SKULL[max(0, k - 2)], SKULL[min(len(SKULL) - 1, k + 1)]
+    h = b[0] - a[0]
+    t = max(0, min(1, (z - a[0]) / h))
+    out = []
+    for n in range(1, 5):
+        m0, m1 = (b[n] - before[n]) / (b[0] - before[0]) * h, (after[n] - a[n]) / (after[0] - a[0]) * h
+        out.append((2 * t ** 3 - 3 * t * t + 1) * a[n] + (t ** 3 - 2 * t * t + t) * m0 + (3 * t * t - 2 * t ** 3) * b[n] + (t ** 3 - t * t) * m1)
+    return out
 
 
 # Two peoples of our own, made from the same head and body. `features` are added to a man's;
@@ -129,10 +154,33 @@ class Face:
     def __init__(self, woman, extra=(), kind=None):
         self.woman, self.kind = woman, kind
         self.features = [*features(woman), *(KINDS[kind]['features'] if kind else ()), *extra]
-        self.eye, self.iris = (KINDS[kind]['eye'], KINDS[kind]['iris']) if kind else (0.0146 if woman else 0.0141, (0.085, 0.060, 0.038))
+        self.eye, self.iris = (KINDS[kind]['eye'], KINDS[kind]['iris']) if kind else (0.0152 if woman else 0.0146, (0.085, 0.060, 0.038))
+
+    def person(self, d, lift):
+        """The same for a man or a woman, whose skull is measured and not a stretched ball."""
+        wide, fore, back, square = outline(d.z * 0.124)
+        level = math.hypot(d.x, d.y) or 1
+        s, c = abs(d.x) / level, abs(d.y) / level
+        reach = 1 / (s ** square + c ** square) ** (1 / square)
+        p = Vector((math.copysign(s * reach * wide, d.x), math.copysign(c * reach * (fore if d.y < 0 else back), d.y), d.z * 0.124))
+        if self.woman:  # smaller all round, and finer in the jaw
+            p.x *= 0.955 - 0.085 * ease(-0.030, -0.105, p.z)
+            p.y *= 0.965
+        for (fx, fy, fz), sx, sz, push in self.features:
+            if d.y * fy <= 0 and abs(fy) > 0.3:
+                continue
+            gx = math.exp(-((abs(d.x) - fx) / sx) ** 2 - ((d.z - fz) / sz) ** 2)
+            p += Vector((push[0] * (1 if d.x >= 0 else -1), push[1], push[2])) * gx
+        # The edge of the jaw climbs from the chin to a corner below the ear, and the chin is not far below the lips.
+        p.z += 0.036 * ease(-0.074, 0.004, p.y) * ease(-0.050, -0.108, p.z)
+        if p.z < -0.064:
+            p.z = -0.064 + (p.z + 0.064) * (0.76 if self.woman else 0.82)
+        return CENTRE + p + d * lift
 
     def at(self, d, lift=0.0):
         """Surface point in direction `d` (unit), raised by `lift`."""
+        if not self.kind:
+            return self.person(d, lift)
         size = Vector((0.077, 0.098, 0.120)) if self.woman else Vector((0.081, 0.102, 0.124))
         p = Vector((d.x * size.x, d.y * size.y, d.z * size.z))
         low = max(0, -d.z)
@@ -226,9 +274,10 @@ def head(face):
         if face.kind == 'goblin':
             parts += eye(s, face)
             continue
-        ear = ball_at((s * 0.0835 if not woman else s * 0.079, 0.012, 1.722), (0.011, 0.019, 0.031), skin, 18)
+        out = abs(face.at(Vector((1, 0, 0))).x) + 0.0025
+        ear = ball_at((s * out, 0.012, 1.722), (0.011, 0.019, 0.031), skin, 18)
         for v in ear.data.vertices:  # hollow the shell inside its rim, and narrow the lobe
-            off = v.co - Vector((s * 0.0835 if not woman else s * 0.079, 0.012, 1.722))
+            off = v.co - Vector((s * out, 0.012, 1.722))
             away = math.hypot(off.y / 0.019, off.z / 0.031)
             v.co.x -= s * 0.0085 * math.exp(-((away - 0.10) / 0.52) ** 2) * (off.x * s > 0)
             v.co.y += 0.006 * off.z / 0.031 - (off.y * 0.35 if off.z < -0.012 else 0)
@@ -240,7 +289,7 @@ def head(face):
 
 def neck(woman, skin):
     """Wide where it meets the shoulders, with the two long muscles that turn the head, and a throat."""
-    wide, slim, throat = (0.055, 0.0415, 0.0010) if woman else (0.066, 0.0515, 0.0042)
+    wide, slim, throat = (0.054, 0.0400, 0.0010) if woman else (0.066, 0.0480, 0.0042)
 
     def build(bm):
         rows = []
@@ -278,7 +327,7 @@ def eye(side, face):
     """White, iris and pupil in rings round the line of sight, between two lids."""
     skin = material('Skin', WHITE, rough=0.58)
     r = face.eye
-    seat = face.at(Vector((side * 0.392, -math.sqrt(1 - 0.392 ** 2 - 0.105 ** 2), 0.105)))
+    seat = eye_seat(face, side)
     centre = seat + Vector((0, r * 0.50, 0))
 
     def build(bm):
@@ -325,7 +374,7 @@ def eye(side, face):
             k = 1 - 0.22 * math.exp(-((e - 0.86) / 0.16) ** 2) if depth else 1
             return 0.90 * k, 0.77 * k, 0.73 * k
         return tone
-    upper, lower = paint(lid(0.36, 1.45), lashes(True)), paint(lid(-0.27, -1.45), lashes(False))
+    upper, lower = paint(lid(LID, 1.45), lashes(True)), paint(lid(-0.27, -1.45), lashes(False))
     for part, kind in ((white, 1), (upper, 2), (lower, 3)):
         mark(part, side * kind)
     return [white, upper, lower]
@@ -338,8 +387,13 @@ def mark(part, kind):
         entry.value = kind
 
 
+def eye_seat(face, side):
+    out = 0.392 if face.kind else EYE_OUT
+    return face.at(Vector((side * out, -math.sqrt(1 - out ** 2 - 0.105 ** 2), 0.105)))
+
+
 def eye_centre(face, side):
-    return face.at(Vector((side * 0.392, -math.sqrt(1 - 0.392 ** 2 - 0.105 ** 2), 0.105))) + Vector((0, face.eye * 0.5, 0))
+    return eye_seat(face, side) + Vector((0, face.eye * 0.5, 0))
 
 
 def expressions(face):
@@ -356,7 +410,7 @@ def expressions(face):
         r = q.length
         a, e = math.atan2(q.x, -q.y), math.asin(max(-1, min(1, q.z / r)))
         slope = 0.05 * a * side
-        open_at = 0.36 * (1 - (a / 1.25) ** 2) + slope
+        open_at = LID * (1 - (a / 1.25) ** 2) + slope
         shut_at = -0.29 * (1 - (a / 1.25) ** 2) + slope
         e = 1.45 + (e - 1.45) * (1.45 - shut_at) / max(0.05, 1.45 - open_at)
         return centre + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * r * 1.015 - p
@@ -685,7 +739,7 @@ def leaf_ears(woman):
             t = max(0.0, v.co.z / 0.052)
             v.co.y = v.co.y * (1 - t * 0.55) + t * t * 0.022
             v.co.x = v.co.x * (1 - t * 0.5) + s * t * 0.012 - s * 0.0035 * max(0.0, 1 - (v.co.y / 0.012) ** 2) * (1 if v.co.x * s > 0 else 0)
-        x = 0.0835 if not woman else 0.079
+        x = 0.0755 if not woman else 0.072
         ear.data.transform(Matrix.Translation((s * (x + 0.007), 0.018, 1.752)) @ Matrix.Rotation(-0.30, 4, 'X') @ Matrix.Rotation(s * 0.24, 4, 'Y'))
         tips.append(ear)
     return join(tips, 'ears_leaf')
@@ -1346,7 +1400,7 @@ def build(name, body_name, woman, kind=None):
     for part in faces:
         animate(part, face)
     extras, worn = wild_parts(face) if kind else ([*hair_styles(face), *hats(face), leaf_ears(woman)], [])
-    seat = Matrix.Translation((0, 0.004, -0.044 if woman else -0.034))  # settle it on the neck
+    seat = Matrix.Translation((0, 0.004, -0.054 if woman else -0.046))  # settle it on the neck
     if kind == 'goblin':
         seat = Matrix.Translation((0, -0.030, -0.030)) @ Matrix.Translation((0, 0, 1.62)) @ Matrix.Scale(1.26, 4) @ Matrix.Translation((0, 0, -1.62))
     elif kind == 'troll':  # sunk between the shoulders and thrust forward

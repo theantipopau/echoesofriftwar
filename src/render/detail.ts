@@ -19,7 +19,7 @@ const KINDS: Array<[RegExp, Kind]> = [
 
 /** Colour and height at a point `p`, in metres. `tone` multiplies the colour, `relief` is the bump. */
 const SURFACES: Record<Kind, string> = {
-  skin: `float m = n3(p * 34.0); tone = mix(vec3(1.03, 0.96, 0.93), vec3(0.97, 1.0, 1.0), m) * (0.95 + 0.10 * n3(p * 190.0)); relief = n3(p * 520.0) * 0.00007 * close; rough = 0.92 + 0.16 * m;`,
+  skin: `float m = n3(p * 34.0); float pore = n3(p * 640.0), fine = n3(p * 260.0); tone = mix(vec3(1.05, 0.94, 0.90), vec3(0.96, 1.0, 1.0), m) * (0.93 + 0.09 * n3(p * 190.0) + 0.05 * fine); tone *= 1.0 - vec3(0.10, 0.17, 0.20) * smoothstep(0.80, 0.90, n3(p * 230.0 + 7.0)) * close; relief = (pore * 0.00010 + fine * 0.00016) * close; rough = 0.80 + 0.26 * m + 0.12 * pore;`,
   cloth: `float w = shot(uLinen, p, 0.42); float f = n3(p * vec3(16.0, 5.0, 16.0)); tone = vec3(0.74 + 0.40 * f + 0.05) * mix(1.0, w, 0.85); relief = f * 0.0075 + w * 0.0011 * close; rough = 1.0; faded = 0.26;`,
   // Combed hair says which way it lies in its uv. The rest is taken to hang straight down.
   hair: `float s = vStrand.x > 0.5 ? n3(vec3(vStrand.x * 5.0, vStrand.y * 1.2, 3.0)) * 0.6 + n3(vec3(vStrand.x * 11.0, vStrand.y * 1.6, 7.0)) * 0.4 : n3(p * vec3(230.0, 14.0, 230.0)); tone = vec3(0.50 + 0.85 * s) * (0.85 + 0.3 * n3(p * 28.0)); relief = s * (vStrand.x > 0.5 ? 0.0004 : 0.0016); rough = 0.62 + 0.3 * s;`,

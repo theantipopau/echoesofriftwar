@@ -16,8 +16,8 @@ const MOODS: Record<Mood, Partial<Record<Move, number>>> = {
 }
 /** Linear colours, brown to grey. The first is what the model is painted with. */
 const IRISES = [[0.085, 0.06, 0.038], [0.045, 0.026, 0.014], [0.1, 0.15, 0.2], [0.1, 0.13, 0.075], [0.15, 0.17, 0.18], [0.14, 0.09, 0.03]]
-/** The middle of the head at rest, in metres: `CENTRE` in `build_people.py`. */
-const HEAD_HEIGHT = 1.725
+/** The middle of a man's head at rest, in metres: `CENTRE`, less how far `seat` lowers it, in `build_people.py`. */
+const HEAD_HEIGHT = 1.679
 const MAX_TURN = 1.05
 const MAX_NOD = 0.38
 

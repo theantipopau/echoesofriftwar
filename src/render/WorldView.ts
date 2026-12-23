@@ -119,6 +119,7 @@ export class WorldView {
   private readonly grass: THREE.InstancedMesh
   private readonly grassCell = new THREE.Vector2(Infinity, Infinity)
   private lastSweep = -1
+  private promised: PlaceData[]
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -129,7 +130,8 @@ export class WorldView {
   ) {
     this.buildLand()
     this.buildWater()
-    layout.places.forEach((place) => this.place(place))
+    this.promised = layout.places.filter((place) => place.after)
+    layout.places.forEach((place) => place.after || this.place(place))
     this.fences(layout.fences)
     for (let i = 0; i < LIGHTS; i++) {
       const light = new THREE.PointLight(0xffa860, 0, 14, 1.8)
@@ -293,6 +295,7 @@ export class WorldView {
     if (place.fire) this.fires.push(new THREE.Vector3(x, y + 0.25, z))
     if (place.fire) this.flames.push({ at: new THREE.Vector3(x, y + 1, z), power: 26, reach: 14, nightOnly: false })
     if (place.light) this.flames.push({ at: new THREE.Vector3(x, y + 19, z), power: 260, reach: 70, nightOnly: false })
+    if (place.asset === 'evenlight_fire') this.flames.push({ at: new THREE.Vector3(x, y + 4.6, z), power: 150, reach: 48, nightOnly: false })
     if (place.asset === 'seed_lantern') this.flames.push({ at: new THREE.Vector3(x + Math.cos(yaw) * 0.76, y + 2.3, z - Math.sin(yaw) * 0.76), power: 15, reach: 13, nightOnly: true })
     if (place.asset === 'great_furnace') this.flames.push({ at: new THREE.Vector3(x + Math.sin(yaw) * 6, y + 2, z + Math.cos(yaw) * 6), power: 60, reach: 22, nightOnly: false })
     // Built facing +Z: the lit lamp hangs in front of the door, or on the front arm.
@@ -300,6 +303,16 @@ export class WorldView {
     if (place.asset === 'wick_house') this.flames.push({ at: front(3.1, -0.42, 2.5), power: 7, reach: 11, nightOnly: true })
     if (place.asset === 'lamp_tree') this.flames.push({ at: front(0.95, 0, 2.3), power: 7.5, reach: 12, nightOnly: true })
     if (place.asset === 'lamp_post') this.flames.push({ at: new THREE.Vector3(x + Math.cos(yaw) * 0.6, y + 2, z - Math.sin(yaw) * 0.6), power: 16, reach: 13, nightOnly: true })
+  }
+
+  /** Put up whatever finished quests have added to the world. Safe to call as often as you like. */
+  follow(finished: (questId: string) => boolean): void {
+    const ready = this.promised.filter((place) => finished(place.after!))
+    if (!ready.length) return
+    this.promised = this.promised.filter((place) => !ready.includes(place))
+    ready.forEach((place) => this.place(place))
+    this.physics.refresh()
+    this.lastSweep = -1
   }
 
   /** Put up something extra for a while, such as a dungeon. Returns what takes it down again. */

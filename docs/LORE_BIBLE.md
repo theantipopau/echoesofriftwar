@@ -115,6 +115,16 @@ Two passes, the East Pass and the Low Pass, make the whole land one loop.
 
 This is where the story goes after Wilmot Reave: The New Penny, the cut lines, the Old Mint, the Unfinished Road, and the Pay Office.
 
+### Evenlight Hill
+
+Our own story, not the novelist's. East of Hartwell stands a lantern with eleven flames on one stem, all at one height.
+Each flame had a keeper. They quarrelled over whose was brightest, and by morning it was dark. The real cause was the
+Draught, a thing that lives where a light used to be, in the Breathing Cellar under the hill.
+Charlotte the Brave (Lottie) wants all eleven seats filled: Poppy Merrythought and Benjamin Hartwood in Hartsvale,
+Rosa Thornwell in Eavesholt, Freya Winterhand in Skarne, Olivia Starling at Nine Piers, Leo Emberly at Anneal,
+Flynn Swiftwater at Merrowquay, Addison Greystone at Low Tarn, Angus Ironbrow at Tarrowstep and Mabel Moonwick at Last Lamp.
+When all of them have been helped, the lantern is lit and stays lit.
+
 ### The Quiet Art, and what is worn
 
 The player's spells, the six armour sets and the named weapons are also this game's own.

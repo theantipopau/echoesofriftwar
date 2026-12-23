@@ -1210,5 +1210,50 @@
     ],
     "spriteKey": "enemy_the_paymaster",
     "isElite": true
+  },
+  {
+    "id": "draughtling",
+    "name": "Draughtling",
+    "type": "wretch",
+    "stats": {
+      "maxHealth": 48,
+      "attack": 9,
+      "speed": 82
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 0.2
+      },
+      {
+        "itemId": "honey_cake",
+        "chance": 0.1
+      }
+    ],
+    "spriteKey": "enemy_draughtling"
+  },
+  {
+    "id": "the_draught",
+    "name": "The Draught",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 350,
+      "attack": 19,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      },
+      {
+        "itemId": "seed_bread",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_the_draught",
+    "isElite": true
   }
 ]

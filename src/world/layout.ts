@@ -12,6 +12,8 @@ export interface PlaceData {
   bob?: boolean
   fire?: boolean
   light?: boolean
+  /** The quest that puts it here. Until that is finished it is not in the world. */
+  after?: string
   /** Half length of a deck whose ends must meet the land. */
   deck?: number
 }

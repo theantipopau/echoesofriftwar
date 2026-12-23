@@ -1439,6 +1439,16 @@
       "radius": 20,
       "falloff": 44,
       "height": 30
+    },
+    {
+      "name": "Evenlight Hill",
+      "at": [
+        1040,
+        690
+      ],
+      "radius": 36,
+      "falloff": 60,
+      "height": 50
     }
   ],
   "roads": [
@@ -2784,6 +2794,24 @@
       [
         2066,
         1076
+      ]
+    ],
+    [
+      [
+        966,
+        784
+      ],
+      [
+        998,
+        752
+      ],
+      [
+        1022,
+        724
+      ],
+      [
+        1037,
+        711
       ]
     ]
   ],
@@ -12923,6 +12951,264 @@
         193
       ],
       "yaw": 300
+    },
+    {
+      "asset": "evenlight",
+      "at": [
+        1040,
+        698
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "evenlight_fire",
+      "at": [
+        1040,
+        698
+      ],
+      "yaw": 0,
+      "after": "quest_eleven_flames"
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1045.5,
+        704.6
+      ],
+      "yaw": 220
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1048.0,
+        701.2
+      ],
+      "yaw": 248
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1048.6,
+        697.1
+      ],
+      "yaw": 276
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1047.1,
+        693.2
+      ],
+      "yaw": 304
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1044.0,
+        690.4
+      ],
+      "yaw": 332
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1040.0,
+        689.4
+      ],
+      "yaw": 360
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1036.0,
+        690.4
+      ],
+      "yaw": 388
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1032.9,
+        693.2
+      ],
+      "yaw": 416
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1031.4,
+        697.1
+      ],
+      "yaw": 444
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1032.0,
+        701.2
+      ],
+      "yaw": 472
+    },
+    {
+      "asset": "light_seat",
+      "at": [
+        1034.5,
+        704.6
+      ],
+      "yaw": 500
+    },
+    {
+      "asset": "delve_door",
+      "at": [
+        1040,
+        660
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "longhouse_porch",
+      "at": [
+        1066,
+        694
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        1014,
+        684
+      ],
+      "yaw": 70
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1054,
+        712
+      ],
+      "yaw": 0,
+      "fire": true
+    },
+    {
+      "asset": "bench",
+      "at": [
+        1054,
+        709.4
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "bench",
+      "at": [
+        1057,
+        712
+      ],
+      "yaw": 90
+    },
+    {
+      "asset": "table",
+      "at": [
+        1056,
+        704
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "lamp_post",
+      "at": [
+        1031,
+        718
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "signpost",
+      "at": [
+        1033,
+        722
+      ],
+      "yaw": 140
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        1060,
+        685
+      ],
+      "yaw": -90
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        1061,
+        703
+      ],
+      "yaw": 10
+    },
+    {
+      "asset": "well",
+      "at": [
+        1020,
+        698
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "lectern",
+      "at": [
+        1048,
+        711
+      ],
+      "yaw": 215
+    },
+    {
+      "asset": "oak_a",
+      "at": [
+        1070,
+        672
+      ],
+      "yaw": 40
+    },
+    {
+      "asset": "oak_a",
+      "at": [
+        1008,
+        668
+      ],
+      "yaw": 200
+    },
+    {
+      "asset": "stone_leaning",
+      "at": [
+        1024,
+        664
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "stone_tall",
+      "at": [
+        1055,
+        661
+      ],
+      "yaw": 300
+    },
+    {
+      "asset": "washing",
+      "at": [
+        1012,
+        694
+      ],
+      "yaw": 80
+    },
+    {
+      "asset": "chest",
+      "at": [
+        1064,
+        678
+      ],
+      "yaw": 210
     }
   ],
   "fences": [
@@ -14428,6 +14714,188 @@
       "colors": {
         "Tunic": "#6d3c4a",
         "Cloak": "#3f4a44"
+      }
+    },
+    "charlotte_brave": {
+      "body": "woman",
+      "wear": [
+        "hair_tied",
+        "kit_gambeson",
+        "kit_cloak",
+        "kit_belt",
+        "kit_gloves"
+      ],
+      "skin": "#d9ae8e",
+      "hair": "#a8743a",
+      "colors": {
+        "Gambeson": "#7a2f34",
+        "Cloak": "#c08a34",
+        "Glove": "#4a3426"
+      }
+    },
+    "poppy_merrythought": {
+      "body": "woman",
+      "wear": [
+        "hair_curly",
+        "kit_tunic",
+        "kit_skirt",
+        "kit_apron"
+      ],
+      "skin": "#c99b78",
+      "hair": "#4a2f1c",
+      "colors": {
+        "Tunic": "#8a4434",
+        "Skirt": "#5c3a30",
+        "Apron": "#b8b09c"
+      }
+    },
+    "benjamin_hartwood": {
+      "body": "man",
+      "wear": [
+        "hair_swept",
+        "beard_short",
+        "kit_tunic",
+        "kit_apron",
+        "kit_gloves",
+        "held_hammer"
+      ],
+      "skin": "#b98563",
+      "hair": "#4a2f1c",
+      "colors": {
+        "Tunic": "#4f6240",
+        "Apron": "#7a5a3a",
+        "Glove": "#4a3426"
+      }
+    },
+    "rosa_thornwell": {
+      "body": "woman",
+      "wear": [
+        "hat_straw",
+        "hair_plaits",
+        "kit_robe",
+        "kit_gloves"
+      ],
+      "skin": "#8f6042",
+      "hair": "#1b1512",
+      "colors": {
+        "Robe": "#66485a",
+        "Hat": "#a08e5c",
+        "Glove": "#5a5a34"
+      }
+    },
+    "freya_winterhand": {
+      "body": "woman",
+      "wear": [
+        "hair_plaits",
+        "kit_jerkin",
+        "kit_cloak",
+        "kit_gloves",
+        "held_spear"
+      ],
+      "skin": "#d9ae8e",
+      "hair": "#c9a35c",
+      "colors": {
+        "Jerkin": "#46525c",
+        "Cloak": "#a8aca8",
+        "Glove": "#6a5038"
+      }
+    },
+    "olivia_starling": {
+      "body": "woman",
+      "wear": [
+        "hair_bun",
+        "kit_robe",
+        "kit_belt",
+        "kit_cloak"
+      ],
+      "skin": "#c99b78",
+      "hair": "#6b4526",
+      "colors": {
+        "Robe": "#44566a",
+        "Cloak": "#2a3038"
+      }
+    },
+    "leo_emberly": {
+      "body": "man",
+      "wear": [
+        "hair_curly",
+        "kit_jerkin",
+        "kit_apron",
+        "kit_gloves"
+      ],
+      "skin": "#6d4630",
+      "hair": "#1b1512",
+      "colors": {
+        "Jerkin": "#8a5836",
+        "Apron": "#3a2c24",
+        "Glove": "#2a201c"
+      }
+    },
+    "flynn_swiftwater": {
+      "body": "man",
+      "wear": [
+        "hat_cap",
+        "beard_moustache",
+        "kit_tunic",
+        "kit_cloak"
+      ],
+      "skin": "#b98563",
+      "hair": "#a8743a",
+      "colors": {
+        "Tunic": "#3c5c5c",
+        "Cloak": "#34424a",
+        "Hat": "#7a3a2a"
+      }
+    },
+    "addison_greystone": {
+      "body": "woman",
+      "wear": [
+        "hair_short",
+        "kit_tunic",
+        "kit_belt",
+        "kit_gloves"
+      ],
+      "skin": "#8f6042",
+      "hair": "#4a2f1c",
+      "colors": {
+        "Tunic": "#6a6f70",
+        "Glove": "#4a4030"
+      }
+    },
+    "angus_ironbrow": {
+      "body": "man",
+      "wear": [
+        "hair_cropped",
+        "beard_full",
+        "kit_jerkin",
+        "kit_apron",
+        "kit_gloves",
+        "held_hammer"
+      ],
+      "skin": "#d9ae8e",
+      "hair": "#a8743a",
+      "colors": {
+        "Jerkin": "#4a3a34",
+        "Apron": "#2e2622",
+        "Glove": "#241c18"
+      }
+    },
+    "mabel_moonwick": {
+      "body": "woman",
+      "wear": [
+        "hair_long",
+        "kit_tunic",
+        "kit_skirt",
+        "kit_mantle_b",
+        "kit_apron"
+      ],
+      "skin": "#d9ae8e",
+      "hair": "#c9c4ba",
+      "colors": {
+        "Tunic": "#50506a",
+        "Skirt": "#3e3e50",
+        "Cloak": "#7a788a",
+        "Apron": "#a8a08c"
       }
     }
   },
@@ -16141,6 +16609,325 @@
         "do": "Watch",
         "seconds": 12,
         "yaw": 180
+      }
+    ],
+    "charlotte_brave": [
+      {
+        "at": [
+          1045.5,
+          702.1
+        ],
+        "do": "Watch",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          1050.5,
+          703.1
+        ],
+        "do": "Stand",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          1041.5,
+          705.1
+        ],
+        "do": "Warm",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "poppy_merrythought": [
+      {
+        "at": [
+          686.0,
+          806.0
+        ],
+        "do": "Stand",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          691.0,
+          807.0
+        ],
+        "do": "Haul",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          682.0,
+          809.0
+        ],
+        "do": "Stand",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "benjamin_hartwood": [
+      {
+        "at": [
+          778.0,
+          716.0
+        ],
+        "do": "Hammer",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          783.0,
+          717.0
+        ],
+        "do": "Stand",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          774.0,
+          719.0
+        ],
+        "do": "Hammer",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "rosa_thornwell": [
+      {
+        "at": [
+          748.1,
+          -808.2
+        ],
+        "do": "Hoe",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          755.6,
+          -802.9
+        ],
+        "do": "Stand",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          742.9,
+          -803.0
+        ],
+        "do": "Hoe",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "freya_winterhand": [
+      {
+        "at": [
+          162.5,
+          -840.0
+        ],
+        "do": "Watch",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          168.2,
+          -837.7
+        ],
+        "do": "Warm",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          158.5,
+          -837.0
+        ],
+        "do": "Watch",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "olivia_starling": [
+      {
+        "at": [
+          1664.0,
+          640.0
+        ],
+        "do": "Watch",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          1669.0,
+          641.0
+        ],
+        "do": "Stand",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          1660.0,
+          643.0
+        ],
+        "do": "Watch",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "leo_emberly": [
+      {
+        "at": [
+          149.8,
+          1290.4
+        ],
+        "do": "Hammer",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          154.8,
+          1291.4
+        ],
+        "do": "Warm",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          144.1,
+          1292.4
+        ],
+        "do": "Hammer",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "flynn_swiftwater": [
+      {
+        "at": [
+          -52.5,
+          867.1
+        ],
+        "do": "Watch",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          -47.5,
+          868.6
+        ],
+        "do": "Haul",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          -56.5,
+          870.1
+        ],
+        "do": "Watch",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "addison_greystone": [
+      {
+        "at": [
+          611.0,
+          -424.0
+        ],
+        "do": "Hammer",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          616.0,
+          -423.0
+        ],
+        "do": "Watch",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          607.0,
+          -421.0
+        ],
+        "do": "Hammer",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "angus_ironbrow": [
+      {
+        "at": [
+          1799.0,
+          -744.0
+        ],
+        "do": "Hammer",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          1804.0,
+          -743.0
+        ],
+        "do": "Warm",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          1795.0,
+          -741.0
+        ],
+        "do": "Hammer",
+        "seconds": 11,
+        "yaw": 135
+      }
+    ],
+    "mabel_moonwick": [
+      {
+        "at": [
+          1630.0,
+          1172.0
+        ],
+        "do": "Pray",
+        "seconds": 28,
+        "yaw": 180
+      },
+      {
+        "at": [
+          1635.0,
+          1173.0
+        ],
+        "do": "Stand",
+        "seconds": 11,
+        "yaw": 240
+      },
+      {
+        "at": [
+          1626.0,
+          1175.0
+        ],
+        "do": "Pray",
+        "seconds": 11,
+        "yaw": 135
       }
     ]
   },
@@ -27565,7 +28352,8 @@
         "It will rain on the wheat or it will not. That is farming.",
         "The rooks are up early. Somebody is in the bottom field.",
         "Hob is a good man. He is not a brave one, and he knows it, so leave him be.",
-        "I would ask you to help with the hoeing, but you have the look of a person who breaks hoes."
+        "I would ask you to help with the hoeing, but you have the look of a person who breaks hoes.",
+        "My gran could see a light on the hill past Hartwell, all night, every night. Eleven flames, she said."
       ]
     },
     "warfront_approach": {
@@ -27621,7 +28409,8 @@
         "Master Sallow gave me good day. To the farthing.",
         "There are fourteen in the school now. You can hear the bell from the river.",
         "Sit at the Long Table and you will leave with a cousin.",
-        "The abbey was never finished, or else it was, and that is how they liked it."
+        "The abbey was never finished, or else it was, and that is how they liked it.",
+        "There is somebody living up on Evenlight Hill again. With eleven chairs."
       ]
     },
     "whitefell": {
@@ -28232,6 +29021,13 @@
         1404
       ],
       "radius": 17
+    },
+    "evenlight_hill": {
+      "at": [
+        1040,
+        690
+      ],
+      "radius": 26
     }
   },
   "landmarks": [
@@ -28667,6 +29463,13 @@
       "at": [
         1310,
         1178
+      ]
+    },
+    {
+      "name": "Evenlight Hill",
+      "at": [
+        1040,
+        690
       ]
     }
   ],
@@ -29544,6 +30347,79 @@
         1.12
       ],
       "reach": 2.8,
+      "attack": "Attack3",
+      "heavy": true
+    },
+    "draughtling": {
+      "looks": [
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_robe",
+            "held_dagger"
+          ],
+          "skin": "#93a3aa",
+          "hair": "#c8d4d6",
+          "colors": {
+            "Hat": "#5a6c74",
+            "Robe": "#5a6c74",
+            "Cloak": "#3a474e",
+            "Jerkin": "#5a6c74"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_hood",
+            "kit_jerkin",
+            "kit_cloak",
+            "held_dagger"
+          ],
+          "skin": "#93a3aa",
+          "hair": "#c8d4d6",
+          "colors": {
+            "Hat": "#4a5660",
+            "Robe": "#4a5660",
+            "Cloak": "#6a7c82",
+            "Jerkin": "#4a5660"
+          }
+        }
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "reach": 1.9,
+      "attack": "Attack2"
+    },
+    "the_draught": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "kit_robe",
+          "kit_cloak",
+          "kit_gloves",
+          "held_longsword"
+        ],
+        "skin": "#7f9098",
+        "hair": "#dfe8ea",
+        "colors": {
+          "Hat": "#2a363c",
+          "Robe": "#3c4c54",
+          "Cloak": "#8fa4ac",
+          "Glove": "#222c30"
+        },
+        "glow": "#9fd4e8"
+      },
+      "scale": [
+        1.15,
+        1.28,
+        1.15
+      ],
+      "reach": 2.9,
       "attack": "Attack3",
       "heavy": true
     }
@@ -30887,6 +31763,26 @@
       "foes": {
         "unlit_blade": 3
       }
+    },
+    {
+      "at": [
+        1092,
+        652
+      ],
+      "radius": 10,
+      "foes": {
+        "draughtling": 4
+      }
+    },
+    {
+      "at": [
+        1096,
+        742
+      ],
+      "radius": 9,
+      "foes": {
+        "draughtling": 3
+      }
     }
   ],
   "fauna": [
@@ -31653,6 +32549,16 @@
         1904,
         1273
       ]
+    },
+    "evenlight_hill": {
+      "at": [
+        1040,
+        668
+      ],
+      "back": [
+        1040,
+        675
+      ]
     }
   },
   "lore": {
@@ -31859,6 +32765,10 @@
     "prompt_book": [
       1750,
       1412
+    ],
+    "evenlight_rule": [
+      1048,
+      711
     ]
   },
   "chests": [
@@ -32271,6 +33181,16 @@
       "items": [
         "honey_cake",
         "healing_potion"
+      ]
+    },
+    {
+      "at": [
+        1064,
+        678
+      ],
+      "items": [
+        "healing_potion",
+        "merrythought_pie"
       ]
     }
   ],

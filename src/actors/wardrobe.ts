@@ -54,6 +54,15 @@ function sinkThighs(material: THREE.MeshStandardMaterial): THREE.MeshStandardMat
   return legs
 }
 
+/** Draw an apron as if 4 cm nearer, and 16 cm over a full skirt, so the cloth it is tied over never shows through it. */
+function overlay(material: THREE.MeshStandardMaterial): void {
+  alter(material, 'over', (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 over = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + mix(0.16, 0.04, smoothstep(0.75, 0.95, position.y)), 1.0);
+      gl_Position.z = over.z / over.w * gl_Position.w;`)
+  })
+}
+
 /** Take off everything a look does not wear, and dye the rest. Materials must already be the body's own.
  * Answers with what makes its loose cloth swing. */
 export function dress(body: THREE.Object3D, look: Look): { value: THREE.Vector4 } | null {
@@ -95,6 +104,7 @@ export function dress(body: THREE.Object3D, look: Look): { value: THREE.Vector4 
       material.emissiveIntensity = kind === 'Wood' ? 0.12 : 0.4
       material.userData.glow = true
     }
+    if (kind === 'Apron') overlay(material)
     if (HANGS[kind]) {
       hang(material, HANGS[kind], sway)
       loose = true
