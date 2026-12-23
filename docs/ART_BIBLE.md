@@ -82,3 +82,5 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
   the next. `build_street.py` has a porch, a lean-to, a sign and a tiled cottage for this. Place the porch and the lean-to with the
   same `at` and `yaw` as their house.
 - `greens` in `country.json` keeps grass inside a village, up to the edge of the roads. No stones or bushes grow on a green.
+- A lamp that glows must also light the ground, or it reads as a sticker. Give it an entry in `flames` in `WorldView.ts`. Only the
+  five nearest flames are lit at once, so keep a village to five within 18 m of anywhere the hero walks.

@@ -85,11 +85,24 @@ def dressings():
     finish('inn_sign', parts)
 
 
+def lamp_tree():
+    """A post with three curled arms at three heights, where lamps wait for the road. Two are cold and one is alight."""
+    black, brick = dark(), stone()
+    parts = [drum((0, 0, -0.3), 0.42, 0.34, 0.52, brick, 9), rod((0, 0, 0.2), (0, 0, 2.95), 0.085, 0.06, black, 8), ball((0, 0, 3.0), (0.09, 0.09, 0.13), black, 8)]
+    for turn, z, lit in ((-90, 2.62, True), (35, 2.25, False), (150, 1.95, False)):
+        curl = [(0, z - 0.35), (0.22, z - 0.12), (0.45, z), (0.62, z - 0.04)]
+        arm = [rod((a, 0, b), (c, 0, d), 0.035, 0.030, black, 6) for (a, b), (c, d) in zip(curl, curl[1:])]
+        parts += moved(arm + lamp(0.60, 0, z - 0.04, lit), (0, 0, 0), turn)
+    collide('lamp_tree', 0, 0, 0, 0.6, 0.6, 2.9)
+    finish('lamp_tree', parts)
+
+
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
     COLLIDERS.clear()
     wick_house()
     dressings()
+    lamp_tree()
     house('tiled_cottage', 2, 3, 1, 'tile', 17, 'Plaster')
     for image in bpy.data.images:
         if max(image.size) > 1024:

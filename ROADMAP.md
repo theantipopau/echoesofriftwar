@@ -15,7 +15,8 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 | M4e New opening in Millbrook, title screen, stepped character creator, story clips, rooms inside every house, new goblin, troll and brigand bodies, website page | Built. The website is not published. Needs a person to judge the opening |
 | LP-01 Wilmot's mantle and cap, LP-02 the cottage's light | Built |
 | LP-03 Stopping from a run | Built |
-| LP-04 Millbrook's street and the Wick House | Built. One night lamp cluster is next in `docs/riftwar/ROADMAP.md` |
+| LP-04 Millbrook's street and the Wick House | Built |
+| LP-04 Night lamps at the Wick House | Built |
 | M5 Remove Babylon | Not started. Play the old campaign through in the new game first |
 | M6 Polish: sound, gamepad, touch, load size | Sound and moving faces built. The rest not started |
 

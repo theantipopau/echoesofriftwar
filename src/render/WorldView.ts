@@ -281,6 +281,10 @@ export class WorldView {
     if (place.light) this.flames.push({ at: new THREE.Vector3(x, y + 19, z), power: 260, reach: 70, nightOnly: false })
     if (place.asset === 'seed_lantern') this.flames.push({ at: new THREE.Vector3(x + Math.cos(yaw) * 0.76, y + 2.3, z - Math.sin(yaw) * 0.76), power: 15, reach: 13, nightOnly: true })
     if (place.asset === 'great_furnace') this.flames.push({ at: new THREE.Vector3(x + Math.sin(yaw) * 6, y + 2, z + Math.cos(yaw) * 6), power: 60, reach: 22, nightOnly: false })
+    // Built facing +Z: the lit lamp hangs in front of the door, or on the front arm.
+    const front = (out: number, side: number, up: number) => new THREE.Vector3(x + Math.sin(yaw) * out + Math.cos(yaw) * side, y + up, z + Math.cos(yaw) * out - Math.sin(yaw) * side)
+    if (place.asset === 'wick_house') this.flames.push({ at: front(3.1, -0.42, 2.5), power: 7, reach: 11, nightOnly: true })
+    if (place.asset === 'lamp_tree') this.flames.push({ at: front(0.95, 0, 2.3), power: 7.5, reach: 12, nightOnly: true })
     if (place.asset === 'lamp_post') this.flames.push({ at: new THREE.Vector3(x + Math.cos(yaw) * 0.6, y + 2, z - Math.sin(yaw) * 0.6), power: 16, reach: 13, nightOnly: true })
   }
 

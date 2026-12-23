@@ -172,3 +172,4 @@ The title screen says "Echoes of the Lantern Road", a working title. It is in `s
 `three.html` and `site/index.html`.
 - **The Wick House** in Millbrook is an invention too: the store where Wilmot Reave keeps the lamps of Long Acre. Eleven hooks run
   over its door, one for each road lamp, and one lamp is alight. The lamp room on its roof can be seen from the lane.
+- **The lamp tree** by the Wick House is where lamps wait to go out on the road: three arms, two cold lamps and one alight.
