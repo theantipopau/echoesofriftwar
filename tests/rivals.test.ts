@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hardened, isFriend, nextRival, settle, type Grudges } from '../src/core/Rivals'
+import { greeting, hardened, isFriend, nextRival, settle, tells, type Grudges } from '../src/core/Rivals'
 import enemies from '../src/data/content/enemies.json'
 import data from '../src/data/content/rivals.json'
 import type { EnemyData } from '../src/data/types'
@@ -15,6 +15,22 @@ describe('grudges', () => {
     const friend = settle(settle(beaten, 'spared'), 'spared')
     expect(isFriend(friend, friendAfter)).toBe(true)
     expect(isFriend(settle(friend, 'slain'), friendAfter)).toBe(false)
+  })
+
+  it('leave a mark, a lesson, and something to get back', () => {
+    const [rival] = rivals
+    const burned = settle(settle(undefined, 'won', undefined, 'old_ring'), 'lost', 'fire')
+    expect(burned).toMatchObject({ wary: 'fire', scars: ['fire'] })
+    expect(burned.taken).toBeUndefined()
+    expect(settle(settle(undefined, 'won', undefined, 'old_ring'), 'fled').taken).toBe('old_ring')
+    const twice = settle(settle(burned, 'lost', 'blade'), 'spared', 'fire')
+    expect(twice).toMatchObject({ wary: 'fire', scars: ['fire', 'blade'] })
+    expect(tells(burned, 'frost', 'fire', data)).toBe(data.wary)
+    expect(tells(burned, 'frost', 'frost', data)).toBe(data.dread)
+    expect([tells(burned, 'fire', 'fire', data), tells(burned, 'frost', 'blade', data)]).toEqual([1, 1])
+    expect(greeting(rival, burned, false)).toBe(rival.marks.fire)
+    expect(greeting(rival, settle(undefined, 'lost', 'blade'), false)).toBe(rival.lines.lost)
+    expect(greeting(rival, burned, true)).toBe(rival.lines.found)
   })
 
   it('send whoever has been met least, but never the dead, friends, or anyone out of their depth', () => {
@@ -38,7 +54,8 @@ describe('grudges', () => {
     for (const { id, stages, lines } of rivals) {
       expect(enemies.some((enemy) => enemy.id === id), id).toBe(true)
       expect(stages.length).toBeGreaterThan(1)
-      for (const ending of ['meet', 'won', 'lost', 'fled', 'spared', 'yield', 'mercy', 'friend', 'slain'] as const) expect(lines[ending]?.length, `${id} ${ending}`).toBeGreaterThan(5)
+      for (const ending of ['meet', 'won', 'lost', 'fled', 'spared', 'yield', 'mercy', 'friend', 'slain', 'wary', 'took', 'found'] as const) expect(lines[ending]?.length, `${id} ${ending}`).toBeGreaterThan(5)
     }
+    for (const { dread, tale, place, marks } of rivals) expect([dread in data.means, tale.includes(place), Object.keys(marks).length]).toEqual([true, true, 4])
   })
 })

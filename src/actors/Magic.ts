@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { PlayerState } from '../core/PlayerState'
+import type { Means } from '../core/Rivals'
 import type { SpellData } from '../data/types'
 import type { Effects } from '../vfx/Effects'
 import type { Physics } from '../world/Physics'
@@ -18,7 +19,7 @@ export interface MagicWorld {
   state: PlayerState
   player: Player
   foes: () => readonly Foe[]
-  hurt: (foe: Foe, damage: number, from: THREE.Vector3, heavy: boolean) => void
+  hurt: (foe: Foe, damage: number, from: THREE.Vector3, heavy: boolean, means: Means) => void
   noise: (sound: string, at: THREE.Vector3) => void
   shake: (amount: number) => void
 }
@@ -69,7 +70,7 @@ export class Magic {
       foe.burnDue += delta
       if (foe.burnDue >= 0.5) {
         foe.burnDue = 0
-        this.world.hurt(foe, Math.max(1, Math.round(foe.burnRate * 0.5)), foe.position, false)
+        this.world.hurt(foe, Math.max(1, Math.round(foe.burnRate * 0.5)), foe.position, false, 'fire')
       }
     }
   }
@@ -120,7 +121,7 @@ export class Magic {
         const to = foe.position.clone().sub(here).setY(0)
         if (to.length() > 1.2 && to.normalize().dot(way) < 0.72) continue
         foe.chilled = spell.seconds!
-        hurt(foe, power, here, false)
+        hurt(foe, power, here, false, 'frost')
       }
     } else if (spell.kind === 'ward') {
       state.raiseWard(power, spell.seconds!)
@@ -137,7 +138,7 @@ export class Magic {
       noise('roots', goal)
       for (const foe of this.near(goal, spell.radius!)) {
         foe.held = spell.seconds! * (foe.look.heavy ? 0.5 : 1)
-        hurt(foe, power, foe.position, false)
+        hurt(foe, power, foe.position, false, 'roots')
       }
     } else {
       effects.ring(goal, color, spell.radius!, STRIKE_DELAY + 0.3)
@@ -145,7 +146,7 @@ export class Magic {
         effects.lightning(goal, color)
         noise('thunder', goal)
         shake(0.9)
-        for (const foe of this.near(goal, spell.radius!)) hurt(foe, power, goal, true)
+        for (const foe of this.near(goal, spell.radius!)) hurt(foe, power, goal, true, 'storm')
       })
     }
   }
@@ -168,7 +169,7 @@ export class Magic {
       shake(0.25)
       for (const foe of this.near(bolt.at, bolt.spell.radius!)) {
         foe.ignite(bolt.spell.burn! * this.world.state.getSpellStrength(bolt.spell.id), bolt.spell.seconds!)
-        hurt(foe, bolt.power, bolt.at.clone().addScaledVector(bolt.way, -1), false)
+        hurt(foe, bolt.power, bolt.at.clone().addScaledVector(bolt.way, -1), false, 'fire')
       }
     }
   }

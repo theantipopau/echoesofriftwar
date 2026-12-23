@@ -185,10 +185,14 @@ The main story, and the opening. All of it was made up for this game.
 
 ## Rivals
 
-Four people with a grudge, in `rivals.json`: Osk Rudkin, Sefa Quillan, Brother Ambrel and Veth Ommin. One finds the player in open country
+Eight people with a grudge, in `rivals.json`: Osk Rudkin, Sefa Quillan, Una Marrable, Wenna Thrupp, Brother Ambrel, Corrin Addick, Veth Ommin and Tobin Crake. One finds the player in open country
 every few minutes, and remembers how the last meeting ended: won, lost, fled or spared. Each comes back stronger, better dressed, and with
 something new to say. Beaten, they give in; the player may let them go or not. Twice spared, a rival is a friend, and comes when the player is
-hard pressed. Killed, they stay dead. Keep them few and written by hand. They hold no ranks, lead no army and are never promoted or replaced.
+hard pressed. Killed, they stay dead. What beats them leaves its own mark on their face (a blade, fire, frost, roots or lightning), and next time they are ready for it. Each
+dreads one thing. A rival who wins takes something from the pack, and gives it up when beaten. Strangers can say where a rival rests and what
+they dread; the place is then on the map, and a rival found there is caught off guard. Keep them few and written by hand. What a rival does
+follows only from their own meetings with the player: they hold no ranks, lead no army, have no feuds with one another, and are never promoted
+or replaced.
 
 ## The south country
 

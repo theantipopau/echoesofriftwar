@@ -1836,5 +1836,81 @@
     ],
     "spriteKey": "enemy_veth_ommin",
     "isElite": true
+  },
+  {
+    "id": "una_marrable",
+    "name": "Una Marrable",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 140,
+      "attack": 10,
+      "speed": 76
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_una_marrable",
+    "isElite": true
+  },
+  {
+    "id": "corrin_addick",
+    "name": "Corrin Addick",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 165,
+      "attack": 13,
+      "speed": 70
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_corrin_addick",
+    "isElite": true
+  },
+  {
+    "id": "wenna_thrupp",
+    "name": "Wenna Thrupp",
+    "type": "bandit",
+    "stats": {
+      "maxHealth": 155,
+      "attack": 11,
+      "speed": 64
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_wenna_thrupp",
+    "isElite": true
+  },
+  {
+    "id": "tobin_crake",
+    "name": "Tobin Crake",
+    "type": "raider",
+    "stats": {
+      "maxHealth": 230,
+      "attack": 14,
+      "speed": 62
+    },
+    "behavior": "aggro",
+    "lootTable": [
+      {
+        "itemId": "healing_potion",
+        "chance": 1
+      }
+    ],
+    "spriteKey": "enemy_tobin_crake",
+    "isElite": true
   }
 ]

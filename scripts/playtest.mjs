@@ -217,6 +217,7 @@ export default async ({ page, shot, go }) => {
   // The pack says what a thing would change, and then it is so.
   const promised = await read(() => { const { state, items } = game; state.addToInventory(items.getItem('mail_shirt')); return state.getDerivedStats().defense })
   await page.keyboard.press('KeyI')
+  await page.waitForTimeout(200) // two presses within one slow frame count as one
   await page.keyboard.press('KeyI')
   await page.locator('.goods .item', { hasText: 'Mail Shirt' }).hover()
   const change = Number(await page.locator('.about .up, .about .down').first().innerText().then((text) => text.replace('\u2212', '-')))
@@ -496,7 +497,7 @@ export default async ({ page, shot, go }) => {
     }
     await field()
     const first = await meet()
-    check('a rival finds you', first?.said.length === 1, JSON.stringify(first))
+    check('a rival finds you', /paid to find you/.test(first?.said.at(-1)), JSON.stringify(first))
     await face()
     await shot('rift_rival', 700)
     await wearDown()
@@ -506,7 +507,7 @@ export default async ({ page, shot, go }) => {
     check('which is remembered', await read(() => game.rivalry.grudges.sefa_quillan.last === 'spared'))
     await field()
     const second = await meet()
-    check('she comes back stronger, and says something else', second.health > first.health && second.said.at(-1) !== first.said[0], JSON.stringify(second))
+    check('she comes back stronger, and says something else', second.health > first.health && second.said.at(-1) !== first.said.at(-1), JSON.stringify(second))
     await face()
     await shot('rift_rival_again', 700)
     await wearDown()
@@ -521,10 +522,54 @@ export default async ({ page, shot, go }) => {
     await read(() => { for (let i = 0; i < 200 && game.rivalry.foe?.isAlive(); i++) { game.rivalry.foe.safe = 0; game.rivalry.foe.takeHit(20, game.player.position, false) } })
     await page.waitForTimeout(300)
     check('and she can be killed, for good', await read(() => game.rivalry.grudges.sefa_quillan.last === 'slain'))
+    // Another, who robs you, is burned, learns from it, and is found at home by asking about him.
+    const rob = await read(() => {
+      const { rivalry, player, state, foes } = game
+      foes.dismiss(() => true)
+      rivalry.meet(player.position, 6, 'osk_rudkin')
+      const before = state.getInventory().length
+      rivalry.end('won')
+      const { taken } = rivalry.grudges.osk_rudkin
+      rivalry.meet(player.position, 6, 'osk_rudkin')
+      const { foe } = rivalry
+      const plain = rivalry.through(foe, 100, 'frost'), feared = rivalry.through(foe, 100, 'fire')
+      const less = state.getInventory().length
+      rivalry.end('lost')
+      foes.dismiss(() => true)
+      return { taken, before, less, after: state.getInventory().length, plain, feared, grudge: rivalry.grudges.osk_rudkin }
+    })
+    check('a rival who wins takes something, and it can be won back', rob.taken && rob.less === rob.before - 1 && rob.after === rob.before && !rob.grudge.taken, JSON.stringify(rob))
+    check('he dreads fire, and it marks him', rob.feared > rob.plain && rob.grudge.scars[0] === 'fire')
+    const scarred = await read(() => {
+      const { rivalry } = game
+      // Every mark in turn, to look at: on four who are otherwise the same as they were.
+      const lost = (by) => ({ bouts: 1, lost: 1, spared: 0, last: 'lost', wary: by, scars: [by] })
+      Object.assign(rivalry.grudges, { sefa_quillan: { ...lost('storm') }, una_marrable: { ...lost('blade') }, corrin_addick: { ...lost('frost') }, wenna_thrupp: { ...lost('roots') } })
+      return rivalry.known().map(({ id, scars }) => [id, ...scars])
+    })
+    check('marks are kept', scarred.length === 5, JSON.stringify(scarred))
+    const gossip = await read(() => { for (let i = 0; i < 99; i++) { const g = game.rivalry.gossip(); if (g.id === 'osk_rudkin') { game.regionProgression.setWorldStateTag('heard_osk_rudkin'); return g.tale } } })
+    check('somebody has seen him', /Ashdown/.test(gossip), gossip)
     await page.keyboard.press('KeyL')
-    await page.getByRole('button', { name: /Rivals, 1/ }).click()
-    await shot('rift_journal', 400)
+    await page.getByRole('button', { name: /Rivals, 5/ }).click()
+    for (const name of ['Osk Rudkin', 'Sefa Quillan', 'Una Marrable', 'Corrin Addick', 'Wenna Thrupp']) {
+      await page.getByRole('button', { name }).click()
+      await shot(`rift_journal_${name.split(' ')[0].toLowerCase()}`, 300)
+    }
     await page.keyboard.press('Escape')
+    const haunts = await read(async () => {
+      const { default: data } = await import('/src/data/content/rivals.json?import')
+      return data.rivals.map(({ id, haunt: [x, z] }) => ({ id, dry: game.terrain.height(x, z) > game.terrain.waterLevel(x, z) + 0.2, slope: +game.terrain.slope(x, z).toFixed(2) }))
+    })
+    check('every resting place is dry, level ground', haunts.every(({ dry, slope }) => dry && slope < 0.5), JSON.stringify(haunts))
+    await read(() => game.foes.dismiss(() => true))
+    await go(610, 590, 180)
+    await page.waitForTimeout(1500)
+    const caught = await read(() => ({ who: game.rivalry.foe?.data.id, said: game.callsNow().at(-1), tag: game.regionProgression.hasWorldStateTag('heard_osk_rudkin') }))
+    check('and there he is, at his supper', caught.who === 'osk_rudkin' && /eating/.test(caught.said) && !caught.tag, JSON.stringify(caught))
+    await face()
+    await read(() => { const { rig, rivalry: { foe }, player } = game; game.weather.set('clear', 24, true); rig.yaw = Math.atan2(foe.position.x - player.position.x, foe.position.z - player.position.z); rig.distance = rig.wanted = 4.5; rig.snap(player.position) })
+    await shot('rift_rival_burned', 300)
     check('there is no truce with a broken word', !(await tags('patrol_hostile')))
   }
 

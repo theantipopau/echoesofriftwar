@@ -38296,6 +38296,98 @@
       "heavy": true,
       "attack": "Attack2",
       "struck": "clay"
+    },
+    "una_marrable": {
+      "looks": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_tunic",
+            "kit_belt",
+            "held_falchion"
+          ],
+          "skin": "#e6c0a4",
+          "hair": "#9a4a22",
+          "colors": {
+            "Tunic": "#7a2f4a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        }
+      ],
+      "reach": 2.4,
+      "heavy": true,
+      "attack": "Attack2"
+    },
+    "corrin_addick": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "hair_short",
+            "beard_short",
+            "kit_gambeson",
+            "kit_belt",
+            "held_sword"
+          ],
+          "skin": "#c99a72",
+          "hair": "#cfcac0",
+          "colors": {
+            "Gambeson": "#3a4a5a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        }
+      ],
+      "reach": 2.7,
+      "heavy": true,
+      "attack": "Attack2"
+    },
+    "wenna_thrupp": {
+      "looks": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_robe",
+            "held_staff"
+          ],
+          "skin": "#d8b194",
+          "hair": "#b9b2a6",
+          "colors": {
+            "Robe": "#4a5236",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        }
+      ],
+      "reach": 2.6,
+      "heavy": true,
+      "attack": "Attack3"
+    },
+    "tobin_crake": {
+      "looks": [
+        {
+          "body": "man",
+          "wear": [
+            "beard_full",
+            "kit_jerkin",
+            "kit_belt",
+            "held_hammer"
+          ],
+          "skin": "#b98662",
+          "hair": "#2a1c14",
+          "colors": {
+            "Jerkin": "#6a5a3a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        }
+      ],
+      "reach": 2.9,
+      "heavy": true,
+      "attack": "Attack3"
     }
   },
   "encounters": [

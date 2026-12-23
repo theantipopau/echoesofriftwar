@@ -31,6 +31,8 @@ export interface Look {
   glow?: string
   /** Which face. Left out, it follows from the rest of the look. 0 is the plain one. */
   face?: number
+  /** Marks left on the face, by what left them. */
+  scars?: string[]
 }
 
 /** One stop on a person's round: where, what they do there, and for how long. */

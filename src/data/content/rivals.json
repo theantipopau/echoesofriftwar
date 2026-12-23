@@ -79,8 +79,24 @@
         "yield": "All right! All right. I am down. Look at me, I am down.",
         "mercy": "You are a strange person. I am going to go and have a think, and something to eat.",
         "friend": "That is my road-robbery, that is. Nobody robs this one but me!",
-        "slain": "Well. That was the end of it, then."
-      }
+        "slain": "Well. That was the end of it, then.",
+        "wary": "Ha! I thought about that one. I had a whole week to think about it!",
+        "took": "That looks nice. I am having that.",
+        "found": "How did you find me? I am eating! This is my eating place!"
+      },
+      "marks": {
+        "fire": "You burned my beard. It took me six years, that beard. Six years!",
+        "frost": "I cannot feel my nose now. I suppose that is one way to stop it whistling.",
+        "roots": "I am still finding thorns. I found one this morning. I will not say where.",
+        "storm": "My hair stands up now, and my teeth taste of spoons. What did you do to me?"
+      },
+      "haunt": [
+        610,
+        560
+      ],
+      "place": "the fields west of Ashdown Farm",
+      "dread": "fire",
+      "tale": "Big fellow, with a hammer and a beard? He eats his supper in the fields west of Ashdown Farm. He sits a long way back from his own fire, mind. He does not like it."
     },
     {
       "id": "sefa_quillan",
@@ -146,8 +162,24 @@
         "yield": "Enough. That was not luck. I yield, and I mean it.",
         "mercy": "Then I owe you one. I hate owing. You will see me again, and you will not enjoy how pleasant I am.",
         "friend": "There. Now we are even. Do not argue with my arithmetic!",
-        "slain": "Tell them that it was close. Please."
-      }
+        "slain": "Tell them that it was close. Please.",
+        "wary": "I paid a man to teach me about that. He was not cheap.",
+        "took": "In place of my fee. I shall write you a receipt.",
+        "found": "Nobody finds me. I am the one who finds people. Who told you?"
+      },
+      "marks": {
+        "fire": "I had to cut off my own hair. I have added it to the bill.",
+        "frost": "Two of my fingers are still white. I count on those fingers.",
+        "roots": "A hedge. I was beaten by a hedge. I have told nobody, and now I have told you.",
+        "storm": "I hear a bell, all day. Nobody else hears it. I would like it to stop."
+      },
+      "haunt": [
+        540,
+        300
+      ],
+      "place": "the woods south of the Foresters’ Post",
+      "dread": "storm",
+      "tale": "A woman in a red cloak, very polite? She sleeps in the woods south of the Foresters’ Post. When it thunders she gets under a cart. I have seen her do it."
     },
     {
       "id": "brother_ambrel",
@@ -213,8 +245,24 @@
         "yield": "Stop, stop. I am an old man, and I am out of breath and out of excuses.",
         "mercy": "I shall have to be better, then. What a dreadful thing to do to a person.",
         "friend": "I told you that I should have to be better! Stand behind me!",
-        "slain": "Ah. I did wonder what it would be like."
-      }
+        "slain": "Ah. I did wonder what it would be like.",
+        "wary": "One learns, my child. One is slow, but one learns.",
+        "took": "An offering! How thoughtful of you.",
+        "found": "Oh dear. I was at my prayers. I was asking for a little more time."
+      },
+      "marks": {
+        "fire": "Fire! I have preached about it for years. I find that I left out most of it.",
+        "frost": "I woke up blue. A child asked me whether I was a saint.",
+        "roots": "Even the brambles have turned on me. I did use to pull them up, in the abbey garden.",
+        "storm": "Struck from above. You may imagine what that does to a man of my profession."
+      },
+      "haunt": [
+        470,
+        960
+      ],
+      "place": "the hills west of the Quiet Abbey",
+      "dread": "frost",
+      "tale": "An old brother with a stick? He says his prayers in the hills west of the Quiet Abbey. He wears three shirts. The cold gets into his bones, poor wicked man."
     },
     {
       "id": "veth_ommin",
@@ -280,8 +328,368 @@
         "yield": "I have no breath. Do what you came to do.",
         "mercy": "Then I carry a cup of yours now. I will bring it back full. We always do.",
         "friend": "I said that I would bring it back full. Drink!",
-        "slain": "Tell the well my name."
-      }
+        "slain": "Tell the well my name.",
+        "wary": "A digger falls into a hole one time only.",
+        "took": "This will buy water. You will not miss it as we would.",
+        "found": "You came to me. That is brave, or it is manners. Either is good."
+      },
+      "marks": {
+        "fire": "You burned me. In my country the sun does that, and we do not thank it either.",
+        "frost": "What was that? It was water, and it was standing still, and it bit me!",
+        "roots": "Green things held my feet. I have dreamed all my life of green things. Not like that.",
+        "storm": "You brought down the sky. My mother told me that the sky was empty."
+      },
+      "haunt": [
+        1090,
+        520
+      ],
+      "place": "the hills east of the Drinking Camp",
+      "dread": "frost",
+      "tale": "One of the Dry Host, with white hair? She keeps to the hills east of the Drinking Camp. She broke the ice on a trough last week, and she screamed. She had never seen any."
+    },
+    {
+      "id": "una_marrable",
+      "from": 2,
+      "stages": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_tunic",
+            "kit_belt",
+            "held_falchion"
+          ],
+          "skin": "#e6c0a4",
+          "hair": "#9a4a22",
+          "colors": {
+            "Tunic": "#7a2f4a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_jerkin",
+            "kit_belt",
+            "kit_cloak",
+            "held_falchion"
+          ],
+          "skin": "#e6c0a4",
+          "hair": "#9a4a22",
+          "colors": {
+            "Jerkin": "#7a2f4a",
+            "Cloak": "#c49a3a"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_gambeson",
+            "kit_cloak",
+            "kit_gloves",
+            "held_sword"
+          ],
+          "skin": "#e6c0a4",
+          "hair": "#9a4a22",
+          "colors": {
+            "Gambeson": "#7a2f4a",
+            "Hat": "#c49a3a",
+            "Cloak": "#c49a3a"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "I make songs about people I have beaten. I am short of a last verse. Hold still.",
+        "won": "They liked the song about you. They want a second one. Do try to fall over slower.",
+        "lost": "I sang the one where I lose. Nobody paid. I am here to change the ending.",
+        "fled": "You left me with half a chorus! Do you know what people do with half a chorus? They throw things.",
+        "spared": "I cannot find a rhyme for mercy. I have tried for days. Pick up your sword, it is easier.",
+        "yield": "Stop! Stop. I cannot sing with that at my throat.",
+        "mercy": "Oh, that is much worse. Now it will have to be a good song.",
+        "friend": "This is the verse where I come back! Everybody join in!",
+        "slain": "No. Not on that note.",
+        "wary": "You did that in the second verse! Nobody does the second verse twice!",
+        "took": "Every song needs a treasure in it. Thank you!",
+        "found": "You came to a rehearsal? Nobody is meant to hear it yet!"
+      },
+      "marks": {
+        "fire": "You singed me! I rhymed it with hinged. I am not proud of that.",
+        "frost": "I sang in a whisper for a week. They said that it was my best work.",
+        "roots": "I have written a lament about a bramble. It has nineteen verses, and you are in all of them.",
+        "storm": "I hit a note, after that lightning, that nobody has ever hit. A window broke."
+      },
+      "haunt": [
+        180,
+        400
+      ],
+      "place": "the fen east of the Leaning Chapel",
+      "dread": "roots",
+      "tale": "The singing woman? She practises in the fen east of the Leaning Chapel, where nobody can throw anything. She will not go near a hedge. She fell into one as a child, she says, and it has four verses."
+    },
+    {
+      "id": "corrin_addick",
+      "from": 4,
+      "stages": [
+        {
+          "body": "man",
+          "wear": [
+            "hair_short",
+            "beard_short",
+            "kit_gambeson",
+            "kit_belt",
+            "held_sword"
+          ],
+          "skin": "#c99a72",
+          "hair": "#cfcac0",
+          "colors": {
+            "Gambeson": "#3a4a5a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hair_short",
+            "beard_short",
+            "kit_gambeson",
+            "kit_cloak",
+            "kit_gloves",
+            "held_sword"
+          ],
+          "skin": "#c99a72",
+          "hair": "#cfcac0",
+          "colors": {
+            "Gambeson": "#3a4a5a",
+            "Cloak": "#2a3340"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_mail",
+            "beard_short",
+            "kit_ringcoat",
+            "kit_cloak",
+            "kit_gloves",
+            "held_sword"
+          ],
+          "skin": "#c99a72",
+          "hair": "#cfcac0",
+          "colors": {
+            "Ringcoat": "#5a5a5c",
+            "Cloak": "#2a3340"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "I taught the sword for thirty years. You hold yours like a ladle. I could not walk past.",
+        "won": "Your left foot is still late. I did tell you. You were unconscious, but I did tell you.",
+        "lost": "That was well done. I have been awake every night since, working out how you did it.",
+        "fled": "One does not leave before the salute. Again, please, from the beginning.",
+        "spared": "You had the stroke, and you did not take it. I never taught anybody that. Show me.",
+        "yield": "Halt. The bout is yours. I say so, and I am the judge.",
+        "mercy": "Then the lesson was mine. I had forgotten how they feel, lessons.",
+        "friend": "Mind your left foot! I will take the other two!",
+        "slain": "Good. That one was on time.",
+        "wary": "No, no. Never show a teacher the same thing twice.",
+        "took": "I shall keep this until your footwork improves.",
+        "found": "You came to me for a lesson. At last! They so seldom do."
+      },
+      "marks": {
+        "fire": "Fire is not a stroke. I have looked. It is in none of the books.",
+        "frost": "My sword hand is stiff in the mornings. I have learned to use the other. Watch.",
+        "roots": "You took away my feet. It was quite correct of you. It is all in the feet.",
+        "storm": "I have been struck by lightning. I mention it only because it was not a fair touch."
+      },
+      "haunt": [
+        1130,
+        300
+      ],
+      "place": "the high ground south of Wexcombe Keep",
+      "dread": "roots",
+      "tale": "A grey man who bows? He walks up and down on the high ground south of Wexcombe Keep, all day, practising his steps. Take away his feet and he has nothing, that one."
+    },
+    {
+      "id": "wenna_thrupp",
+      "from": 3,
+      "stages": [
+        {
+          "body": "woman",
+          "wear": [
+            "hair_plaits",
+            "kit_robe",
+            "held_staff"
+          ],
+          "skin": "#d8b194",
+          "hair": "#b9b2a6",
+          "colors": {
+            "Robe": "#4a5236",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_robe",
+            "kit_mantle",
+            "held_staff"
+          ],
+          "skin": "#d8b194",
+          "hair": "#b9b2a6",
+          "colors": {
+            "Robe": "#4a5236",
+            "Hat": "#5a4a3a",
+            "Cloak": "#5a4a3a",
+            "Fur": "#6a5a48"
+          }
+        },
+        {
+          "body": "woman",
+          "wear": [
+            "hat_hood",
+            "kit_robe",
+            "kit_mantle",
+            "kit_gloves",
+            "held_mace"
+          ],
+          "skin": "#d8b194",
+          "hair": "#b9b2a6",
+          "colors": {
+            "Robe": "#2f3626",
+            "Hat": "#3a2f26",
+            "Cloak": "#3a2f26",
+            "Fur": "#8a7a66"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "You have been killing wolves. Some of those wolves had names. I gave them the names.",
+        "won": "Still breathing? The old grey one lived through worse, and she was prettier.",
+        "lost": "I licked my wounds. That is not a saying. I am old and I live with wolves.",
+        "fled": "You run like a hare. I know what to do about hares.",
+        "spared": "A wolf that lets you go is not hungry yet. What are you waiting for?",
+        "yield": "Down. I am down. My knees went before I did.",
+        "mercy": "You leave the next litter be, then, and I will think about leaving you be.",
+        "friend": "Get behind me, pup! I have seen worse teeth than these!",
+        "slain": "Tell the grey one that I did not come home.",
+        "wary": "Old wolf. Old trap. I do not think so.",
+        "took": "For the den. They like something to chew.",
+        "found": "You walked in here on your own feet? The grey one will be so pleased."
+      },
+      "marks": {
+        "fire": "My pelt is singed. The young ones will not come near me. They smell you on it.",
+        "frost": "You are not the first winter that tried to kill me, pup.",
+        "roots": "You set the green on me? The green and I are old friends. We have had words.",
+        "storm": "It hit the tree, and the tree hit me. I liked that tree."
+      },
+      "haunt": [
+        470,
+        -180
+      ],
+      "place": "the woods north of the Foresters’ Post",
+      "dread": "fire",
+      "tale": "Old Wenna, that lives with the wolves? She dens in the woods north of the Foresters’ Post. Never a light there. She is as frightened of fire as they are."
+    },
+    {
+      "id": "tobin_crake",
+      "from": 6,
+      "stages": [
+        {
+          "body": "man",
+          "wear": [
+            "beard_full",
+            "kit_jerkin",
+            "kit_belt",
+            "held_hammer"
+          ],
+          "skin": "#b98662",
+          "hair": "#2a1c14",
+          "colors": {
+            "Jerkin": "#6a5a3a",
+            "Hat": "#3a3630",
+            "Cloak": "#4a3a34"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_kettle",
+            "beard_full",
+            "kit_gambeson",
+            "kit_belt",
+            "held_hammer"
+          ],
+          "skin": "#b98662",
+          "hair": "#2a1c14",
+          "colors": {
+            "Gambeson": "#6a3a2c",
+            "Hat": "#55565a"
+          }
+        },
+        {
+          "body": "man",
+          "wear": [
+            "hat_kettle",
+            "beard_full",
+            "kit_ringcoat",
+            "kit_cloak",
+            "kit_gloves",
+            "held_hammer"
+          ],
+          "skin": "#b98662",
+          "hair": "#2a1c14",
+          "colors": {
+            "Ringcoat": "#4a4a4c",
+            "Hat": "#55565a",
+            "Cloak": "#6a3a2c"
+          }
+        }
+      ],
+      "lines": {
+        "meet": "I have been hanged, drowned, and dropped off a mill. It never takes. You have a turn.",
+        "won": "Now you know how I feel. You get up, and it is only another morning.",
+        "lost": "See? I told you. It never takes. That is four times now.",
+        "fled": "Do not go! Nobody ever stays to the end. I want to know what happens at the end.",
+        "spared": "You could have found out for both of us, and you stopped. That was rude.",
+        "yield": "All right. That one nearly took.",
+        "mercy": "Not today either, then. I was quite looking forward to it.",
+        "friend": "You cannot kill him, that is my turn next! Oi! Hit me instead!",
+        "slain": "Oh. So that is what it is like. It is quite...",
+        "wary": "I have had that one. It does not take. I told you.",
+        "took": "I will look after this. I will still be here, you see.",
+        "found": "You came all this way to have another go? That is the nicest thing anybody has done."
+      },
+      "marks": {
+        "fire": "Burned! I had not tried burned. That is five.",
+        "frost": "Frozen. I was in a snowdrift for two days. A dog found me. Nice dog.",
+        "roots": "I grew a leaf. Look at that. It is my leaf now, and I water it.",
+        "storm": "Lightning, twice! They told me that it never strikes twice. They tell people anything."
+      },
+      "haunt": [
+        1180,
+        -200
+      ],
+      "place": "the hills north of the Pass",
+      "dread": "storm",
+      "tale": "The one who cannot die? He camps in the hills north of the Pass. He says that nothing frightens him. When the sky growls, he puts a bucket on his head. I only tell you what I saw."
     }
-  ]
+  ],
+  "wary": 0.65,
+  "dread": 1.5,
+  "caught": 0.8,
+  "near": 42,
+  "ask": "Has anybody been asking after me?",
+  "means": {
+    "blade": "a blade",
+    "fire": "fire",
+    "frost": "frost",
+    "roots": "roots",
+    "storm": "lightning"
+  }
 }

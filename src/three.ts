@@ -279,6 +279,20 @@ async function start(): Promise<void> {
     foes, terrain, looks: layout.foes, say: callOut,
     getEnemy: (id) => { const enemy = enemies.getEnemy(id); return enemy && harden(enemy, gameData.hardships.find((step) => step.id === hardship)) },
     beaten: (foe) => state.addExperience(Math.round(foe.data.stats.maxHealth * EXPERIENCE_PER_HEALTH)),
+    take: () => {
+      const loose = state.getInventory().filter(({ type }) => type !== 'quest' && type !== 'mount')
+      const item = loose[Math.floor(Math.random() * loose.length)]
+      if (item) hud.showNotification(`${item.name} was taken from you.`, 'warning')
+      return item ? state.removeFromInventory(item.id) : null
+    },
+    giveBack: (itemId, name) => {
+      const item = items.getItem(itemId)
+      if (!item) return
+      state.addToInventory(item)
+      hud.showNotification(`You took ${item.name} back from ${name}.`, 'success')
+    },
+    heard: (id) => regionProgression.hasWorldStateTag(`heard_${id}`),
+    forget: (id) => regionProgression.clearWorldStateTag(`heard_${id}`),
   }, rivalData.rivals as unknown as ConstructorParameters<typeof Rivalry>[1], rivalData)
   /** Whoever is walking with the player. `until` says when a visitor has done what they came for. */
   let ally: { body: Ally; data: AllyData | null; until: (() => boolean) | null; quiet: number } | null = null
@@ -370,7 +384,7 @@ async function start(): Promise<void> {
     const finisher = swing.damage > 1.5
     const lucky = Math.random() < state.getSkillBonus('crit')
     const bonus = 1 + (finisher ? state.getSkillBonus('finisher') : 0) + (player.justRolled > 0 ? state.getSkillBonus('counter') : 0)
-    const damage = Math.round(state.getDerivedStats().attack * swing.damage * bonus * (lucky ? CRITICAL : 1) * (0.9 + Math.random() * 0.2))
+    const damage = rivalry.through(foe, Math.round(state.getDerivedStats().attack * swing.damage * bonus * (lucky ? CRITICAL : 1) * (0.9 + Math.random() * 0.2)), 'blade')
     const power = state.getEquipment().weapon?.power
     if (power?.kind === 'burn') foe.ignite(power.amount, 3)
     else if (power?.kind === 'chill') foe.chilled = power.amount
@@ -398,9 +412,9 @@ async function start(): Promise<void> {
     foes: () => foes.all,
     noise: (noise, at) => sound.play(noise, at),
     shake: (amount) => rig.shake(amount),
-    hurt: (foe, damage, from, heavy) => {
+    hurt: (foe, damage, from, heavy, means) => {
       if (!foe.isAlive()) return
-      const dealt = Math.max(1, Math.round(damage))
+      const dealt = rivalry.through(foe, Math.max(1, Math.round(damage)), means)
       foe.takeHit(dealt, from, heavy, from === foe.position)
       number(chest.copy(foe.position).setY(foe.position.y + foe.character.height), String(dealt), heavy ? 'big' : '')
       if (heavy) hitStop = 0.06
@@ -519,7 +533,7 @@ async function start(): Promise<void> {
   }
   const talkTo = (person: Person) => {
     if (person.data) dialogue.applyQuestResult(questJournal.onTalk(person.data.id, state))
-    converse(person.data ?? smallTalk(person, layout, player.position), person)
+    converse(person.data ?? smallTalk(person, layout, player.position, rivalry.gossip()), person)
   }
 
   // --- Things to use
@@ -719,7 +733,9 @@ async function start(): Promise<void> {
   }
   const book = new Book(hudRoot, {
     player: state, heroName: () => heroName, portrait: () => { const look = composeHero(hero, Object.values(state.getEquipment())); return portraits.of(`hero:${JSON.stringify(look)}`, look, true) }, quests: () => questJournal.getViewState(), tracked: () => tracked, track: (id) => (tracked = id), goal,
-    rivals: () => rivalry.known(),
+    rivals: () => rivalry.known().map(({ look, ...rival }) => ({ ...rival, portrait: portraits.of(`rival:${rival.id}:${rival.lost}:${rival.scars}`, look) })),
+    itemName: (id) => items.getItem(id)?.name ?? id,
+    haunts: () => rivalry.known().flatMap(({ rests }) => (rests ? [rests.at] : [])),
     lore, hasRead: (id) => regionProgression.hasWorldStateTag(`lore:${id}`), skills,
     map: hud.map, terrain, marks: layout.landmarks,
     people: () => people.all.flatMap((person) => (person.data ? [{ at: [person.position.x, person.position.z] as Point, mark: marksFor.get(person) ?? null }] : [])),

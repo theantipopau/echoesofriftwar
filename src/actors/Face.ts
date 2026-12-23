@@ -73,7 +73,7 @@ export class Face {
     const seed = faceSeed(look)
     const build = [...faceBuild(seed), human ? faceAge(look, seed) : 0]
     this.head = root.getObjectByName('Head') ?? null
-    for (const mesh of meshes) this.settle(mesh, build, seed, faceStubble(look, seed), look.hair)
+    for (const mesh of meshes) this.settle(mesh, build, seed, faceStubble(look, seed), look.hair, look.scars ?? [])
   }
 
   /** Null for bodies without a face of this kind. */
@@ -86,7 +86,7 @@ export class Face {
   }
 
   /** Work the build into the mesh, and keep only the shape keys that move. */
-  private settle(mesh: THREE.Mesh, build: number[], seed: number, stubble: number, hair: string): void {
+  private settle(mesh: THREE.Mesh, build: number[], seed: number, stubble: number, hair: string, scars: string[]): void {
     const names = mesh.morphTargetDictionary!
     const source = mesh.geometry as THREE.BufferGeometry
     const geometry = new THREE.BufferGeometry()
@@ -112,6 +112,7 @@ export class Face {
     }
     if (this.human && (mesh.material as THREE.Material).name.startsWith('Eye')) this.dyeEyes(geometry, IRISES[seed % IRISES.length])
     if (stubble > 0 && (mesh.material as THREE.Material).name.startsWith('Skin')) this.unshaven(geometry, stubble, hair)
+    if (scars.length && (mesh.material as THREE.Material).name.startsWith('Skin')) this.scarred(geometry, scars)
     mesh.geometry = geometry
     mesh.morphTargetDictionary = Object.fromEntries(MOVES.filter((name) => names[name] !== undefined).map((name, i) => [name, i]))
     mesh.morphTargetInfluences = Object.keys(mesh.morphTargetDictionary).map(() => 0)
@@ -137,6 +138,37 @@ export class Face {
       const grain = 0.82 + 0.36 * Math.abs((Math.sin(v * 12.9898) * 43758.5453) % 1) // short hairs, not a stain
       const shade = (skin: number, dark: number) => skin * lerp(1, Math.min(1, (0.34 + dark * 0.5) * grain), grown)
       colour.setXYZ(v, shade(colour.getX(v), tint.r), shade(colour.getY(v), tint.g + 0.08), shade(colour.getZ(v), tint.b + 0.18))
+    }
+    geometry.setAttribute('color', colour)
+  }
+
+  /** Old hurts, each with its own shape and side of the face, so that several can be read at once. */
+  private scarred(geometry: THREE.BufferGeometry, scars: string[]): void {
+    const colour = (geometry.attributes.color as THREE.BufferAttribute | undefined)?.clone()
+    if (!colour) return
+    const { smoothstep, lerp } = THREE.MathUtils
+    for (let v = 0; v < colour.count; v++) {
+      from.fromBufferAttribute(geometry.attributes.position as THREE.BufferAttribute, v)
+      from.y -= HEAD_HEIGHT
+      const { x, y, z } = from.normalize()
+      if (z < 0) continue
+      const rough = Math.abs((Math.sin(v * 12.9898) * 43758.5453) % 1)
+      const blot = (cx: number, cy: number, size: number) => 1 - smoothstep(Math.hypot(x - cx, y - cy) + rough * 0.06, size * 0.55, size)
+      const line = (x0: number, y0: number, x1: number, y1: number) => {
+        const t = THREE.MathUtils.clamp(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+        return 1 - smoothstep(Math.hypot(x - x0 - t * (x1 - x0), y - y0 - t * (y1 - y0)), 0.02, 0.055)
+      }
+      const shapes: Record<string, [number, number[]]> = {
+        blade: [line(0.2, 0.34, 0.5, -0.34), [0.86, 0.42, 0.38]],
+        fire: [blot(-0.62, -0.2, 0.42), [0.8, 0.42, 0.36]],
+        frost: [Math.max(blot(0, -0.22, 0.2), blot(0.62, -0.12, 0.26)), [0.42, 0.34, 0.5]],
+        roots: [Math.max(line(-0.42, -0.42, 0.05, -0.7), line(-0.5, -0.56, 0, -0.84), line(0.2, -0.5, 0.45, -0.66)), [0.75, 0.4, 0.34]],
+        storm: [Math.max(line(-0.3, 0.5, -0.42, 0), line(-0.42, 0, -0.3, -0.3), line(-0.42, 0, -0.62, -0.25), line(-0.3, -0.3, -0.42, -0.55)), [0.62, 0.24, 0.22]],
+      }
+      for (const scar of scars) {
+        const [much, [r, g, b]] = shapes[scar] ?? [0, [1, 1, 1]]
+        if (much > 0) colour.setXYZ(v, colour.getX(v) * lerp(1, r, much), colour.getY(v) * lerp(1, g, much), colour.getZ(v) * lerp(1, b, much))
+      }
     }
     geometry.setAttribute('color', colour)
   }

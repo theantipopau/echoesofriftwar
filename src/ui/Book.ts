@@ -31,7 +31,10 @@ export interface BookWorld {
   track: (questId: string) => void
   goal: () => Point | null
   /** Rivals met so far, and what lies between you. */
-  rivals: () => ReturnType<Rivalry['known']>
+  rivals: () => Array<Omit<ReturnType<Rivalry['known']>[number], 'look'> & { portrait: string }>
+  itemName: (id: string) => string
+  /** Where rivals are said to rest. */
+  haunts: () => Point[]
   lore: LoreData[]
   hasRead: (loreId: string) => boolean
   skills: { branches: Array<{ id: string; name: string; description: string }>; skills: SkillData[] }
@@ -300,11 +303,16 @@ export class Book {
     const lore = world.lore.find(({ id }) => id === this.chosen)
     if (this.section === 'lore' && lore) detail.append(el('h3', '', lore.title), el('small', '', lore.place), el('p', 'script', lore.text))
     else if (this.section === 'rivals' && rivals.length) {
-      const { name, bouts, lost, spared, last, friend } = rivals.find(({ id }) => id === this.chosen)!
-      detail.append(el('h3', '', name), el('p', '', last === 'slain' ? 'Dead, by your hand.' : friend ? 'You let them go once too often to be enemies. If you are hard pressed in the open, they may come.' : { won: 'They beat you, and will say so.', lost: 'You beat them, and they got away. They will come better dressed.', fled: 'You left before it was settled.', spared: 'You had them beaten, and let them go. They have not decided what to make of it.' }[last]))
+      const { name, bouts, lost, spared, last, friend, portrait, wary, scars, rests, taken } = rivals.find(({ id }) => id === this.chosen)!
+      const face = el('img', 'likeness')
+      Object.assign(face, { src: portrait, alt: '' })
+      detail.append(face, el('h3', '', name), el('p', '', last === 'slain' ? 'Dead, by your hand.' : friend ? 'You let them go once too often to be enemies. If you are hard pressed in the open, they may come.' : { won: 'They beat you, and will say so.', lost: 'You beat them, and they got away. They will come better dressed.', fled: 'You left before it was settled.', spared: 'You had them beaten, and let them go. They have not decided what to make of it.' }[last]))
       const table = el('dl', 'tally')
       for (const [what, times] of [['Meetings', bouts], ['Beaten', lost], ['Spared', spared]] as const) table.append(el('dt', '', what), el('dd', '', String(times)))
+      const facts: Array<[string, string | undefined]> = last === 'slain' ? [] : [['Marked by', scars.join(', ')], ['Ready for', wary], ['Fears', rests?.dread], ['Rests in', rests?.place], ['Has your', taken && world.itemName(taken)]]
+      for (const [what, is] of facts) if (is) table.append(el('dt', '', what), el('dd', '', is))
       detail.append(table)
+      if (!rests && !friend && last !== 'slain') detail.append(el('small', '', 'Ask people on the road whether anybody has been looking for you.'))
     } else if (quest) {
       detail.append(el('h3', '', quest.title), el('p', '', quest.description ?? ''))
       const steps = el('div', 'steps-left')
@@ -356,6 +364,13 @@ export class Book {
       context.strokeText(mark === 'offer' ? '!' : '?', x, z + 12)
       context.fillText(mark === 'offer' ? '!' : '?', x, z + 12)
     }
+    context.fillStyle = '#e8705a'
+    for (const at of world.haunts()) {
+      const [x, z] = spot(at)
+      context.strokeText('×', x, z + 12)
+      context.fillText('×', x, z + 12)
+    }
+    context.fillStyle = '#ffcb6b'
     const goal = world.goal()
     if (goal) {
       const [x, z] = spot(goal)

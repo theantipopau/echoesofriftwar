@@ -215,7 +215,7 @@
       "rate": 1.0
     },
     "brother_ambrel": {
-      "timbre": "high",
+      "timbre": "low",
       "pitch": 0.8,
       "rate": 0.88
     },
@@ -223,6 +223,26 @@
       "timbre": "high",
       "pitch": 0.8,
       "rate": 0.9
+    },
+    "una_marrable": {
+      "timbre": "high",
+      "pitch": 0.85,
+      "rate": 1.04
+    },
+    "corrin_addick": {
+      "timbre": "low",
+      "pitch": 0.85,
+      "rate": 0.92
+    },
+    "wenna_thrupp": {
+      "timbre": "high",
+      "pitch": 0.85,
+      "rate": 0.86
+    },
+    "tobin_crake": {
+      "timbre": "low",
+      "pitch": 0.85,
+      "rate": 0.94
     }
   },
   "recorded": {
@@ -536,6 +556,42 @@
       "accent": "en-gb-scotland",
       "pace": 0.9,
       "tone": -0.8
+    },
+    "una_marrable": {
+      "blend": {
+        "bf_lily": 0.6,
+        "af_bella": 0.4
+      },
+      "accent": "en-gb-x-gbclan",
+      "pace": 1.04,
+      "tone": 0.6
+    },
+    "corrin_addick": {
+      "blend": {
+        "bm_daniel": 0.6,
+        "bm_george": 0.4
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 0.92,
+      "tone": -0.4
+    },
+    "wenna_thrupp": {
+      "blend": {
+        "bf_isabella": 0.6,
+        "af_nicole": 0.4
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 0.86,
+      "tone": -2.2
+    },
+    "tobin_crake": {
+      "blend": {
+        "am_onyx": 0.6,
+        "bm_lewis": 0.4
+      },
+      "accent": "en-gb-scotland",
+      "pace": 0.94,
+      "tone": -2.4
     }
   },
   "greetings": {

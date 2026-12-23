@@ -11,7 +11,7 @@ import country from '../src/data/content/worlds/country.json'
 const lines = new Map<string, string>()
 for (const { id, dialogueTree } of npcs) for (const { text } of Object.values(dialogueTree) as Array<{ text: string }>) lines.set(keyOf(id, text), `${id}: ${text}`)
 for (const { shots } of tales) for (const { text } of shots) lines.set(keyOf('narrator', text), `narrator: ${text}`)
-for (const { id, lines: said } of rivals.rivals) for (const text of Object.values(said)) lines.set(keyOf(id, text), `${id}: ${text}`)
+for (const { id, lines: said, marks } of rivals.rivals) for (const text of [...Object.values(said), ...Object.values(marks)]) lines.set(keyOf(id, text), `${id}: ${text}`)
 for (const [id, { arrive, part, barks }] of Object.entries(country.allies)) for (const text of [arrive, part, ...barks]) lines.set(keyOf(id, text), `${id}: ${text}`)
 
 describe('recordings', () => {
