@@ -25,16 +25,16 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 | Opening: lessons, The Evening Round, Word for the Lamp-Hangers | Built |
 | M6 Load size: 65 MB to 39 MB, by packing models | Built. Pictures of ground and walls are the next largest part |
 | M5 Remove Babylon | Not started. Play the old campaign through in the new game first |
-| M6 Polish: sound, gamepad, touch, load size | Sound and moving faces built. The rest not started |
+| M6 Polish: sound, gamepad, touch, load size | Sound, moving faces, load size, controller and touch built. Not tried on a real controller or phone |
 
 ## Known gaps
 
 - Every sound is synthesised. Nobody has yet judged them by ear.
 - Cloth sways by a sum and not by true cloth physics, so it can pass through a scabbard or a raised knee.
-- Rain falls through roofs and awnings, villagers do not shelter from it, and a save does not keep the weather.
+- The ground under a roof or an awning still looks wet, though no rain falls there.
 - Moredhel and Tsurani still use the older, plainer bodies.
 - Tunics and cloaks are flat: their folds are painted on in even stripes. Wilmot Reave's new mantle (LP-01) is the first with folds in its shape. The rest still need it.
-- A busy town view draws about 5 million triangles in 1,600 calls, passes for shadow and shading included, which is over the budget in `docs/ART_BIBLE.md`. The calls cost more than the triangles, and people are the largest share.
+- A busy town view draws about 4.7 million triangles in 1,500 calls, passes for shadow and shading included, which is over the budget in `docs/ART_BIBLE.md`. The calls cost more than the triangles, and people are the largest share.
 - Every quest is finished by a rules test (`tests/everyQuest.test.ts`), and parts of the game are played by script. Nobody has played it from start to end by hand.
 - Foes walk straight at you and slide round obstacles. Villagers do find paths.
 - Merchants hand over their stock, as in the Babylon game. There is no money.
@@ -64,3 +64,11 @@ The older Babylon roadmap is in `docs/archive/ROADMAP_BABYLON.md`.
 - WebGPU was tried on a test scene of 1,000 objects and was slower here than WebGL (6.6 ms a frame against 3.4). Moving would also mean rewriting every custom shader. Not planned until that changes.
 - `PART=evenlight` plays Charlotte's story with real keys: the draughts, the Draught, the flame, and a reload with the lantern still lit. The ten keepers' own errands are taken as done.
 - Far ground and far trees are drawn with fewer triangles, people out of sight are not drawn, and the land is worked out in about half the time at the start.
+
+## Controller, touch and shelter
+
+- The game can be played with a standard controller or on a touch screen. Key names, lessons and the list of controls change to suit whatever was used last.
+- Phones start on the low picture quality. The first load is still about 40 MB.
+- Rain and snow stop at roofs. Townsfolk hurry home in a storm and come out again after it; the watch and people with work to give stay out. A save keeps the weather.
+- Far people are drawn without eyes, brows, buckles and belts.
+- `PART=pad`, `touch` and `rain` check all this. The controller is a pretend one and the touches come from Chrome.

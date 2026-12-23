@@ -211,7 +211,7 @@ export class Stage {
     // A strike flickers: down, up again, and away.
     this.flash = Math.max(0, this.flash - delta * (this.flash > 0.55 && this.flash < 0.7 ? 0.9 : 2.4))
     this.grey.copy(this.fog.color).multiplyScalar(1.5).addScalar(0.03 + this.flash * 0.5)
-    this.downpour.update(delta, this.camera.position, this.air ?? this.STILL, this.grey, this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)))
+    this.downpour.update(this.renderer, delta, this.camera.position, this.air ?? this.STILL, this.grey, this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)))
     this.renderer.info.reset()
     this.composer.render(delta)
   }

@@ -192,7 +192,7 @@ async function start(): Promise<void> {
       questJournal: questJournal.getSnapshot(),
       regionProgression: regionProgression.getSnapshot(),
       world: { environmentMode: 'region', activeDungeon: null, dungeonAutoVisitedIds: [] },
-      extra: { name: heroName, look: hero, hour, playSeconds, trackedQuestId: tracked },
+      extra: { name: heroName, look: hero, hour, playSeconds, trackedQuestId: tracked, weather: weather.getSnapshot() },
     }
   }
   function save(slot: SlotId = 'auto'): boolean {
@@ -211,6 +211,7 @@ async function start(): Promise<void> {
       hour = extra.hour
       playSeconds = extra.playSeconds
       tracked = extra.trackedQuestId
+      if (extra.weather) weather.restore(extra.weather)
     }
     const { x, z } = saved.position
     const { bounds } = layout
@@ -661,7 +662,7 @@ async function start(): Promise<void> {
   })
 
   // --- Loop
-  const input = new Input(canvas)
+  const input = new Input(canvas, hudRoot)
   const caster = new THREE.Raycaster()
   const aimPlane = new THREE.Plane()
   const aimPoint = new THREE.Vector3()
@@ -751,6 +752,7 @@ async function start(): Promise<void> {
   }
 
   function step(real: number, time: number): void {
+    input.poll(real)
     if (phase !== 'play') return showcase(real, time)
     const paused = book.isOpen()
     const talking = hud.isTalking()
@@ -782,7 +784,7 @@ async function start(): Promise<void> {
     redress()
     aimPlane.set(THREE.Object3D.DEFAULT_UP, -player.position.y - 0.8)
     caster.setFromCamera(input.mouse as THREE.Vector2, camera)
-    const aim = caster.ray.intersectPlane(aimPlane, aimPoint)
+    const aim = input.points() ? caster.ray.intersectPlane(aimPlane, aimPoint) : null
     if (delta > 0) {
       player.update(delta, talking || state.isDead() ? null : input, rig.yaw, aim, foes.all, (target, swing) => strikeFoe(target as Foe, swing))
       foes.update(delta, prey)
@@ -795,6 +797,7 @@ async function start(): Promise<void> {
       magic.update(delta)
       room?.update(delta)
       if (!delve && !room) {
+        people.rain = Math.max(weather.air.rain, weather.air.snow * 0.5)
         fauna.update(delta, time, player.position)
         people.update(delta, player.position, stage.night, (x, z) => player.nudge(x, z))
       }

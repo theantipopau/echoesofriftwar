@@ -1,9 +1,11 @@
 import type { GameUi } from '../core/DialogueController'
 import type { PlayerState } from '../core/PlayerState'
+import type { Lesson } from '../core/Lessons'
 import type { DialogueViewState, QuestViewState } from '../core/viewTypes'
 import type { SpellData } from '../data/types'
 import type { Point, Terrain } from '../world/terrain'
 import { el, lamp } from './dom'
+import { cap, currentDevice } from './keys'
 import { arrow, drawMap } from './map'
 import './hud.css'
 
@@ -81,7 +83,7 @@ export class Hud implements GameUi {
       icon.append(line)
       slot.style.setProperty('--spell', spell.color)
       slot.setAttribute('aria-label', spell.name)
-      slot.append(icon, wait, el('kbd', '', String(i + 1)))
+      slot.append(icon, wait, cap(`Digit${i + 1}`))
       return { spell, root: slot, wait }
     })
     this.spellBar.append(...this.slots.map(({ root: slot }) => slot))
@@ -95,11 +97,15 @@ export class Hud implements GameUi {
   private readonly lesson = el('div', 'lesson')
   private taught: string | null = null
   /** One thing to try next. The list of every key is in the menu. */
-  setLesson(lesson: { id: string; keys: string; text: string } | null, show = true): void {
+  setLesson(lesson: Lesson | null, show = true): void {
     this.lesson.hidden = !lesson || !show
-    if (this.taught === (lesson?.id ?? null)) return
-    this.taught = lesson?.id ?? null
-    if (lesson) this.lesson.replaceChildren(el('kbd', '', lesson.keys), el('span', '', lesson.text))
+    const device = currentDevice()
+    const key = lesson && `${lesson.id}:${device}`
+    if (this.taught === key) return
+    this.taught = key
+    if (!lesson) return
+    const { keys, text = lesson.text } = device === 'keys' ? lesson : lesson[device]
+    this.lesson.replaceChildren(el('kbd', '', keys), el('span', '', text))
   }
 
   // --- GameUi, called by the core -------------------------------------------
@@ -131,13 +137,13 @@ export class Hud implements GameUi {
     if (picture) portrait.src = picture
     const options = view.options.map((option, i) => {
       const button = el('button')
-      button.append(el('kbd', '', String(i + 1)), option.text)
+      button.append(cap(`Digit${i + 1}`, true), option.text)
       button.addEventListener('click', () => onChoice(option.id))
       return button
     })
     if (!options.length) {
       const leave = el('button')
-      leave.append(el('kbd', '', 'E'), 'Farewell')
+      leave.append(cap('KeyE', true), 'Farewell')
       leave.addEventListener('click', onClose)
       options.push(leave)
     }
@@ -201,7 +207,7 @@ export class Hud implements GameUi {
     this.points.hidden = points < 1
     if (points > 0 && this.points.dataset.count !== String(points)) {
       this.points.dataset.count = String(points)
-      this.points.replaceChildren(el('kbd', '', 'K'), ` ${points} skill ${points === 1 ? 'point' : 'points'}`)
+      this.points.replaceChildren(cap('KeyK'), ` ${points} skill ${points === 1 ? 'point' : 'points'}`)
     }
     const open = quests.filter((quest) => !quest.complete)
     const quest = open.find(({ id }) => id === tracked) ?? open[0]
@@ -332,7 +338,7 @@ export class Hud implements GameUi {
     this.prompt.hidden = text === null
     if (text !== null && this.prompt.dataset.text !== text) {
       this.prompt.dataset.text = text
-      this.prompt.replaceChildren(el('kbd', '', 'E'), text)
+      this.prompt.replaceChildren(cap('KeyE'), text)
     }
   }
 

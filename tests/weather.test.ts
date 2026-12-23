@@ -40,4 +40,15 @@ describe('weather', () => {
     weather.set('clear', 5, true)
     for (let n = 0; n < 60; n++) expect(weather.update(1, 0.01, 'farm')).toBeNull()
   })
+
+  it('is the same sky after a save, and shrugs off weather it has never heard of', () => {
+    const before = new Weather(data, dice(5))
+    before.set('storm', 3, true)
+    const after = new Weather(data, dice(9))
+    after.restore(JSON.parse(JSON.stringify(before.getSnapshot())))
+    expect(after.getSnapshot()).toEqual(before.getSnapshot())
+    expect(after.air).toEqual(before.air)
+    after.restore({ kind: 'frogs', left: 2, wet: 1 })
+    expect(after.kind).toBe('storm')
+  })
 })

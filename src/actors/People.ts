@@ -11,6 +11,8 @@ import type { Mood } from './Face'
 const SEEN = 78
 const FORGOTTEN = 100
 const WALK = 1.25
+/** How fast folk go when it rains on them. */
+const HURRY = 2.5
 const GREETING_RANGE = 3.6
 const GREETING_REST = 50
 /** Ordinary folk are indoors when it is darker than this. */
@@ -43,6 +45,10 @@ export interface Person {
   indoors: boolean
   stuck: number
   mood: Mood
+  /** How hard it must rain, 0..1, to send them in. Some mind it sooner than others. */
+  hardy: number
+  /** Just out of their own door, and on the way back to what they were doing. */
+  returning: boolean
 }
 
 export interface Speech {
@@ -98,6 +104,7 @@ export class People {
       character: null, wait: seconds * Math.random(), path: [], doing: null, speed: 0, greeted: 0, talkingTo: null, talkLeft: 0, speaking: false, indoors: false, stuck: 0,
       // Most folk are easy in themselves, and guards are not.
       mood: routine[0].do === 'Watch' ? 'grim' : 'plain',
+      hardy: 0.3 + Math.random() * 0.5, returning: false,
     })
   }
 
@@ -133,13 +140,21 @@ export class People {
     person.character?.play('Nod', { fadeIn: 0.2 })
   }
 
+  /** How hard it is raining, 0..1. Snow counts for half. */
+  rain = 0
+
+  /** Whether somebody would sooner be at home. Those with a story to tell, and the watch, stay where they are. */
+  private wantsHome(person: Person, night: number): boolean {
+    return !person.data && person.home !== null && person.routine[0].do !== 'Watch' && (night > BEDTIME || this.rain > person.hardy)
+  }
+
   update(delta: number, player: THREE.Vector3, night: number, shoulder: (x: number, z: number) => void): void {
     let planned = false // one new path a frame is plenty
     for (const person of this.all) {
       const away = Math.hypot(person.position.x - player.x, person.position.z - player.z)
       if (!person.character) {
         if (away > SEEN || person.indoors) {
-          this.keepHours(person, night)
+          this.keepHours(person, night, away < FORGOTTEN)
           continue
         }
         person.character = new Character(this.assets, person.look, typeof person.look === 'string' ? this.layout.models[person.look]?.scale : undefined)
@@ -157,14 +172,15 @@ export class People {
     this.gossip(delta, player)
   }
 
-  /** Out of sight, folk still go to bed and get up. */
-  private keepHours(person: Person, night: number): void {
-    if (person.data || person.routine[0].do === 'Watch' || !person.home) return
-    const abed = night > BEDTIME
-    if (abed === person.indoors) return
+  /** Out of sight, folk still go in and come out. With the player near, they come out by the door. */
+  private keepHours(person: Person, night: number, seen: boolean): void {
+    const abed = this.wantsHome(person, night)
+    if (abed === person.indoors || !person.home) return
     person.indoors = abed
     person.path = []
-    const at = abed ? person.home : person.routine[person.spot].at
+    person.returning = !abed && seen
+    if (person.returning) person.wait = Math.random() * 6
+    const at = abed || seen ? person.home : person.routine[person.spot].at
     person.position.set(at[0], this.terrain.height(...at), at[1])
   }
 
@@ -173,6 +189,10 @@ export class People {
     const { position } = person
     let want = 0
     person.greeted -= delta
+    const bed = this.wantsHome(person, night)
+    const caught = bed && this.rain > person.hardy
+    // Caught in the rain, they drop what they were about and make for the door.
+    if (caught && person.path.length && distance(person.path[person.path.length - 1], person.home!) > 2) person.path = []
 
     if (person.talkingTo) {
       const other = person.talkingTo === 'player' ? player : person.talkingTo.position
@@ -190,7 +210,7 @@ export class People {
         const ahead = this.all.some((other) => other !== person && !other.indoors && other.position.distanceTo(position) < 0.8 && Math.cos(angleTo(position, other.position) - person.yaw) > 0.6)
         const blocked = (away < 1.1 && Math.cos(angleTo(position, player) - person.yaw) > 0.5) || ahead
         if (blocked) person.stuck += delta
-        want = blocked && person.stuck < 1.5 ? 0 : WALK
+        want = blocked && person.stuck < 1.5 ? 0 : caught ? HURRY : WALK
         if (person.stuck > 3) person.stuck = 0
         const step = Math.min(gap, person.speed * delta)
         position.x += ((x - position.x) / gap) * step
@@ -198,13 +218,12 @@ export class People {
       }
       if (!person.path.length) this.arrive(person)
     } else {
-      const bed = !person.data && person.home && night > BEDTIME && person.routine[0].do !== 'Watch'
       if (bed && distance([position.x, position.z], person.home!) < 1) {
         person.indoors = true
         return planned
       }
       if (!person.doing) {
-        const { do: clip } = person.routine[person.spot]
+        const clip = person.returning ? 'Stand' : person.routine[person.spot].do
         character.play(this.assets.clips.has(clip) ? clip : 'Stand', { fadeIn: 0.4 })
         person.doing = clip
       }
@@ -213,9 +232,10 @@ export class People {
       if (curious) person.yaw = turnTowards(person.yaw, angleTo(position, player), delta * 4)
       else if (yaw !== undefined) person.yaw = turnTowards(person.yaw, THREE.MathUtils.degToRad(yaw), delta * 3)
       person.wait -= delta
-      if (!planned && (bed || (person.wait <= 0 && person.routine.length > 1 && away > 3))) {
+      if (!planned && (bed || (person.wait <= 0 && (person.routine.length > 1 || person.returning) && away > 3))) {
         planned = true
-        if (!bed) person.spot = (person.spot + 1) % person.routine.length
+        if (!bed && !person.returning) person.spot = (person.spot + 1) % person.routine.length
+        person.returning = false
         const goal = bed ? person.home! : person.routine[person.spot].at
         person.path = this.paths.find([position.x, position.z], goal) ?? []
         person.wait = person.routine[person.spot].seconds
@@ -236,6 +256,7 @@ export class People {
     character.root.position.copy(position)
     character.root.rotation.y = person.yaw
     character.root.visible = away < SEEN
+    character.setFar(away > (character.far ? 20 : 23))
     if (character.face) {
       const { face } = character
       const friend = person.talkingTo

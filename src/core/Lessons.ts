@@ -6,6 +6,9 @@ export interface Lesson {
   after?: string
   keys: string
   text: string
+  /** The same for a controller and for a touch screen. The words are only given where they differ. */
+  pad: { keys: string; text?: string }
+  touch: { keys: string; text?: string }
 }
 
 /** Teaches the controls one at a time, by waiting for each to be used. What is learned is kept with the save. */

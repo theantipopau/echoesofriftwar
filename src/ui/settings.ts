@@ -12,6 +12,8 @@ const KEY = 'echoes_of_riftwar_three_settings'
 export const settings: Settings = { quality: 'high', cameraSpeed: 1, shake: true, textSize: 1, volume: 0.8, music: 0.6 }
 
 try {
+  // A phone starts with the plainer picture. What the player chooses is kept.
+  if (matchMedia('(pointer: coarse)').matches) settings.quality = 'low'
   Object.assign(settings, JSON.parse(localStorage.getItem(KEY) ?? '{}'))
 } catch {
   // Unreadable settings are not worth stopping for: the defaults stand.

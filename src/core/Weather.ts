@@ -15,6 +15,13 @@ export interface WeatherData {
   remarks: Record<string, string[]>
 }
 
+export interface WeatherSnapshot {
+  kind: string
+  /** Hours until it changes. */
+  left: number
+  wet: number
+}
+
 const PARTS = ['cover', 'rain', 'snow', 'fog', 'wind', 'storm'] as const
 /** Seconds for the sky to go two thirds of the way to what is coming. */
 const TURN = 14
@@ -62,6 +69,17 @@ export class Weather {
     if (this.air.storm < 0.5 || (this.boltIn -= seconds) > 0) return null
     this.boltIn = 4 + this.roll() * 11
     return 120 + this.roll() ** 2 * 2400
+  }
+
+  getSnapshot(): WeatherSnapshot {
+    return { kind: this.kind, left: this.left, wet: this.wet }
+  }
+
+  /** The sky as it was left. Weather this version does not know is passed over. */
+  restore({ kind, left, wet }: WeatherSnapshot): void {
+    if (!this.data.kinds[kind]) return
+    this.set(kind, left, true)
+    this.wet = wet
   }
 
   remark(): string | null {

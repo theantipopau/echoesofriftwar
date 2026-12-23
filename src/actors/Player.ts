@@ -162,7 +162,7 @@ export class Player {
     if (!dead && input?.wasPressed('Space') && this.dodgeLeft <= 0 && state.tryDodge()) {
       this.combo.cancel()
       this.dodgeLeft = this.dodgeSeconds
-      this.dodgeDirection.copy(wants ? want : new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)))
+      this.dodgeDirection.copy(wants ? want : new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw))).normalize()
       this.yaw = Math.atan2(this.dodgeDirection.x, this.dodgeDirection.z)
       this.character.play('Dodge', { fadeIn: 0.04 })
       this.effects.dust(this.position, 9)

@@ -1,3 +1,4 @@
+import type { WeatherSnapshot } from './Weather'
 import type { PlayerSnapshot } from './PlayerState'
 import type { QuestJournalSnapshot } from './QuestJournal'
 import type { RegionProgressionSnapshot } from './RegionProgression'
@@ -22,6 +23,8 @@ export interface SaveExtra {
   hour: number
   playSeconds: number
   trackedQuestId: string | null
+  /** Missing from older saves, which wake to clear weather. */
+  weather?: WeatherSnapshot
 }
 
 export interface SaveSummary {

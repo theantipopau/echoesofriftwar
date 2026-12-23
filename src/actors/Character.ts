@@ -15,6 +15,9 @@ const RUN_STRIDE = 3.4
 const SETTLE = 0.2
 const turnOf = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians))
 
+/** Triangles in the largest part that is left out from afar. */
+const SLIGHT = 260
+
 type Gait = 'Idle' | 'Stand' | 'Walk' | 'Run' | 'FreeWalk' | 'FreeRun'
 
 /** Clips the legs can walk through: only the body above the hips needs to join in. */
@@ -106,6 +109,13 @@ export class Character implements Body {
     }
     this.blade = findBlade(body)
     this.sheath = sheathe(body)
+    body.traverse((node) => {
+      if (!(node instanceof THREE.Mesh) || /^(held|off)_/.test(`${node.name.match(/^(held|off)_/) ? node.name : node.parent?.name}`)) return
+      const slight = (node.geometry.index?.count ?? Infinity) < SLIGHT * 3
+      if (!slight && !/^(brows|head_2)/.test(node.name)) return
+      this.small.push(node)
+      node.castShadow = false
+    })
     this.halt = new Halt(this.root, body)
     this.mixer = new THREE.AnimationMixer(body)
     // Long things cannot be put away: they are carried upright.
@@ -115,6 +125,16 @@ export class Character implements Body {
       FreeWalk: this.start(pole ? 'March' : 'Stroll'), FreeRun: this.start(pole ? 'Run' : 'Jog', true),
     }
     this.update(0, 0)
+  }
+
+  /** Eyes, brows, buckles and belts, which nobody can make out across a street. Each is a whole draw. */
+  private readonly small: THREE.Mesh[] = []
+  far = false
+
+  setFar(far: boolean): void {
+    if (far === this.far) return
+    this.far = far
+    for (const mesh of this.small) mesh.visible = !far
   }
 
   /** Where the left palm is, in the world. */

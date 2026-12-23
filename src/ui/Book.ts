@@ -4,6 +4,7 @@ import type { QuestViewState } from '../core/viewTypes'
 import type { ItemData, SkillData } from '../data/types'
 import type { Point, Terrain } from '../world/terrain'
 import { button, el, lamp } from './dom'
+import { cap, currentDevice } from './keys'
 import { itemIcon } from './icons'
 import { questSteps, timeOfDay } from './Hud'
 import { arrow } from './map'
@@ -44,6 +45,8 @@ export interface BookWorld {
 const PAGES: Array<[Page, string, string]> = [['pack', 'Pack', 'I'], ['skills', 'Skills', 'K'], ['journal', 'Journal', 'L'], ['map', 'Map', 'M'], ['menu', 'Menu', 'Esc']]
 
 const KEYS = [['W A S D', 'Move'], ['Shift', 'Run'], ['Click', 'Strike'], ['Space', 'Roll'], ['1 to 6', 'Spells'], ['E', 'Talk, open, take'], ['I', 'Pack'], ['K', 'Skills'], ['L', 'Journal'], ['M', 'Map'], ['Right drag', 'Look round'], ['Wheel', 'Zoom']]
+const PAD_KEYS = [['Left stick', 'Move'], ['Left trigger', 'Run'], ['X', 'Strike'], ['B', 'Roll'], ['Arrows, LB, RB', 'Spells'], ['A', 'Talk, open, take'], ['Y', 'Pack'], ['Right stick, press', 'Journal'], ['View', 'Map'], ['Menu', 'This menu'], ['Right stick', 'Look round and zoom'], ['LB and RB', 'Turn the page']]
+const TOUCH_KEYS = [['Left thumb', 'Move'], ['Push further', 'Run'], ['Right thumb', 'Look round and zoom'], ['Level ring', 'Pack'], ['Quest', 'Journal'], ['Small map', 'Map']]
 
 /** The panel that stops the game: pack, skills, journal, map and menu behind one row of tabs. */
 export class Book {
@@ -68,7 +71,7 @@ export class Book {
       this.tabs.append(tab)
     }
     const close = button('', () => this.close(), 'close')
-    close.append('Close', el('kbd', '', 'Esc'))
+    close.append('Close', cap('Escape'))
     this.tabs.append(close)
     this.panel.append(this.tabs, this.body)
     root.append(this.panel)
@@ -113,7 +116,7 @@ export class Book {
   private pack(): HTMLElement[] {
     const { player } = this.world
     const about = el('div', 'about')
-    about.append(el('small', '', 'Point at something to read about it.'))
+    about.append(el('small', '', 'Choose something to read about it.'))
     const names: Record<string, string> = { maxHealth: 'health', maxMana: 'stamina', defense: 'defence', spellPower: 'spell strength' }
     const row = (item: ItemData, count: number, action: string | null, run?: () => string) => {
       const line = el(run ? 'button' : 'div', `item ${item.rarity}`)
@@ -314,12 +317,12 @@ export class Book {
       refresh: () => this.render(),
     }))
     const keys = el('div', 'keys')
-    for (const [key, does] of KEYS) keys.append(el('kbd', '', key), el('span', '', does))
+    for (const [key, does] of { keys: KEYS, pad: PAD_KEYS, touch: TOUCH_KEYS }[currentDevice()]) keys.append(el('kbd', '', key), el('span', '', does))
     right.append(el('h3', '', 'Settings'), settingsForm())
     const buttons = el('div', 'row menu-acts')
     buttons.append(button('Resume', () => this.close(), 'primary'), button('Save and quit', () => world.quit()))
     left.prepend(buttons)
-    left.append(el('h3', '', 'Keys'), keys)
+    left.append(el('h3', '', 'Controls'), keys)
     const columns = el('div', 'columns even')
     columns.append(left, right)
     return [columns]

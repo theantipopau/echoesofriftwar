@@ -3,6 +3,7 @@ import type { GameLayout, PlaceData } from '../world/layout'
 import type { Physics, Solid } from '../world/Physics'
 import { hash, noise, type Biome, type Ground, type Point, type Terrain } from '../world/terrain'
 import type { GameAssets } from './assets'
+import { ROOFS } from './Downpour'
 import { foliage, grassMaterial, groundMaterial, waterMaterial } from './shaders'
 
 interface Site extends Ground {
@@ -337,6 +338,7 @@ export class WorldView {
     this.placed.push({ object, reach: Math.min(620, 70 + Math.max(size.x, size.y, size.z) * 42) })
     object.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
+      node.layers.enable(ROOFS)
       if (node.material.name === 'Window') this.windows.add(node.material)
       // Three houses in four have a fire in. The same ones every night.
       if (node.material.name === 'MI_WindowGlass' && hash(Math.round(x), Math.round(z)) < 0.75) {
