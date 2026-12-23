@@ -27,6 +27,8 @@ export interface WorldLayout {
   uplands?: Array<{ at: Point; radius: Point; height: number }>
   zones: Zone[]
   fields: Array<{ at: Point; size: Point; crop: string }>
+  /** Grass kept inside a village, up to the edge of its roads. */
+  greens?: Array<{ at: Point; radius: Point }>
   forest: { edges: { east: number; south: number; north: number }; clearings: Array<{ at: Point; radius: number }> }
 }
 
@@ -461,6 +463,7 @@ export class Terrain {
       const green = 0.6 * smoothstep(0.05, 0.4, noise(x * 0.05, z * 0.05 + 30)) * smoothstep(10, 22, distance)
       if (distance < flat.radius * 1.3) worn = Math.max(worn, (0.85 - green) * (1 - smoothstep(flat.radius * 0.45, flat.radius * 1.05, distance + noise(x * 0.11, z * 0.11) * 9)))
     }
+    for (const { at, radius } of layout.greens ?? []) worn *= smoothstep(0.72, 1.12, Math.hypot((x - at[0]) / radius[0], (z - at[1]) / radius[1]) + (noise(x * 0.23, z * 0.23) - 0.5) * 0.3)
     worn *= 1 - 0.55 * (biomes.elder ?? 0) // the Iven tread lightly
     const field = this.fieldAt(x, z) ? 1 : 0
     const rock = Math.max(smoothstep(0.78, 1.15, this.slope(x, z)), 0.8 * (1 - smoothstep(layout.island.radius * 0.6, layout.island.radius * 1.4, Math.hypot(x - layout.island.at[0], z - layout.island.at[1]))))

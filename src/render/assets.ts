@@ -23,7 +23,7 @@ export interface GameAssets {
   colliders: Record<string, ColliderBox[]>
 }
 
-const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors']
+const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street']
 
 async function json<T>(path: string): Promise<T> {
   const response = await fetch(assetUrl(path))

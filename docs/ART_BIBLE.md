@@ -75,3 +75,10 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
   cloth and cut folds into the shape: `cloth_material` paints stripes into the colour.
 - A run ends in two steps, in `src/actors/Halt.ts`: the foot with the weight on it holds the ground while the other comes
   down. It only corrects the legs, so speeds, controls and hit times are not touched.
+
+## Villages
+
+- A village needs one roof that is unlike the rest, grass between its roads, and something on each house that tells it from
+  the next. `build_street.py` has a porch, a lean-to, a sign and a tiled cottage for this. Place the porch and the lean-to with the
+  same `at` and `yaw` as their house.
+- `greens` in `country.json` keeps grass inside a village, up to the edge of the roads. No stones or bushes grow on a green.

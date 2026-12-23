@@ -170,3 +170,5 @@ The goblins and trolls you meet have bodies designed for this game. The opening,
 
 The title screen says "Echoes of the Lantern Road", a working title. It is in `src/data/content/game.json`,
 `three.html` and `site/index.html`.
+- **The Wick House** in Millbrook is an invention too: the store where Wilmot Reave keeps the lamps of Long Acre. Eleven hooks run
+  over its door, one for each road lamp, and one lamp is alight. The lamp room on its roof can be seen from the lane.

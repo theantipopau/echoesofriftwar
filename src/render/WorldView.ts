@@ -415,7 +415,7 @@ export class WorldView {
   /** Scatter one chunk of plants on a jittered grid. The same chunk always grows the same way. */
   private plant(layer: Layer, cx: number, cz: number): { meshes: THREE.InstancedMesh[]; solids: Solid[] } {
     const { terrain } = this
-    const { bounds } = terrain.layout
+    const { bounds, greens = [] } = terrain.layout
     const { rules, spacing, seed } = layer
     const batches = new Map<PlantRule, THREE.Matrix4[]>()
     const solids: Solid[] = []
@@ -430,6 +430,8 @@ export class WorldView {
         if (height < (layer.wet ? 0.3 : 1.2) || terrain.slope(x, z) > 0.75) continue
         const bank = height - terrain.waterLevel(x, z)
         if (bank < (layer.wet ? -0.35 : 0.25)) continue
+        // A village green is grazed and walked over: grass, but no stones or bushes.
+        if (greens.some(({ at, radius }) => Math.hypot((x - at[0]) / radius[0], (z - at[1]) / radius[1]) < 1.2)) continue
         const cover = terrain.coverAt(x, z)
         if (cover.dirt > 0.25 || cover.sand > 0.4 || this.isBuilt(x, z, layer.gap)) continue
         const crop = cover.field > 0.5 ? terrain.fieldAt(x, z) : null

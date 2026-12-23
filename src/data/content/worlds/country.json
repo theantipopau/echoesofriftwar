@@ -6705,7 +6705,7 @@
       "yaw": 0
     },
     {
-      "asset": "cottage",
+      "asset": "tiled_cottage",
       "at": [
         617.1,
         395.0
@@ -6720,7 +6720,7 @@
       ]
     },
     {
-      "asset": "cottage",
+      "asset": "tiled_cottage",
       "at": [
         635.9,
         356.0
@@ -9208,6 +9208,54 @@
         1182
       ],
       "yaw": 164
+    },
+    {
+      "asset": "longhouse_porch",
+      "at": [
+        652,
+        374
+      ],
+      "yaw": -5
+    },
+    {
+      "asset": "longhouse_porch",
+      "at": [
+        624.7,
+        413.5
+      ],
+      "yaw": 172
+    },
+    {
+      "asset": "cottage_lean_to",
+      "at": [
+        634,
+        374
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "cottage_lean_to",
+      "at": [
+        601.6,
+        393.5
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "inn_sign",
+      "at": [
+        622.7,
+        387.2
+      ],
+      "yaw": 20
+    },
+    {
+      "asset": "wick_house",
+      "at": [
+        661,
+        409
+      ],
+      "yaw": -80
     }
   ],
   "fences": [
@@ -25287,6 +25335,38 @@
         150
       ],
       "height": 22
+    }
+  ],
+  "greens": [
+    {
+      "at": [
+        658,
+        411
+      ],
+      "radius": [
+        12,
+        7
+      ]
+    },
+    {
+      "at": [
+        652,
+        392
+      ],
+      "radius": [
+        7,
+        6
+      ]
+    },
+    {
+      "at": [
+        632,
+        413
+      ],
+      "radius": [
+        6,
+        7
+      ]
     }
   ]
 }
