@@ -131,7 +131,7 @@ async function start(): Promise<void> {
   note.textContent = 'Planting the forest'
   fill.style.width = '88%'
   await breathe()
-  const world = new WorldView(scene, terrain, physics, assets, layout)
+  const world = new WorldView(scene, terrain, physics, assets, layout, stage.renderer, settings.quality === 'low')
   const spawnAt = new THREE.Vector3(layout.spawn.at[0], 0, layout.spawn.at[1])
   world.settle(spawnAt)
   const effects = new Effects(scene, terrain)

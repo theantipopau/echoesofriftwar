@@ -165,6 +165,7 @@ export class People {
         }
         person.character = new Character(this.assets, person.look, typeof person.look === 'string' ? this.layout.models[person.look]?.scale : undefined)
         person.character.guarded = false
+        person.character.root.userData.cold = true
         this.scene.add(person.character.root)
         person.doing = null
       } else if (away > FORGOTTEN || person.indoors) {
@@ -261,7 +262,7 @@ export class People {
     position.y = this.terrain.height(position.x, position.z)
     character.root.position.copy(position)
     character.root.rotation.y = person.yaw
-    character.root.visible = away < SEEN
+    character.root.visible = away < SEEN && !character.root.userData.cold
     character.setFar(away > (character.far ? 20 : 23))
     if (character.face) {
       const { face } = character

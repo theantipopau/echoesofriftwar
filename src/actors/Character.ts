@@ -311,9 +311,12 @@ export class Character implements Body {
 
   dispose(): void {
     this.mixer.stopAllAction()
-    this.face?.dispose()
     this.root.removeFromParent()
-    for (const material of this.materials) material.dispose()
+    // Not while their shaders are still being built: the browser complains of one thrown away half made.
+    void Promise.resolve(this.root.userData.cold).then(() => {
+      this.face?.dispose()
+      for (const material of this.materials) material.dispose()
+    })
     this.root.traverse((node) => {
       if (node instanceof THREE.SkinnedMesh) node.skeleton.dispose()
     })

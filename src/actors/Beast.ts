@@ -125,6 +125,7 @@ export class Beast implements Body {
 
   dispose(): void {
     this.root.removeFromParent()
-    this.materials.forEach((material) => material.dispose())
+    // As for a Character: not while their shaders are still being built.
+    void Promise.resolve(this.root.userData.cold).then(() => this.materials.forEach((material) => material.dispose()))
   }
 }

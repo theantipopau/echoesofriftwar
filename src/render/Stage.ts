@@ -129,6 +129,7 @@ export class Stage {
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) })
     this.composer = new EffectComposer(this.renderer, target)
     this.composer.addPass(new RenderPass(this.scene, this.camera))
+    this.scene.addEventListener('childadded', ({ child }) => child.userData.cold && this.warm(child))
     this.composer.addPass(this.occlusion)
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.6, 1.0))
     this.composer.addPass(new OutputPass())
@@ -337,6 +338,15 @@ export class Stage {
     camera.left = camera.bottom = -reach
     camera.right = camera.top = reach
     camera.updateProjectionMatrix()
+  }
+
+  /** Build the shaders of somebody new in the background. Built on sight, they would hold up the game. */
+  private warm(root: THREE.Object3D): void {
+    // Shaders differ by what they are drawn into, so ask for the ones the scene is drawn with.
+    this.renderer.setRenderTarget(this.composer.readBuffer)
+    const ready = this.renderer.compileAsync(root, this.camera, this.scene)
+    this.renderer.setRenderTarget(null)
+    root.userData.cold = ready.then(() => void (root.userData.cold = false))
   }
 
   render(focus: THREE.Vector3, delta: number): void {

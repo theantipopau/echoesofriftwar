@@ -4,6 +4,7 @@ import type { Physics, Solid } from '../world/Physics'
 import { hash, noise, type Biome, type Ground, type Point, type Terrain } from '../world/terrain'
 import type { GameAssets } from './assets'
 import { ROOFS } from './Downpour'
+import { FarTrees, type Stand } from './FarTrees'
 import { foliage, grassMaterial, groundMaterial, waterMaterial } from './shaders'
 
 interface Site extends Ground {
@@ -25,6 +26,12 @@ interface PlantRule {
   shadow?: boolean
 }
 
+interface Chunk {
+  meshes: THREE.InstancedMesh[]
+  solids: Solid[]
+  stand?: Stand
+}
+
 /** One density of planting: a grid of cells, grouped in square chunks that come and go with the player. */
 interface Layer {
   rules: PlantRule[]
@@ -34,13 +41,13 @@ interface Layer {
   wet?: boolean
   /** Clear ground to leave around buildings. */
   gap: number
-  live: Map<string, { meshes: THREE.InstancedMesh[]; solids: Solid[] }>
+  live: Map<string, Chunk>
 }
 
 const CELLS = 18
 const LAND_CHUNK = 64
 const LIGHTS = 5
-/** How far off a tree loses its inner branches, and the ground three triangles in four, in metres. */
+/** How far off a tree becomes a picture of itself, and the ground three triangles in four, in metres. */
 const FAR_TREES = 75
 const FAR_LAND = 320
 /** A small plant is not drawn once it is this many times its own size away, where it would be a speck. */
@@ -118,29 +125,6 @@ const GOLD_GRASS = new THREE.Color(0.46, 0.33, 0.115)
 /** Plants whose stems are plain mesh but still bend in the wind. */
 const SWAYING = new Set(['reeds', 'wheat', 'moor_grass', 'flowers_white', 'flowers_blue', 'flowers_red', 'bluebells', 'foxglove', 'thrift', 'sea_holly', 'cotton_grass', 'nettles', 'cow_parsley', 'lent_lilies'])
 
-/** The triangles of a mesh that belong to connected parts of at least `least` triangles. */
-export function largeParts(geometry: THREE.BufferGeometry, least: number): number[] {
-  const at = geometry.getAttribute('position')
-  const index = geometry.index!
-  const ids = new Map<string, number>()
-  const parent: number[] = []
-  const root = (a: number): number => (parent[a] === a ? a : (parent[a] = root(parent[a])))
-  const corner = Array.from({ length: at.count }, (_, i) => {
-    const key = `${at.getX(i).toFixed(3)},${at.getY(i).toFixed(3)},${at.getZ(i).toFixed(3)}`
-    if (!ids.has(key)) ids.set(key, parent.push(parent.length) - 1)
-    return ids.get(key)!
-  })
-  for (let i = 0; i < index.count; i += 3) {
-    parent[root(corner[index.getX(i)])] = root(corner[index.getX(i + 1)])
-    parent[root(corner[index.getX(i + 1)])] = root(corner[index.getX(i + 2)])
-  }
-  const size = new Map<number, number>()
-  for (let i = 0; i < index.count; i += 3) size.set(root(corner[index.getX(i)]), (size.get(root(corner[index.getX(i)])) ?? 0) + 1)
-  const kept: number[] = []
-  for (let i = 0; i < index.count; i += 3) if (size.get(root(corner[index.getX(i)]))! >= least) kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
-  return kept
-}
-
 export class WorldView {
   readonly fires: THREE.Vector3[] = []
   private readonly bobbing: Array<{ object: THREE.Object3D; y: number; phase: number }> = []
@@ -154,10 +138,11 @@ export class WorldView {
   private readonly leaves = new Map<string, THREE.Material>()
   private readonly occupied = new Map<string, Point[]>()
   private readonly layers: Layer[] = [
-    { rules: TREES, spacing: 5.2, seed: 11, reach: 360, gap: 7, live: new Map() },
-    { rules: UNDERGROWTH, spacing: 2.6, seed: 23, reach: 125, gap: 4.5, wet: true, live: new Map() },
+    { rules: TREES, spacing: 5.2, seed: 11, reach: 500, gap: 7, live: new Map() },
+    { rules: UNDERGROWTH, spacing: 2.35, seed: 23, reach: 125, gap: 4.5, wet: true, live: new Map() },
     { rules: CROPS, spacing: 1.45, seed: 37, reach: 95, gap: 2, live: new Map() },
   ]
+  private readonly farTrees: FarTrees
   private readonly grass: THREE.InstancedMesh
   private readonly grassCell = new THREE.Vector2(Infinity, Infinity)
   private readonly land: THREE.Mesh[] = []
@@ -170,7 +155,10 @@ export class WorldView {
     private readonly physics: Physics,
     private readonly assets: GameAssets,
     layout: Pick<GameLayout, 'places' | 'fences'>,
+    renderer: THREE.WebGLRenderer,
+    small: boolean,
   ) {
+    this.farTrees = new FarTrees(renderer, TREES.map(({ asset }) => [asset, assets.env.get(asset)!]), small)
     this.buildLand()
     this.buildWater()
     this.promised = layout.places.filter((place) => place.after)
@@ -455,20 +443,6 @@ export class WorldView {
     for (const matrices of batches.values()) this.instance('fence', matrices, true, false)
   }
 
-  private readonly trunks = new Map<THREE.BufferGeometry, THREE.BufferGeometry>()
-
-  /** A tree without its twigs, for far off, where the leaves hide them. */
-  private boughs(whole: THREE.BufferGeometry): THREE.BufferGeometry {
-    let bare = this.trunks.get(whole)
-    if (!bare) {
-      bare = new THREE.BufferGeometry()
-      for (const [name, attribute] of Object.entries(whole.attributes)) bare.setAttribute(name, attribute)
-      bare.setIndex(largeParts(whole, 20))
-      this.trunks.set(whole, bare)
-    }
-    return bare
-  }
-
   private instance(asset: string, matrices: THREE.Matrix4[], shadow: boolean, tree: boolean): THREE.InstancedMesh[] {
     const meshes: THREE.InstancedMesh[] = []
     this.assets.env.get(asset)!.traverse((node) => {
@@ -482,12 +456,12 @@ export class WorldView {
         this.leaves.set(key, material)
       }
       const mesh = new THREE.InstancedMesh(node.geometry, material, matrices.length)
-      if (tree && !leafy) mesh.userData = { near: node.geometry, far: this.boughs(node.geometry) }
       matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
       mesh.castShadow = shadow
       mesh.receiveShadow = true
       mesh.computeBoundingSphere()
       node.geometry.computeBoundingSphere()
+      mesh.userData.asset = asset
       mesh.userData.size = node.geometry.boundingSphere!.radius
       this.scene.add(mesh)
       meshes.push(mesh)
@@ -504,6 +478,7 @@ export class WorldView {
 
   /** Plant the nearest missing chunk and clear those left behind. True if anything was planted. */
   private stream(focus: THREE.Vector3): boolean {
+    this.at.copy(focus)
     const { bounds } = this.terrain.layout
     if (focus.x > bounds.maxX + 100) return false
     for (const layer of this.layers) {
@@ -517,6 +492,8 @@ export class WorldView {
           mesh.removeFromParent()
           mesh.dispose()
         }
+        chunk.stand?.far.removeFromParent()
+        chunk.stand?.far.geometry.dispose()
         this.physics.remove(chunk.solids)
         layer.live.delete(key)
       }
@@ -538,7 +515,7 @@ export class WorldView {
   }
 
   /** Scatter one chunk of plants on a jittered grid. The same chunk always grows the same way. */
-  private plant(layer: Layer, cx: number, cz: number): { meshes: THREE.InstancedMesh[]; solids: Solid[] } {
+  private plant(layer: Layer, cx: number, cz: number): Chunk {
     const { terrain } = this
     const { bounds, greens = [] } = terrain.layout
     const { rules, spacing, seed } = layer
@@ -577,7 +554,27 @@ export class WorldView {
         if (rule.trunk) solids.push(this.physics.addPost(x, height, z, rule.trunk * size * 0.8))
       }
     }
-    return { meshes: [...batches].flatMap(([rule, matrices]) => this.instance(rule.asset, matrices, Boolean(rule.shadow), Boolean(rule.trunk))), solids }
+    const meshes = [...batches].flatMap(([rule, matrices]) => this.instance(rule.asset, matrices, Boolean(rule.shadow), Boolean(rule.trunk)))
+    const trees = [...batches].flatMap(([{ asset }, matrices]) => (this.farTrees.has(asset) ? matrices.map((matrix) => ({ kind: asset, matrix })) : []))
+    if (!trees.length) return { meshes, solids }
+    const stand = this.farTrees.plant(trees)
+    this.scene.add(stand.far)
+    this.sortTrees({ meshes, solids, stand })
+    return { meshes, solids, stand }
+  }
+
+  private readonly at = new THREE.Vector3()
+  private sortTrees({ meshes, stand }: Chunk): void {
+    if (!stand) return
+    this.farTrees.sort(stand, this.at, FAR_TREES * this.reach, (kind, near) => {
+      for (const mesh of meshes) {
+        if (mesh.userData.asset !== kind) continue
+        near.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
+        mesh.count = near.length
+        mesh.visible = near.length > 0
+        mesh.instanceMatrix.needsUpdate = true
+      }
+    })
   }
 
   private isBuilt(x: number, z: number, gap: number): boolean {
@@ -596,7 +593,8 @@ export class WorldView {
       if (near && far) mesh.geometry = Math.hypot(middle.x - focus.x, middle.z - focus.z) - radius > limit ? far : near
     }
     for (const mesh of this.land) drawn(mesh, mesh.geometry.boundingSphere!.center, mesh.geometry.boundingSphere!.radius, FAR_LAND)
-    for (const { meshes } of this.layers[0].live.values()) for (const mesh of meshes) drawn(mesh, mesh.boundingSphere!.center, mesh.boundingSphere!.radius, FAR_TREES * Math.min(1, this.reach))
+    this.at.copy(focus)
+    for (const chunk of this.layers[0].live.values()) this.sortTrees(chunk)
     for (const { meshes } of this.layers[1].live.values()) {
       for (const mesh of meshes) {
         const { center, radius } = mesh.boundingSphere!

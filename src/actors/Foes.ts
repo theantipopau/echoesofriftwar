@@ -101,6 +101,7 @@ export class Foe implements Target {
     const dressed = outfit && { ...outfit, face: outfit.face ?? Math.floor(Math.random() * 9999) + 1 }
     const scale = look.scale ?? world.scales[look.model ?? '']?.scale ?? [1, 1, 1]
     this.character = look.beast ? new Beast(world.assets, look.beast, scale) : new Character(world.assets, dressed ?? look.model!, scale)
+    this.character.root.userData.cold = true
     world.scene.add(this.character.root)
     this.state = new EnemyState(data, world.events)
     this.radius = (look.beast ? 0.6 : 0.4) * scale[0]
@@ -403,7 +404,7 @@ export class Foes {
     const near = [...this.all].sort((a, b) => a.position.distanceToSquared(prey.position) - b.position.distanceToSquared(prey.position))
     for (const foe of near) {
       const distance = foe.position.distanceTo(prey.position)
-      foe.character.root.visible = distance < 75
+      foe.character.root.visible = distance < 75 && !foe.character.root.userData.cold
       if (distance > 90) continue // asleep
       const may = foe.isAttacking() || Boolean(foe.look.ranged) || (foe.hunting && slots-- > 0)
       const was = foe.hunting

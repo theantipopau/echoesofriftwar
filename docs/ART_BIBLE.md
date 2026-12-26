@@ -80,6 +80,7 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - A shot in `tales.json` may have a `cast`: whose looks to wear, where they stand or walk to, and what they do. Every shot of the opening has people in it.
 - Picture quality is automatic until the player chooses. It starts from the name of the graphics card, draws a smaller picture when frames come late, and steps down a setting if that is not enough.
 - Test on weak graphics too. `CHROME_ARGS="--use-adapter-luid=<high>,<low>"` makes `scripts/shoot.mjs` use a chosen card.
+- Trees more than 75 m off are pictures of the real models, taken from eight sides when the game loads (`src/render/FarTrees.ts`). A new tree in `TREES` gets its pictures without further work, unless it glows or is clear like glass.
 - Noise in shaders comes from the `uNoise` texture. Do not add hashes worked out for each pixel.
 - A room is lit from its hearth and candles. Give it `lights` in `interiors.json` to place them by hand: keep
   a light a metre from any wall, or it burns the wall out.
