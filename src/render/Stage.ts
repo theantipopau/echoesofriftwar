@@ -9,13 +9,15 @@ import { Downpour } from './Downpour'
 import type { Quality } from '../ui/settings'
 import { OcclusionPass } from './OcclusionPass'
 import { UpscalePass } from './UpscalePass'
-import { frameUniforms, skyMaterial, type SkyColors } from './shaders'
+import { frameUniforms, plain, skyMaterial, type SkyColors } from './shaders'
 
 export const SHADOW_REACH = 26
 /** The second, coarser set of shadows, for everything further off. */
 const FAR_REACH = 150
 /** Frames between its redrawings: the sun is slow, and so are trees. */
 const FAR_EVERY = 45
+/** The smallest share of the usual sharpness that is still worth looking at. */
+const LEAST_SHARE = 0.6
 
 interface Hour extends SkyColors {
   light: THREE.Color
@@ -57,6 +59,9 @@ THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begi
 		${shine}
 		#endif`)
 
+// A lamp is worked out only where its light reaches. Most of the country is out of reach of all of them.
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(getPointLightInfo\([^;]*;[\s\S]*?)(RE_Direct\([^;]*\);)/, '$1if ( directLight.visible ) { $2 }')
+
 /** Renderer, light, sky and post-processing. */
 export class Stage {
   readonly scene = new THREE.Scene()
@@ -93,9 +98,12 @@ export class Stage {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.info.autoReset = false
+    // Nearest first, so that what is hidden is never painted. Leaves and ground are dear, and there are layers of them.
+    this.renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id)
 
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 20), skyMaterial(this.sunward, this.now))
     this.sky.frustumCulled = false
+    this.sky.renderOrder = 2 // after everything that stands before it
     this.pmrem = new THREE.PMREMGenerator(this.renderer)
     this.bolt.visible = this.bolt.frustumCulled = false
     this.scene.add(this.sky, this.bolt)
@@ -143,7 +151,20 @@ export class Stage {
     this.sun.shadow.mapSize.set(this.shadowSize, this.shadowSize)
     this.sun.shadow.map?.dispose()
     this.sun.shadow.map = null
-    this.occlusion.enabled = quality !== 'low'
+    this.occlusion.colorsOnly = quality === 'low'
+    const samples = { low: 0, medium: 2, high: 4, ultra: 4 }[quality]
+    for (const target of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      if (target.samples === samples) continue
+      target.samples = samples
+      target.dispose()
+    }
+    if (plain.on !== (quality === 'low')) {
+      plain.on = quality === 'low'
+      this.scene.traverse((node) => {
+        if (node instanceof THREE.Mesh) for (const material of [node.material].flat()) material.needsUpdate = true
+      })
+    }
+    this.share = 1
     this.resize()
   }
 
@@ -151,12 +172,39 @@ export class Stage {
   /** Rows of pixels in the picture, for things whose size is given in pixels. */
   lines = 1
 
+  /** Of the setting's own sharpness, how much this machine can keep up with. */
+  private share = 1
+  private slow = 0
+  private quick = 0
+
+  /** Draw a smaller picture when frames come late, and a sharper one again when there is time to spare. False if that is no longer enough. */
+  keepUp(seconds: number): boolean {
+    if (seconds > 0.25) return true // a hitch, or a hidden page: it says nothing about the machine
+    this.slow = seconds > 1 / 42 ? this.slow + seconds : Math.max(0, this.slow - seconds * 2)
+    this.quick = seconds < 1 / 57 ? this.quick + seconds : Math.max(0, this.quick - seconds * 3)
+    const share = this.slow > 1.5 ? Math.max(LEAST_SHARE, this.share - 0.12) : this.quick > this.patience ? Math.min(1, this.share + 0.12) : this.share
+    const beaten = this.slow > 1.5 && this.share === LEAST_SHARE
+    if (this.slow > 1.5 || this.quick > this.patience) this.slow = this.quick = 0
+    if (share === this.share) return !beaten
+    // Having gone up and had to come down again, be slower to try the next time.
+    if (share < this.share && this.raised) this.patience = Math.min(240, this.patience * 3)
+    this.raised = share > this.share
+    this.share = share
+    this.resize()
+    return true
+  }
+
+  private patience = 8
+  /** The low setting draws its shadows every other frame. */
+  private odd = false
+  private raised = false
+
   resize(): void {
     const { innerWidth: width, innerHeight: height } = window
     const { screen, picture } = this.sharpness
     const ratio = Math.min(window.devicePixelRatio, screen)
     // Low goes below the screen's own sharpness, and ultra above it.
-    const drawn = picture < 1 ? Math.min(ratio, 1) * picture : picture === 2 ? Math.min(2, ratio * 1.4) : Math.min(ratio, picture)
+    const drawn = this.share * (picture < 1 ? Math.min(ratio, 1) * picture : picture === 2 ? Math.min(2, ratio * 1.4) : Math.min(ratio, picture))
     this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(width, height)
     this.upscale.enabled = drawn !== ratio
@@ -305,6 +353,10 @@ export class Stage {
       this.far.position.copy(this.far.target.position).addScaledVector(this.sunward, 260)
       this.far.shadow.needsUpdate = true
     }
+    if (plain.on) {
+      this.sun.shadow.autoUpdate = false
+      this.sun.shadow.needsUpdate = this.odd = !this.odd
+    } else this.sun.shadow.autoUpdate = true
     this.sky.position.copy(this.camera.position)
     // A strike flickers: down, up again, and away.
     this.flash = Math.max(0, this.flash - delta * (this.flash > 0.55 && this.flash < 0.7 ? 0.9 : 2.4))

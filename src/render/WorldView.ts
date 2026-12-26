@@ -258,6 +258,7 @@ export class WorldView {
         this.land.push(land)
         land.receiveShadow = true
         land.matrixAutoUpdate = false
+        land.renderOrder = 1 // under everything, so painted after it
         this.scene.add(land)
       }
     }
@@ -349,6 +350,8 @@ export class WorldView {
       this.turning.push({ object: sails, axis: 'z', rate: 0.42 })
     }
     object.updateMatrixWorld()
+    // A house stays where it was put. There are thousands, so do not ask each one every frame.
+    if (!place.bob && place.asset !== 'mill_wheel' && place.asset !== 'windmill') object.updateMatrixWorld = () => {}
     const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
     this.placed.push({ object, reach: Math.min(620, 70 + Math.max(size.x, size.y, size.z) * 42) })
     object.traverse((node) => {
@@ -593,14 +596,18 @@ export class WorldView {
       if (near && far) mesh.geometry = Math.hypot(middle.x - focus.x, middle.z - focus.z) - radius > limit ? far : near
     }
     for (const mesh of this.land) drawn(mesh, mesh.geometry.boundingSphere!.center, mesh.geometry.boundingSphere!.radius, FAR_LAND)
-    for (const { meshes } of this.layers[0].live.values()) for (const mesh of meshes) drawn(mesh, mesh.boundingSphere!.center, mesh.boundingSphere!.radius, FAR_TREES)
+    for (const { meshes } of this.layers[0].live.values()) for (const mesh of meshes) drawn(mesh, mesh.boundingSphere!.center, mesh.boundingSphere!.radius, FAR_TREES * Math.min(1, this.reach))
     for (const { meshes } of this.layers[1].live.values()) {
       for (const mesh of meshes) {
         const { center, radius } = mesh.boundingSphere!
         mesh.visible = Math.hypot(center.x - focus.x, center.z - focus.z) - radius < mesh.userData.size * SPECK * this.reach
       }
     }
-    for (const { object, reach } of this.placed) object.visible = Math.hypot(object.position.x - focus.x, object.position.z - focus.z) < reach
+    for (const { object, reach } of this.placed) {
+      // What is out of sight is taken out altogether: thousands of hidden things still cost time to walk past.
+      const near = Math.hypot(object.position.x - focus.x, object.position.z - focus.z) < reach
+      if (near !== (object.parent !== null)) near ? this.scene.add(object) : object.removeFromParent()
+    }
     this.flames.sort((a, b) => a.at.distanceToSquared(focus) / a.reach - b.at.distanceToSquared(focus) / b.reach)
     this.lights.forEach((light, i) => {
       light.position.copy(this.flames[i].at)
@@ -637,6 +644,7 @@ export class WorldView {
   /** Grass exists only around the player; refill it when they change cell. */
   private refillGrass(focus: THREE.Vector3): void {
     const cell = 6
+    const thick = this.reach < 0.6 ? 0.6 : 1
     const [cx, cz] = [Math.floor(focus.x / cell), Math.floor(focus.z / cell)]
     if (this.grassCell.x === cx && this.grassCell.y === cz) return
     this.grassCell.set(cx, cz)
@@ -652,7 +660,7 @@ export class WorldView {
         const x = (ix + hash(ix, iz)) * spacing
         const z = (iz + hash(iz, ix + 9)) * spacing
         const away = Math.hypot(x - focus.x, z - focus.z)
-        if (away > reach || (away > 20 && hash(ix + 3, iz) > 0.55)) continue
+        if (away > reach || (thick < 1 && hash(ix + 19, iz + 4) > thick) || (away > 20 && hash(ix + 3, iz) > 0.55)) continue
         const cover = this.lawn(x, z)
         if (hash(ix + 71, iz) > cover) continue
         const { heath, steppe } = this.terrain.coverAt(x, z)

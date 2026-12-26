@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { frameUniforms } from './shaders'
+import { frameUniforms, uNoise } from './shaders'
 import { surfaceUniforms } from './surfaces'
 
 type Kind = 'skin' | 'cloth' | 'hair' | 'leather' | 'metal' | 'fur' | 'wood' | 'thatch' | 'stone' | 'plaster'
@@ -61,12 +61,18 @@ const LIT: Partial<Record<Kind, string>> = {
     reflectedLight.directSpecular += directionalLights[0].color * lit * (vec3(0.035) * pow(sqrt(max(0.0, 1.0 - one * one)), 90.0) + diffuseColor.rgb * 0.16 * pow(sqrt(max(0.0, 1.0 - two * two)), 22.0));`,
 }
 
+/** Smooth noise, looked up. Near the eye it is mixed by hand, because the bumps are taken from its slope and the card's own mixing is too coarse for that. */
 const NOISE3 = /* glsl */ `
-  float h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  uniform highp sampler2D uNoise;
   float n3(vec3 p) {
-    vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
-               mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
+    vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+    vec2 at = i.xy + i.z * vec2(37.0, 17.0), two;
+    if (vViewPosition.z > 7.0) two = textureLod(uNoise, (at + f.xy + 0.5) / 256.0, 0.0).rg;
+    else {
+      ivec2 c = ivec2(mod(at, 256.0)), d = (c + 1) & 255;
+      two = mix(mix(texelFetch(uNoise, c, 0).rg, texelFetch(uNoise, ivec2(d.x, c.y), 0).rg, f.x), mix(texelFetch(uNoise, ivec2(c.x, d.y), 0).rg, texelFetch(uNoise, d, 0).rg, f.x), f.y);
+    }
+    return mix(two.x, two.y, f.z);
   }`
 
 /** Brightness of a photograph against its own average, laid on from the three sides at once. */
@@ -91,6 +97,7 @@ export function addDetail(material: THREE.MeshStandardMaterial, living: boolean)
   const photographed = kind === 'cloth' || kind === 'leather'
   const combed = kind === 'hair'
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uNoise = uNoise
     shader.uniforms.uWet = frameUniforms.uWet
     if (photographed) Object.assign(shader.uniforms, { uLinen: surfaceUniforms.uLinen, uLeather: surfaceUniforms.uLeather })
     shader.vertexShader = shader.vertexShader

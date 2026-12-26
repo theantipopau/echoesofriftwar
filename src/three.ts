@@ -6,6 +6,7 @@ import { Sound, type Surroundings } from './audio/Sound'
 import { Voice } from './audio/Voice'
 import { Fauna } from './actors/Fauna'
 import { Foes, type Foe } from './actors/Foes'
+import { Cast, type Extras } from './actors/Cast'
 import { composeHero, DEFAULT_HERO, type HeroLook } from './actors/heroLook'
 import { Magic } from './actors/Magic'
 import { Ally } from './actors/Ally'
@@ -40,7 +41,7 @@ import { WorldView } from './render/WorldView'
 import { Book, type LoreData } from './ui/Book'
 import { Hud } from './ui/Hud'
 import { Input } from './ui/Input'
-import { onSettings, settings } from './ui/settings'
+import { changeSettings, onSettings, QUALITIES, settings } from './ui/settings'
 import { boardTalk, smallTalk } from './ui/smallTalk'
 import { Title } from './ui/Title'
 import { Effects } from './vfx/Effects'
@@ -89,6 +90,7 @@ const RARITY = {
   epic: { color: 0xb95fe0, beam: 4 },
   legendary: { color: 0xffa02c, beam: 7 },
 }
+const NOBODY: Extras[] = []
 const LOAD_KEY = 'echoes_of_riftwar_three_load'
 const BUILDINGS = new Set(['cottage', 'longhouse', 'townhouse', 'inn', 'smithy', 'hut', 'lighthouse', 'ruin', 'barn', 'chapel', 'stilt_house', 'windmill', 'watermill', 'watchtower'])
 
@@ -775,6 +777,11 @@ async function start(): Promise<void> {
     canvas.focus()
   }
   const story = new Story(document.body)
+  const cast = new Cast(scene, assets, terrain, (who, turn) => {
+    if (who === 'hero') return { look: composeHero(hero, Object.values(state.getEquipment())) }
+    const foe = layout.foes[who]
+    return foe ? { look: foe.looks?.[turn % foe.looks.length] ?? foe.look!, scale: foe.scale } : { look: layout.looks[who] }
+  })
   story.narrate = (text) => voice.narrate(text)
   story.hush = () => voice.hush()
   /** Show a tale: the camera goes where it says, and comes back when it is over. */
@@ -784,6 +791,7 @@ async function start(): Promise<void> {
     hud.setVisible(false)
     story.play((tales as unknown as Tale[]).find((tale) => tale.id === id)!, () => {
       hour = now
+      cast.dismiss()
       weather.set('clear', 1, true)
       then()
     })
@@ -890,6 +898,8 @@ async function start(): Promise<void> {
     const at = player.position
     if (told) {
       const { eye: [from, to], aim, sky } = told.shot
+      if (told.spent <= delta) world.settle(chest.set(aim[0], 0, aim[1]))
+      cast.update(delta, told.shot.cast ?? NOBODY, told.next?.cast ?? NOBODY, told.spent)
       const t = THREE.MathUtils.smootherstep(told.t, 0, 1)
       const point = (out: THREE.Vector3, [x, z, up]: number[]) => out.set(x, Math.max(terrain.height(x, z), terrain.waterLevel(x, z)) + up, z)
       if (weather.kind !== sky) weather.set(sky, 5, true)
@@ -1179,6 +1189,7 @@ async function start(): Promise<void> {
     timer.update(now)
     const delta = Math.min(0.05, timer.getDelta())
     step(delta, timer.getElapsed())
+    if (!stage.keepUp(timer.getDelta()) && settings.auto && settings.quality !== 'low') changeSettings({ quality: QUALITIES[QUALITIES.indexOf(settings.quality) - 1] })
     stage.render(phase === 'title' ? lean : player.position, delta)
     frames++
     if (debug && now - framesSince > 500) {

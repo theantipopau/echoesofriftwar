@@ -11,7 +11,7 @@ import type { Hardship } from '../core/Hardship'
 import { icon, itemIcon, picture } from './icons'
 import { questSteps, timeOfDay } from './Hud'
 import { arrow } from './map'
-import { QUALITIES, changeSettings, settings } from './settings'
+import { QUALITIES, changeSettings, firstQuality, settings } from './settings'
 
 export type Page = 'pack' | 'skills' | 'journal' | 'map' | 'menu'
 export interface LoreData {
@@ -488,8 +488,12 @@ export function settingsForm(): HTMLElement {
     form.append(label)
   }
   const quality = el('select')
-  for (const value of QUALITIES) quality.append(new Option(value[0].toUpperCase() + value.slice(1), value, false, settings.quality === value))
-  quality.addEventListener('change', () => changeSettings({ quality: quality.value as typeof settings.quality }))
+  quality.append(new Option('Automatic', 'auto', false, settings.auto))
+  for (const value of QUALITIES) quality.append(new Option(value[0].toUpperCase() + value.slice(1), value, false, !settings.auto && settings.quality === value))
+  quality.addEventListener('change', () => {
+    const auto = quality.value === 'auto'
+    changeSettings({ auto, quality: auto ? firstQuality() : (quality.value as typeof settings.quality) })
+  })
   line('Picture quality', quality)
   const slider = (key: 'cameraSpeed' | 'textSize' | 'volume' | 'music' | 'voice', min: number, max: number) => {
     const input = el('input')

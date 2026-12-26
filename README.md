@@ -22,7 +22,7 @@ the wells, and a truce measured by both sides with one rope. South of the farms,
 - Eight dungeons, and some 25 named leaders who fight harder once they are at half their health
 - Rare, epic and legendary finds, and chests hidden in different houses each time you begin
 - Eight rivals who remember how you beat them, carry the scars, rob you when they win, and can be hunted down, and a companion you can win over
-- 513 recorded lines of speech in many accents; music and sounds made by the game itself
+- 517 recorded lines of speech in many accents; music and sounds made by the game itself
 - Four picture settings, from phones and older computers to "ultra"
 - Weather, a day and a night, animals, and ruins of a war sixty years gone
 - Keyboard and mouse, controller, or touch; four save slots, kept in your own browser

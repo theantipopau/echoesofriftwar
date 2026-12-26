@@ -12,6 +12,33 @@ export const frameUniforms = {
   uGust: { value: 1 },
 }
 
+/**
+ * Chance, kept in a picture so that a shader can look it up instead of working it out: one read in place of
+ * eight sums. Green is red from 37 across and 17 down, which makes it the next layer of a block of noise.
+ */
+function chance(): THREE.DataTexture {
+  const size = 256
+  const own = new Float32Array(size * size)
+  let seed = 7
+  for (let i = 0; i < own.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    own[i] = ((seed ^ (seed >>> 15)) >>> 8) / 0x1000000
+  }
+  const data = new Uint16Array(own.length * 2)
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    data[(y * size + x) * 2] = THREE.DataUtils.toHalfFloat(own[y * size + x])
+    data[(y * size + x) * 2 + 1] = THREE.DataUtils.toHalfFloat(own[((y + 17) % size) * size + ((x + 37) % size)])
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGFormat, THREE.HalfFloatType, THREE.UVMapping, THREE.RepeatWrapping, THREE.RepeatWrapping, THREE.LinearFilter, THREE.LinearFilter)
+  texture.needsUpdate = true
+  return texture
+}
+export const uNoise = { value: chance() }
+
+/** True on the low setting: the ground is laid from one picture each, without pebbles. Read as each shader is built. */
+export const plain = { on: false }
+const plainly = (): string => (plain.on ? '#define PLAIN\n' : '')
+
 const NOISE = /* glsl */ `
   float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }  // holds up far from the origin
   float vnoise(vec2 p) {
@@ -20,6 +47,8 @@ const NOISE = /* glsl */ `
   }
   float fbm(vec2 p) { return vnoise(p) * 0.55 + vnoise(p * 2.3 + 7.1) * 0.29 + vnoise(p * 5.1 + 3.7) * 0.16; }
 `
+/** The same, looked up. For colour only: its steps are too coarse to take a slope from. */
+const QUICK_NOISE = 'uniform highp sampler2D uNoise;' + NOISE.replace(/vec2 i = floor\(p\)[^]*?f\.y\);/, 'vec2 i = floor(p), f = p - i; return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;')
 
 /**
  * Photographed ground. Each layer is a picture divided by its own average, then given
@@ -28,6 +57,7 @@ const NOISE = /* glsl */ `
 export function groundMaterial(): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.97 })
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uNoise = uNoise
     shader.uniforms.uShot = surfaceUniforms.uShot
     shader.uniforms.uTilt = surfaceUniforms.uTilt
     Object.assign(shader.uniforms, { uTime: frameUniforms.uTime, uWet: frameUniforms.uWet, uRain: frameUniforms.uRain })
@@ -37,9 +67,9 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
-        varying vec4 vGround; varying vec4 vCountry; varying vec3 vWorld; varying vec3 vUp;
+        ${plainly()}varying vec4 vGround; varying vec4 vCountry; varying vec3 vWorld; varying vec3 vUp;
         uniform highp sampler2DArray uShot, uTilt; uniform float uTime, uWet, uRain;
-        ${NOISE}
+        ${QUICK_NOISE}
         // Rings spreading from drops, as a lean of the surface.
         vec2 rings(vec2 p) {
           vec2 lean = vec2(0.0);
@@ -54,6 +84,10 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
         }
         // The same picture twice, turned and resized, taking turns by noise: no repeat to see.
         vec3 shot(float layer, vec2 q, vec2 dx, vec2 dy, float turns, out vec2 tilt) {
+          #ifdef PLAIN
+          tilt = vec2(0.0);
+          return textureGrad(uShot, vec3(q, layer), dx, dy).rgb / max(textureLod(uShot, vec3(0.5, 0.5, layer), 12.0).rgb, 0.01);
+          #else
           const mat2 R = mat2(0.5, 0.866, -0.866, 0.5);
           vec2 q2 = R * q * 0.71 + 0.37;
           vec3 a = textureGrad(uShot, vec3(q, layer), dx, dy).rgb, b = textureGrad(uShot, vec3(q2, layer), R * dx * 0.71, R * dy * 0.71).rgb;
@@ -62,6 +96,7 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
           float k = smoothstep(0.35, 0.65, turns + (dot(b - a, vec3(0.33))) * 0.8);
           tilt = mix(ta, tb, k);
           return mix(a, b, k) / max(textureLod(uShot, vec3(0.5, 0.5, layer), 12.0).rgb, 0.01);
+          #endif
         }
         vec3 gTilt; float gStone;`)
       .replace('#include <color_fragment>', /* glsl */ `
@@ -77,7 +112,8 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
         float dirt = smoothstep(0.38, 0.62, vGround.x + edge * 0.6), rock = smoothstep(0.32, 0.62, vGround.y + edge * 0.5), snow = smoothstep(0.35, 0.65, vCountry.x + edge * 0.6);
         vec3 ground = vec3(0.0); gTilt = vec3(0.0);
         #define LAY(weight, layer, size, tint) if (weight > 0.01) { vec3 c = shot(layer, p / size, px / size, py / size, turns, t) * (tint); ground = mix(ground, c, weight); gTilt = mix(gTilt, vec3(t.x, 0.0, -t.y), weight); }
-        float all = 1.0, dry = smoothstep(0.40, 0.68, broad * 0.6 + mid * 0.4);
+        // Grass that something else covers completely is not worked out.
+        float all = step(max(max(max(ash, litter), max(sand, dirt)), max(rock, snow)), 0.995), dry = all * smoothstep(0.40, 0.68, broad * 0.6 + mid * 0.4);
         vec3 green = mix(vec3(0.085, 0.125, 0.034), vec3(0.185, 0.195, 0.070), smoothstep(0.3, 0.72, broad * 0.7 + mid * 0.3));
         vec3 heath = mix(vec3(0.150, 0.120, 0.060), vec3(0.160, 0.092, 0.105), smoothstep(0.40, 0.66, broad * 0.4 + mid * 0.6));
         green = mix(green, heath, heathy);
@@ -107,6 +143,7 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
         // Pebbles on worn earth and by the water, and leaves under trees. Too small to see from far off, so not drawn there.
         float closeBy = 1.0 - smoothstep(9.0, 20.0, length(vViewPosition));
         gStone = 0.0;
+        #ifndef PLAIN
         if (closeBy > 0.01) {
           float stony = max(dirt * 0.55, sand * 0.4) * (1.0 - snow) * (1.0 - rock) * (1.0 - muddy) * smoothstep(0.42, 0.66, vnoise(p * 0.5 + 40.0));
           float strewn = max(litter * 0.75, smoothstep(0.02, 0.25, vGround.w) * 0.22) * (1.0 - snow) * (1.0 - rock) * (1.0 - bogs);
@@ -124,6 +161,7 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
             }
           }
         }
+        #endif
         LAY(snow, 7.0, 3.5, vec3(0.37, 0.41, 0.47))
         ground *= mix(0.55, 1.0, smoothstep(-0.7, 0.5, vWorld.y));  // wet and dark near the tideline
         // Rain soaks the earth dark, then stands in the hollows of flat ground.
@@ -142,6 +180,7 @@ export function groundMaterial(): THREE.MeshStandardMaterial {
         if (pool > 0.02 && uRain > 0.02 && near > 0.0) { vec2 ring = rings(q0) * uRain * pool * near * 0.45; gTilt += vec3(ring.x, 0.0, ring.y); }
         normal = normalize(normal + (viewMatrix * vec4(gTilt, 0.0)).xyz * 0.9);`)
   }
+  material.customProgramCacheKey = () => `ground:${plain.on}`
   return material
 }
 
@@ -159,7 +198,7 @@ export function waterMaterial(heightmap: THREE.DataTexture, bounds: THREE.Vector
       .replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWorld; uniform float uTime, uGust; uniform sampler2D uHeights; uniform vec4 uBounds;\n${NOISE}
+      .replace('#include <common>', `#include <common>\n${plainly()}varying vec3 vWorld; uniform float uTime, uGust; uniform sampler2D uHeights; uniform vec4 uBounds;\n${NOISE}
         float swell(vec2 p) { return fbm(p * 0.16 + uTime * vec2(0.10, 0.04)) * 1.5 + fbm(p * 0.55 - uTime * vec2(0.10, -0.16)) * 0.55; }`)
       .replace('#include <color_fragment>', /* glsl */ `
         vec2 uvH = (vWorld.xz - uBounds.xy) / uBounds.zw;
@@ -175,10 +214,16 @@ export function waterMaterial(heightmap: THREE.DataTexture, bounds: THREE.Vector
         diffuseColor.a = clamp(mix(0.50, 0.97, smoothstep(0.0, 2.2, depth)) + foam, 0.0, 1.0) * smoothstep(-0.12, 0.05, depth);`)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
         #include <normal_fragment_maps>
+        #ifndef PLAIN
         vec2 w = vWorld.xz; float e = 0.12, h0 = swell(w);
         vec3 ripple = normalize(vec3((h0 - swell(w + vec2(e, 0.0))) * 0.5 / e, 1.0, (h0 - swell(w + vec2(0.0, e))) * 0.5 / e));
-        normal = normalize((viewMatrix * vec4(mix(vec3(0, 1, 0), ripple, min(0.9, 0.45 + 0.10 * uGust)), 0.0)).xyz);`)
+        normal = normalize((viewMatrix * vec4(mix(vec3(0, 1, 0), ripple, min(0.9, 0.45 + 0.10 * uGust)), 0.0)).xyz);
+        #else
+        vec2 w = vWorld.xz; float h0 = vnoise(w * 0.9 + uTime * 0.3);
+        normal = normalize((viewMatrix * vec4((vnoise(w * 1.1 - uTime * 0.25) - 0.5) * 0.16, 1.0, (h0 - 0.5) * 0.16, 0.0)).xyz);
+        #endif`)
   }
+  material.customProgramCacheKey = () => `water:${plain.on}`
   return material
 }
 
@@ -276,12 +321,12 @@ export function skyMaterial(sun: THREE.Vector3, colors: SkyColors): THREE.Shader
     depthWrite: false,
     fog: false,
     uniforms: {
-      uTime: frameUniforms.uTime, uSun: { value: sun }, uZenith: { value: colors.zenith }, uHorizon: { value: colors.horizon },
+      uNoise, uTime: frameUniforms.uTime, uSun: { value: sun }, uZenith: { value: colors.zenith }, uHorizon: { value: colors.horizon },
       uGlow: { value: colors.glow }, uCloud: { value: colors.cloud }, uStars: { value: colors.stars }, uCover: { value: 0 }, uHaze: { value: 0 }, uHazeColor: { value: new THREE.Color() }, uFlash: { value: 0 },
     },
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `
-      varying vec3 vDir; uniform float uTime, uStars, uCover, uHaze, uFlash; uniform vec3 uHazeColor;  uniform vec3 uSun, uZenith, uHorizon, uGlow, uCloud; ${NOISE}
+      varying vec3 vDir; uniform float uTime, uStars, uCover, uHaze, uFlash; uniform vec3 uHazeColor;  uniform vec3 uSun, uZenith, uHorizon, uGlow, uCloud; ${QUICK_NOISE}
       void main() {
         vec3 d = normalize(vDir);
         float up = max(d.y, 0.0), facing = max(dot(d, uSun), 0.0);

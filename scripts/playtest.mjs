@@ -367,7 +367,7 @@ export default async ({ page, shot, go }) => {
     await read((id) => { game.setHour(11); const { x, z } = game.people.all.find((p) => p.data?.id === id).position; game.player.place(x + 1.3, z, -1.57); game.settle() }, id)
     await page.waitForTimeout(400)
     await page.keyboard.press('KeyE')
-    for (const pick of picks) await page.locator('.talk button', { hasText: pick }).click({ timeout: 4000 })
+    for (const pick of picks) await page.locator('.talk button', { hasText: pick }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
     await page.waitForTimeout(200)

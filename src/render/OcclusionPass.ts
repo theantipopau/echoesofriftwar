@@ -8,6 +8,13 @@ const DEPTH = /* glsl */ `
   varying vec2 vUv; uniform sampler2D tDepth; uniform vec2 uClip;
   float away(vec2 uv) { float z = textureLod(tDepth, uv, 0.0).r * 2.0 - 1.0; return 2.0 * uClip.x * uClip.y / (uClip.y + uClip.x - z * (uClip.y - uClip.x)); }`
 
+/** Depth of colour, the same at every setting. */
+const GRADE = /* glsl */ `
+          float grey = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
+          color.rgb = max(vec3(0.0), mix(vec3(grey), color.rgb, 1.18));
+          color.rgb = 0.18 * pow(color.rgb / 0.18, vec3(1.22));
+`
+
 /** Found from depth alone, at half size: soft shade where surfaces meet, small shadows the shadow map is too coarse for,
  * and shafts of light past whatever stands before the sun. Then a gentle grade over the picture. */
 export class OcclusionPass extends Pass {
@@ -132,13 +139,21 @@ export class OcclusionPass extends Pass {
           float towards = max(0.0, dot(normalize(vec3((vUv * 2.0 - 1.0) * uLens, 1.0)), uSun.xyz));
           float air = 1.0 - exp(-min(depth, 420.0) * 0.006);
           color.rgb += uGlow * uSun.w * air * (0.03 * pow(towards, 3.0) + 0.30 * pow(towards, 7.0) * shade.b / total);
-          float grey = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
-          color.rgb = max(vec3(0.0), mix(vec3(grey), color.rgb, 1.18));
-          color.rgb = 0.18 * pow(color.rgb / 0.18, vec3(1.22));
+          ${GRADE}
           gl_FragColor = vec4(color.rgb, 1.0);
         }`,
     })
   }
+
+  /** On the low setting: the colours, without the shade, the mist or the mirror. */
+  colorsOnly = false
+  private readonly grade = new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: null } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    // The shade it goes without would have taken about this much light away.
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tScene; void main() { vec4 color = texture2D(tScene, vUv) * 0.90; ${GRADE} gl_FragColor = vec4(color.rgb, 1.0); }`,
+    depthTest: false, depthWrite: false,
+  })
 
   override setSize(width: number, height: number): void {
     this.half.setSize(Math.ceil(width / 2), Math.ceil(height / 2))
@@ -146,7 +161,13 @@ export class OcclusionPass extends Pass {
   }
 
   override render(renderer: THREE.WebGLRenderer, write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget): void {
-    const { camera, find, apply, quad } = this
+    const { camera, find, apply, quad, grade } = this
+    if (this.colorsOnly) {
+      grade.uniforms.tScene.value = read.texture
+      quad.material = grade
+      renderer.setRenderTarget(this.renderToScreen ? null : write)
+      return quad.render(renderer)
+    }
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     find.uniforms.tDepth.value = read.depthTexture
     find.uniforms.uClip.value.set(camera.near, camera.far)

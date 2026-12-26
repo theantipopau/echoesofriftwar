@@ -11,7 +11,7 @@ import { chromium } from 'playwright-core'
 
 const [out = 'build/logs/screens', scenario] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] })
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', ...(process.env.CHROME_ARGS?.split(' ') ?? [])] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 810 } })
 const problems = []
 page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text().slice(0, 700)))

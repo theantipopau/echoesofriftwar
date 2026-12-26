@@ -77,6 +77,10 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - Rooms are laid out in `worlds/interiors.json` from the `indoors` group of `build_country.py`. Their walls face
   inward only, so the camera can look in from outside.
 - `scripts/record-tales.mjs` records the story clips for the website.
+- A shot in `tales.json` may have a `cast`: whose looks to wear, where they stand or walk to, and what they do. Every shot of the opening has people in it.
+- Picture quality is automatic until the player chooses. It starts from the name of the graphics card, draws a smaller picture when frames come late, and steps down a setting if that is not enough.
+- Test on weak graphics too. `CHROME_ARGS="--use-adapter-luid=<high>,<low>"` makes `scripts/shoot.mjs` use a chosen card.
+- Noise in shaders comes from the `uNoise` texture. Do not add hashes worked out for each pixel.
 - A room is lit from its hearth and candles. Give it `lights` in `interiors.json` to place them by hand: keep
   a light a metre from any wall, or it burns the wall out.
 - `export` packs a character's weights and colours into bytes (`pack.py`). The site build then gzips every model, and `src/render/unpack.ts` unpacks it.
