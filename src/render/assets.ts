@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { lighten } from './lighter'
 import { detailModel } from './detail'
 import { loadSurfaces, wearSurface } from './surfaces'
 import { unpack } from './unpack'
@@ -24,7 +25,7 @@ export interface GameAssets {
   colliders: Record<string, ColliderBox[]>
 }
 
-const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street', 'east', 'war', 'south', 'ruins']
+const ENV_GROUPS = ['town', 'castle', 'props', 'nature', 'fauna', 'farm', 'wilds', 'flora', 'beasts', 'realms', 'monsters', 'indoors', 'street', 'east', 'war', 'south', 'ruins', 'steed']
 
 /** Draw none of a wall when the camera is behind it. Its face is hidden anyway, but the edges of its posts would hang in the air. */
 function seenFromInside(material: THREE.Material): void {
@@ -82,12 +83,13 @@ export async function loadAssets(characterIds: string[], small: boolean, onProgr
         if (child.name.startsWith('room_wall')) (node.material = (node.material as THREE.Material).clone()).side = THREE.FrontSide
         wearSurface(node.material as THREE.MeshStandardMaterial, child.name)
       })
-      detailModel(child, group === 'beasts' || group === 'fauna')
+      detailModel(child, group === 'beasts' || group === 'fauna' || group === 'steed')
       if (child.name.startsWith('room_wall')) child.traverse((node) => node instanceof THREE.Mesh && seenFromInside(node.material as THREE.Material))
       env.set(child.name, child)
     }
   }
   characters.forEach(({ scene }) => detailModel(scene, true))
+  await Promise.all([...characters.map(({ scene }) => scene), ...[...env].filter(([name]) => name === 'steed' || name.startsWith('stall_')).map(([, model]) => model)].map(lighten))
   return {
     characters: new Map(characterIds.map((id, i) => [id, characters[i].scene])),
     // A mixer plays each clip once, so standing about needs its own copy to blend with one-shots.

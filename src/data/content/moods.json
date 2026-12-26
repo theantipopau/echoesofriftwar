@@ -1,0 +1,7 @@
+{
+  "sad": ["dead", "died", "buried", "burial", "grave", "lost", "gone", "mourn", "grief", "alone", "empty", "forgotten", "sorry", "widow", "never came", "last time", "used to", "miss him", "miss her", "tired", "weep", "wept", "cried"],
+  "afraid": ["afraid", "frightened", "fear", "scream", "screaming", "run", "hide", "please", "they are coming", "it is coming", "behind you", "help", "wolves", "goblins", "in the dark", "burning", "do not go"],
+  "grim": ["war", "tsurani", "outlanders", "raiders", "brigands", "kill", "killed", "blood", "fight", "fighting", "hold the", "guard", "soldiers", "enemy", "wrong", "hate", "stole", "stolen", "thief", "liar", "trouble", "warn", "worst", "stop"],
+  "warm": ["thank", "thanks", "welcome", "glad", "good", "safe", "home", "bread", "friend", "well done", "bless", "kind", "supper", "soup", "warm", "proud", "morning", "luck"],
+  "merry": ["laugh", "laughed", "joke", "drink", "drunk", "sing", "song", "dance", "goose", "polite", "ha!"]
+}

@@ -80,6 +80,11 @@ rebuild `clips`: the game reads the manifest, so nothing else has to change.
 - A shot in `tales.json` may have a `cast`: whose looks to wear, where they stand or walk to, and what they do. Every shot of the opening has people in it.
 - Picture quality is automatic until the player chooses. It starts from the name of the graphics card, draws a smaller picture when frames come late, and steps down a setting if that is not enough.
 - Test on weak graphics too. `CHROME_ARGS="--use-adapter-luid=<high>,<low>"` makes `scripts/shoot.mjs` use a chosen card.
+- People, the horse and the market stalls carry two lighter versions of each mesh in the same buffer, made when the game loads (`src/render/lighter.ts`). Which one is drawn goes by distance from the camera, and shadows use one lighter still. Nothing changes within 10 m.
+- A face has eleven moving shapes: `blink`, `jaw`, `smile`, `purse`, `raise`, `frown`, `grieve`, `stare`, `snarl`, and `glance` and `lift` for the eyes. `MOODS` in `src/actors/Face.ts` mixes them. They move only within 11 m of the camera, because moving a face costs more than drawing it.
+- Lines are given a mood by the words in them (`src/data/content/moods.json`), and lips follow the recording.
+- In a foe's entry, `guards` covers up when pressed, `nimble` springs back, and `craven` runs when the fight is lost. A foe with a spear uses `"attack": "Thrust"`.
+- `build_steed.py` makes the horse you ride: one skinned body. `src/actors/Steed.ts` moves its bones, and `GAITS` there holds the walk, trot and gallop. The rider's pose is the `Ride` clip.
 - Trees more than 75 m off are pictures of the real models, taken from eight sides when the game loads (`src/render/FarTrees.ts`). A new tree in `TREES` gets its pictures without further work, unless it glows or is clear like glass.
 - Noise in shaders comes from the `uNoise` texture. Do not add hashes worked out for each pixel.
 - A room is lit from its hearth and candles. Give it `lights` in `interiors.json` to place them by hand: keep

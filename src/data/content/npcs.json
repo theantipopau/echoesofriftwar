@@ -19360,5 +19360,142 @@
         ]
       }
     }
+  },
+  {
+    "id": "nell_garrow",
+    "name": "Nell Garrow",
+    "role": "quest",
+    "faction": "Millbrook",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Keeps Millbrook's one hitching rail, and an opinion of everything ever tied to it.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "done",
+        "requiredQuestIds": [
+          "quest_empty_saddle"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_empty_saddle"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "start": {
+        "id": "start",
+        "text": "Mind her left side, she is ticklish. You have not lost a horse? No. Nobody has, and here she stands.",
+        "options": [
+          {
+            "id": "ask",
+            "text": "Whose is she?",
+            "next": "offer"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "offer": {
+        "id": "offer",
+        "text": "A courier's, by the saddle. She came down the east track at first light and drank half the trough. No rider, no blood, and the girth done up by somebody who cared. Her prints go back past the Hollow Rick. I would look myself, but the last thing I left tied up out here was a goat.",
+        "options": [
+          {
+            "id": "accept",
+            "text": "I will follow the prints.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_empty_saddle"
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "Somebody will come for her.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "East, past the burnt farm, to the Hollow Rick. She will keep. She has already eaten my hat.",
+        "options": [
+          {
+            "id": "report",
+            "text": "I found where the rider slept.",
+            "next": "told",
+            "actions": [
+              "talk:nell_garrow_return"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "told": {
+        "id": "told",
+        "text": "You found the rick? Then tell me, was there anybody in it?",
+        "options": [
+          {
+            "id": "yes",
+            "text": "A courier's coat, folded. And a note.",
+            "next": "note"
+          },
+          {
+            "id": "leave",
+            "text": "I had better look again.",
+            "next": "end"
+          }
+        ]
+      },
+      "note": {
+        "id": "note",
+        "text": "Read it to me. I left my eyes in the house.",
+        "options": [
+          {
+            "id": "read",
+            "text": "\"Her name is Bracken. I have carried bad news for six years, and I am walking home. Give her to somebody who is going somewhere.\"",
+            "next": "yours"
+          }
+        ]
+      },
+      "yours": {
+        "id": "yours",
+        "text": "Well. Then nobody fell off anything. They took the saddle's weight off themselves and sent her where there was water. You walk about more than anyone I know. Go on. She is looking at you, not me.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Come along, Bracken.",
+            "next": "end"
+          }
+        ]
+      },
+      "done": {
+        "id": "done",
+        "text": "She came by for an apple while you were talking to somebody. I did not give her one. I gave her three.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "That explains her girth.",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "id": "end",
+        "text": "Walk on, then.",
+        "options": []
+      }
+    }
   }
 ]

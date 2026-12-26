@@ -1,7 +1,7 @@
 import spoken from '../data/content/spoken.json'
 import data from '../data/content/voices.json'
 import { assetUrl } from '../render/assets'
-import { breaths, cast, keyOf, lengthOf, mannerOf, type Manner } from './speech'
+import { breaths, cast, keyOf, lengthOf, lipsOf, mannerOf, type Manner } from './speech'
 
 const recorded = spoken as Record<string, number>
 
@@ -17,6 +17,8 @@ export class Voice {
   private turn = 0
   private talking = false
   private playing: HTMLAudioElement | null = null
+  /** The mouth of whoever is speaking, a pair for every sixtieth of a second: how open, and how round. */
+  private lips: Float32Array | null = null
 
   constructor() {
     // Voices are fetched late. Asking early means they are there when somebody speaks.
@@ -28,6 +30,21 @@ export class Voice {
 
   get speaking(): boolean {
     return this.talking
+  }
+
+  /** How the mouth stands at this moment of the recording. Null if there is none to go by. */
+  mouth(): readonly [number, number] | null {
+    if (!this.lips || !this.playing) return null
+    const at = Math.floor(this.playing.currentTime * 60) * 2
+    return [this.lips[at] ?? 0, this.lips[at + 1] ?? 0]
+  }
+
+  private async readLips(url: string, turn: number): Promise<void> {
+    this.lips = null
+    try {
+      const heard = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await (await fetch(url)).arrayBuffer())
+      if (turn === this.turn) this.lips = lipsOf(heard.getChannelData(0), heard.sampleRate)
+    } catch { /* The guess will do. */ }
   }
 
   setVolume(volume: number): void {
@@ -74,7 +91,9 @@ export class Voice {
     if (this.volume < 0.02) return false
     if (!(key in recorded)) return !!manner && this.say(who, manner, text)
     const turn = this.turn
-    const sound = (this.playing = new Audio(assetUrl(`voice/${key}.ogg`)))
+    const url = assetUrl(`voice/${key}.ogg`)
+    const sound = (this.playing = new Audio(url))
+    void this.readLips(url, turn)
     sound.volume = this.volume
     let failed = false
     const instead = () => {

@@ -3,8 +3,8 @@
   { "id": "talk", "done": "talk", "keys": "E", "text": "Captain Oakhurst is by the table, in the blue tabard. Stand near her and speak.", "pad": { "keys": "A" }, "touch": { "keys": "Tap", "text": "Captain Oakhurst is by the table, in the blue tabard. Stand near her, then tap the words that appear." } },
   { "id": "sprint", "done": "sprint", "after": "talk", "keys": "Shift", "text": "Hold it while you walk, and you run. It costs breath.", "pad": { "keys": "Left trigger" }, "touch": { "keys": "Push further", "text": "Push your left thumb well past the ring, and you run. It costs breath." } },
   { "id": "journal", "done": "journal", "after": "talk", "keys": "L", "text": "What you have promised people is written in your journal.", "pad": { "keys": "Right stick, press" }, "touch": { "keys": "Tap your quest" } },
-  { "id": "strike", "done": "strike", "after": "talk", "keys": "Left click", "text": "Swing your sword. Three quick blows end in a heavy one.", "pad": { "keys": "X" }, "touch": { "keys": "Strike" } },
-  { "id": "roll", "done": "roll", "after": "strike", "keys": "Space", "text": "Roll out of the way. A blow struck as you rise counts for more.", "pad": { "keys": "B" }, "touch": { "keys": "Roll" } },
+  { "id": "strike", "done": "strike", "after": "talk", "keys": "Left click", "text": "Swing your sword. Three quick blows end in a heavy one, which beats down a raised guard.", "pad": { "keys": "X" }, "touch": { "keys": "Strike" } },
+  { "id": "roll", "done": "roll", "after": "strike", "keys": "Space", "text": "Roll out of the way. A blow struck as you rise counts for more. Or strike just as theirs falls, and turn it aside.", "pad": { "keys": "B" }, "touch": { "keys": "Roll" } },
   { "id": "pack", "done": "pack", "after": "roll", "keys": "I", "text": "Look in your pack. Food heals, and better clothes turn a blade.", "pad": { "keys": "Y" }, "touch": { "keys": "Tap your level" } },
   { "id": "map", "done": "map", "after": "pack", "keys": "M", "text": "The map marks everybody who has work for you.", "pad": { "keys": "View" }, "touch": { "keys": "Tap the small map" } }
 ]

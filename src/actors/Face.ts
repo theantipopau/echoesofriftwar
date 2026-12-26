@@ -4,14 +4,20 @@ import type { Look } from '../world/layout'
 /** Shape keys that set one person apart from another. They are fixed when a person is made. */
 const BUILD = ['wide', 'chin', 'nose', 'hook', 'gaunt', 'lips', 'ridge', 'apart'] as const
 /** Shape keys that move while they live. */
-const MOVES = ['blink', 'jaw', 'smile', 'purse', 'raise', 'frown'] as const
+const MOVES = ['blink', 'jaw', 'smile', 'purse', 'raise', 'frown', 'grieve', 'stare', 'snarl', 'glance', 'lift'] as const
 type Move = (typeof MOVES)[number]
-export type Mood = 'plain' | 'warm' | 'grim' | 'fierce' | 'dead'
+export type Mood = 'plain' | 'warm' | 'merry' | 'grim' | 'fierce' | 'sad' | 'afraid' | 'pained' | 'awed' | 'weary' | 'dead'
 const MOODS: Record<Mood, Partial<Record<Move, number>>> = {
-  plain: { smile: 0.08 },
+  plain: { smile: 0.05 },
   warm: { smile: 0.6, raise: 0.25 },
+  merry: { smile: 1, raise: 0.35, snarl: 0.3, blink: 0.2, jaw: 0.3 },
   grim: { frown: 0.55, purse: 0.15 },
-  fierce: { frown: 1, jaw: 0.22 },
+  fierce: { frown: 1, jaw: 0.22, snarl: 0.75 },
+  sad: { grieve: 0.9, blink: 0.2 },
+  afraid: { grieve: 0.7, stare: 1, raise: 0.55, jaw: 0.2 },
+  pained: { frown: 0.8, snarl: 1, grieve: 0.35, blink: 0.62, jaw: 0.3 },
+  awed: { raise: 0.9, stare: 0.8, jaw: 0.26 },
+  weary: { grieve: 0.3, blink: 0.3, jaw: 0.24 },
   dead: { blink: 0.86, jaw: 0.3 },
 }
 /** Linear colours, brown to grey. The first is what the model is painted with. */
@@ -20,6 +26,10 @@ const IRISES = [[0.085, 0.06, 0.038], [0.045, 0.026, 0.014], [0.1, 0.15, 0.2], [
 const HEAD_HEIGHT = 1.679
 const MAX_TURN = 1.05
 const MAX_NOD = 0.38
+/** Radians an eye rolls at the full strength of `glance` or `lift`. */
+const EYE_ROLL = 0.3
+/** Metres from the camera within which a face can be read. Beyond it, nothing moves but the head. */
+const LEGIBLE = 11
 
 /** A number from what someone looks like, so that they have the same face every time you meet. */
 export function faceSeed(look: Look): number {
@@ -56,10 +66,19 @@ export function faceBuild(seed: number): number[] {
 export class Face {
   mood: Mood = 'plain'
   talking = false
+  /** How wide the voice being heard would open the mouth, and how round, each 0..1. Null when there is only a guess. */
+  voice: readonly [open: number, round: number] | null = null
+  /** Looks somebody in the eye, but not without a break. */
+  polite = false
   /** What to look at, if anything. */
   gaze: THREE.Vector3 | null = null
   private readonly meshes: THREE.Mesh[] = []
-  private readonly now: Record<Move, number> = { blink: 0, jaw: 0, smile: 0, purse: 0, raise: 0, frown: 0 }
+  private readonly plain: THREE.BufferGeometry[] = []
+  private readonly mobile: THREE.BufferGeometry[] = []
+  private near = true
+  private readonly now = Object.fromEntries(MOVES.map((move) => [move, 0])) as Record<Move, number>
+  private passing: { mood: Mood; left: number } | null = null
+  private readonly dart = { left: 0, x: 0, y: 0 }
   private readonly head: THREE.Object3D | null
   private blinkIn = Math.random() * 4
   private blinking = 0
@@ -74,6 +93,21 @@ export class Face {
     const build = [...faceBuild(seed), human ? faceAge(look, seed) : 0]
     this.head = root.getObjectByName('Head') ?? null
     for (const mesh of meshes) this.settle(mesh, build, seed, faceStubble(look, seed), look.hair, look.scars ?? [])
+  }
+
+  /** Let something cross the face for a moment, whatever the mood. */
+  show(mood: Mood, seconds: number): void {
+    this.passing = { mood, left: seconds }
+  }
+
+  /**
+   * Moving a face costs far more than drawing it, and across a street nobody can see it move.
+   * Returns whether this one can be read from `metres` away.
+   */
+  read(metres: number): boolean {
+    const near = metres < (this.near ? LEGIBLE + 1.5 : LEGIBLE)
+    if (near !== this.near) this.meshes.forEach((mesh, i) => (mesh.geometry = near ? this.mobile[i] : this.plain[i]))
+    return (this.near = near)
   }
 
   /** Null for bodies without a face of this kind. */
@@ -117,6 +151,11 @@ export class Face {
     mesh.morphTargetDictionary = Object.fromEntries(MOVES.filter((name) => names[name] !== undefined).map((name, i) => [name, i]))
     mesh.morphTargetInfluences = Object.keys(mesh.morphTargetDictionary).map(() => 0)
     this.meshes.push(mesh)
+    this.mobile.push(geometry)
+    const plain = new THREE.BufferGeometry()
+    plain.setIndex(geometry.index)
+    for (const name in geometry.attributes) plain.setAttribute(name, geometry.attributes[name])
+    this.plain.push(plain)
   }
 
   /** Shade the jaw and lip with the colour of the hair. Measured from the middle of the head, as `beards` in `build_people.py` is. */
@@ -187,6 +226,9 @@ export class Face {
       this.blinking = 0.19
     }
     this.blinking = Math.max(0, this.blinking - delta)
+    if (this.passing && (this.passing.left -= delta) <= 0) this.passing = null
+    const mood = this.mood === 'dead' ? 'dead' : this.passing?.mood ?? this.mood
+    if (!this.near) return this.look(delta)
     if (this.talking && (this.syllable -= delta) < 0) {
       // Words are runs of syllables, with a breath between.
       const breath = Math.random() < 0.13
@@ -194,19 +236,40 @@ export class Face {
       this.open = breath ? 0 : 0.18 + Math.random() * 0.62
       this.round = breath ? 0 : Math.max(0, Math.random() * 1.6 - 0.7)
     }
-    const want: Partial<Record<Move, number>> = { ...MOODS[this.mood] }
-    if (this.talking && this.mood !== 'dead') {
-      want.jaw = this.open
-      want.purse = this.round
+    const want: Partial<Record<Move, number>> = { ...MOODS[mood] }
+    if (this.talking && mood !== 'dead') {
+      want.jaw = this.voice ? this.voice[0] : this.open
+      want.purse = this.voice ? this.voice[1] : this.round
       want.smile = (want.smile ?? 0) * 0.6
     }
-    for (const move of MOVES) this.now[move] = THREE.MathUtils.damp(this.now[move], want[move] ?? 0, move === 'jaw' || move === 'purse' ? 24 : 7, delta)
+    ;[want.glance, want.lift] = this.dartAbout(delta, mood)
+    for (const move of MOVES) this.now[move] = THREE.MathUtils.damp(this.now[move], want[move] ?? 0, PACE[move] ?? (this.passing ? 16 : 7), delta)
+    // A shape at nought costs nothing to draw, and a trace of one costs as much as the whole.
+    for (const move of MOVES) if (Math.abs(this.now[move]) < 0.02 && !want[move]) this.now[move] = 0
     const lids = Math.max(this.now.blink, this.blinking > 0 && this.mood !== 'dead' ? Math.sin((this.blinking / 0.19) * Math.PI) : 0)
     for (const mesh of this.meshes) {
       for (const name in mesh.morphTargetDictionary) mesh.morphTargetInfluences![mesh.morphTargetDictionary[name]] = name === 'blink' ? lids : this.now[name as Move]
     }
     this.look(delta)
   }
+
+  /** The eyes get there before the head does, and never keep still. */
+  private dartAbout(delta: number, mood: Mood): [number, number] {
+    if (mood === 'dead') return [0, 0]
+    const { dart } = this
+    if ((dart.left -= delta) < 0) {
+      const away = this.gaze ? this.polite && Math.random() < 0.22 : Math.random() < 0.4
+      dart.left = away ? 0.4 + Math.random() * 0.7 : 0.5 + Math.random() * (mood === 'afraid' ? 0.4 : 2)
+      dart.x = (Math.random() - 0.5) * (away ? 1.7 : 0.22)
+      dart.y = (Math.random() - 0.6) * (away ? 0.8 : 0.16)
+      if (away && Math.random() < 0.4) this.blinkIn = 0
+    }
+    const { clamp } = THREE.MathUtils
+    return [clamp((this.aimed.yaw - this.yaw) / EYE_ROLL + dart.x, -1, 1), clamp((this.nod - this.aimed.nod) / EYE_ROLL + dart.y, -1, 1)]
+  }
+
+  /** Where the gaze is, from straight ahead of the body. The head follows. */
+  private readonly aimed = { yaw: 0, nod: 0 }
 
   private look(delta: number): void {
     const { head } = this
@@ -221,6 +284,9 @@ export class Face {
       if (Math.abs(yaw) > 1.9) yaw = 0
       else nod = Math.atan2(from.y - this.gaze.y, Math.hypot(this.gaze.x - from.x, this.gaze.z - from.z))
     }
+    Object.assign(this.aimed, { yaw, nod })
+    // A small turn is left to the eyes.
+    yaw = Math.sign(yaw) * Math.max(0, Math.abs(yaw) - 0.09)
     this.yaw = THREE.MathUtils.damp(this.yaw, THREE.MathUtils.clamp(yaw, -MAX_TURN, MAX_TURN), 5, delta)
     this.nod = THREE.MathUtils.damp(this.nod, THREE.MathUtils.clamp(nod, -MAX_NOD, MAX_NOD), 5, delta)
     if (Math.abs(this.yaw) + Math.abs(this.nod) < 0.004) return
@@ -233,9 +299,11 @@ export class Face {
   }
 
   dispose(): void {
-    for (const mesh of this.meshes) mesh.geometry.dispose()
+    for (const geometry of [...this.mobile, ...this.plain]) geometry.dispose()
   }
 }
 
+/** How quickly each part answers, where it differs from the rest. */
+const PACE: Partial<Record<Move, number>> = { jaw: 24, purse: 24, glance: 34, lift: 34 }
 const [from, ahead, side] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
 const [turned, tilt, neck] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()]

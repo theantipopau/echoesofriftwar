@@ -174,6 +174,11 @@
     "loop": true,
     "hit": null
   },
+  "Ride": {
+    "duration": 4.0,
+    "loop": true,
+    "hit": null
+  },
   "Pray": {
     "duration": 4.0,
     "loop": true,
@@ -182,6 +187,49 @@
   "Watch": {
     "duration": 6.0,
     "loop": true,
+    "hit": null
+  },
+  "Thrust": {
+    "duration": 0.6333,
+    "loop": false,
+    "hit": [
+      0.16,
+      0.28
+    ]
+  },
+  "Block": {
+    "duration": 1.6,
+    "loop": true,
+    "hit": null
+  },
+  "Reel": {
+    "duration": 0.9333,
+    "loop": false,
+    "hit": null
+  },
+  "Death2": {
+    "duration": 1.4,
+    "loop": false,
+    "hit": null
+  },
+  "Cower": {
+    "duration": 2.0,
+    "loop": true,
+    "hit": null
+  },
+  "Fold": {
+    "duration": 6.0,
+    "loop": true,
+    "hit": null
+  },
+  "Bow": {
+    "duration": 1.5,
+    "loop": false,
+    "hit": null
+  },
+  "Laugh": {
+    "duration": 1.7,
+    "loop": false,
     "hit": null
   }
 }

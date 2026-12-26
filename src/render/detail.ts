@@ -14,7 +14,7 @@ const KINDS: Array<[RegExp, Kind]> = [
   [/thatch|straw|turf|wicker/i, 'thatch'],
   [/plaster/i, 'plaster'],
   [/brick|rock|stone|tile|trim/i, 'stone'],
-  [/cloth|wool|tunic|robe|cloak|tabard|skirt|gambeson|ringcoat|linen|sack|canvas|sail|hat|gown|peasant|ranger/i, 'cloth'],
+  [/cloth|wool|tunic|robe|cloak|tabard|skirt|gambeson|ringcoat|linen|sack|canvas|sacking|sail|hat|gown|peasant|ranger/i, 'cloth'],
 ]
 
 /** Colour and height at a point `p`, in metres. `tone` multiplies the colour, `relief` is the bump. */
@@ -26,7 +26,8 @@ const SURFACES: Record<Kind, string> = {
   leather: `float c = n3(p * 85.0), l = shot(uLeather, p, 0.30); float worn = smoothstep(0.55, 0.85, n3(p * 11.0)); tone = vec3(0.76 + 0.20 * c) * l * mix(vec3(1.0), vec3(1.22, 1.12, 1.0), worn); relief = l * 0.0012 + c * 0.0005 + n3(p * 14.0) * 0.003; rough = 0.85 + 0.25 * c - worn * 0.2;`,
   metal: `float d = n3(p * 26.0); tone = vec3(0.72 + 0.36 * d) * mix(vec3(1.0), vec3(0.85, 0.66, 0.50), smoothstep(0.66, 0.9, n3(p * 9.0)) * 0.6); relief = d * 0.0012; rough = 0.85 + 0.6 * n3(p * 60.0);`,
   fur: `float s = n3(p * vec3(150.0, 150.0, 26.0)); float patch_ = n3(p * 5.0); tone = vec3(0.56 + 0.62 * s) * (0.78 + 0.42 * patch_); relief = s * 0.0032 + n3(p * vec3(40.0, 40.0, 14.0)) * 0.005; rough = 1.0;`,
-  wood: `float g = n3(p * vec3(26.0, 26.0, 26.0)); float a = n3(p * 1.1); tone = mix(vec3(0.74, 0.70, 0.66), vec3(1.02, 0.96, 0.88), a) * (0.72 + 0.42 * g); relief = g * 0.003; rough = 1.05; faded = 0.34;`,
+  // The boards of the photograph run across it, and those of a door run up it.
+  wood: `float g = upright(uPlanks, p, 1.5), a = n3(p * 1.1); tone = mix(vec3(0.74, 0.70, 0.66), vec3(1.04, 0.97, 0.88), a) * (0.22 + 0.74 * g); relief = g * 0.0026; rough = 1.05; faded = 0.30;`,
   thatch: `float g = n3(p * vec3(46.0, 11.0, 46.0)); float a = n3(p * 0.7); tone = mix(vec3(0.58, 0.57, 0.55), vec3(1.0, 0.95, 0.84), a) * (0.60 + 0.62 * g); relief = g * 0.011; rough = 1.1; faded = 0.32;`,
   stone: `float g = n3(p * 9.0); float a = n3(p * 0.55); tone = mix(vec3(0.70, 0.73, 0.70), vec3(1.06, 1.0, 0.93), a) * (0.76 + 0.36 * g + 0.10 * n3(p * 60.0)); relief = g * 0.006 + n3(p * 42.0) * 0.0022; rough = 1.0; faded = 0.22;`,
   plaster: `float a = n3(p * 0.8), g = n3(p * 5.0); tone = mix(vec3(0.76, 0.74, 0.69), vec3(1.0, 0.98, 0.94), a) * (0.84 + 0.24 * g); relief = g * 0.005 + n3(p * 38.0) * 0.0013; rough = 1.05; faded = 0.18;`,
@@ -77,12 +78,18 @@ const NOISE3 = /* glsl */ `
 
 /** Brightness of a photograph against its own average, laid on from the three sides at once. */
 const SHOT = /* glsl */ `
-  uniform sampler2D uLinen, uLeather;
+  uniform sampler2D uLinen, uLeather, uPlanks;
   vec3 facing;
   float shot(sampler2D picture, vec3 p, float size) {
     p /= size;
     vec3 c = texture2D(picture, p.zy).rgb * facing.x + texture2D(picture, p.xz).rgb * facing.y + texture2D(picture, p.xy).rgb * facing.z;
     return c.g / max(textureLod(picture, vec2(0.5), 12.0).g, 0.01);
+  }
+  /** The same, for a picture whose grain lies across it and should stand up. */
+  float upright(sampler2D picture, vec3 p, float size) {
+    p /= size;
+    float c = texture2D(picture, p.yz).g * facing.x + texture2D(picture, p.xz).g * facing.y + texture2D(picture, p.yx).g * facing.z;
+    return c / max(textureLod(picture, vec2(0.5), 12.0).g, 0.01);
   }`
 
 /**
@@ -94,12 +101,12 @@ const SHOT = /* glsl */ `
 export function addDetail(material: THREE.MeshStandardMaterial, living: boolean): void {
   const kind = KINDS.find(([pattern]) => pattern.test(material.name))?.[1]
   if (!kind || material.transparent || material.alphaTest > 0) return
-  const photographed = kind === 'cloth' || kind === 'leather'
+  const photographed = kind === 'cloth' || kind === 'leather' || kind === 'wood'
   const combed = kind === 'hair'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNoise = uNoise
     shader.uniforms.uWet = frameUniforms.uWet
-    if (photographed) Object.assign(shader.uniforms, { uLinen: surfaceUniforms.uLinen, uLeather: surfaceUniforms.uLeather })
+    if (photographed) Object.assign(shader.uniforms, { uLinen: surfaceUniforms.uLinen, uLeather: surfaceUniforms.uLeather, uPlanks: surfaceUniforms.uPlanks })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vSpot; varying float vFoot;${combed ? ' varying vec2 vStrand;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `

@@ -120,6 +120,9 @@ export const SOUNDS: Record<string, (v: number) => Wave> = {
   },
   step_grass: (v) => step(dice(v + 1), 0.5, 1.3, 2600 + v * 260, 0.25),
   step_dirt: (v) => step(dice(v + 11), 0.9, 1, 1250 + v * 120, 0.2),
+  /** A shod foot: a clop with some weight of earth behind it. */
+  hoof: (v) => mix([bell(0.14, 205 + v * 22, [[1, 1, 0.028], [2.6, 0.45, 0.016], [4.3, 0.16, 0.008]]), 0.75], [step(dice(v + 41), 1.1, 0.7, 760 + v * 70, 0.12), 0.8]),
+  whistle: (v) => shape(tone(0.62, (t) => (t < 0.24 ? 1500 + t * 2600 : 2250 - (t - 0.24) * 2100) + v * 12, [1, 0.05]), (t) => swell(t, 0.24) * 0.9 + swell(Math.max(0, t - 0.27), 0.34)),
   step_stone: (v) => mix([step(dice(v + 21), 0.7, 0.8, 2100 + v * 150, 0.1), 1], [shape(tone(0.05, 820 + v * 60), (t) => hit(t, 0.001, 0.008)), 0.35]),
   step_wood: (v) => mix([step(dice(v + 31), 0.6, 0.35, 900, 0.1), 1], [bell(0.2, 170 + v * 14, [[1, 1, 0.035], [2.3, 0.4, 0.02], [3.9, 0.2, 0.01]]), 0.9]),
   step_sand: (v) => step(dice(v + 41), 0.35, 1.2, 1700 + v * 100, 0.5),

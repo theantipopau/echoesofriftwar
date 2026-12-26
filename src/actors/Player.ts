@@ -8,12 +8,18 @@ import type { Mover, Physics } from '../world/Physics'
 import { UNDERGROUND_X, type Terrain } from '../world/terrain'
 import type { Look } from '../world/layout'
 import { Character, turnTowards } from './Character'
+import type { Steed } from './Steed'
 
 const RUN = 5.2
 const SPRINT = 7.4
 const FIDGETS = ['Strap', 'Scan', 'Ease'] as const
 /** How much of a run is left while striking or casting. The finisher plants the feet more. */
 const ON_THE_MOVE = { Attack1: 0.62, Attack2: 0.62, Attack3: 0.32, Cast: 0.66 }
+/** Metres a second on horseback, at a trot and at a gallop. */
+const TROT = 7.2
+const GALLOP = 12.5
+/** Seconds to swing up into the saddle. */
+const MOUNTING = 0.45
 const GRAVITY = 24
 const DODGE_SPEED = 9.5
 const REACH = 2.3
@@ -69,6 +75,7 @@ export class Player {
   ) {
     this.character = new Character(assets, look)
     scene.add(this.character.root)
+    this.character.closeUp = true
     this.mover = physics.addMover(this.position)
     this.trail = effects.createTrail(0xcfe0ff)
     this.dodgeSeconds = assets.clipInfo.Dodge.duration
@@ -87,6 +94,8 @@ export class Player {
     this.character.dispose()
     this.character = new Character(this.assets, look)
     this.scene.add(this.character.root)
+    this.character.closeUp = true
+    if (this.steed) this.character.play('Ride')
     this.sync()
   }
 
@@ -97,6 +106,7 @@ export class Player {
   }
 
   place(x: number, z: number, yaw: number): void {
+    this.dismount()
     this.position.set(x, this.terrain.height(x, z), z)
     this.velocity.set(0, 0, 0)
     this.yaw = yaw
@@ -109,6 +119,8 @@ export class Player {
   stagger(from: THREE.Vector3, force: number): void {
     this.combo.cancel()
     this.character.play('Hit', { fadeIn: 0.04 })
+    this.character.flinch(from, Math.min(1, force / 8))
+    this.character.face?.show('pained', 0.7)
     this.character.flash()
     this.velocity.set(this.position.x - from.x, 0, this.position.z - from.z).setLength(force)
   }
@@ -141,6 +153,16 @@ export class Player {
     return this.character.getOffHand(new THREE.Vector3())
   }
 
+  get swinging(): boolean {
+    return this.combo.isCommitted()
+  }
+
+  /** Whether the blade is on its way through a blow from here. */
+  turns(from: THREE.Vector3): boolean {
+    const angle = Math.atan2(from.x - this.position.x, from.z - this.position.z) - this.yaw
+    return this.combo.isSweeping() && Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) < ARC
+  }
+
   interact(): void {
     this.character.play('Interact')
   }
@@ -153,6 +175,71 @@ export class Player {
   /** True for a moment after a roll, when the next blow counts for more. */
   justRolled = 0
 
+  /** The horse under the player, if there is one. */
+  steed: Steed | null = null
+  private climb = 0
+
+  mount(steed: Steed): void {
+    this.steed = steed
+    steed.ridden = true
+    this.combo.cancel()
+    this.climb = 0
+    this.yaw = steed.yaw
+    this.position.copy(steed.position)
+    this.physics.place(this.mover, this.position)
+    this.velocity.set(0, 0, 0)
+    this.character.play('Ride', { fadeIn: 0.25 })
+  }
+
+  /** Get down on the near side, or the other if that is taken. */
+  dismount(): void {
+    const { steed } = this
+    if (!steed) return
+    this.steed = null
+    steed.ridden = false
+    steed.speed = Math.min(steed.speed, 3)
+    this.character.stop()
+    this.character.root.rotation.x = 0
+    const [x, z] = [this.position.x, this.position.z]
+    for (const side of [1, -1]) {
+      this.physics.move(this.mover, this.position, Math.cos(this.yaw) * side * 1.05, 0, -Math.sin(this.yaw) * side * 1.05)
+      if (Math.hypot(this.position.x - x, this.position.z - z) > 0.7) break
+    }
+    this.sync()
+  }
+
+  /** A horse goes where it is pointed: it gathers pace, and turns wider the faster it runs. */
+  private ride(steed: Steed, delta: number, input: Input | null, want: THREE.Vector3): void {
+    const push = Math.min(1, want.length())
+    const now = Math.hypot(this.velocity.x, this.velocity.z)
+    const depth = this.terrain.waterLevel(this.position.x, this.position.z) - this.position.y
+    const top = (input?.isHeld('ShiftLeft', 'ShiftRight') ? GALLOP : TROT) * (depth > 0.3 ? 1 - Math.min(0.6, depth * 0.45) : 1)
+    let ahead = 1
+    if (push > 0) {
+      const to = Math.atan2(want.x, want.z)
+      this.yaw = turnTowards(this.yaw, to, delta * THREE.MathUtils.mapLinear(Math.min(now, GALLOP), 0, GALLOP, 5.2, 2.5))
+      ahead = Math.max(0.15, Math.cos(to - this.yaw))
+    }
+    const speed = approach(now, top * push * ahead, delta * (push > 0 ? 9 : 13))
+    this.velocity.set(Math.sin(this.yaw) * speed, 0, Math.cos(this.yaw) * speed)
+    this.fall = this.grounded ? 2 : Math.min(30, this.fall + GRAVITY * delta)
+    const [x, z] = [this.position.x, this.position.z]
+    this.grounded = this.physics.move(this.mover, this.position, this.velocity.x * delta, -this.fall * delta, this.velocity.z * delta)
+    // Brought up short by a wall: do not go on galloping at it.
+    const gone = Math.hypot(this.position.x - x, this.position.z - z) / Math.max(delta, 0.001)
+    if (gone < speed * 0.5) this.velocity.multiplyScalar(Math.max(gone / Math.max(speed, 0.01), 0.3))
+    steed.carry(delta, this.position, this.yaw, Math.min(speed, gone * 1.1))
+
+    this.climb = Math.min(1, this.climb + delta / MOUNTING)
+    const tilt = steed.seat(this.seated)
+    const { root } = this.character
+    root.position.lerpVectors(this.position, this.seated, THREE.MathUtils.smootherstep(this.climb, 0, 1))
+    root.rotation.set(tilt * 0.6 + THREE.MathUtils.smoothstep(speed, 8, 12) * 0.14, this.yaw, 0, 'YXZ')
+    this.character.update(delta, 0)
+  }
+
+  private readonly seated = new THREE.Vector3()
+
   /** Move and fight. `aim` is where the mouse points on the ground. */
   update(delta: number, input: Input | null, cameraYaw: number, aim: THREE.Vector3 | null, targets: readonly Target[], onHit: (target: Target, swing: SwingData) => void): void {
     const { state } = this
@@ -161,6 +248,10 @@ export class Player {
     const want = new THREE.Vector3(sin * move.y - cos * move.x, 0, cos * move.y + sin * move.x)
     const wants = want.lengthSq() > 0
     const dead = state.isDead()
+
+    // Nobody fights from the saddle here: a blow, a roll or a wound puts you on your feet.
+    if (this.steed && (dead || state.getStaggerRemaining() > 0 || input?.wasPressed('Mouse0', 'KeyJ', 'Space'))) this.dismount()
+    if (this.steed) return this.ride(this.steed, delta, input, want)
 
     if (!dead && input?.wasPressed('Space') && this.dodgeLeft <= 0 && state.tryDodge()) {
       this.combo.cancel()

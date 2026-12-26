@@ -70,6 +70,12 @@ export class Combo {
     return swing !== null && this.time >= swing.hit[0] && this.time <= swing.hit[1]
   }
 
+  /** True while the blade is coming round, a little longer than it can hurt: time enough to meet another. */
+  isSweeping(): boolean {
+    const swing = this.current()
+    return swing !== null && this.time >= swing.hit[0] - 0.09 && this.time <= swing.hit[1] + 0.06
+  }
+
   /** True until the blade has passed: the player is committed. */
   isCommitted(): boolean {
     const swing = this.current()

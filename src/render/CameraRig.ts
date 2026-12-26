@@ -55,8 +55,10 @@ export class CameraRig {
     this.yaw += control.turn * this.speed
     this.wanted = THREE.MathUtils.clamp(this.wanted + control.zoom * 1.4, 6, 22)
     this.distance = damp(this.distance, this.wanted, 8, delta)
-    this.lead.x = damp(this.lead.x, velocity.x * 0.34, 2.6, delta)
-    this.lead.z = damp(this.lead.z, velocity.z * 0.34, 2.6, delta)
+    // On a horse, look no further ahead than for a run, or the rider slides off the bottom of the screen.
+    const lead = 0.34 * Math.min(1, 6 / Math.max(6, Math.hypot(velocity.x, velocity.z)))
+    this.lead.x = damp(this.lead.x, velocity.x * lead, 2.6, delta)
+    this.lead.z = damp(this.lead.z, velocity.z * lead, 2.6, delta)
     this.focus.x = damp(this.focus.x, target.x, 14, delta)
     this.focus.y = damp(this.focus.y, target.y, 7, delta)
     this.focus.z = damp(this.focus.z, target.z, 14, delta)

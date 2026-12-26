@@ -5840,5 +5840,36 @@
       "idri_vael"
     ],
     "branching": false
+  },
+  {
+    "id": "quest_empty_saddle",
+    "title": "The Empty Saddle",
+    "description": "A courier's mare walked into Millbrook market at first light, saddled, watered and alone. Nell Garrow wants to know who ought to be sitting on her.",
+    "objectives": [
+      {
+        "id": "rick",
+        "description": "Follow the hoofprints east to the Hollow Rick.",
+        "type": "visit",
+        "targetId": "hollow_rick"
+      },
+      {
+        "id": "return",
+        "description": "Tell Nell Garrow what you found.",
+        "type": "talk",
+        "targetId": "nell_garrow_return",
+        "requiredObjectiveIds": [
+          "rick"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 160
+      }
+    ],
+    "linkedNpcs": [
+      "nell_garrow"
+    ],
+    "branching": false
   }
 ]

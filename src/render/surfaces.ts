@@ -30,6 +30,7 @@ export const surfaceUniforms = {
   uTilt: { value: null as THREE.DataArrayTexture | null },
   uLinen: { value: null as THREE.Texture | null },
   uLeather: { value: null as THREE.Texture | null },
+  uPlanks: { value: null as THREE.Texture | null },
 }
 
 async function picture(name: string, size?: number): Promise<ImageBitmap> {
@@ -86,6 +87,7 @@ export async function loadSurfaces(small: boolean): Promise<void> {
   surfaceUniforms.uTilt.value = layers(tilts, false)
   surfaceUniforms.uLinen.value = surfaces.get('linen')!.color
   surfaceUniforms.uLeather.value = surfaces.get('leather')!.color
+  surfaceUniforms.uPlanks.value = planks.color
 }
 
 /** Put the photograph of what it is made of on a building, rock or tree. */

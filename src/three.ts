@@ -13,6 +13,7 @@ import { Ally } from './actors/Ally'
 import { RIVAL, Rivalry } from './actors/Rivalry'
 import { People, type Person } from './actors/People'
 import { footing, Player } from './actors/Player'
+import { Steed } from './actors/Steed'
 import { PLAYER_SETTINGS } from './config/gameBalance'
 import DungeonContentManager from './core/content/DungeonContentManager'
 import EnemyManager from './core/content/EnemyManager'
@@ -59,6 +60,7 @@ import { Character } from './actors/Character'
 import { Physics } from './world/Physics'
 import { Weather } from './core/Weather'
 import lessonData from './data/content/lessons.json'
+import { toneOf } from './core/moods'
 import { Lessons } from './core/Lessons'
 import weatherData from './data/content/weather.json'
 import { Terrain, UNDERGROUND_X, type Point } from './world/terrain'
@@ -82,6 +84,8 @@ const AUTOSAVE_SECONDS = 30
 const HOUR_SECONDS = 60
 const START_HOUR = 9
 const CRITICAL = 1.5
+/** How much more a blow does to somebody caught open. */
+const OPEN_BONUS = 1.35
 /** The light of a thing on the ground, and how many metres high it stands. */
 const RARITY = {
   common: { color: 0x7a4a10, beam: 0 },
@@ -198,10 +202,19 @@ async function start(): Promise<void> {
 
   const allNpcs = () => regions.getRegions().flatMap((entry) => session.getRegionNpcs(entry))
   const people = new People(scene, assets, terrain, physics, layout, allNpcs())
+  const steed = new Steed(scene, assets, terrain, (from, to) => people.route(from, to))
+  steed.place(layout.horse.at, THREE.MathUtils.degToRad(layout.horse.yaw))
+  steed.onStep = (at, effort) => {
+    if (at.distanceTo(player.position) > 45) return
+    sound.play('hoof', steed.ridden ? undefined : at, 0.45 + effort * 0.6, 1.08 - effort * 0.16)
+    if (effort > 0.55) effects.dust(at, 1)
+  }
   people.remark = () => weather.remark()
+  people.deeds = (where) => layout.deeds.filter(({ quest, region }) => region === where && questJournal.hasCompletedQuest(quest)).flatMap(({ lines }) => lines)
   /** Changes in the world bring new people to it. */
   const arrivals = () => allNpcs().forEach((data) => (layout.leaves[data.id]?.some((tag) => regionProgression.hasWorldStateTag(tag)) ? people.dismiss(data.id) : people.addResident(data)))
   events.on('WorldStateChanged', arrivals)
+  events.on('EntityDefeated', ({ kind }) => kind === 'enemy' && people.stir('cheer', player.position, 30))
 
   function snapshot(): Omit<GameSaveSnapshot, 'version' | 'savedAtIso'> {
     // A save made underground wakes at the way in.
@@ -254,6 +267,15 @@ async function start(): Promise<void> {
       rig.shake(Math.max(0, 0.9 - at.distanceTo(player.position) * 0.05))
     },
     yielded: (foe) => rivalry.yielded(foe),
+    route: (from, to) => (delve || room ? null : people.route(from, to)),
+    turned: (foe) => {
+      sound.play('clang', foe.position)
+      chest.copy(foe.position).lerp(player.position, 0.45).setY(player.position.y + 1.35)
+      effects.sparks(chest, lean.copy(player.position).sub(foe.position).setY(0.6).normalize(), 1.8)
+      number(chest.setY(player.position.y + 2), 'turned', '')
+      hitStop = 0.09
+      rig.shake(0.35)
+    },
     rallied: (foe) => {
       const { calls, taunt } = foe.look
       if (taunt) hud.showNotification(`${foe.data.name}: ${taunt}`, 'warning')
@@ -354,6 +376,9 @@ async function start(): Promise<void> {
   let fallenFor = 0
   const chest = new THREE.Vector3()
   const lean = new THREE.Vector3()
+  /** What the hero is looking at. */
+  const sight = new THREE.Vector3()
+  Character.viewer = camera.position
   const rig = new CameraRig(camera, physics, terrain, player.yaw)
   rig.snap(player.position)
   const toScreen = (at: THREE.Vector3): [number, number] | null => {
@@ -386,7 +411,17 @@ async function start(): Promise<void> {
     const finisher = swing.damage > 1.5
     const lucky = Math.random() < state.getSkillBonus('crit')
     const bonus = 1 + (finisher ? state.getSkillBonus('finisher') : 0) + (player.justRolled > 0 ? state.getSkillBonus('counter') : 0)
-    const damage = rivalry.through(foe, Math.round(state.getDerivedStats().attack * swing.damage * bonus * (lucky ? CRITICAL : 1) * (0.9 + Math.random() * 0.2)), 'blade')
+    const met = foe.meet(player.position, finisher)
+    if (met === 'blocked') {
+      sound.play('clang', foe.position)
+      chest.copy(foe.position).lerp(player.position, 0.3).setY(foe.position.y + foe.character.height * 0.72)
+      effects.sparks(chest, lean.copy(player.position).sub(foe.position).setY(0.4).normalize(), 0.9)
+      number(chest.setY(foe.position.y + foe.character.height), 'blocked', '')
+      hitStop = 0.04
+      return
+    }
+    if (met === 'broken') sound.play('clang', foe.position)
+    const damage = rivalry.through(foe, Math.round((foe.open > 0 ? OPEN_BONUS : 1) * state.getDerivedStats().attack * swing.damage * bonus * (lucky ? CRITICAL : 1) * (0.9 + Math.random() * 0.2)), 'blade')
     const power = state.getEquipment().weapon?.power
     if (power?.kind === 'burn') foe.ignite(power.amount, 3)
     else if (power?.kind === 'chill') foe.chilled = power.amount
@@ -426,6 +461,8 @@ async function start(): Promise<void> {
   const prey = {
     position: player.position,
     alive: true,
+    swinging: false,
+    turns: (from: THREE.Vector3) => player.turns(from),
     hit: (attack: number, from: THREE.Vector3, force: number) => {
       const damage = state.takeDamage(attack * FOE_DAMAGE)
       chest.copy(player.position).setY(player.position.y + 1.9)
@@ -467,6 +504,10 @@ async function start(): Promise<void> {
     if (!following || following.complete) tracked = questId
   })
   events.on('QuestCompleted', ({ questId, title }) => {
+    if (questId === layout.horse.quest) {
+      steed.loyal = true
+      hud.showNotification(layout.horse.yours, 'success')
+    }
     hud.announcePlace(title, undefined, 'Quest complete')
     // The war's own quests get the whole band.
     if (music.triumphs.includes(questId)) sound.cue('triumph')
@@ -512,6 +553,10 @@ async function start(): Promise<void> {
   let speech = 0
   hud.onSpeech = (text, npcId) => {
     speech = 0.5 + text.length * 0.045
+    if (partner) people.voice(partner, text)
+    // Whoever listens feels some of it too.
+    const tone = toneOf(text)
+    if (tone) player.character.face?.show(tone === 'afraid' ? 'grim' : tone, 1 + text.length * 0.04)
     voice.speak(npcId, text)
   }
   hud.onSilence = () => voice.hush()
@@ -645,7 +690,10 @@ async function start(): Promise<void> {
         if (!host) return
         const gap = Math.atan2(player.position.x - stands[0], player.position.z - stands[1]) - host.root.rotation.y
         host.root.rotation.y += Math.atan2(Math.sin(gap), Math.cos(gap)) * Math.min(1, delta * 3)
-        if (host.face) host.face.talking = hud.isTalking() && speech > 0
+        if (host.face) {
+          host.face.talking = hud.isTalking() && speech > 0
+          host.face.voice = voice.mouth()
+        }
         host.update(delta, 0)
       },
       close: () => {
@@ -763,6 +811,9 @@ async function start(): Promise<void> {
   const begin = () => {
     phase = 'play'
     world.follow((id) => questJournal.hasCompletedQuest(id))
+    // A horse you already own waits beside you.
+    steed.loyal = questJournal.hasCompletedQuest(layout.horse.quest)
+    if (steed.loyal) steed.place([player.position.x + Math.cos(player.yaw) * 2.6, player.position.z - Math.sin(player.yaw) * 2.6], player.yaw)
     // Somebody who has already been given work knows how to walk.
     if (questJournal.getViewState().length && lessons.current()?.id === 'move') for (const { done } of lessonData) lessons.did(done)
     stage.setShadowReach(SHADOW_REACH)
@@ -930,6 +981,21 @@ async function start(): Promise<void> {
     input.endFrame()
   }
 
+  /** What shows in the hero's face and breath: the fight, the wounds, the run just finished, and whoever is near. */
+  function bear(talking: boolean): void {
+    const { character } = player
+    const { face } = character
+    const hurt = state.getHealth() / state.getMaxHealth()
+    const spent = 1 - state.getMana() / Math.max(1, state.getMaxMana())
+    character.winded = state.isDead() ? 0 : THREE.MathUtils.clamp(Math.max((0.35 - hurt) * 2.4, (spent - 0.45) * 1.6), 0, 1)
+    if (!face || face.mood === 'dead') return
+    const foe = foes.all.filter((foe) => foe.hunting && foe.isAlive()).sort((a, b) => a.position.distanceToSquared(player.position) - b.position.distanceToSquared(player.position))[0]
+    const friend = talking ? partner : foe ? null : people.nearest(player.position, 5)
+    face.mood = foe ? 'fierce' : character.winded > 0.25 ? 'weary' : talking ? 'warm' : 'plain'
+    face.polite = talking
+    face.gaze = foe ? sight.copy(foe.position).setY(foe.position.y + foe.character.height * 0.85) : friend ? sight.copy(friend.position).setY(friend.position.y + 1.62) : null
+  }
+
   function step(real: number, time: number): void {
     input.poll(real)
     if (phase !== 'play') return showcase(real, time)
@@ -953,9 +1019,11 @@ async function start(): Promise<void> {
     teach(paused || talking || state.isDead())
     speech -= delta
     if (partner) partner.speaking = speech > 0
-    if (player.character.face) player.character.face.gaze = talking && partner ? lean.copy(partner.position).setY(partner.position.y + 1.62) : null
+    if (partner?.character?.face) partner.character.face.voice = voice.mouth()
+    bear(talking)
     state.tick(delta)
     prey.alive = !state.isDead()
+    prey.swinging = player.swinging
     if (input.wasPressed('KeyJ', 'Mouse0')) readied = 4
     const asked = talking || paused ? undefined : spells.find((_, i) => input.wasPressed(`Digit${i + 1}`))
     readied -= delta
@@ -964,21 +1032,40 @@ async function start(): Promise<void> {
     aimPlane.set(THREE.Object3D.DEFAULT_UP, -player.position.y - 0.8)
     caster.setFromCamera(input.mouse as THREE.Vector2, camera)
     const aim = input.points() ? caster.ray.intersectPlane(aimPlane, aimPoint) : null
+    const hunted = foes.all.some((foe) => foe.hunting && foe.isAlive())
     if (delta > 0) {
+      if (asked) player.dismount()
       player.update(delta, talking || state.isDead() ? null : input, rig.yaw, aim, foes.all, (target, swing) => strikeFoe(target as Foe, swing))
       foes.update(delta, prey)
       if (asked) {
         const answer = magic.cast(asked, aim)
-        if (answer === 'cast') readied = 4
+        if (answer === 'cast') {
+          readied = 4
+          if (!hunted) people.stir('spell', player.position, 14)
+        }
         else if (answer === 'tired') hud.showNotification('You have not the focus for that yet.', 'warning')
         else if (answer === 'unknown') hud.showNotification(`You have not learned ${asked.name}. Press K to see The Quiet Art.`, 'info')
       }
       magic.update(delta)
       company(delta, !delve && !room && !talking && !state.isDead())
       room?.update(delta)
+      if (!steed.ridden) {
+        steed.update(delta, time, player.position, player.yaw, !delve && !room && !hunted)
+        // Nobody walks through a horse.
+        const gap = flat([steed.position.x, steed.position.z], player.position)
+        if (!delve && !room && gap < 0.8 && gap > 0.01) player.nudge(((player.position.x - steed.position.x) / gap) * (0.8 - gap), ((player.position.z - steed.position.z) / gap) * (0.8 - gap))
+      }
+      if (steed.loyal && !steed.ridden && !delve && !room && !talking && input.wasPressed('KeyH')) {
+        sound.play('whistle')
+        steed.call()
+      }
       if (!delve && !room) {
         people.rain = Math.max(weather.air.rain, weather.air.snow * 0.5, weather.air.hail, weather.air.dust * 0.6)
         fauna.update(delta, time, player.position)
+        // A blade out for no reason, or somebody running through the crowd.
+        if (readied > 3.5 && !foes.all.some((foe) => foe.hunting && foe.isAlive())) people.stir('blade', player.position, 9)
+        if (Math.hypot(player.velocity.x, player.velocity.z) > 5.5) people.stir('rush', player.position, steed.ridden ? 3.2 : 1.7)
+        people.threats = foes.all.filter((foe) => foe.hunting && foe.isAlive() && !foe.yielded && foe.flight <= 0)
         people.update(delta, player.position, stage.night, (x, z) => player.nudge(x, z))
       }
     }
@@ -1018,9 +1105,13 @@ async function start(): Promise<void> {
     const part = free && !prompt && walking !== null && Math.hypot(player.velocity.x, player.velocity.z) < 0.2 && walking.body.position.distanceTo(player.position) < 2.6 && !foes.all.some((foe) => foe.hunting && foe.isAlive())
     if (spare) prompt = `Let ${rivalry.name()} go`
     else if (part) prompt = `Part with ${npcs.getNpc(walking.body.id)?.name}`
+    // On horseback, E is for getting down. Then it is for everything else again.
+    const saddle = free && !spare && !delve && !room && !hunted && steed.loyal && (steed.ridden || (!prompt && flat([steed.position.x, steed.position.z], player.position) < 2.2))
+    if (saddle) prompt = steed.ridden ? layout.horse.down : layout.horse.up
     hud.setPrompt(prompt)
     if (free && input.wasPressed('KeyE')) {
-      if (spare) rivalry.spare()
+      if (saddle) steed.ridden ? player.dismount() : player.mount(steed)
+      else if (spare) rivalry.spare()
       else if (part) {
         callOut(walking.body.id, walking.data!.part, null)
         partWith()
@@ -1079,7 +1170,8 @@ async function start(): Promise<void> {
     strain(real)
     listen(real, player.position)
     world.update(time, player.position, stage.night)
-    rig.update(real, player.position, player.velocity, input.takeCamera(real), time, talking && partner ? partner.position : null)
+    if (steed.ridden) lean.copy(player.position).setY(player.position.y + 0.75)
+    rig.update(real, steed.ridden ? lean : player.position, player.velocity, input.takeCamera(real), time, talking && partner ? partner.position : null)
     effects.update(delta, stage.lines, camera.fov)
     overlay(real)
     input.endFrame()
@@ -1203,6 +1295,7 @@ async function start(): Promise<void> {
   // `vite build --mode playtest` makes a built site that the playtest can drive. The real one has no such handle.
   if (import.meta.env.DEV || import.meta.env.MODE === 'playtest') {
     Object.assign(window, { game: {
+      steed,
       player, foes, rig, stage, state, things, terrain, layout, questJournal, session, step, input, people, book, world, items, dialogue, sound, voice, weather, magic, effects, spells, drop, UNDERGROUND_X,
       setHour: (value: number) => (hour = value), getHour: () => hour, settle: () => world.settle(player.position), house: () => room?.name ?? null, surface: () => surface(), hidden: () => doors.filter(({ house }) => isHidden(seed, house)), descend: (id: string) => descend(dungeons.getDungeon(id)!), goal, rivalry, regionProgression, ally: () => ally?.body ?? null, callsNow: () => calls.map(({ text }) => text),
     } })

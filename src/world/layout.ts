@@ -60,6 +60,12 @@ export interface FoeLook {
   struck?: string
   /** Shrugs off everything but a finisher. */
   heavy?: boolean
+  /** Covers up when pressed. */
+  guards?: boolean
+  /** Springs back out of reach. */
+  nimble?: boolean
+  /** Runs when the fight is lost. */
+  craven?: boolean
   /** What a leader shouts at half its health, and who comes. */
   taunt?: string
   calls?: Record<string, number>
@@ -100,7 +106,8 @@ export interface GameLayout extends WorldLayout {
   npcs: Record<string, { model: string; at: Point; yaw: number }>
   looks: Record<string, Look>
   routines: Record<string, Spot[]>
-  townsfolk: Array<{ name: string; region: string; look: Look; routine: Spot[] }>
+  /** `cries` are what somebody with something to sell calls out. */
+  townsfolk: Array<{ name: string; region: string; look: Look; routine: Spot[]; cries?: string[] }>
   chatter: Record<string, { greet: string[]; talk: string[] }>
   pois: Record<string, { at: Point; radius: number }>
   landmarks: Array<{ at: Point; name: string }>
@@ -111,13 +118,17 @@ export interface GameLayout extends WorldLayout {
   leaves: Record<string, string[]>
   /** People who can walk with the player. */
   allies: Record<string, AllyData>
+  /** The hero's horse: where it waits, the quest that makes it theirs, and the words for it. */
+  horse: { name: string; at: Point; yaw: number; quest: string; up: string; down: string; yours: string }
   fauna: HerdData[]
   dungeons: Record<string, { at: Point; back: Point }>
   lore: Record<string, Point>
   chests: Array<{ at: Point; items: string[] }>
   boards: Array<{ at: Point; bounties: string[] }>
   /** Templates for what townsfolk say to strangers. */
-  smallTalk: { news: string; directions: string; back: string; leave: string; way: string; notes: string[]; distances: string[]; directions8: string[] }
+  smallTalk: { news: string; directions: string; back: string; leave: string; way: string; notes: string[]; distances: string[]; directions8: string[]; blade: string[]; rush: string[]; cheer: string[]; spell: string[]; fright: string[] }
+  /** What people in a region say once a quest has been done. */
+  deeds: Array<{ quest: string; region: string; lines: string[] }>
 }
 
 const herds: HerdData[] = [

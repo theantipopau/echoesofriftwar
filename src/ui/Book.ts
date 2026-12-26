@@ -55,8 +55,8 @@ export interface BookWorld {
 
 const PAGES: Array<[Page, string, string]> = [['pack', 'Pack', 'I'], ['skills', 'Skills', 'K'], ['journal', 'Journal', 'L'], ['map', 'Map', 'M'], ['menu', 'Menu', 'Esc']]
 
-const KEYS = [['W A S D', 'Move'], ['Shift', 'Run'], ['Click', 'Strike'], ['Space', 'Roll'], ['1 to 6', 'Spells'], ['E', 'Talk, open, take'], ['I', 'Pack'], ['K', 'Skills'], ['L', 'Journal'], ['M', 'Map'], ['Right drag', 'Look round'], ['Wheel', 'Zoom']]
-const PAD_KEYS = [['Left stick', 'Move'], ['Left trigger', 'Run'], ['X', 'Strike'], ['B', 'Roll'], ['Arrows, LB, RB', 'Spells'], ['A', 'Talk, open, take'], ['Y', 'Pack'], ['Right stick, press', 'Journal'], ['View', 'Map'], ['Menu', 'This menu'], ['Right stick', 'Look round and zoom'], ['LB and RB', 'Turn the page']]
+const KEYS = [['W A S D', 'Move'], ['Shift', 'Run'], ['Click', 'Strike'], ['Space', 'Roll'], ['1 to 6', 'Spells'], ['E', 'Talk, open, take, ride'], ['H', 'Whistle for your horse'], ['I', 'Pack'], ['K', 'Skills'], ['L', 'Journal'], ['M', 'Map'], ['Right drag', 'Look round'], ['Wheel', 'Zoom']]
+const PAD_KEYS = [['Left stick', 'Move'], ['Left trigger', 'Run'], ['X', 'Strike'], ['B', 'Roll'], ['Arrows, LB, RB', 'Spells'], ['A', 'Talk, open, take, ride'], ['Y', 'Pack'], ['Right stick, press', 'Journal'], ['View', 'Map'], ['Menu', 'This menu'], ['Right stick', 'Look round and zoom'], ['LB and RB', 'Turn the page']]
 const TOUCH_KEYS = [['Left thumb', 'Move'], ['Push further', 'Run'], ['Right thumb', 'Look round and zoom'], ['Level ring', 'Pack'], ['Quest', 'Journal'], ['Small map', 'Map']]
 
 const STAT_NAMES: Record<string, string> = { maxHealth: 'health', maxMana: 'stamina', defense: 'defence', spellPower: 'spell strength' }

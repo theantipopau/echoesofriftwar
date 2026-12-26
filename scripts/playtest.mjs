@@ -1,6 +1,6 @@
 /**
  * Plays the Three.js game with real keys and checks what happened:
- *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|rift|keep|pad|touch|rain|sound node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
+ *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|rift|keep|pad|touch|rain|sound|ride|wits node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
  * The parts are independent, so run them side by side.
  */
 import assert from 'node:assert/strict'
@@ -381,6 +381,160 @@ export default async ({ page, shot, go }) => {
       await brawl(id, 28)
     }
     return began - (await left())
+  }
+
+  if (runs('wits')) {
+    // How foes fight, and how everybody else takes it.
+    await read(() => { game.state.isDead = () => false })
+    const foe = (id, x, z, hardy = 900) => read(([id, x, z, hardy]) => { const f = game.foes.spawn(id, x, z); f.state.health = hardy; f.hunting = true; window.__foe = f }, [id, x, z, hardy])
+    const clear = () => read(() => game.foes.dismiss(() => true))
+    await go(560, 398, 0)
+    await clear()
+
+    await foe('trench_raider', 560, 400)
+    let seen = await read(async () => {
+      const f = window.__foe
+      const seen = { guarded: false, held: false, broken: false }
+      for (let i = 0; i < 900 && !seen.broken; i++) {
+        if (i % 5 === 0) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ' }))
+        if (i % 5 === 2) window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyJ' }))
+        const before = f.state.health
+        await new Promise(requestAnimationFrame)
+        if (f.guarding) seen.guarded = true
+        if (f.open > 0) seen.broken = true
+        seen.held ||= f.guarding && f.state.health === before
+      }
+      return seen
+    })
+    check('pressed hard, a fighter covers up, and a heavy blow beats that down', seen.guarded && seen.broken, JSON.stringify(seen))
+    await clear()
+
+    await go(560, 398, 0)
+    await foe('mountain_troll', 560, 400.4)
+    const turned = await read(async () => {
+      const f = window.__foe
+      for (let i = 0; i < 1500; i++) {
+        const left = f.state.windup
+        if (left > 0 && left < 0.13) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ' }))
+          await new Promise(requestAnimationFrame)
+          window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyJ' }))
+        }
+        await new Promise(requestAnimationFrame)
+        if (f.open > 0) return true
+      }
+      return false
+    })
+    check('a blow met with a blow is turned, even a troll\'s', turned)
+    await clear()
+
+    await go(560, 398, 0)
+    await read(() => { for (let i = 0; i < 4; i++) { const f = game.foes.spawn('bandit', 559 + i * 0.7, 402); f.state.health = 900; f.hunting = true } })
+    await page.waitForTimeout(6500)
+    const round = await read(() => { const p = game.player.position; const a = game.foes.all.filter((f) => f.isAlive()).map((f) => Math.atan2(f.position.x - p.x, f.position.z - p.z)).sort((a, b) => a - b); return Math.max(...a.map((v, i) => (i ? v - a[i - 1] : v + 6.283 - a[a.length - 1]))) })
+    check('four of them do not queue up in front of you', round < 3.7, round.toFixed(2))
+    await clear()
+
+    await go(70, -186, 180, 11)
+    const camp = await read(async () => {
+      const band = game.foes.all.filter((f) => f.encounter >= 0 && f.position.distanceTo(game.player.position) < 40)
+      band.slice(0, -1).forEach((f) => f.takeHit(9999, game.player.position, true))
+      const last = band.at(-1)
+      last.hunting = true
+      const from = last.position.distanceTo(game.player.position)
+      let fled = false
+      for (let i = 0; i < 240; i++) { await new Promise(requestAnimationFrame); fled ||= last.flight > 0 }
+      return { band: band.length, fled, further: last.position.distanceTo(game.player.position) - from }
+    })
+    check('the last goblin standing runs for it', camp.fled && camp.further > 1, JSON.stringify(camp))
+
+    await read(() => game.setHour(11))
+    await go(641, 396, 0, 13)
+    await page.waitForTimeout(1500)
+    const calm = await read(() => game.people.all.filter((p) => p.character && !p.indoors).length)
+    await foe('bandit', 646, 390)
+    await page.waitForTimeout(1200)
+    const fright = await read(() => { const all = game.people.all.filter((p) => p.character && p.shaken > 0); return { shaken: all.length, cowering: all.filter((p) => p.doing === 'Cower').length, running: all.filter((p) => p.path.length && p.speed > 2.4).length, faces: all.filter((p) => p.character.face?.mood === 'afraid').length } })
+    await shot('wits_fright', 0)
+    check('a fight in the market sends people running', fright.shaken > 4 && fright.running > 1 && fright.faces > 3, JSON.stringify(fright))
+    await clear()
+    for (let i = 0; i < 40 && (await read(() => game.people.all.some((p) => p.shaken > 0))); i++) await page.waitForTimeout(500)
+    let back = 0
+    for (let i = 0; i < 30 && back < calm * 0.8; i++) { await page.waitForTimeout(500); back = await read(() => game.people.all.filter((p) => p.character && !p.indoors).length) }
+    check('and they come back when it is over', back >= calm * 0.8, `${back} of ${calm}`)
+
+    await read(() => { game.people.rested.spell = 0; game.people.stir('spell', game.player.position, 14) })
+    await page.waitForTimeout(1200)
+    check('magic turns heads', await read(() => game.people.all.some((p) => p.character?.face?.passing?.mood === 'awed')))
+    const faces = await read(() => { const c = game.stage.camera.position; const all = game.people.all.filter((p) => p.character?.face).map((p) => [p.character.face.near, p.position.distanceTo(c)]); return all.every(([near, gap]) => (gap > 14 ? !near : gap < 10 ? near : true)) })
+    check('only faces near enough to read are moved', faces)
+  }
+
+  if (runs('ride')) {
+    // A horse of your own, from the empty saddle to a gallop.
+    const steed = () => read(() => ({ x: game.steed.position.x, z: game.steed.position.z, ridden: game.steed.ridden, loyal: game.steed.loyal }))
+    const pace = () => read(() => Math.hypot(game.player.velocity.x, game.player.velocity.z))
+    const gap = () => read(() => game.steed.position.distanceTo(game.player.position))
+    await read(() => { game.state.isDead = () => false })
+    const wild = await steed()
+    await go(wild.x + 1.4, wild.z, -90)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(300)
+    check('a horse that is not yours will not be ridden', !(await steed()).ridden)
+    if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
+    await say('nell_garrow', 'Whose is she', 'I will follow the prints')
+    check('Nell asks who lost a horse', (await quest('quest_empty_saddle')).on)
+    await go(806, 595, 0)
+    await page.waitForTimeout(800)
+    await say('nell_garrow', 'I found where', "A courier's coat", 'Her name is Bracken', 'Come along')
+    check('and the horse is yours', (await quest('quest_empty_saddle')).done && (await steed()).loyal)
+
+    await go(560, 398, -90)
+    await read(() => { game.foes.all.forEach((f) => (f.hunting = false)); game.steed.place([560, 400], -Math.PI / 2) })
+    await page.waitForTimeout(300)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(700)
+    check('E puts you in the saddle', (await steed()).ridden)
+    await page.keyboard.down('KeyW')
+    await page.waitForTimeout(1500)
+    const trot = await pace()
+    await page.keyboard.down('ShiftLeft')
+    await page.waitForTimeout(1500)
+    const gallop = await pace()
+    await shot('ride_gallop', 0)
+    check('she trots, and Shift gallops', trot > 6 && trot < 8 && gallop > 11, `${trot.toFixed(1)} ${gallop.toFixed(1)}`)
+    check('hooves are heard', await read(() => game.sound.heard.includes('hoof')))
+    await page.keyboard.up('ShiftLeft')
+    await page.keyboard.up('KeyW')
+    await page.waitForTimeout(1300)
+    check('and stops when you let go', (await pace()) < 0.2)
+    await page.keyboard.press('KeyE')
+    await page.waitForTimeout(500)
+    check('E gets you down beside her', !(await steed()).ridden && (await gap()) > 0.7 && (await gap()) < 2)
+    await read(() => { const { x, z } = game.player.position; game.player.place(x + 22, z, 0); game.settle() })
+    await page.keyboard.press('KeyH')
+    for (let i = 0; i < 16 && (await gap()) > 5; i++) await page.waitForTimeout(500)
+    check('she comes when you whistle', (await gap()) <= 5, (await gap()).toFixed(1))
+    await go(640, 404, 0)
+    await page.keyboard.press('KeyH')
+    for (let i = 0; i < 30 && (await gap()) > 6; i++) await page.waitForTimeout(500)
+    check('even from far off', (await gap()) <= 6, (await gap()).toFixed(1))
+
+    await read(() => { const { x, z } = game.player.position; game.steed.place([x + 1.5, z], 0) })
+    await page.waitForTimeout(200)
+    await read(() => game.player.mount(game.steed))
+    await page.waitForTimeout(600)
+    await page.keyboard.press('KeyJ')
+    await page.waitForTimeout(150)
+    check('a blow puts you on your feet', !(await steed()).ridden)
+    await page.waitForTimeout(900)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+    await page.getByRole('button', { name: 'Save here' }).first().click()
+    await page.getByRole('button', { name: 'Load' }).last().click()
+    await page.waitForFunction(() => !document.querySelector('#hud.away') && window.game && document.querySelector('#loading.done'), null, { timeout: 60000 })
+    await page.waitForTimeout(500)
+    check('she is still yours after loading, and beside you', (await steed()).loyal && (await gap()) < 6, (await gap()).toFixed(1))
   }
 
   if (runs('host')) {

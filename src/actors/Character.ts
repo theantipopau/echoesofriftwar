@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { drawLighter, wholeCount } from '../render/lighter'
 import type { GameAssets } from '../render/assets'
 import { addDetail } from '../render/detail'
 import { frameUniforms } from '../render/shaders'
@@ -34,6 +35,7 @@ function cut(clip: THREE.AnimationClip): [THREE.AnimationClip, THREE.AnimationCl
   return pair
 }
 const UP = new THREE.Vector3(0, 1, 0)
+const swung = new THREE.Vector3()
 const [turning, axis, twisting] = [new THREE.Quaternion(), new THREE.Vector3(), new THREE.Quaternion()]
 
 interface OneShot {
@@ -57,11 +59,15 @@ export interface Body {
   flash(): void
   update(delta: number, speed: number): void
   getBlade(base: THREE.Vector3, tip: THREE.Vector3): boolean
+  /** A blow from `from` jolts it, 0..1. */
+  flinch(from: THREE.Vector3, force: number): void
   dispose(): void
 }
 
 /** A rigged body: blends idle, walk and run by speed, with one-shots on top. */
 export class Character implements Body {
+  /** Where everybody is seen from. Until it is set, all of them count as near. */
+  static viewer: THREE.Vector3 | null = null
   readonly root = new THREE.Group()
   readonly height: number
   private readonly mixer: THREE.AnimationMixer
@@ -111,11 +117,13 @@ export class Character implements Body {
     this.sheath = sheathe(body)
     body.traverse((node) => {
       if (!(node instanceof THREE.Mesh) || /^(held|off)_/.test(`${node.name.match(/^(held|off)_/) ? node.name : node.parent?.name}`)) return
-      const slight = (node.geometry.index?.count ?? Infinity) < SLIGHT * 3
+      const slight = wholeCount(node.geometry) < SLIGHT
       if (!slight && !/^(brows|head_2)/.test(node.name)) return
       this.small.push(node)
       node.castShadow = false
     })
+    // Hair and hands are thousands of triangles each: more than anybody can see from across a street, or in a shadow.
+    for (const mesh of body.getObjectsByProperty('isMesh', true) as THREE.Mesh[]) drawLighter(mesh, this.root)
     this.halt = new Halt(this.root, body)
     this.mixer = new THREE.AnimationMixer(body)
     // Long things cannot be put away: they are carried upright.
@@ -251,9 +259,13 @@ export class Character implements Body {
     this.body.rotation.x = this.pitch
     this.mixer.update(delta)
     if (Math.abs(this.hips) > 0.01) this.twist()
+    this.recoil(delta)
     this.halt.update(delta, speed, this.shots.length > 0)
     this.drape(delta, speed, turned)
-    if (this.root.visible) this.face?.update(delta)
+    if (this.root.visible && this.face) {
+      if (Character.viewer) this.face.read(this.closeUp ? 0 : Character.viewer.distanceTo(this.root.position))
+      this.face.update(delta)
+    }
 
     if (this.flashTime > 0 || delta === 0) {
       this.flashTime = Math.max(0, this.flashTime - delta)
@@ -261,6 +273,40 @@ export class Character implements Body {
       for (const material of this.materials) if (!material.userData.glow) material.emissive.setRGB(glow, glow * 0.86, glow * 0.7)
     }
   }
+
+  /** Always near enough for the face to move, as the player's own is. */
+  closeUp = false
+  /** Out of breath, 0..1. */
+  winded = 0
+  private breath = Math.random() * 6
+  private readonly jolt = new THREE.Vector3()
+  private readonly joltSpeed = new THREE.Vector3()
+
+  flinch(from: THREE.Vector3, force: number): void {
+    axis.subVectors(this.root.position, from).setY(0).normalize()
+    // About the upright crossed with the push, so that the chest is driven the way the blow went.
+    this.joltSpeed.set(axis.z, (Math.random() - 0.5) * 0.8, -axis.x).multiplyScalar(force * 9)
+  }
+
+  /** The chest gives with a blow and springs back, and heaves when there is no breath left. */
+  private recoil(delta: number): void {
+    const step = Math.min(delta, 0.033)
+    this.joltSpeed.addScaledVector(this.jolt, -step * 190).multiplyScalar(Math.exp(-step * 13))
+    this.jolt.addScaledVector(this.joltSpeed, step)
+    this.breath += delta * (2 + this.winded * 4.5)
+    const heave = Math.sin(this.breath) * 0.045 * this.winded
+    if (this.jolt.lengthSq() < 1e-5 && this.winded < 0.05) return
+    const yaw = this.root.rotation.y
+    swung.set(this.jolt.x + (Math.cos(yaw) * (heave + this.winded * 0.10)), this.jolt.y, this.jolt.z - Math.sin(yaw) * (heave + this.winded * 0.10))
+    const angle = Math.min(0.6, swung.length())
+    this.chest ??= this.body.getObjectByName('spine_02')!
+    this.chest.parent!.updateWorldMatrix(true, false)
+    axis.copy(swung).normalize().applyQuaternion(this.chest.parent!.getWorldQuaternion(turning).invert())
+    this.chest.quaternion.premultiply(twisting.setFromAxisAngle(axis, angle))
+    this.chest.updateMatrix()
+  }
+
+  private chest: THREE.Object3D | null = null
 
   private hips = 0
   private moving = 0

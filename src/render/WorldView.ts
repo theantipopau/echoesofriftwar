@@ -5,6 +5,7 @@ import { hash, noise, type Biome, type Ground, type Point, type Terrain } from '
 import type { GameAssets } from './assets'
 import { ROOFS } from './Downpour'
 import { FarTrees, type Stand } from './FarTrees'
+import { drawLighter } from './lighter'
 import { foliage, grassMaterial, groundMaterial, waterMaterial } from './shaders'
 
 interface Site extends Ground {
@@ -345,6 +346,7 @@ export class WorldView {
     object.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
       node.layers.enable(ROOFS)
+      drawLighter(node, object)
       if (node.material.name === 'Window') this.windows.add(node.material)
       // Three houses in four have a fire in. The same ones every night.
       if (node.material.name === 'MI_WindowGlass' && hash(Math.round(x), Math.round(z)) < 0.75) {

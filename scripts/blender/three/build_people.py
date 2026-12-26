@@ -430,9 +430,9 @@ def expressions(face):
         if organ:
             return Vector()
         side = 1 if p.x > 0 else -1
-        corner = math.exp(-((abs(p.x) - 0.024) / 0.013) ** 2 - ((p.z - LIPS_MEET) / 0.013) ** 2) * front(p)
+        corner = math.exp(-((abs(p.x) - 0.025) / 0.014) ** 2 - ((p.z - LIPS_MEET) / 0.013) ** 2) * front(p)
         cheek = math.exp(-((abs(p.x) - 0.042) / 0.016) ** 2 - ((p.z + 0.026) / 0.016) ** 2) * front(p)
-        return Vector((side * 0.0036, 0.0012, 0.0040)) * corner + Vector((0, -0.0020, 0.0026)) * cheek
+        return Vector((side * 0.0064, 0.0022, 0.0070)) * corner + Vector((side * 0.0006, -0.0034, 0.0048)) * cheek
 
     def purse(p, organ):
         if organ:
@@ -450,7 +450,50 @@ def expressions(face):
             return Vector()
         side = 1 if p.x > 0 else -1
         return Vector((-side * 0.0022, -0.0008, -0.0040)) * math.exp(-((abs(p.x) - 0.015) / 0.014) ** 2 - ((p.z - 0.029) / 0.012) ** 2) * front(p) * min(1, abs(p.x) / 0.004)
-    return {'blink': blink, 'jaw': jaw, 'smile': smile, 'purse': purse, 'raise': raise_brow, 'frown': frown}
+
+    def grieve(p, organ):
+        """The brows climb in the middle, and the corners of the mouth go down."""
+        if organ:
+            return Vector()
+        side = 1 if p.x > 0 else -1
+        inner = math.exp(-((abs(p.x) - 0.011) / 0.011) ** 2 - ((p.z - 0.031) / 0.012) ** 2)
+        outer = math.exp(-((abs(p.x) - 0.042) / 0.013) ** 2 - ((p.z - 0.029) / 0.012) ** 2)
+        corner = math.exp(-((abs(p.x) - 0.024) / 0.012) ** 2 - ((p.z - LIPS_MEET) / 0.012) ** 2)
+        chin = math.exp(-(p.x / 0.016) ** 2 - ((p.z - LIPS_MEET + 0.020) / 0.009) ** 2)
+        return (Vector((-side * 0.0010, -0.0006, 0.0052)) * inner + Vector((0, 0, -0.0020)) * outer
+                + Vector((side * 0.0008, 0.0006, -0.0040)) * corner + Vector((0, -0.0012, 0.0016)) * chin) * front(p)
+
+    def stare(p, organ):
+        """The lids draw back from the eye."""
+        if abs(organ) < 2:
+            return Vector()
+        q = p - (eye_centre(face, 1 if organ > 0 else -1) - CENTRE)
+        a = math.atan2(q.x, -q.y)
+        near = math.exp(-((math.asin(max(-1, min(1, q.z / q.length))) - (0.40 if abs(organ) == 2 else -0.27)) / 0.55) ** 2)
+        return Vector((0, 0.0004, 0.0024 if abs(organ) == 2 else -0.0012)) * near * max(0, math.cos(a * 1.2))
+
+    def snarl(p, organ):
+        """The upper lip lifts off the teeth, the nose wrinkles, and the lower lids tighten."""
+        if organ:
+            if abs(organ) != 3:
+                return Vector()
+            q = p - (eye_centre(face, 1 if organ > 0 else -1) - CENTRE)
+            return Vector((0, 0, 0.0018)) * max(0, math.cos(math.atan2(q.x, -q.y) * 1.2))
+        lip = math.exp(-((abs(p.x) - 0.015) / 0.010) ** 2 - ((p.z - LIPS_MEET - 0.006) / 0.006) ** 2) * ease(LIPS_MEET - 0.0008, LIPS_MEET + 0.0008, p.z)
+        wing = math.exp(-((abs(p.x) - 0.015) / 0.008) ** 2 - ((p.z + 0.030) / 0.010) ** 2)
+        cheek = math.exp(-((abs(p.x) - 0.036) / 0.015) ** 2 - ((p.z + 0.014) / 0.013) ** 2)
+        return (Vector((0, -0.0006, 0.0042)) * lip + Vector((0, 0.0004, 0.0024)) * wing + Vector((0, -0.0014, 0.0022)) * cheek) * front(p)
+
+    def turn(axis):
+        """An eyeball rolling in its socket. Straight-line shifts, so that the same key serves both ways."""
+        def move(p, organ):
+            if abs(organ) != 1:
+                return Vector()
+            q = p - (eye_centre(face, organ) - CENTRE)
+            return axis.cross(q) * (0.30 if q.y < 0 else 0)
+        return move
+    return {'blink': blink, 'jaw': jaw, 'smile': smile, 'purse': purse, 'raise': raise_brow, 'frown': frown,
+            'grieve': grieve, 'stare': stare, 'snarl': snarl, 'glance': turn(Vector((0, 0, 1))), 'lift': turn(Vector((-1, 0, 0)))}
 
 
 def animate(obj, face):

@@ -7,6 +7,7 @@ import type { Physics } from '../world/Physics'
 import type { Point, Terrain } from '../world/terrain'
 import { Character, turnTowards } from './Character'
 import type { Mood } from './Face'
+import { toneOf } from '../core/moods'
 
 const SEEN = 78
 const FORGOTTEN = 100
@@ -17,7 +18,17 @@ const GREETING_RANGE = 3.6
 const GREETING_REST = 50
 /** Ordinary folk are indoors when it is darker than this. */
 const BEDTIME = 0.7
+/** Metres from a fight at which people think of their own skins, and seconds before they come out again. */
+const DANGER = 15
+const SHAKEN = 12
+/** How fast they go when it is not rain they are running from. */
+const FLIGHT = 4.2
+/** A hawker calls to anybody this near, about this often. */
+const EARSHOT = 15
+const CRY_REST = 9
 const GESTURES = ['Talk1', 'Talk2', 'Nod', 'Shrug', 'Point']
+/** What the hands do with a line, by how it is meant. */
+const MANNER: Partial<Record<Mood, string[]>> = { merry: ['Laugh', 'Talk2'], sad: ['Shrug', 'Talk1'], grim: ['Point', 'Talk2'], afraid: ['Point', 'Talk1'], warm: ['Nod', 'Talk1', 'Talk2'] }
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]
 const angleTo = (from: THREE.Vector3, to: THREE.Vector3) => Math.atan2(to.x - from.x, to.z - from.z)
 
@@ -49,7 +60,19 @@ export interface Person {
   hardy: number
   /** Just out of their own door, and on the way back to what they were doing. */
   returning: boolean
+  cries: readonly string[]
+  /** What they have noticed, and how long it takes to sink in. */
+  noticed: { what: Stir; wait: number; speaks: boolean } | null
+  /** Seconds before they stop being afraid. */
+  shaken: number
+  /** Time not yet given to a body too far off to need it every frame. */
+  owed: number
 }
+
+/** Something the player did that folk have a view on: drew a blade, ran into them, beat off an enemy, or worked magic. */
+export type Stir = 'blade' | 'rush' | 'cheer' | 'spell'
+/** What crosses their faces at it. */
+const STARTLED: Record<Stir, Mood> = { blade: 'afraid', rush: 'pained', cheer: 'merry', spell: 'awed' }
 
 export interface Speech {
   person: Person
@@ -81,7 +104,12 @@ export class People {
       return [at[0] + Math.sin(turn) * 5, at[1] + Math.cos(turn) * 5]
     })
     for (const data of residents) this.addResident(data)
-    for (const folk of layout.townsfolk) this.add(null, folk.name, folk.region, folk.look, folk.routine)
+    for (const folk of layout.townsfolk) this.add(null, folk.name, folk.region, folk.look, folk.routine, folk.cries)
+  }
+
+  /** A way for anybody to walk from one place to another. */
+  route(from: Point, to: Point): Point[] | null {
+    return this.paths.find(from, to)
   }
 
   /** Someone with a story. Safe to call again for a person who is already here. */
@@ -99,7 +127,7 @@ export class People {
     if (index >= 0) this.all.splice(index, 1)[0].character?.dispose()
   }
 
-  private add(data: NpcData | null, name: string, region: string, look: Look | string, routine: Spot[]): void {
+  private add(data: NpcData | null, name: string, region: string, look: Look | string, routine: Spot[], cries: readonly string[] = []): void {
     const spot = data ? 0 : Math.floor(Math.random() * routine.length)
     const { at, yaw = 0, seconds } = routine[spot]
     let home: Point | null = null
@@ -110,7 +138,7 @@ export class People {
       character: null, wait: seconds * Math.random(), path: [], doing: null, speed: 0, greeted: 0, talkingTo: null, talkLeft: 0, speaking: false, indoors: false, stuck: 0,
       // Most folk are easy in themselves, and guards are not.
       mood: routine[0].do === 'Watch' ? 'grim' : 'plain',
-      hardy: 0.3 + Math.random() * 0.5, returning: false,
+      hardy: 0.3 + Math.random() * 0.5, returning: false, cries, noticed: null, shaken: 0, owed: 0,
     })
   }
 
@@ -128,8 +156,50 @@ export class People {
     const old = this.speeches.findIndex((speech) => speech.person === person)
     if (old >= 0) this.speeches.splice(old, 1)
     this.speeches.push({ person, text, left: 2.2 + text.length * 0.055 })
-    person.character?.play(pick(GESTURES), { fadeIn: 0.25 })
+    this.voice(person, text)
     person.doing = null
+  }
+
+  /** Give a line the hands and the face it asks for. */
+  voice(person: Person, text: string): void {
+    const tone = toneOf(text)
+    person.character?.play(pick((tone && MANNER[tone]) || GESTURES), { fadeIn: 0.25 })
+    if (tone) person.character?.face?.show(tone, 1.5 + text.length * 0.05)
+  }
+
+  private readonly rested: Record<Stir, number> = { blade: 0, rush: 0, cheer: 0, spell: 0 }
+
+  /** Let everyone within `range` notice what the player did. It passes from the nearest outwards, and one or two speak up. */
+  stir(what: Stir, player: THREE.Vector3, range: number): void {
+    if (this.rested[what] > 0) return
+    const gap = (person: Person) => person.position.distanceTo(player)
+    const crowd = this.all.filter((person) => person.character && !person.data && !person.indoors && person.talkingTo !== 'player' && gap(person) < range).sort((a, b) => gap(a) - gap(b))
+    if (!crowd.length) return
+    this.rested[what] = what === 'rush' ? 4 : 12
+    crowd.forEach((person, i) => (person.noticed = { what, wait: gap(person) * 0.12 + Math.random() * 0.3, speaks: i === 0 || i === 3 }))
+  }
+
+  private react(person: Person, player: THREE.Vector3): void {
+    const { what, speaks } = person.noticed!
+    person.noticed = null
+    if (person.talkingTo === 'player') return
+    const { position } = person
+    const away = position.distanceTo(player)
+    person.path = []
+    person.doing = null
+    person.character!.face?.show(STARTLED[what], 2.4)
+    if ((what === 'blade' || what === 'spell') && away < 4) {
+      const back = 2.6 / Math.max(away, 0.1)
+      person.path = this.paths.find([position.x, position.z], [position.x + (position.x - player.x) * back, position.z + (position.z - player.z) * back]) ?? []
+      if (person.path.length) person.character!.stop()
+    }
+    if (!person.path.length) {
+      person.talkingTo = 'player'
+      person.talkLeft = 2.2 + Math.random() * 1.5
+    }
+    if (speaks) this.say(person, pick(this.layout.smallTalk[what]))
+    if (what === 'cheer') person.character!.play('Cheer', { fadeIn: 0.25 })
+    person.greeted = GREETING_REST
   }
 
   /** Stop and face the player until released. */
@@ -146,20 +216,76 @@ export class People {
     person.character?.play('Nod', { fadeIn: 0.2 })
   }
 
+  /** What there is to say, in a region, about what the player has done. */
+  deeds: (region: string) => readonly string[] = () => []
+
+  /** Whoever is fighting near here. */
+  threats: ReadonlyArray<{ position: THREE.Vector3 }> = []
+  private shrieked = 0
+
+  /** Keep the watch at its post with steel in hand, and let everybody else run for a door or get down. True if they are doing so. */
+  private mindThreats(person: Person, delta: number, player: THREE.Vector3): boolean {
+    const character = person.character!
+    let [threat, near] = [null as THREE.Vector3 | null, DANGER]
+    for (const { position } of this.threats) {
+      const gap = position.distanceTo(person.position)
+      if (gap < near) [threat, near] = [position, gap]
+    }
+    const was = person.shaken > 0
+    person.shaken = threat ? SHAKEN : Math.max(0, person.shaken - delta)
+    const watch = person.routine[0].do === 'Watch'
+    character.guarded = watch && person.shaken > SHAKEN - 3
+    if (person.shaken <= 0) {
+      if (was) {
+        character.stop()
+        person.doing = null
+      }
+      return false
+    }
+    if (!was) {
+      person.talkingTo = null
+      person.path = []
+      person.doing = null
+      character.stop()
+      const saying = this.speeches.findIndex((speech) => speech.person === person)
+      if (saying >= 0) this.speeches.splice(saying, 1)
+      if (!watch && this.shrieked <= 0 && person.position.distanceTo(player) < 25) {
+        this.shrieked = 5
+        this.speeches.push({ person, text: pick(this.layout.smallTalk.fright), left: 3 })
+      }
+    }
+    if (character.face) {
+      character.face.mood = watch ? 'fierce' : 'afraid'
+      character.face.talking = this.speeches.some((speech) => speech.person === person && speech.left > 1.2)
+      character.face.gaze = threat ? eyes.copy(threat).setY(threat.y + 1.5) : null
+    }
+    if (watch || person.data || !person.home) {
+      if (threat) person.yaw = turnTowards(person.yaw, angleTo(person.position, threat) + (watch ? 0 : Math.PI), delta * 5)
+      if (!watch && person.doing !== 'Cower') character.play((person.doing = 'Cower'), { fadeIn: 0.25 })
+      person.speed = THREE.MathUtils.damp(person.speed, 0, 7, delta)
+      return true
+    }
+    return false
+  }
+
   /** How hard it is raining, 0..1. Snow counts for half. */
   rain = 0
 
   /** Whether somebody would sooner be at home. Those with a story to tell, and the watch, stay where they are. */
   private wantsHome(person: Person, night: number): boolean {
-    return !person.data && person.home !== null && person.routine[0].do !== 'Watch' && (night > BEDTIME || this.rain > person.hardy)
+    return !person.data && person.home !== null && person.routine[0].do !== 'Watch' && (person.shaken > 0 || night > BEDTIME || this.rain > person.hardy)
   }
 
   update(delta: number, player: THREE.Vector3, night: number, shoulder: (x: number, z: number) => void): void {
+    for (const what of ['blade', 'rush', 'cheer', 'spell'] as const) this.rested[what] -= delta
+    this.shrieked -= delta
+    this.cry(delta, player)
     let planned = false // one new path a frame is plenty
     for (const person of this.all) {
       const away = Math.hypot(person.position.x - player.x, person.position.z - player.z)
       if (!person.character) {
         if (away > SEEN || person.indoors) {
+          person.shaken = Math.max(0, person.shaken - delta)
           this.keepHours(person, night, away < FORGOTTEN)
           continue
         }
@@ -196,12 +322,16 @@ export class People {
     const { position } = person
     let want = 0
     person.greeted -= delta
+    if (person.noticed && (person.noticed.wait -= delta) <= 0) this.react(person, player)
+    const cowed = this.mindThreats(person, delta, player)
     const bed = this.wantsHome(person, night)
-    const caught = bed && this.rain > person.hardy
+    const caught = bed && (this.rain > person.hardy || person.shaken > 0)
     // Caught in the rain, they drop what they were about and make for the door.
     if (caught && person.path.length && distance(person.path[person.path.length - 1], person.home!) > 2) person.path = []
 
-    if (person.talkingTo) {
+    if (cowed) {
+      // Nothing else matters just now.
+    } else if (person.talkingTo) {
       const other = person.talkingTo === 'player' ? player : person.talkingTo.position
       person.yaw = turnTowards(person.yaw, angleTo(position, other), delta * 5)
       if ((person.talkLeft -= delta) <= 0) person.talkingTo = null
@@ -217,7 +347,7 @@ export class People {
         const ahead = this.all.some((other) => other !== person && !other.indoors && other.position.distanceTo(position) < 0.8 && Math.cos(angleTo(position, other.position) - person.yaw) > 0.6)
         const blocked = (away < 1.1 && Math.cos(angleTo(position, player) - person.yaw) > 0.5) || ahead
         if (blocked) person.stuck += delta
-        want = blocked && person.stuck < 1.5 ? 0 : caught ? HURRY : WALK
+        want = blocked && person.stuck < 1.5 ? 0 : person.shaken > 0 ? FLIGHT : caught ? HURRY : WALK
         if (person.stuck > 3) person.stuck = 0
         const step = Math.min(gap, person.speed * delta)
         position.x += ((x - position.x) / gap) * step
@@ -231,7 +361,9 @@ export class People {
       }
       if (!person.doing) {
         const clip = person.returning ? 'Stand' : person.routine[person.spot].do
-        character.play(this.assets.clips.has(clip) ? clip : 'Stand', { fadeIn: 0.4 })
+        // Those with nothing in their hands do not all stand alike.
+        const idle = clip === 'Stand' && Math.random() < 0.4 && typeof person.look !== 'string' && !person.look.wear.some((part) => /^(held|off)_/.test(part)) ? 'Fold' : 'Stand'
+        character.play(clip !== 'Stand' && this.assets.clips.has(clip) ? clip : idle, { fadeIn: 0.4 })
         person.doing = clip
       }
       const { yaw } = person.routine[person.spot]
@@ -253,8 +385,10 @@ export class People {
       }
       if (away < GREETING_RANGE && person.greeted <= 0) {
         person.greeted = GREETING_REST + Math.random() * 40
-        const lines = this.layout.chatter[person.region]?.greet
+        const known = this.deeds(person.region)
+        const lines = known.length && Math.random() < 0.55 ? known : this.layout.chatter[person.region]?.greet
         if (lines) this.say(person, pick(lines))
+        if (lines === known) character.play(Math.random() < 0.5 ? 'Bow' : 'Wave', { fadeIn: 0.25 })
       }
     }
 
@@ -264,25 +398,52 @@ export class People {
     character.root.rotation.y = person.yaw
     character.root.visible = away < SEEN && !character.root.userData.cold
     character.setFar(away > (character.far ? 20 : 23))
-    if (character.face) {
+    if (character.face && person.shaken <= 0) {
       const { face } = character
       const friend = person.talkingTo
-      const close = away < 6 && !person.path.length
+      const close = away < (person.path.length ? 4 : 6)
+      face.polite = Boolean(friend)
       face.talking = friend === 'player' ? person.speaking : this.speeches.some((speech) => speech.person === person && speech.left > 1.2)
       face.mood = friend || face.talking || person.greeted > GREETING_REST - 5 ? (person.mood === 'grim' ? 'plain' : 'warm') : person.mood
-      face.gaze = friend === 'player' || (!friend && close) ? eyes.copy(player).setY(player.y + 1.62) : friend ? eyes.copy(friend.position).setY(friend.position.y + 1.62) : null
+      face.gaze = friend === 'player' || (!friend && close) ? eyes.copy(player).setY(player.y + 1.62) : friend ? eyes.copy(friend.position).setY(friend.position.y + 1.62) : this.overhears(person)
     }
-    character.update(delta, person.speed)
+    // A pose seen from far off can wait a frame or two. Nobody can tell, and there may be forty of them.
+    person.owed += delta
+    if (away < 24 || person.owed > (away < 45 ? 0.03 : 0.06)) {
+      character.update(person.owed, person.speed)
+      person.owed = 0
+    }
     return planned
+  }
+
+  /** Heads turn to whoever is talking nearby. */
+  private overhears(person: Person): THREE.Vector3 | null {
+    const heard = this.speeches.find((speech) => speech.person !== person && speech.person.position.distanceTo(person.position) < 6.5)
+    return heard && !person.path.length ? eyes.copy(heard.person.position).setY(heard.person.position.y + 1.62) : null
   }
 
   private arrive(person: Person): void {
     person.wait = person.routine[person.spot].seconds * (0.7 + Math.random() * 0.6)
     person.stuck = 0
+    // Do not stand on somebody's feet: find a place beside them.
+    if (person.data || !this.all.some((other) => other !== person && !other.indoors && !other.path.length && other.position.distanceTo(person.position) < 0.75)) return
+    const turn = Math.random() * Math.PI * 2
+    person.path = this.paths.find([person.position.x, person.position.z], [person.position.x + Math.sin(turn) * 1.1, person.position.z + Math.cos(turn) * 1.1]) ?? []
   }
 
   /** Something to say about the weather, if it is worth a word. */
   remark: () => string | null = () => null
+
+  private hush = 3
+
+  /** Whoever is selling calls out to whoever is passing, one at a time. */
+  private cry(delta: number, player: THREE.Vector3): void {
+    if ((this.hush -= delta) > 0) return
+    const seller = pick(this.all.filter((person) => person.cries.length && person.character && !person.indoors && !person.path.length && !person.talkingTo && person.position.distanceTo(player) < EARSHOT))
+    if (!seller) return
+    this.hush = CRY_REST * (0.7 + Math.random() * 0.6)
+    this.say(seller, pick(seller.cries))
+  }
 
   /** Two people standing together strike up a conversation now and then. */
   private gossip(delta: number, player: THREE.Vector3): void {
@@ -301,9 +462,12 @@ export class People {
     speaker.talkingTo = listener
     listener.talkingTo = speaker
     speaker.talkLeft = listener.talkLeft = 6 + Math.random() * 3
-    this.say(speaker, pick(lines))
+    const line = pick(lines)
+    this.say(speaker, line)
+    const tone = toneOf(line)
     setTimeout(() => {
-      if (listener.talkingTo === speaker) listener.character?.play(pick(['Nod', 'Shrug', 'Talk2']), { fadeIn: 0.25 })
+      if (listener.talkingTo === speaker) listener.character?.play(pick(tone === 'merry' ? ['Laugh', 'Nod'] : ['Nod', 'Shrug', 'Talk2']), { fadeIn: 0.25 })
+      if (tone && tone !== 'afraid') listener.character?.face?.show(tone, 3)
       listener.doing = null
     }, 2200)
   }

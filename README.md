@@ -37,7 +37,8 @@ the wells, and a truce measured by both sides with one rope. South of the farms,
 | Strike | Left click or J |
 | Roll | Space |
 | Spells, once learned | 1 to 6 |
-| Talk, open, read | E |
+| Talk, open, read, ride, get down | E |
+| Gallop, whistle for your horse | Shift, H |
 | Pack, journal, skills, map | I, L, K, M |
 | Menu and saves | Esc |
 | Turn the camera | Hold the right button and drag |

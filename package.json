@@ -19,6 +19,7 @@
     "assets:characters": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_characters.py --",
     "assets:people": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_people.py --",
     "assets:country": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_country.py --",
+    "assets:steed": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_steed.py",
     "assets:street": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_street.py",
     "assets:east": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_east.py",
     "assets:war": "node scripts/blender.mjs --background --factory-startup --python scripts/blender/three/build_war.py",

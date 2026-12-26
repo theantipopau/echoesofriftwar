@@ -41,9 +41,9 @@ export interface Surroundings {
 
 const VARIATIONS = 4
 /** Metres at which a sound has faded to nothing. */
-const REACH: Record<string, number> = { howl: 120, anvil: 75, gull: 90, cow: 70, horse: 70, sheep: 60, owl: 90, bird: 60, shout: 45, growl: 40, thunder: 110, burst: 55, horn: 150, slam: 45, creak: 40, flurry: 40, step_dirt: 22 }
+const REACH: Record<string, number> = { howl: 120, anvil: 75, gull: 90, cow: 70, horse: 70, sheep: 60, owl: 90, bird: 60, shout: 45, growl: 40, thunder: 110, burst: 55, horn: 150, slam: 45, creak: 40, flurry: 40, step_dirt: 22, hoof: 45 }
 const LOUD: Record<string, number> = {
-  step_grass: 0.16, step_dirt: 0.2, step_stone: 0.24, step_wood: 0.27, step_sand: 0.16, step_snow: 0.2, step_water: 0.3, roll: 0.22, swing: 0.3, hit: 0.6, clang: 0.26, anvil: 0.4, fall: 0.5,
+  hoof: 0.3, whistle: 0.2, step_grass: 0.16, step_dirt: 0.2, step_stone: 0.24, step_wood: 0.27, step_sand: 0.16, step_snow: 0.2, step_water: 0.3, roll: 0.22, swing: 0.3, hit: 0.6, clang: 0.26, anvil: 0.4, fall: 0.5,
   bird: 0.14, owl: 0.26, gull: 0.24, frog: 0.18, drip: 0.18, tap: 0.18, page: 0.2, pickup: 0.3, quest: 0.42, complete: 0.45, level: 0.5, growl: 0.45, hurt: 0.4, howl: 0.35,
   gather: 0.3, flare: 0.4, burst: 0.65, frost: 0.45, ward: 0.42, mend: 0.36, roots: 0.5, thunder: 0.8, treasure: 0.4, rumble: 0.75,
   step_mud: 0.26, step_leaves: 0.2, step_crust: 0.2, puddle: 0.2, gear: 0.07, land: 0.34, pant: 0.12, heave: 0.42, grunt: 0.24, clay: 0.42, flesh: 0.5, slam: 0.7, pass: 0.34, horn: 0.5,

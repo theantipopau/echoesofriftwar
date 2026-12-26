@@ -3931,7 +3931,7 @@
       "yaw": 90
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         291,
         -445
@@ -4411,7 +4411,7 @@
       ]
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         632,
         392
@@ -4419,7 +4419,7 @@
       "yaw": 20
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         637,
         388
@@ -5761,7 +5761,7 @@
       "yaw": 45
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         1095,
         50
@@ -6290,7 +6290,7 @@
       "yaw": 90
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         -49,
         848
@@ -6298,7 +6298,7 @@
       "yaw": 20
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         -56,
         850
@@ -6306,7 +6306,7 @@
       "yaw": -10
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         -31,
         870
@@ -6314,7 +6314,7 @@
       "yaw": 200
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         -25,
         872
@@ -6965,7 +6965,7 @@
       "yaw": -20
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         655,
         796
@@ -6973,7 +6973,7 @@
       "yaw": 20
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         656,
         790
@@ -6981,7 +6981,7 @@
       "yaw": 60
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         682,
         796
@@ -6989,7 +6989,7 @@
       "yaw": -20
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         655,
         816
@@ -6997,7 +6997,7 @@
       "yaw": 160
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         662,
         820
@@ -9587,7 +9587,7 @@
       "yaw": 70
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         824,
         1262
@@ -9595,7 +9595,7 @@
       "yaw": -60
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         778,
         1262
@@ -10635,7 +10635,7 @@
       ]
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         607,
         1392
@@ -11275,7 +11275,7 @@
       "yaw": 90
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         1812,
         -31
@@ -11283,7 +11283,7 @@
       "yaw": -30
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         1788,
         2
@@ -11291,7 +11291,7 @@
       "yaw": 170
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         1816,
         -24
@@ -11884,7 +11884,7 @@
       "yaw": -150
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         1800,
         -765
@@ -12241,7 +12241,7 @@
       "yaw": -20
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         1650,
         648
@@ -12249,7 +12249,7 @@
       "yaw": 200
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         1632,
         652
@@ -12257,7 +12257,7 @@
       "yaw": 160
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         1656,
         638
@@ -12896,7 +12896,7 @@
       "yaw": 30
     },
     {
-      "asset": "stall",
+      "asset": "stall_wares",
       "at": [
         1660,
         1190
@@ -14997,7 +14997,7 @@
       "yaw": -120
     },
     {
-      "asset": "stall",
+      "asset": "stall_greens",
       "at": [
         12,
         1752
@@ -15005,7 +15005,7 @@
       "yaw": 20
     },
     {
-      "asset": "stall",
+      "asset": "stall_bakes",
       "at": [
         31,
         1751
@@ -17370,6 +17370,54 @@
         254
       ],
       "yaw": 200
+    },
+    {
+      "asset": "stall_greens",
+      "at": [
+        646,
+        390.5
+      ],
+      "yaw": -20
+    },
+    {
+      "asset": "stall_wares",
+      "at": [
+        650.5,
+        393.5
+      ],
+      "yaw": -65
+    },
+    {
+      "asset": "barrels",
+      "at": [
+        648.6,
+        388.6
+      ],
+      "yaw": 30
+    },
+    {
+      "asset": "crates",
+      "at": [
+        653,
+        391.6
+      ],
+      "yaw": 15
+    },
+    {
+      "asset": "crates",
+      "at": [
+        634.6,
+        387.4
+      ],
+      "yaw": -10
+    },
+    {
+      "asset": "broken_cart",
+      "at": [
+        655.5,
+        398.5
+      ],
+      "yaw": 110
     }
   ],
   "fences": [
@@ -19440,6 +19488,22 @@
         "Gambeson": "#3f5a52",
         "Cloak": "#8a7a4a",
         "Belt": "#2c2a26"
+      }
+    },
+    "nell_garrow": {
+      "body": "woman",
+      "wear": [
+        "hair_bun",
+        "kit_tunic",
+        "kit_skirt",
+        "kit_apron"
+      ],
+      "skin": "#a87452",
+      "hair": "#6a6460",
+      "colors": {
+        "Tunic": "#5a4a34",
+        "Skirt": "#3c4238",
+        "Apron": "#5b3d26"
       }
     }
   },
@@ -21912,6 +21976,26 @@
         "do": "Warm",
         "seconds": 16,
         "yaw": -60
+      }
+    ],
+    "nell_garrow": [
+      {
+        "at": [
+          651.6,
+          385.2
+        ],
+        "do": "Stand",
+        "seconds": 40,
+        "yaw": 200
+      },
+      {
+        "at": [
+          655.8,
+          383.8
+        ],
+        "do": "Haul",
+        "seconds": 12,
+        "yaw": 180
       }
     ]
   },
@@ -26449,8 +26533,8 @@
         "skin": "#8f6042",
         "hair": "#6b4526",
         "colors": {
-          "Tunic": "#5a4636",
-          "Skirt": "#8a7a58",
+          "Tunic": "#3f5648",
+          "Skirt": "#4a3a30",
           "Apron": "#b8a888",
           "Hat": "#5a3a48",
           "Jerkin": "#6b4326",
@@ -34644,6 +34728,787 @@
           "yaw": 170
         }
       ]
+    },
+    {
+      "name": "Hester",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_skirt",
+          "kit_tunic",
+          "kit_apron"
+        ],
+        "skin": "#e2bda0",
+        "hair": "#6a4a2a",
+        "colors": {
+          "Tunic": "#7a3a34",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            645.2,
+            388.6
+          ],
+          "do": "Stand",
+          "seconds": 120,
+          "yaw": -20
+        }
+      ],
+      "cries": [
+        "Apples! Last year's, and none the worse for it!",
+        "Two for a farthing. Three if you smile.",
+        "Pears, onions, and no questions!"
+      ]
+    },
+    {
+      "name": "Osric",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_full",
+          "hair_short",
+          "kit_tunic",
+          "kit_apron"
+        ],
+        "skin": "#c99a78",
+        "hair": "#3a2a20",
+        "colors": {
+          "Tunic": "#4a5a6a",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            652.4,
+            392.6
+          ],
+          "do": "Stand",
+          "seconds": 120,
+          "yaw": -65
+        }
+      ],
+      "cries": [
+        "Pots! They hold water, if you can find any!",
+        "Mended while you wait. Wait over there.",
+        "Good Kingdom tin! Mind the handle."
+      ]
+    },
+    {
+      "name": "Winnie",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_coif",
+          "kit_skirt",
+          "kit_apron"
+        ],
+        "skin": "#d8ad8c",
+        "hair": "#8a7a68",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#4a5a48",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            636.4,
+            386.2
+          ],
+          "do": "Stand",
+          "seconds": 120,
+          "yaw": 5
+        }
+      ],
+      "cries": [
+        "Hot pies! Do not ask what. Hot, though!",
+        "Bread! Yesterday's is cheaper!",
+        "Eat now! The army is not getting all of it!"
+      ]
+    },
+    {
+      "name": "Perrin",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_hood",
+          "beard_short",
+          "kit_jerkin"
+        ],
+        "skin": "#a87858",
+        "hair": "#2a201a",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#5a4632",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            631,
+            389.9
+          ],
+          "do": "Stand",
+          "seconds": 120,
+          "yaw": 20
+        }
+      ],
+      "cries": [
+        "Rope! String! Things to tie other things to!",
+        "Come off the coast road this morning, all of it!",
+        "Needles, thread, buttons. Horn, not metal. The war has had the metal."
+      ]
+    },
+    {
+      "name": "Rosamund",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_long",
+          "kit_skirt",
+          "kit_tunic",
+          "off_basket"
+        ],
+        "skin": "#e8c6aa",
+        "hair": "#a86a3a",
+        "colors": {
+          "Tunic": "#5a6a4a",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            646.6,
+            392.3
+          ],
+          "do": "Stand",
+          "seconds": 10,
+          "yaw": 160
+        },
+        {
+          "at": [
+            648.4,
+            395.0
+          ],
+          "do": "Stand",
+          "seconds": 20,
+          "yaw": 115
+        },
+        {
+          "at": [
+            637.7,
+            391.0
+          ],
+          "do": "Stand",
+          "seconds": 15,
+          "yaw": 185
+        },
+        {
+          "at": [
+            632.0,
+            394.5
+          ],
+          "do": "Stand",
+          "seconds": 11,
+          "yaw": 200
+        }
+      ]
+    },
+    {
+      "name": "Giles",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_curly",
+          "kit_tunic"
+        ],
+        "skin": "#d8ad8c",
+        "hair": "#4a3424",
+        "colors": {
+          "Tunic": "#6a4a3a",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            632.2,
+            394.7
+          ],
+          "do": "Stand",
+          "seconds": 10,
+          "yaw": 200
+        },
+        {
+          "at": [
+            640.5,
+            391.2
+          ],
+          "do": "Stand",
+          "seconds": 16,
+          "yaw": 0
+        },
+        {
+          "at": [
+            635.6,
+            399.7
+          ],
+          "do": "Stand",
+          "seconds": 10,
+          "yaw": 90
+        },
+        {
+          "at": [
+            629.5,
+            399.7
+          ],
+          "do": "Stand",
+          "seconds": 16,
+          "yaw": 60
+        }
+      ]
+    },
+    {
+      "name": "Maud",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_coif",
+          "kit_robe",
+          "off_basket"
+        ],
+        "skin": "#c99a78",
+        "hair": "#8a8176",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#4a4a5a",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            646.8,
+            398.8
+          ],
+          "do": "Stand",
+          "seconds": 18,
+          "yaw": -60
+        },
+        {
+          "at": [
+            629.3,
+            399.8
+          ],
+          "do": "Stand",
+          "seconds": 18,
+          "yaw": 60
+        },
+        {
+          "at": [
+            637.7,
+            390.8
+          ],
+          "do": "Stand",
+          "seconds": 12,
+          "yaw": 185
+        },
+        {
+          "at": [
+            640.1,
+            391.7
+          ],
+          "do": "Stand",
+          "seconds": 20,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Alban",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_short",
+          "beard_moustache",
+          "kit_jerkin"
+        ],
+        "skin": "#8f6042",
+        "hair": "#1a1410",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#4a3a2a",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            628.8,
+            400.0
+          ],
+          "do": "Stand",
+          "seconds": 10,
+          "yaw": 60
+        },
+        {
+          "at": [
+            647.0,
+            392.6
+          ],
+          "do": "Stand",
+          "seconds": 22,
+          "yaw": 160
+        },
+        {
+          "at": [
+            649.4,
+            395.0
+          ],
+          "do": "Stand",
+          "seconds": 23,
+          "yaw": 115
+        },
+        {
+          "at": [
+            637.4,
+            390.3
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 185
+        }
+      ]
+    },
+    {
+      "name": "Cecily",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_plaits",
+          "kit_skirt",
+          "kit_apron"
+        ],
+        "skin": "#e2bda0",
+        "hair": "#c89a5a",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#6a3a3a",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            637.9,
+            390.3
+          ],
+          "do": "Stand",
+          "seconds": 18,
+          "yaw": 185
+        },
+        {
+          "at": [
+            643.4,
+            397.2
+          ],
+          "do": "Stand",
+          "seconds": 23,
+          "yaw": 40
+        },
+        {
+          "at": [
+            647.1,
+            398.9
+          ],
+          "do": "Stand",
+          "seconds": 12,
+          "yaw": -60
+        },
+        {
+          "at": [
+            651.6,
+            398.3
+          ],
+          "do": "Stand",
+          "seconds": 19,
+          "yaw": -30
+        }
+      ]
+    },
+    {
+      "name": "Hamo",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_straw",
+          "kit_tunic"
+        ],
+        "skin": "#c08a64",
+        "hair": "#5a4632",
+        "colors": {
+          "Tunic": "#7a7258",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            639.5,
+            391.6
+          ],
+          "do": "Stand",
+          "seconds": 10,
+          "yaw": 0
+        },
+        {
+          "at": [
+            652.2,
+            398.2
+          ],
+          "do": "Stand",
+          "seconds": 19,
+          "yaw": -30
+        },
+        {
+          "at": [
+            648.8,
+            394.9
+          ],
+          "do": "Stand",
+          "seconds": 24,
+          "yaw": 115
+        },
+        {
+          "at": [
+            643.5,
+            396.8
+          ],
+          "do": "Stand",
+          "seconds": 11,
+          "yaw": 40
+        }
+      ]
+    },
+    {
+      "name": "Lettice",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_tied",
+          "kit_skirt",
+          "kit_tunic",
+          "off_basket"
+        ],
+        "skin": "#6f4a34",
+        "hair": "#1a1410",
+        "colors": {
+          "Tunic": "#3f5648",
+          "Skirt": "#4a3a30",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            652.2,
+            398.6
+          ],
+          "do": "Stand",
+          "seconds": 11,
+          "yaw": -30
+        },
+        {
+          "at": [
+            628.8,
+            400.0
+          ],
+          "do": "Stand",
+          "seconds": 23,
+          "yaw": 60
+        },
+        {
+          "at": [
+            646.5,
+            392.5
+          ],
+          "do": "Stand",
+          "seconds": 20,
+          "yaw": 160
+        },
+        {
+          "at": [
+            648.3,
+            395.0
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 115
+        }
+      ]
+    },
+    {
+      "name": "Ralf",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "beard_short",
+          "kit_gambeson"
+        ],
+        "skin": "#d8ad8c",
+        "hair": "#6a4a2a",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#6a6250",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            649.2,
+            395.0
+          ],
+          "do": "Stand",
+          "seconds": 15,
+          "yaw": 115
+        },
+        {
+          "at": [
+            633.0,
+            394.2
+          ],
+          "do": "Stand",
+          "seconds": 16,
+          "yaw": 200
+        },
+        {
+          "at": [
+            639.9,
+            392.0
+          ],
+          "do": "Stand",
+          "seconds": 24,
+          "yaw": 0
+        },
+        {
+          "at": [
+            634.8,
+            399.5
+          ],
+          "do": "Stand",
+          "seconds": 17,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "name": "Avice",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_robe"
+        ],
+        "skin": "#e8c6aa",
+        "hair": "#7a3a1a",
+        "colors": {
+          "Tunic": "#8a7a58",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a3a44",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            643.9,
+            397.1
+          ],
+          "do": "Stand",
+          "seconds": 17,
+          "yaw": 40
+        },
+        {
+          "at": [
+            635.7,
+            400.1
+          ],
+          "do": "Stand",
+          "seconds": 21,
+          "yaw": 90
+        },
+        {
+          "at": [
+            647.4,
+            392.3
+          ],
+          "do": "Stand",
+          "seconds": 14,
+          "yaw": 160
+        },
+        {
+          "at": [
+            632.1,
+            394.8
+          ],
+          "do": "Stand",
+          "seconds": 9,
+          "yaw": 200
+        }
+      ]
+    },
+    {
+      "name": "Tom",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_short",
+          "kit_tunic",
+          "kit_apron"
+        ],
+        "skin": "#a87858",
+        "hair": "#2a201a",
+        "colors": {
+          "Tunic": "#4a5240",
+          "Skirt": "#6b5a3e",
+          "Apron": "#a89878",
+          "Hat": "#5a4a38",
+          "Jerkin": "#6b4326",
+          "Gambeson": "#8a7a58",
+          "Robe": "#5a4636",
+          "Cloak": "#4a5a5c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            635.4,
+            399.7
+          ],
+          "do": "Stand",
+          "seconds": 17,
+          "yaw": 90
+        },
+        {
+          "at": [
+            651.3,
+            398.2
+          ],
+          "do": "Stand",
+          "seconds": 20,
+          "yaw": -30
+        },
+        {
+          "at": [
+            629.6,
+            399.6
+          ],
+          "do": "Stand",
+          "seconds": 13,
+          "yaw": 60
+        },
+        {
+          "at": [
+            647.1,
+            392.6
+          ],
+          "do": "Stand",
+          "seconds": 10,
+          "yaw": 160
+        }
+      ]
     }
   ],
   "chatter": {
@@ -34721,7 +35586,13 @@
         "They take water. Only water. It is worse, somehow.",
         "You can see a light on the hill past Ashdown, after dark. We have stopped looking.",
         "We plough round the wagons. Always have. It seems rude to move them now.",
-        "It knocks, up on the hill. Only at night. My dog will not go past the gate."
+        "It knocks, up on the hill. Only at night. My dog will not go past the gate.",
+        "The Tsurani came out of nowhere, my cousin says. Out of a hole in nowhere. I thought he was drunk.",
+        "The Kingdom wants spears, Krondor wants grain, and nobody has asked the grain.",
+        "They say the outlanders have no iron. None at all. Then what are we losing to?",
+        "There was a rider through from Crydee. He watered the horse and told us nothing, which told us plenty.",
+        "Magicians opened that hole, and magicians will have to shut it. I only sell onions.",
+        "Every lad who could march has marched. Look round. Count the beards."
       ]
     },
     "warfront_approach": {
@@ -36270,7 +37141,8 @@
         }
       },
       "reach": 2.1,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "guards": true
     },
     "ashbound_deserter": {
       "look": {
@@ -36289,7 +37161,8 @@
           "Shield": "#6a5a48"
         }
       },
-      "reach": 2.0
+      "reach": 2.0,
+      "craven": true
     },
     "road_reaver": {
       "look": {
@@ -36310,7 +37183,8 @@
         }
       },
       "reach": 2.0,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "craven": true
     },
     "relay_saboteur": {
       "look": {
@@ -36335,7 +37209,8 @@
       ],
       "reach": 2.5,
       "attack": "Attack3",
-      "heavy": true
+      "heavy": true,
+      "guards": true
     },
     "war_wretch": {
       "looks": [
@@ -36360,7 +37235,9 @@
         0.78,
         0.86
       ],
-      "reach": 1.9
+      "reach": 1.9,
+      "nimble": true,
+      "craven": true
     },
     "culvert_brood": {
       "looks": [
@@ -36396,7 +37273,8 @@
         0.84
       ],
       "reach": 1.9,
-      "attack": "Attack2"
+      "attack": "Thrust",
+      "craven": true
     },
     "culvert_overseer": {
       "look": {
@@ -36494,7 +37372,9 @@
         }
       },
       "reach": 2.0,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "nimble": true,
+      "craven": true
     },
     "false_keeper": {
       "look": {
@@ -36538,7 +37418,8 @@
         }
       },
       "reach": 2.0,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "craven": true
     },
     "brood_mother": {
       "beast": "spider",
@@ -36574,7 +37455,8 @@
           "Gambeson": "#4a4a50"
         }
       },
-      "reach": 2.0
+      "reach": 2.0,
+      "craven": true
     },
     "night_foreman": {
       "look": {
@@ -36670,7 +37552,8 @@
       ],
       "reach": 2.6,
       "attack": "Attack3",
-      "heavy": true
+      "heavy": true,
+      "guards": true
     },
     "thornling": {
       "beast": "thornling",
@@ -36904,7 +37787,9 @@
         0.97
       ],
       "reach": 2.5,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "guards": true,
+      "nimble": true
     },
     "penny_pike": {
       "looks": [
@@ -36973,7 +37858,8 @@
         }
       ],
       "reach": 2.6,
-      "attack": "Attack2"
+      "attack": "Thrust",
+      "guards": true
     },
     "penny_captain": {
       "look": {
@@ -37004,7 +37890,8 @@
       ],
       "reach": 2.7,
       "attack": "Attack3",
-      "heavy": true
+      "heavy": true,
+      "guards": true
     },
     "coiner": {
       "looks": [
@@ -37045,7 +37932,8 @@
         }
       ],
       "reach": 2.1,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "craven": true
     },
     "hollow_clerk": {
       "looks": [
@@ -37084,7 +37972,8 @@
         0.95
       ],
       "reach": 2.0,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "nimble": true
     },
     "the_paymaster": {
       "look": {
@@ -37112,7 +38001,8 @@
       ],
       "reach": 2.8,
       "attack": "Attack3",
-      "heavy": true
+      "heavy": true,
+      "guards": true
     },
     "draughtling": {
       "looks": [
@@ -37156,7 +38046,8 @@
         0.8
       ],
       "reach": 1.9,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "nimble": true
     },
     "the_draught": {
       "look": {
@@ -37253,7 +38144,7 @@
         0.94
       ],
       "reach": 2.6,
-      "attack": "Attack2",
+      "attack": "Thrust",
       "struck": "clay"
     },
     "host_carrier": {
@@ -37675,7 +38566,8 @@
         }
       ],
       "reach": 2.3,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "craven": true
     },
     "timber_reiver": {
       "looks": [
@@ -37717,7 +38609,8 @@
         1.04
       ],
       "reach": 2.5,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "craven": true
     },
     "weir_breaker": {
       "looks": [
@@ -37798,7 +38691,8 @@
       ],
       "reach": 3.0,
       "attack": "Attack3",
-      "heavy": true
+      "heavy": true,
+      "guards": true
     },
     "false_reeve": {
       "look": {
@@ -37826,7 +38720,8 @@
       ],
       "reach": 2.9,
       "attack": "Attack3",
-      "heavy": true
+      "heavy": true,
+      "guards": true
     },
     "watch_shade": {
       "looks": [
@@ -37890,7 +38785,8 @@
         }
       ],
       "reach": 2.5,
-      "attack": "Attack2"
+      "attack": "Thrust",
+      "guards": true
     },
     "watch_bowman": {
       "look": {
@@ -37951,7 +38847,8 @@
       "taunt": "Stand to! Nobody passes until I am relieved!",
       "calls": {
         "watch_shade": 2
-      }
+      },
+      "guards": true
     },
     "turncoat": {
       "looks": [
@@ -38013,7 +38910,8 @@
           }
         }
       ],
-      "reach": 2.2
+      "reach": 2.2,
+      "craven": true
     },
     "turncoat_archer": {
       "look": {
@@ -38036,7 +38934,8 @@
         }
       },
       "reach": 15,
-      "ranged": true
+      "ranged": true,
+      "craven": true
     },
     "the_quartermaster": {
       "look": {
@@ -38071,7 +38970,8 @@
       "taunt": "I have sold better than you, twice!",
       "calls": {
         "turncoat": 2
-      }
+      },
+      "guards": true
     },
     "patrol_blade": {
       "looks": [
@@ -38114,7 +39014,9 @@
       ],
       "reach": 2.3,
       "attack": "Attack2",
-      "struck": "clay"
+      "struck": "clay",
+      "guards": true,
+      "nimble": true
     },
     "oshe_foe": {
       "look": {
@@ -38169,7 +39071,8 @@
         "glow": "#aeb9c4"
       },
       "reach": 2.2,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "nimble": true
     },
     "the_borrower": {
       "look": {
@@ -38249,7 +39152,9 @@
       ],
       "reach": 2.4,
       "heavy": true,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "guards": true,
+      "nimble": true
     },
     "brother_ambrel": {
       "looks": [
@@ -38294,7 +39199,7 @@
       ],
       "reach": 2.8,
       "heavy": true,
-      "attack": "Attack2",
+      "attack": "Thrust",
       "struck": "clay"
     },
     "una_marrable": {
@@ -38318,7 +39223,9 @@
       ],
       "reach": 2.4,
       "heavy": true,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "guards": true,
+      "nimble": true
     },
     "corrin_addick": {
       "looks": [
@@ -38342,7 +39249,8 @@
       ],
       "reach": 2.7,
       "heavy": true,
-      "attack": "Attack2"
+      "attack": "Attack2",
+      "guards": true
     },
     "wenna_thrupp": {
       "looks": [
@@ -42036,6 +42944,36 @@
       "north-west",
       "west",
       "south-west"
+    ],
+    "blade": [
+      "Put that away! There are people here!",
+      "Easy, now. Easy.",
+      "We have had enough of those this year.",
+      "Not in the market!"
+    ],
+    "rush": [
+      "Mind yourself!",
+      "Walk, can you not?",
+      "Where is the fire?",
+      "My foot!"
+    ],
+    "cheer": [
+      "Did you see that?",
+      "That is one fewer!",
+      "Good for you!",
+      "Somebody get that soldier a drink!"
+    ],
+    "spell": [
+      "What was that? What did you do?",
+      "I saw that. I wish I had not.",
+      "There is a law about magicians. I forget which side it is on.",
+      "Do that further from the hay!"
+    ],
+    "fright": [
+      "Get inside! Get inside!",
+      "They are here!",
+      "Run! Leave it and run!",
+      "Somebody fetch the watch!"
     ]
   },
   "uplands": [
@@ -42203,5 +43141,94 @@
         "Do not stand still, it is rude."
       ]
     }
-  }
+  },
+  "horse": {
+    "name": "Bracken",
+    "at": [
+      653.2,
+      383.4
+    ],
+    "yaw": 70,
+    "quest": "quest_empty_saddle",
+    "up": "Ride Bracken",
+    "down": "Get down",
+    "yours": "Bracken is yours. She follows you, and comes when you whistle: press H."
+  },
+  "deeds": [
+    {
+      "quest": "quest_river_short",
+      "region": "long_acre",
+      "lines": [
+        "You are the one who went down to the river. Thank you.",
+        "The river is still low. At least nobody is dipping skins in it."
+      ]
+    },
+    {
+      "quest": "quest_short_muster",
+      "region": "long_acre",
+      "lines": [
+        "My cousin says you spoke for us at the muster.",
+        "Nineteen spears. And you. I would count that as twenty-five."
+      ]
+    },
+    {
+      "quest": "quest_idle_mill",
+      "region": "long_acre",
+      "lines": [
+        "Hear that? That is the mill. That is you, that is.",
+        "We have flour again. My wife has not stopped baking."
+      ]
+    },
+    {
+      "quest": "quest_empty_saddle",
+      "region": "long_acre",
+      "lines": [
+        "There goes the one with the courier's mare.",
+        "She looks well, that mare. Better than when she came in."
+      ]
+    },
+    {
+      "quest": "quest_late_relief",
+      "region": "outer_roads_to_krondor",
+      "lines": [
+        "They say Wexcombe Keep is quiet now. They say that was you."
+      ]
+    },
+    {
+      "quest": "quest_bell",
+      "region": "whitefell",
+      "lines": [
+        "No bell on the cairn these days. Brannock is being unbearable about it."
+      ]
+    },
+    {
+      "quest": "quest_warm_bread",
+      "region": "whitefell",
+      "lines": [
+        "There is bread on the mountain again. We know who to thank."
+      ]
+    },
+    {
+      "quest": "quest_pass_wolves",
+      "region": "amber_downs",
+      "lines": [
+        "I came over the pass this morning and nothing looked at me. It was lovely."
+      ]
+    },
+    {
+      "quest": "quest_brood",
+      "region": "thornwood",
+      "lines": [
+        "Garrick Shaw is asleep. Asleep! He has not slept since the spring.",
+        "You went in after her. I would not have."
+      ]
+    },
+    {
+      "quest": "quest_ferry_bell",
+      "region": "sallow_coast",
+      "lines": [
+        "The ferry is on time. Set your day by it again, thanks to you."
+      ]
+    }
+  ]
 }

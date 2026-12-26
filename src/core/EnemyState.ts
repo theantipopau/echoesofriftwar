@@ -130,6 +130,11 @@ export class EnemyState {
     return this.windup > 0 ? 1 - this.windup / this.getWindupSeconds() : 0
   }
 
+  /** Break off whatever blow is on its way. */
+  interrupt(): void {
+    this.cancelAttack()
+  }
+
   private cancelAttack(): void {
     this.windup = 0
     this.primed = false

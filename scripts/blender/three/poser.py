@@ -550,6 +550,15 @@ def sit(phase):
                 rh=(-0.15, -0.26, 0.66), blade=(0.5, -0.8, -0.2), lh=(0.16, -0.24, 0.66), bow=(-0.5, -0.8, -0.2), grip=(0.3, 0, 0))
 
 
+def ride(phase):
+    """In the saddle: astride, heels down, both hands low on the reins. The horse does the moving."""
+    a = math.sin(phase * 2 * math.pi)
+    return rest(pelvis=(0, 0.02, -0.02), pelvis_rot=(4, 0, 0), spine=(5 - a, 0, 0), head=(-5 + a, 0, 0),
+                rf=(-0.36, -0.17, 0.28), rfoot=(-8, 0, -24), lf=(0.36, -0.17, 0.28), lfoot=(-8, 0, 24),
+                rh=(-0.060, -0.36, 1.06 + 0.004 * a), blade=(0.35, -0.35, 0.87), rpole=(-0.7, 0.6, -0.5),
+                lh=(0.060, -0.36, 1.06 + 0.004 * a), bow=(-0.35, -0.35, 0.87), lpole=(0.7, 0.6, -0.5), grip=(1, 1, 0))
+
+
 def pray(phase):
     a = math.sin(phase * 2 * math.pi)
     return rest(spine=(8 + a, 0, 0), head=(20 + a, 0, 0), rh=(-0.035, -0.26, 1.16), blade=(0.15, -0.35, 0.92), rpole=(-0.9, 0.2, -0.4),
@@ -587,6 +596,87 @@ EASE = [  # roll the shoulders back and breathe out
 ]
 
 
+THRUST = [  # a spear goes straight in, off the back foot, with both hands behind it
+    (0.00, GUARD),
+    (0.13, pose(pelvis=(-0.02, 0.08, -0.13), pelvis_rot=(4, 0, -46), spine=(4, 0, -30), head=(-6, 0, 68),
+                rh=(-0.36, 0.14, 1.10), rpole=(-0.8, 0.5, -0.2), blade=(0.14, -0.98, 0.10), lh=(0.05, -0.42, 1.18))),
+    (0.21, pose(**STEP, pelvis=(0, -0.13, -0.16), pelvis_rot=(12, 0, 4), spine=(20, 0, 16), head=(-18, 0, -12),
+                rh=(-0.12, -0.60, 1.18), rpole=(-0.8, 0.2, -0.4), blade=(0.05, -1.0, 0.02), lh=(0.10, -0.66, 1.20))),
+    (0.32, pose(**STEP, pelvis=(0, -0.14, -0.17), pelvis_rot=(13, 0, 8), spine=(21, 0, 20), head=(-18, 0, -18),
+                rh=(-0.09, -0.64, 1.17), rpole=(-0.8, 0.2, -0.4), blade=(0.05, -1.0, 0.0), lh=(0.12, -0.66, 1.19))),
+    (0.62, GUARD),
+]
+
+
+def block(phase):
+    """Behind the weapon: it crosses the body, and the chin is down."""
+    a = math.sin(phase * 2 * math.pi)
+    return pose(pelvis=(0, 0.05, -0.13 + 0.004 * a), pelvis_rot=(8, 0, -14), spine=(14 - a, 0, -6), head=(2, 0, 18),
+                rh=(-0.20, -0.42, 1.24 + 0.006 * a), rpole=(-0.8, 0.2, -0.6), blade=(0.80, -0.16, 0.58),
+                lh=(0.20, -0.42, 1.36 + 0.006 * a), lpole=(0.8, 0.2, -0.6))
+
+
+REEL = [  # the guard is beaten down, and there is nothing in the way
+    (0.00, GUARD),
+    (0.09, pose(pelvis=(0, 0.16, -0.12), pelvis_rot=(-12, 0, -34), spine=(-26, 8, -30), head=(22, 6, 36),
+                rh=(-0.58, 0.10, 1.30), rpole=(-0.6, 0.4, -0.7), blade=(-0.70, 0.40, 0.55), lh=(0.50, -0.06, 1.30))),
+    (0.30, pose(pelvis=(0.03, 0.20, -0.20), pelvis_rot=(6, 0, -40), spine=(12, 10, -16), head=(16, 0, 30),
+                rf=(-0.20, 0.44, 0.09), rfoot=(0, 0, -40), rh=(-0.50, 0.02, 0.86), blade=(-0.50, -0.50, -0.60), lh=(0.40, -0.20, 0.96))),
+    (0.58, pose(pelvis=(0, 0.14, -0.18), pelvis_rot=(10, 0, -30), spine=(20, 4, -12), head=(6, 0, 26),
+                rf=(-0.18, 0.34, 0.09), rh=(-0.42, -0.14, 0.88), blade=(-0.20, -0.75, -0.40), lh=(0.34, -0.26, 1.00))),
+    (0.95, GUARD),
+]
+FACE_DOWN = pose(root=(0, -0.40, -0.41), tumble=(87, 0, 0), pelvis=(0, 0, 0), pelvis_rot=(0, 0, 0), spine=(2, 0, -8), head=(-10, 0, 34),
+                 rh=(-0.48, 0.00, 1.62), rpole=(-1, 0.1, 0), blade=(-0.3, 0.0, 0.95), lh=(0.42, 0.02, 1.02), lpole=(1, 0.2, 0.1),
+                 rf=(-0.18, 0.02, 0.10), rfoot=(62, 0, -20), lf=(0.16, -0.04, 0.24), lfoot=(62, 0, 26), grip=(0.4, 0, 0))
+KNEEL = dict(rf=(-0.13, 0.46, 0.14), rfoot=(66, 0, -8), lf=(0.13, 0.42, 0.14), lfoot=(66, 0, 8))
+PITCH = [  # to the knees, and then on the face
+    (0.00, GUARD),
+    (0.14, pose(pelvis=(0, 0.06, -0.20), pelvis_rot=(12, 0, -10), spine=(30, 0, -6), head=(14, 0, 8),
+                rh=(-0.32, -0.20, 0.90), lh=(0.10, -0.24, 1.10))),
+    (0.40, pose(**KNEEL, pelvis=(0, 0.06, -0.44), pelvis_rot=(4, 0, 0), spine=(16, 4, 0), head=(26, 6, 0),
+                rh=(-0.34, -0.10, 0.62), blade=(-0.3, -0.8, -0.4), lh=(0.14, -0.26, 0.90), grip=(0.7, 0, 0))),
+    (0.62, pose(**KNEEL, pelvis=(0, 0.04, -0.45), pelvis_rot=(4, 0, 0), spine=(10, 6, 4), head=(30, 8, 0),
+                rh=(-0.36, -0.06, 0.60), blade=(-0.3, -0.8, -0.4), lh=(0.24, -0.18, 0.74), grip=(0.5, 0, 0))),
+    (0.92, FACE_DOWN),
+    (1.00, pose(FACE_DOWN, root=(0, -0.40, -0.385), tumble=(85, 0, 0))),
+    (1.10, FACE_DOWN),
+    (1.40, FACE_DOWN),
+]
+
+
+def cower(phase):
+    """Down small, with both arms over the head, and shaking."""
+    a, b = math.sin(phase * 2 * math.pi), math.sin(phase * 22 * math.pi) * 0.006
+    return rest(pelvis=(b, 0.10, -0.36 + 0.008 * a), pelvis_rot=(16, 0, 0), spine=(46 + 2 * a, 0, 0), head=(18, 0, 8 * a),
+                rf=(-0.17, 0.12, 0.10), rfoot=(14, 0, -16), lf=(0.15, -0.14, 0.09), lfoot=(0, 0, 12),
+                rh=(-0.12 + b, -0.46, 1.20), blade=(0.70, 0.25, 0.60), rpole=(-0.8, -0.4, -0.5),
+                lh=(0.12 + b, -0.44, 1.22), bow=(-0.70, 0.25, 0.60), lpole=(0.8, -0.4, -0.5), grip=(0.35, 0, 1))
+
+
+def fold(phase):
+    """Arms folded, weight on one hip."""
+    a, b = math.sin(phase * 4 * math.pi), math.sin(phase * 2 * math.pi)
+    return rest(pelvis=(0.030, 0.02, -0.030 + 0.003 * a), pelvis_rot=(0, 3, 4), spine=(-1 - a, -3, -4), head=(2 + a, 0, 12 * b),
+                rh=(0.10, -0.24, 1.16 + 0.005 * a), blade=(0.92, -0.10, 0.25), rpole=(-0.8, -0.1, -0.7),
+                lh=(-0.10, -0.29, 1.12 + 0.005 * a), bow=(-0.92, -0.10, 0.25), lpole=(0.8, -0.1, -0.7), grip=(0.4, 1, 0))
+
+
+BOW = [
+    (0.00, REST),
+    (0.50, rest(pelvis=(0, 0.06, -0.03), pelvis_rot=(10, 0, 0), spine=(24, 0, 0), head=(14, 0, 0), **UP, rh=(-0.06, -0.34, 1.02))),
+    (0.85, rest(pelvis=(0, 0.06, -0.03), pelvis_rot=(10, 0, 0), spine=(25, 0, 0), head=(14, 0, 0), **UP, rh=(-0.06, -0.34, 1.01))),
+    (1.50, REST),
+]
+LAUGH = [
+    (0.00, REST),
+    (0.25, rest(spine=(-6, 0, 3), head=(-14, 4, 4), lh=(0.10, -0.25, 1.04), bow=(-0.9, -0.2, 0.2))),
+    *[(0.42 + 0.14 * i, rest(spine=((8, -3)[i % 2], 2, 3), head=((-4, -12)[i % 2], 4, 6 - 2 * i), pelvis=(0, 0.02, (-0.045, -0.025)[i % 2]),
+                             lh=(0.10, -0.25, (1.02, 1.05)[i % 2]), bow=(-0.9, -0.2, 0.2))) for i in range(6)],
+    (1.70, REST),
+]
+
+
 # name -> (duration, keys, loops, hit window in seconds or None)
 CLIPS = {
     'Idle': (*loop(2.4, idle), True, None),
@@ -621,8 +711,17 @@ CLIPS = {
     'Haul': (*loop(1.6, haul), True, None),
     'Warm': (*loop(3.0, warm), True, None),
     'Sit': (*loop(5.0, sit), True, None),
+    'Ride': (*loop(4.0, ride), True, None),
     'Pray': (*loop(4.0, pray), True, None),
     'Watch': (*loop(6.0, watch), True, None),
+    'Thrust': (0.62, THRUST, False, (0.16, 0.28)),
+    'Block': (*loop(1.6, block), True, None),
+    'Reel': (0.95, REEL, False, None),
+    'Death2': (1.40, PITCH, False, None),
+    'Cower': (*loop(2.0, cower), True, None),
+    'Fold': (*loop(6.0, fold), True, None),
+    'Bow': (1.50, BOW, False, None),
+    'Laugh': (1.70, LAUGH, False, None),
 }
 
 

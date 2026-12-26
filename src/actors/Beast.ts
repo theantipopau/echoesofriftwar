@@ -61,6 +61,8 @@ export class Beast implements Body {
     this.act = null
   }
 
+  flinch(): void { /* Its own `Hit` is enough. */ }
+
   flash(): void {
     this.flashTime = 0.11
   }
