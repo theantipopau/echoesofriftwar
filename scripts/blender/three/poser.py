@@ -40,12 +40,16 @@ GUARD = dict(
     rf=(-0.15, 0.20, 0.09), rfoot=(0, 0, -38), lf=(0.12, -0.18, 0.09), lfoot=(0, 0, 4),
     # How far the fingers close, and 1 for a hand with nothing in it.
     grip=(1, 0, 0),
+    # Where an empty hand's fingers lie, when it rests on something. Left at nothing, they follow the forearm.
+    rlie=(0, 0, 0), llie=(0, 0, 0),
 )
 # A weapon lies aslant in the fist, so that the wrist need not bend to point it.
 SLANT = 26
 WRIST = 48
 # An empty hand hangs in line with its arm. Only a weapon is worth cocking the wrist for.
 EMPTY_WRIST = 13
+# One that is laid against something bends as far as a wrist will go.
+LAID_WRIST = 62
 
 
 def pose(base=GUARD, **changes):
@@ -177,12 +181,15 @@ class Solver:
             if held.length > 0.1:
                 slant = math.radians(SLANT * (1 - p['grip'][1])) if s == 'r' else 0
                 thumb = Vector((sign * math.sin(slant), -math.cos(slant), 0))
-                turn = frame(direction(held), f) @ frame(thumb, out).inverted()
+                lie = Vector(p[f'{s}lie'])
+                laid = min(1, lie.length)
+                along = f.lerp(direction(lie).normalized(), laid) if laid > 0.01 else f
+                turn = frame(direction(held), along) @ frame(thumb, out).inverted()
                 # A wrist only bends so far: past that, the blade gives way and not the arm.
                 fingers = turn @ out
                 bend = fingers.angle(f, 0)
                 empty = 1 if s == 'l' else max(p['grip'][1], p['grip'][2])
-                most = math.radians(WRIST + (EMPTY_WRIST - WRIST) * empty)
+                most = math.radians(WRIST + (EMPTY_WRIST + (LAID_WRIST - EMPTY_WRIST) * laid - WRIST) * empty)
                 if bend > most:
                     turn = Matrix.Rotation(bend - most, 3, fingers.cross(f)) @ turn
                 hand = turn @ self.rest[f'hand_{s}'].to_3x3()
@@ -658,8 +665,9 @@ def fold(phase):
     """Arms folded, weight on one hip."""
     a, b = math.sin(phase * 4 * math.pi), math.sin(phase * 2 * math.pi)
     return rest(pelvis=(0.030, 0.02, -0.030 + 0.003 * a), pelvis_rot=(0, 3, 4), spine=(-1 - a, -3, -4), head=(2 + a, 0, 12 * b),
-                rh=(0.10, -0.24, 1.16 + 0.005 * a), blade=(0.92, -0.10, 0.25), rpole=(-0.8, -0.1, -0.7),
-                lh=(-0.10, -0.29, 1.12 + 0.005 * a), bow=(-0.92, -0.10, 0.25), lpole=(0.8, -0.1, -0.7), grip=(0.4, 1, 0))
+                # Thumbs up and wrists bent, so that each hand lies along the other arm: the right goes under, the left over.
+                rh=(0.11, -0.19, 1.19 + 0.005 * a), blade=(0.05, 0.10, 1), rlie=(0.72, 0.68, 0.12), rpole=(-0.9, 0.2, -0.4),
+                lh=(-0.07, -0.27, 1.19 + 0.005 * a), bow=(-0.05, 0.10, 1), llie=(-0.80, 0.60, -0.05), lpole=(0.9, 0.2, -0.4), grip=(0.25, 1, 0))
 
 
 BOW = [
@@ -670,9 +678,9 @@ BOW = [
 ]
 LAUGH = [
     (0.00, REST),
-    (0.25, rest(spine=(-6, 0, 3), head=(-14, 4, 4), lh=(0.10, -0.25, 1.04), bow=(-0.9, -0.2, 0.2))),
+    (0.25, rest(spine=(-6, 0, 3), head=(-14, 4, 4), lh=(0.10, -0.25, 1.04), bow=(-0.15, 0.1, 1), llie=(-0.95, 0.30, -0.10))),
     *[(0.42 + 0.14 * i, rest(spine=((8, -3)[i % 2], 2, 3), head=((-4, -12)[i % 2], 4, 6 - 2 * i), pelvis=(0, 0.02, (-0.045, -0.025)[i % 2]),
-                             lh=(0.10, -0.25, (1.02, 1.05)[i % 2]), bow=(-0.9, -0.2, 0.2))) for i in range(6)],
+                             lh=(0.10, -0.25, (1.02, 1.05)[i % 2]), bow=(-0.15, 0.1, 1), llie=(-0.95, 0.30, -0.10))) for i in range(6)],
     (1.70, REST),
 ]
 
