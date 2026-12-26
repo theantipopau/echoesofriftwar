@@ -243,6 +243,26 @@
       "timbre": "low",
       "pitch": 0.85,
       "rate": 0.94
+    },
+    "aldith_thorley": {
+      "timbre": "high",
+      "pitch": 0.92,
+      "rate": 1.0
+    },
+    "dem_oru": {
+      "timbre": "low",
+      "pitch": 0.9,
+      "rate": 0.86
+    },
+    "nessa_whin": {
+      "timbre": "high",
+      "pitch": 1.06,
+      "rate": 1.02
+    },
+    "sael_othen": {
+      "timbre": "high",
+      "pitch": 0.8,
+      "rate": 0.88
     }
   },
   "recorded": {
@@ -592,6 +612,42 @@
       "accent": "en-gb-scotland",
       "pace": 0.94,
       "tone": -2.4
+    },
+    "aldith_thorley": {
+      "blend": {
+        "bf_emma": 0.4,
+        "bf_lily": 0.6
+      },
+      "accent": "en-gb-x-rp",
+      "pace": 0.98,
+      "tone": -0.4
+    },
+    "dem_oru": {
+      "blend": {
+        "hm_omega": 0.55,
+        "im_nicola": 0.45
+      },
+      "accent": "en-gb",
+      "pace": 0.88,
+      "tone": -0.6
+    },
+    "nessa_whin": {
+      "blend": {
+        "bf_alice": 0.7,
+        "af_heart": 0.3
+      },
+      "accent": "en-gb-x-gbcwmd",
+      "pace": 1.02,
+      "tone": 0.3
+    },
+    "sael_othen": {
+      "blend": {
+        "hf_beta": 0.5,
+        "if_sara": 0.5
+      },
+      "accent": "en-gb",
+      "pace": 0.86,
+      "tone": -1.4
     }
   },
   "greetings": {

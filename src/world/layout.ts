@@ -1,6 +1,6 @@
 import country from '../data/content/worlds/country.json'
 import crydee from '../data/content/worlds/crydee.json'
-import type { Stage } from '../core/Land'
+import type { Span, Stage } from '../core/Land'
 import type { Point, WorldLayout } from './terrain'
 
 export interface PlaceData {
@@ -121,6 +121,8 @@ export interface GameLayout extends WorldLayout {
   encounters: EncounterData[]
   /** People who are not in their place while any of these is true of the world. */
   leaves: Record<string, string[]>
+  /** People with a story who are only here after, or until, a quest. */
+  stays: Record<string, Span>
   /** People who can walk with the player. */
   allies: Record<string, AllyData>
   /** The hero's horse: where it waits, the quest that makes it theirs, and the words for it. */

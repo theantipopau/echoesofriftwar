@@ -18,7 +18,7 @@ describe('what the war does to the land', () => {
   it('names only quests that exist', () => {
     const known = new Set((quests as Array<{ id: string }>).map(({ id }) => id))
     const stages = [...layout.streams, ...layout.lakes].flatMap(({ fall = [] }) => fall).concat(layout.places.flatMap(({ open = [] }) => open))
-    const spans = [...layout.places, ...layout.townsfolk].flatMap(({ after, until }) => [after, until])
+    const spans = [...layout.places, ...layout.townsfolk, ...Object.values(layout.stays)].flatMap(({ after, until }) => [after, until])
     const named = [...stages.map(({ after }) => after), ...spans, ...layout.fields.map(({ withers }) => withers), ...Object.keys(layout.tidings), ...layout.deeds.map(({ quest }) => quest)].filter(Boolean) as string[]
     expect(named.filter((id) => !known.has(id))).toEqual([])
     expect(named.length).toBeGreaterThan(40)

@@ -227,6 +227,144 @@
     "branching": false
   },
   {
+    "id": "quest_put_it_down",
+    "title": "The Man Who Put It Down",
+    "description": "A clerk has come to hang a water-thief at the River Picket. He had put the water down to save a child.",
+    "objectives": [
+      {
+        "id": "dem",
+        "description": "Speak to the prisoner.",
+        "type": "talk",
+        "targetId": "dem_oru"
+      },
+      {
+        "id": "nessa",
+        "description": "Ask Nessa Whin what she saw.",
+        "type": "talk",
+        "targetId": "nessa_whin"
+      },
+      {
+        "id": "bank",
+        "description": "Find where he put the water down.",
+        "type": "visit",
+        "targetId": "put_down"
+      },
+      {
+        "id": "back",
+        "description": "Tell Aldith Thorley.",
+        "type": "talk",
+        "targetId": "aldith_thorley_0",
+        "requiredObjectiveIds": [
+          "dem",
+          "nessa",
+          "bank"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 220
+      },
+      {
+        "itemId": "healing_potion"
+      }
+    ],
+    "linkedNpcs": [
+      "aldith_thorley",
+      "dem_oru",
+      "nessa_whin"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_two_for_one",
+    "title": "Two for One",
+    "description": "One man who put his water down, for two spearmen who never came back. The stone is on the tarn road.",
+    "objectives": [
+      {
+        "id": "walk",
+        "description": "Ask Dem Oru to walk with you.",
+        "type": "talk",
+        "targetId": "dem_oru_walk"
+      },
+      {
+        "id": "stone",
+        "description": "Bring him to Sael Othen at the Two Cups.",
+        "type": "talk",
+        "targetId": "sael_othen_swap",
+        "requiredObjectiveIds": [
+          "walk"
+        ]
+      },
+      {
+        "id": "back",
+        "description": "Tell Aldith Thorley that it is done.",
+        "type": "talk",
+        "targetId": "aldith_thorley_1",
+        "requiredObjectiveIds": [
+          "stone"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      },
+      {
+        "itemId": "riding_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "aldith_thorley",
+      "dem_oru",
+      "sael_othen"
+    ],
+    "branching": false
+  },
+  {
+    "id": "quest_millbrook_assize",
+    "title": "The Millbrook Assize",
+    "description": "The law has one line about the river. Somebody will have to stand up in front of it and tell it what happened.",
+    "objectives": [
+      {
+        "id": "dem",
+        "description": "Tell Dem Oru what is coming.",
+        "type": "talk",
+        "targetId": "dem_oru_told"
+      },
+      {
+        "id": "oath",
+        "description": "Ask Nessa Whin to swear to what she saw.",
+        "type": "talk",
+        "targetId": "nessa_whin_oath"
+      },
+      {
+        "id": "back",
+        "description": "Tell Aldith Thorley that they are ready.",
+        "type": "talk",
+        "targetId": "aldith_thorley_2",
+        "requiredObjectiveIds": [
+          "dem",
+          "oath"
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "experience": 280
+      },
+      {
+        "itemId": "riding_gloves"
+      }
+    ],
+    "linkedNpcs": [
+      "aldith_thorley",
+      "dem_oru",
+      "nessa_whin"
+    ],
+    "branching": false
+  },
+  {
     "id": "quest_up_the_war_road",
     "title": "Up the War Road",
     "description": "One seam is narrower. There are others. The people holding the War Road have to be told what they are fighting beside.",

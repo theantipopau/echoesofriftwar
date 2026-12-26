@@ -93,6 +93,8 @@ export class People {
   readonly speeches: Speech[] = []
   private readonly paths: PathFinder
   private readonly doors: Point[]
+  private finished: Finished = () => false
+  private readonly leaving = new Set<Person>()
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -121,7 +123,7 @@ export class People {
 
   /** Someone with a story. Safe to call again for a person who is already here. */
   addResident(data: NpcData): void {
-    if (this.all.some((person) => person.data?.id === data.id)) return
+    if (this.all.some((person) => person.data?.id === data.id) || !present(this.layout.stays[data.id] ?? {}, this.finished)) return
     const place = this.layout.npcs[data.id]
     const routine = this.layout.routines[data.id] ?? (place && [{ at: place.at, yaw: place.yaw, do: 'Stand', seconds: 60 }])
     const look = this.layout.looks[data.id] ?? place?.model
@@ -130,11 +132,24 @@ export class People {
 
   /** Bring in the townsfolk whom finished quests have sent here, and see off those who have gone home. */
   follow(finished: Finished): void {
+    this.finished = finished
+    for (const [id, span] of Object.entries(this.layout.stays)) if (!present(span, finished)) this.dismiss(id)
     for (const folk of this.layout.townsfolk) {
       const known = this.all.findIndex((person) => person.folk === folk)
       if (present(folk, finished) === known >= 0) continue
       if (known < 0) this.add(null, folk.name, folk.region, folk.look, folk.routine, folk.cries, folk)
-      else if (this.all[known].talkingTo !== 'player') this.all.splice(known, 1)[0].character?.dispose()
+      else this.leaving.add(this.all[known])
+    }
+    this.seeOff()
+  }
+
+  /** Whoever is in the middle of a word with the player finishes it first. */
+  private seeOff(): void {
+    for (const person of this.leaving) {
+      if (person.character && person.talkingTo === 'player') continue
+      this.leaving.delete(person)
+      const index = this.all.indexOf(person)
+      if (index >= 0) this.all.splice(index, 1)[0].character?.dispose()
     }
   }
 
@@ -298,6 +313,7 @@ export class People {
   }
 
   update(delta: number, player: THREE.Vector3, night: number, shoulder: (x: number, z: number) => void): void {
+    if (this.leaving.size) this.seeOff()
     for (const what of ['blade', 'rush', 'cheer', 'spell'] as const) this.rested[what] -= delta
     this.shrieked -= delta
     this.cry(delta, player)

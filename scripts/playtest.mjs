@@ -1,6 +1,6 @@
 /**
  * Plays the Three.js game with real keys and checks what happened:
- *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|rift|keep|pad|touch|rain|sound|ride|wits node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
+ *   PART=walk|talk|fight|war|book|delve|roam|evenlight|host|fronts|south|rift|keep|pad|touch|rain|sound|ride|wits|assize node scripts/shoot.mjs build/logs/screens scripts/playtest.mjs
  * The parts are independent, so run them side by side.
  */
 import assert from 'node:assert/strict'
@@ -386,6 +386,65 @@ export default async ({ page, shot, go }) => {
     return began - (await left())
   }
 
+  if (runs('assize')) {
+    // The man who put the water down: hear him, then walk him home, or let the law try him.
+    const here = (name) => read((name) => game.people.all.filter((p) => p.name === name).map((p) => [Math.round(p.position.x), Boolean(p.data)]), name)
+    await read(() => { game.state.addExperience(2500); game.state.isDead = () => false; game.rivalry.update = () => {} })
+    check('nobody is in the pen before the Seam is dealt with', (await here('Dem Oru')).length === 0 && (await here('Aldith Thorley')).length === 0)
+    await read(() => { const { questJournal: j, events } = game; j.restoreFromSnapshot({ ...j.getSnapshot(), completedQuestIds: ['quest_river_short', 'quest_short_muster', 'quest_what_they_carry', 'quest_drinking_camp', 'quest_standing_seam'] }); events.emit('QuestCompleted', { questId: 'quest_standing_seam', title: 'The Standing Seam' }) })
+    await page.waitForTimeout(500)
+    check('then he is, and the clerk has come', (await here('Dem Oru')).length === 1 && (await here('Aldith Thorley')).length === 1)
+    await go(712, 474, 215, 9)
+    await shot('assize_picket', 1500)
+    await say('aldith_thorley', 'Who is he', 'what is the charge', 'Let me ask')
+    await say('dem_oru', 'What happened', 'kept walking', 'And now', 'Are you afraid', 'Get some rest')
+    await go(706, 482, -90, 5)
+    await shot('assize_pen', 1200)
+    await say('nessa_whin', 'Did you thank', 'I will tell')
+    await go(684, 477.5, 180, 6)
+    await shot('assize_yoke', 1200)
+    await say('aldith_thorley', 'I have spoken')
+    check('she has heard all three', (await quest('quest_put_it_down')).done)
+    // A copy of this moment, so that both answers can be given.
+    const asked = await read(() => JSON.stringify(game.questJournal.getSnapshot()))
+
+    await say('aldith_thorley', 'Exchange him', 'He will not run')
+    await say('dem_oru', 'Walk with me', 'Take the shade')
+    await page.waitForTimeout(1500)
+    check('Dem walks with you, and the pen is empty', (await read(() => game.ally()?.id === 'dem_oru')) && (await here('Dem Oru')).length === 0)
+    await go(866, 548, 90, 10)
+    await read(() => { window.__hits = 0; for (const f of game.foes.all.filter((f) => f.data.id === 'penny_pike')) { const was = f.takeHit.bind(f); f.takeHit = (n, from, ...rest) => { if (from.distanceTo(game.ally().position) < 0.1) window.__hits++; return was(n, from, ...rest) } } })
+    await shot('assize_ambush', 1200)
+    check('three of the Penny Company want him, and can be beaten', (await slay('penny_pike', 3)) >= 3)
+    check('he never lifts a hand', (await read(() => window.__hits)) === 0)
+    await say('sael_othen', 'Drink with her', 'short year')
+    await page.waitForTimeout(600)
+    check('he is handed over', await read(() => !game.ally()) && (await here('Dem Oru')).length === 0)
+    await say('aldith_thorley', 'They are walking home')
+    await page.waitForTimeout(500)
+    check('two spearmen are home, and he is at the stone', (await quest('quest_two_for_one')).done && (await here('Hew Parrish')).length === 1 && (await here('Col Whitlow')).length === 1 && (await here('Dem Oru'))[0]?.[0] > 890, JSON.stringify(await here('Dem Oru')))
+    await go(899, 531, 45, 6)
+    await shot('assize_cups', 1500)
+    await page.reload()
+    await page.waitForFunction(() => window.game && document.querySelector('#loading.done'), null, { timeout: 60000 })
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForTimeout(800)
+    check('and it is all still so in a saved game', (await here('Hew Parrish')).length === 1 && (await here('Dem Oru')).length === 1 && (await here('Aldith Thorley')).length === 1)
+
+    // The other answer.
+    await read((asked) => { game.state.isDead = () => false; game.rivalry.update = () => {}; game.regionProgression.clearWorldStateTag('dem_gone'); game.questJournal.restoreFromSnapshot(JSON.parse(asked)); game.events.emit('QuestCompleted', { questId: 'quest_put_it_down', title: 'The Man Who Put It Down' }) }, asked)
+    await page.waitForTimeout(500)
+    await say('aldith_thorley', 'Try him properly', 'I will ask her')
+    await say('dem_oru', 'Keep them on the table', 'So do I')
+    await say('nessa_whin', 'what you saw', 'all it needs')
+    await say('aldith_thorley', 'she will swear')
+    await page.waitForTimeout(500)
+    const [dem, hew] = [await here('Dem Oru'), await here('Hew Parrish')]
+    check('the law lets him live, he works on the weir, and the two do not come home', (await quest('quest_millbrook_assize')).done && dem.length === 1 && dem[0][0] < 680 && hew.length === 0, JSON.stringify([dem, hew]))
+    await go(669, 481, 215, 7)
+    await shot('assize_weir', 1500)
+  }
+
   if (runs('wits')) {
     // How foes fight, and how everybody else takes it.
     await read(() => { game.state.isDead = () => false })
@@ -579,6 +638,8 @@ export default async ({ page, shot, go }) => {
     await go(985, 600, 180)
     await page.waitForTimeout(400)
     check('the Ladler can be beaten', (await slay('the_ladler')) === 1)
+    // Somebody who is greeting you just then must still make way for who they become.
+    await read(() => Object.assign(game.people.all.find((p) => p.name === 'Wenna Tarrow'), { talkingTo: 'player', talkLeft: 4 }))
     await say(captain, 'The Ladler is dead')
     check('the camp is broken', (await quest('quest_drinking_camp')).done)
     await say(captain, 'the tear on the hill', 'I will climb it')

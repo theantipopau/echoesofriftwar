@@ -19497,5 +19497,835 @@
         "options": []
       }
     }
+  },
+  {
+    "id": "aldith_thorley",
+    "name": "Aldith Thorley",
+    "role": "quest",
+    "faction": "Assize of the West",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "A clerk with a ledger, a mule and one page of law that fits.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_swap",
+        "requiredQuestIds": [
+          "quest_two_for_one"
+        ]
+      },
+      {
+        "nodeId": "after_law",
+        "requiredQuestIds": [
+          "quest_millbrook_assize"
+        ]
+      },
+      {
+        "nodeId": "wait_swap",
+        "activeQuestIds": [
+          "quest_two_for_one"
+        ],
+        "blockedQuestIds": [
+          "quest_two_for_one"
+        ]
+      },
+      {
+        "nodeId": "wait_law",
+        "activeQuestIds": [
+          "quest_millbrook_assize"
+        ],
+        "blockedQuestIds": [
+          "quest_millbrook_assize"
+        ]
+      },
+      {
+        "nodeId": "choice",
+        "requiredQuestIds": [
+          "quest_put_it_down"
+        ]
+      },
+      {
+        "nodeId": "busy",
+        "activeQuestIds": [
+          "quest_put_it_down"
+        ],
+        "blockedQuestIds": [
+          "quest_put_it_down"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Mind the ink.",
+        "options": []
+      },
+      "start": {
+        "id": "start",
+        "text": "Aldith Thorley, clerk of the assize. I came two days on a mule to hang a man, and nobody here will tell me that he deserves it. It is most irregular.",
+        "options": [
+          {
+            "id": "who",
+            "text": "Who is he?",
+            "next": "case"
+          },
+          {
+            "id": "law",
+            "text": "What did he do?",
+            "next": "law"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "case": {
+        "id": "case",
+        "text": "One of the Dry Host. Dem Oru, he says, and spells it for me, which they do not usually. He was taken on the bank with two full skins of our river. He had put them down to pull a child out of it.",
+        "options": [
+          {
+            "id": "law",
+            "text": "Then what is the charge?",
+            "next": "law"
+          },
+          {
+            "id": "take",
+            "text": "Let me ask the people who were there.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_put_it_down"
+            ]
+          },
+          {
+            "id": "later",
+            "text": "That is a matter for you.",
+            "next": "end"
+          }
+        ]
+      },
+      "law": {
+        "id": "law",
+        "text": "One line. Whoever takes the river by night, in time of war, shall hang. It does not say what happens if he stops in the middle. I have read it eleven times. I had hoped that it would get longer.",
+        "options": [
+          {
+            "id": "take",
+            "text": "Let me ask the people who were there.",
+            "next": "end",
+            "actions": [
+              "startQuest:quest_put_it_down"
+            ]
+          },
+          {
+            "id": "later",
+            "text": "That is a matter for you.",
+            "next": "end"
+          }
+        ]
+      },
+      "busy": {
+        "id": "busy",
+        "text": "The man, the mother, and the place on the bank. I want all three. I have tried people on less, and I still think about one of them.",
+        "options": [
+          {
+            "id": "report",
+            "text": "I have spoken to them all.",
+            "next": "check",
+            "actions": [
+              "talk:aldith_thorley_0"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "check": {
+        "id": "check",
+        "text": "You have not. You have the look of somebody who hopes that I will not ask a second question.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will go back.",
+            "next": "end"
+          }
+        ]
+      },
+      "choice": {
+        "id": "choice",
+        "text": "So he had the water, and he set it down. That is a theft with a hole in it. I can do one of two things. The captain has two spears missing, and the Host has them. I could write exchange. Or I can hold the assize here, on this table, and let the law find out whether it can bend.",
+        "options": [
+          {
+            "id": "swap",
+            "text": "Exchange him. Bring our two home.",
+            "next": "swap",
+            "actions": [
+              "startQuest:quest_two_for_one"
+            ]
+          },
+          {
+            "id": "law",
+            "text": "Try him properly. If the law is wrong, let it say so aloud.",
+            "next": "trial",
+            "actions": [
+              "startQuest:quest_millbrook_assize"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I need to think about it.",
+            "next": "end"
+          }
+        ]
+      },
+      "swap": {
+        "id": "swap",
+        "text": "Then nobody will ever know whether I would have hanged him, and that includes me. There is a broken boundary stone on the tarn road. They leave cups on it. Walk him there. I am not sending irons. If he runs, I shall write that he walked quickly.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "He will not run.",
+            "next": "end"
+          }
+        ]
+      },
+      "trial": {
+        "id": "trial",
+        "text": "Good. No, not good. Correct. Tell him what is coming, in daylight, sitting down. Then ask the mother whether she will swear to it. People will say a thing to a neighbour that they will not say to a book.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will ask her.",
+            "next": "end"
+          }
+        ]
+      },
+      "wait_swap": {
+        "id": "wait_swap",
+        "text": "I have written the word exchange and left a space after it.",
+        "options": [
+          {
+            "id": "report",
+            "text": "It is done. They are walking home.",
+            "next": "swap_check",
+            "actions": [
+              "talk:aldith_thorley_1"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "swap_check": {
+        "id": "swap_check",
+        "text": "I can see the road from here, and there is nobody on it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Not yet, then.",
+            "next": "end"
+          }
+        ]
+      },
+      "wait_law": {
+        "id": "wait_law",
+        "text": "I have sharpened the pen twice. It did not need it either time.",
+        "options": [
+          {
+            "id": "report",
+            "text": "He knows, and she will swear.",
+            "next": "law_check",
+            "actions": [
+              "talk:aldith_thorley_2"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "law_check": {
+        "id": "law_check",
+        "text": "Both of them, please. I do not hold half an assize.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will see to it.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_swap": {
+        "id": "after_swap",
+        "text": "Two men came up that road and ate everything in the camp. I sent my page back to the city with nothing in the space. They will write to me about it. I look forward to that.",
+        "options": [
+          {
+            "id": "regret",
+            "text": "Do you wish that you had tried him?",
+            "next": "regret"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "regret": {
+        "id": "regret",
+        "text": "Every night, for about a minute. Then I hear those two snoring.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_law": {
+        "id": "after_law",
+        "text": "A year and a day on the Millbrook weir, under guard, and no rope. I wrote a second line under the first one. If he puts it down, it was not taken. Somebody will strike it out. But it was law on the day, and he was alive in it.",
+        "options": [
+          {
+            "id": "two",
+            "text": "And the two spearmen?",
+            "next": "two"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "two": {
+        "id": "two",
+        "text": "Still up there. The Host did not send them back, because I did not send them anything. I have that written down as well. I write down all of it.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dem_oru",
+    "name": "Dem Oru",
+    "role": "quest",
+    "faction": "Tamsek",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "He carried water for thirty years and only once put it down.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "walk",
+        "activeQuestIds": [
+          "quest_two_for_one"
+        ],
+        "blockedQuestIds": [
+          "quest_two_for_one"
+        ]
+      },
+      {
+        "nodeId": "sentence",
+        "activeQuestIds": [
+          "quest_millbrook_assize"
+        ],
+        "blockedQuestIds": [
+          "quest_millbrook_assize"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Drink something today.",
+        "options": []
+      },
+      "start": {
+        "id": "start",
+        "text": "You may come in. It is only one stick across the door. I could step over it, and so could they, and we have all been very careful not to say so.",
+        "options": [
+          {
+            "id": "happened",
+            "text": "What happened at the river?",
+            "next": "happened"
+          },
+          {
+            "id": "custom",
+            "text": "Why did you put the water down?",
+            "next": "custom"
+          },
+          {
+            "id": "afraid",
+            "text": "Are you afraid?",
+            "next": "afraid"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "happened": {
+        "id": "happened",
+        "text": "I had two skins, full. I was thinking about my feet. Then there was a small noise, and a hat going past. I do not know what else to tell you. There was a boy under the hat.",
+        "options": [
+          {
+            "id": "custom",
+            "text": "You could have kept walking.",
+            "next": "custom"
+          },
+          {
+            "id": "leave",
+            "text": "I will tell the clerk.",
+            "next": "end"
+          }
+        ]
+      },
+      "custom": {
+        "id": "custom",
+        "text": "With us there is one rule before the others. You do not put down water. Not for fire, not for your brother. My mother put hers down once, for me, and they did not speak to her for a year. So I knew what it cost. I was surprised at how quick it was.",
+        "options": [
+          {
+            "id": "owed",
+            "text": "And now?",
+            "next": "owed"
+          },
+          {
+            "id": "leave",
+            "text": "I will tell the clerk.",
+            "next": "end"
+          }
+        ]
+      },
+      "owed": {
+        "id": "owed",
+        "text": "Now nobody may raise a hand to me until I have drunk again. That is the rest of the rule. Your soldiers gave me a cup as soon as I sat down. They were being kind. I did not know how to explain it.",
+        "options": [
+          {
+            "id": "afraid",
+            "text": "Are you afraid?",
+            "next": "afraid"
+          },
+          {
+            "id": "leave",
+            "text": "I will tell the clerk.",
+            "next": "end"
+          }
+        ]
+      },
+      "afraid": {
+        "id": "afraid",
+        "text": "Of the rope? I have worked on a rope all my life. It would be strange to be let down by one.",
+        "options": [
+          {
+            "id": "happened",
+            "text": "What happened at the river?",
+            "next": "happened"
+          },
+          {
+            "id": "leave",
+            "text": "Get some rest.",
+            "next": "end"
+          }
+        ]
+      },
+      "walk": {
+        "id": "walk",
+        "text": "Exchange. It is a merchant’s word. What am I worth? Two! She must have been in a good mood. I will not run. I should like to walk on a road once, with nothing on my shoulders.",
+        "options": [
+          {
+            "id": "walk",
+            "text": "Walk with me, then.",
+            "next": "walk_yes",
+            "actions": [
+              "talk:dem_oru_walk",
+              "setWorldState:walks_dem_oru"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "Not just yet.",
+            "next": "end"
+          }
+        ]
+      },
+      "walk_yes": {
+        "id": "walk_yes",
+        "text": "Which side do you walk on? With us the guest has the side with the shade.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "Take the shade.",
+            "next": "end"
+          }
+        ]
+      },
+      "sentence": {
+        "id": "sentence",
+        "text": "She says that there will be a table, and a book, and that people may speak. I have never been spoken for. What do I do with my hands?",
+        "options": [
+          {
+            "id": "tell",
+            "text": "Keep them on the table, and tell it as you told me.",
+            "next": "told",
+            "actions": [
+              "talk:dem_oru_told"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "I will come back.",
+            "next": "end"
+          }
+        ]
+      },
+      "told": {
+        "id": "told",
+        "text": "Then I will say about the hat. I think that it is the hat that matters.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "So do I.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nessa_whin",
+    "name": "Nessa Whin",
+    "role": "quest",
+    "faction": "Millbrook",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "Her son is six, and has been told about the river.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_swap",
+        "requiredQuestIds": [
+          "quest_two_for_one"
+        ]
+      },
+      {
+        "nodeId": "after_law",
+        "requiredQuestIds": [
+          "quest_millbrook_assize"
+        ]
+      },
+      {
+        "nodeId": "oath",
+        "activeQuestIds": [
+          "quest_millbrook_assize"
+        ],
+        "blockedQuestIds": [
+          "quest_millbrook_assize"
+        ]
+      },
+      {
+        "nodeId": "asked",
+        "activeQuestIds": [
+          "quest_put_it_down"
+        ],
+        "blockedQuestIds": [
+          "quest_put_it_down"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Stay off the edge. That is what I say to everybody now.",
+        "options": []
+      },
+      "start": {
+        "id": "start",
+        "text": "Rafe! Away from that bank! I beg your pardon. He is six. He thinks that the river is a friend who got a bit rough.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will keep an eye on him.",
+            "next": "end"
+          }
+        ]
+      },
+      "asked": {
+        "id": "asked",
+        "text": "I was at the washing. I turned round for a peg. When I turned back there was one of them, up to his neck, holding my boy over his head like a lamp. I hit him. I hit him with the basket. He just stood there and held Rafe up until I stopped.",
+        "options": [
+          {
+            "id": "thank",
+            "text": "Did you thank him?",
+            "next": "thank"
+          },
+          {
+            "id": "leave",
+            "text": "I will tell the clerk.",
+            "next": "end"
+          }
+        ]
+      },
+      "thank": {
+        "id": "thank",
+        "text": "No. My brother is under the cairn by the ford, and it was them. So, no. But I have not slept, and it is not my brother that I am thinking about.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will tell the clerk that, too.",
+            "next": "end"
+          }
+        ]
+      },
+      "oath": {
+        "id": "oath",
+        "text": "On the book? In front of Jory, and the spears, and my brother’s wife? You are asking me to stand up for one of them.",
+        "options": [
+          {
+            "id": "swear",
+            "text": "I am asking you to say what you saw.",
+            "next": "swore",
+            "actions": [
+              "talk:nessa_whin_oath"
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "You need not decide today.",
+            "next": "end"
+          }
+        ]
+      },
+      "swore": {
+        "id": "swore",
+        "text": "What I saw. Yes. I can do that. I am not forgiving anybody, mind. I am only not going to lie.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "That is all it needs.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_swap": {
+        "id": "after_swap",
+        "text": "They have let him go home. Good. I was going to take him some bread. I had got as far as wrapping it. I gave it to those two boys instead, and they never asked who it was for.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "He would have liked the bread.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_law": {
+        "id": "after_law",
+        "text": "I look out of my window, and there he is in the weir, up to his neck again. Rafe takes him his dinner. I pack it. I have not said anything to him yet. I put an egg in.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I expect that he noticed the egg.",
+            "next": "end"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sael_othen",
+    "name": "Sael Othen",
+    "role": "quest",
+    "faction": "Tamsek",
+    "regionId": "long_acre",
+    "position": {
+      "x": 300,
+      "y": 300
+    },
+    "portraitKey": "portraits_generic",
+    "shortBio": "She holds the ladle now. She would like to put it down.",
+    "conditionalStartNodes": [
+      {
+        "nodeId": "after_swap",
+        "requiredQuestIds": [
+          "quest_two_for_one"
+        ]
+      },
+      {
+        "nodeId": "after_law",
+        "requiredQuestIds": [
+          "quest_millbrook_assize"
+        ]
+      },
+      {
+        "nodeId": "meet",
+        "activeQuestIds": [
+          "quest_two_for_one"
+        ],
+        "blockedQuestIds": [
+          "quest_two_for_one"
+        ],
+        "requiredWorldStateTags": [
+          "walks_dem_oru"
+        ]
+      },
+      {
+        "nodeId": "alone",
+        "activeQuestIds": [
+          "quest_two_for_one"
+        ],
+        "blockedQuestIds": [
+          "quest_two_for_one"
+        ]
+      }
+    ],
+    "dialogueTree": {
+      "end": {
+        "id": "end",
+        "text": "Go well watered.",
+        "options": []
+      },
+      "start": {
+        "id": "start",
+        "text": "That is near enough. This is the stone, and those are the cups. One is yours, if you came to talk. I am Sael Othen. The man you killed at the lake held the ladle, so now I hold it. Nobody asked me either.",
+        "options": [
+          {
+            "id": "ladle",
+            "text": "What does the ladle mean?",
+            "next": "ladle"
+          },
+          {
+            "id": "two",
+            "text": "Do you have two of our spears?",
+            "next": "two"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "ladle": {
+        "id": "ladle",
+        "text": "That I say who drinks. He thought that it meant he was right. I have had it for some days, and I think that it only means I drink last.",
+        "options": [
+          {
+            "id": "two",
+            "text": "Do you have two of our spears?",
+            "next": "two"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "two": {
+        "id": "two",
+        "text": "They are fed. They complain about the food, and so do we. You have one of mine, who put down his water. I have to be careful how I say this in front of the others. I would very much like him back.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "alone": {
+        "id": "alone",
+        "text": "You have come without him. Then we shall look at the cups for a while, and you will go and fetch him.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "I will fetch him.",
+            "next": "end"
+          }
+        ]
+      },
+      "meet": {
+        "id": "meet",
+        "text": "Dem. You are thinner. No, stay there a moment, it has to be done properly. Traveller, these two are yours. The tall one sings. I am told that it is a song. Now we each drink, and nobody has lost anything, and that is all that I know about peace.",
+        "options": [
+          {
+            "id": "drink",
+            "text": "Drink with her.",
+            "next": "drunk",
+            "actions": [
+              "talk:sael_othen_swap",
+              "clearWorldState:walks_dem_oru",
+              "setWorldState:dem_gone"
+            ]
+          }
+        ]
+      },
+      "drunk": {
+        "id": "drunk",
+        "text": "There. By our rule he put his water down, so for a year nobody may speak to him. I hold the ladle, and I say that it has been a year.",
+        "options": [
+          {
+            "id": "leave",
+            "text": "That was a short year.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_swap": {
+        "id": "after_swap",
+        "text": "He is at the top of the rope today, telling the children about a hat. If the cup is out, you may sit. If it is not out, sit anyway.",
+        "options": [
+          {
+            "id": "ladle",
+            "text": "What does the ladle mean?",
+            "next": "ladle"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      },
+      "after_law": {
+        "id": "after_law",
+        "text": "Your book let him live. I know what that was worth, and I have told the others. But he is in your river, and your two are at my fire. The young ones ask me what to do the next time a child falls in. I tell them the same as before. I say it louder now.",
+        "options": [
+          {
+            "id": "ladle",
+            "text": "What does the ladle mean?",
+            "next": "ladle"
+          },
+          {
+            "id": "leave",
+            "text": "I will be on my way.",
+            "next": "end"
+          }
+        ]
+      }
+    }
   }
 ]

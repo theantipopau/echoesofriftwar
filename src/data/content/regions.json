@@ -899,7 +899,11 @@
       "constance_ivery",
       "maren_oakhurst",
       "nell_garrow",
-      "ommer_tey"
+      "ommer_tey",
+      "aldith_thorley",
+      "dem_oru",
+      "nessa_whin",
+      "sael_othen"
     ],
     "connectedRegionIds": [],
     "pointsOfInterest": [
@@ -969,6 +973,24 @@
       {
         "id": "level_stone",
         "name": "The Level Stone",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "put_down",
+        "name": "Where He Put It Down",
+        "type": "camp",
+        "position": {
+          "x": 300,
+          "y": 300
+        }
+      },
+      {
+        "id": "two_cups",
+        "name": "The Two Cups",
         "type": "camp",
         "position": {
           "x": 300,

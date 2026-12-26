@@ -361,8 +361,11 @@ async function start(): Promise<void> {
         effects.heal(player.position.clone().setY(player.position.y + 1))
       }
     }
+    // Handed over, or gone home: nobody follows on after that.
+    if (ally?.data && !ally.until && !regionProgression.hasWorldStateTag(ally.data.tag)) partWith()
     if (ally) {
-      ally.body.update(delta, player.position, player.yaw, foes.all)
+      // Somebody with no power to strike keeps out of it.
+      ally.body.update(delta, player.position, player.yaw, ally.data?.power === 0 ? [] : foes.all)
       ally.quiet -= delta
       const { barks } = ally.data ?? { barks: [] }
       if (hunted && barks.length && ally.quiet < 0) {
@@ -518,9 +521,9 @@ async function start(): Promise<void> {
     if (music.triumphs.includes(questId)) sound.cue('triumph')
     else sound.play('complete')
     if (questId === tracked) tracked = questJournal.getViewState().find((quest) => !quest.complete && quest.id !== questId)?.id ?? null
-    arrivals()
     world.follow(finished)
     people.follow(finished)
+    arrivals()
     const tidings = layout.tidings[questId]
     if (tidings) hud.showNotification(tidings, 'info')
   })
@@ -820,6 +823,7 @@ async function start(): Promise<void> {
     phase = 'play'
     world.follow(finished, true)
     people.follow(finished)
+    arrivals()
     // A horse you already own waits beside you.
     steed.loyal = questJournal.hasCompletedQuest(layout.horse.quest)
     if (steed.loyal) steed.place([player.position.x + Math.cos(player.yaw) * 2.6, player.position.z - Math.sin(player.yaw) * 2.6], player.yaw)
@@ -1308,7 +1312,7 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV || import.meta.env.MODE === 'playtest') {
     Object.assign(window, { game: {
       steed,
-      player, foes, rig, stage, state, things, terrain, layout, questJournal, session, step, input, people, book, world, items, dialogue, sound, voice, weather, magic, effects, spells, drop, UNDERGROUND_X,
+      player, foes, rig, stage, state, things, terrain, layout, questJournal, events, session, step, input, people, book, world, items, dialogue, sound, voice, weather, magic, effects, spells, drop, UNDERGROUND_X,
       setHour: (value: number) => (hour = value), getHour: () => hour, settle: () => world.settle(player.position), house: () => room?.name ?? null, surface: () => surface(), hidden: () => doors.filter(({ house }) => isHidden(seed, house)), descend: (id: string) => descend(dungeons.getDungeon(id)!), goal, rivalry, regionProgression, ally: () => ally?.body ?? null, callsNow: () => calls.map(({ text }) => text),
     } })
   }

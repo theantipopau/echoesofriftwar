@@ -20,9 +20,9 @@ import { worldLayout as layout } from '../src/world/layout'
  * It may only pick options that are on screen, from people who are really there,
  * go to places that are on the map, and fight what lives somewhere.
  */
-// Two quests are the two answers to one question, so the world is walked once for each.
-it.each(['quest_no_quarter', 'quest_shared_fire'])('every quest but %s can be taken and finished by a player', async (refused) => {
-  const asked = questsData.filter(({ id }) => id !== refused)
+// Twice, two quests are the two answers to one question, so the world is walked once for each side.
+it.each([[['quest_no_quarter', 'quest_millbrook_assize']], [['quest_shared_fire', 'quest_two_for_one']]])('every quest but %s can be taken and finished by a player', async (refused) => {
+  const asked = questsData.filter(({ id }) => !refused.includes(id))
   const [items, npcs, enemies, regions, quests, dungeons] = [new ItemManager(), new NPCManager(), new EnemyManager(), new RegionManager(), new QuestManager(), new DungeonContentManager()]
   await Promise.all([items, npcs, enemies, regions, quests, dungeons].map((manager) => manager.load()))
   const events = new EventBus()
@@ -76,7 +76,7 @@ it.each(['quest_no_quarter', 'quest_shared_fire'])('every quest but %s can be ta
     const start = (dialogue as unknown as { selectStartNode: (npc: NpcData) => string }).selectStartNode(data)
     const useful = ways(data, start).find(({ actions }) => actions.some((action) => {
       const [verb, target] = action.split(':')
-      return (verb === 'startQuest' && target !== refused && !questJournal.hasActiveQuest(target) && !questJournal.hasCompletedQuest(target)) || (verb === 'talk' && wanted().some((objective) => objective.type === 'talk' && objective.targetId === target))
+      return (verb === 'startQuest' && !refused.includes(target) && !questJournal.hasActiveQuest(target) && !questJournal.hasCompletedQuest(target)) || (verb === 'talk' && wanted().some((objective) => objective.type === 'talk' && objective.targetId === target))
     }))
     if (!useful) return
     dialogue.startDialogue({ getData: () => data, getName: () => data.name, getRole: () => data.role, getDialogueTree: () => data.dialogueTree, endConversation: () => {} })

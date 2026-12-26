@@ -172,6 +172,12 @@ The main story, and the opening. All of it was made up for this game.
   dealt with. Rifts draw in when their keepers fall, and the Standing Seam closes for good at the end of The Last Coat. Families leave
   dry farms, camp by the road, and go home. **Withy End** burnt because a spark caught and the brook was dry: nobody set it alight.
   The Tarrows raise it again on the same stones. All of it is in `country.json`: `fall`, `open`, `withers`, `after`, `until`, `tidings`.
+- **The man who put it down.** After the Standing Seam, Aldith Thorley, a clerk of the assize, comes to judge Dem Oru, a Tamsek
+  water-carrier who was taken with two skins of river and had put them down to save a drowning child. Tamsek custom: nobody puts down
+  water, and nobody may raise a hand to someone who has until they drink again. Kingdom law here has one line, and it says hang. The
+  player exchanges him at the Two Cups for two spearmen (Two for One) or has him tried (The Millbrook Assize), never both. Exchanged,
+  the men come home and the law never finds out what it would have done. Tried, he lives and mends the weir for a year and a day, and
+  the two stay with the Host. Neither is the right answer. Sael Othen holds the ladle now, and drinks last. All of it is our own.
 - **The thin sky** (Bowls of Water) explains the wells. The sky is one cloth. The Tamsek dug for ninety years and struck only rock,
   but for one spring, the Grey Summer. Then the outlanders opened a great rift of their own, the cloth wore thin everywhere, and every
   well broke through. The Tamsek did not know. Each new hole makes the next tear bigger, so closing them matters more than winning.

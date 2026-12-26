@@ -218,6 +218,63 @@ def handcart():
     finish('handcart', parts)
 
 
+def lockup():
+    """A hurdle pen under a scrap of thatch: a place to keep one man, put up in an afternoon by people who had never needed one."""
+    wood, wicker, straw = speckled('CartWood', (0.23, 0.155, 0.085), 94, 6), speckled('Wicker', (0.40, 0.29, 0.13), 97, 6), speckled('Bedding', (0.55, 0.50, 0.40), 95)
+    posts = [(x, y) for x in (-1.5, 0, 1.5) for y in (-1.3, 1.3)]
+    parts = [rod((x, y, 0), (x, y, 2.25 if y < 0 else 1.95), 0.06, 0.05, wood, 7) for x, y in posts]
+    walls = [((-1.5, 1.3), (1.5, 1.3)), ((-1.5, -1.3), (-1.5, 1.3)), ((1.5, -1.3), (1.5, 1.3))]
+    for (ax, ay), (bx, by) in walls:
+        for k in range(11):
+            z, lean = 0.12 + k * 0.11, 0.035 * (-1) ** k
+            parts.append(rod((ax + lean, ay + lean, z), (bx + lean, by + lean, z + 0.02), 0.032, 0.026, wicker, 5))
+        for k in range(1, 7):
+            x, y = ax + (bx - ax) * k / 7, ay + (by - ay) * k / 7
+            parts.append(rod((x, y, 0), (x, y, 1.42), 0.024, 0.02, wood, 5))
+    # The front has one bar, at the height of a hand. He could step over it.
+    parts.append(rod((-1.5, -1.36, 0.95), (1.5, -1.36, 0.95), 0.04, 0.035, wood, 6))
+    parts += moved([box((0, 0, 0), (3.5, 3.1, 0.14), thatch())], (0, 0, 2.17), 0, -6.5, 'X')
+    parts += [ball((0.7, 0.75, 0.08), (0.62, 0.42, 0.12), straw, 12), drum((-1.0, -0.9, 0), 0.10, 0.12, 0.13, clay(), 12)]
+    collide('lockup', 0, 1.3, 0, 3.1, 0.2, 1.5)
+    collide('lockup', -1.5, 0, 0, 0.2, 2.6, 1.5)
+    collide('lockup', 1.5, 0, 0, 0.2, 2.6, 1.5)
+    finish('lockup', parts)
+
+
+def clerk_table():
+    """The law, on a trestle: a ledger, a jug to hold it open, and a stool."""
+    wood, page, cover = speckled('CartWood', (0.23, 0.155, 0.085), 94, 6), speckled('Page', (0.66, 0.60, 0.47), 101), speckled('Cover', (0.16, 0.06, 0.045), 102)
+    parts = [box((0, 0, 0.76), (1.7, 0.75, 0.05), wood)]
+    parts += [rod((s * 0.62, t * 0.32, 0), (s * 0.62, -t * 0.12, 0.74), 0.035, 0.03, wood, 6) for s in (-1, 1) for t in (-1, 1)]
+    parts += [box((0, 0, 0.795), (0.62, 0.42, 0.02), cover)] + moved([box((-0.15, 0, 0), (0.29, 0.38, 0.05), page)], (0, 0, 0.83), 0, 4, 'Y') + moved([box((0.15, 0, 0), (0.29, 0.38, 0.04), page)], (0, 0, 0.83), 0, -4, 'Y')
+    parts += [drum((0.55, 0.1, 0.785), 0.07, 0.09, 0.17, clay(), 12), drum((-0.55, 0.15, 0.785), 0.035, 0.03, 0.06, soot(), 10), rod((-0.55, 0.15, 0.80), (-0.48, 0.10, 1.04), 0.005, 0.014, page, 5)]
+    parts += [rod((-0.72, -0.18, 0.80), (-0.40, -0.20, 0.80), 0.035, 0.035, page, 9), rod((-0.70, -0.25, 0.80), (-0.42, -0.24, 0.80), 0.03, 0.03, page, 9)]
+    parts += [drum((0, 0.75, 0.42), 0.19, 0.20, 0.05, wood, 12)] + [rod((math.cos(a) * 0.12, 0.75 + math.sin(a) * 0.12, 0.42), (math.cos(a) * 0.2, 0.75 + math.sin(a) * 0.2, 0), 0.022, 0.018, wood, 5) for a in (0.4, 2.5, 4.6)]
+    collide('clerk_table', 0, 0, 0, 1.7, 0.75, 0.85)
+    finish('clerk_table', parts)
+
+
+def yoke(x=0.0, y=0.0):
+    """A carrying yoke and two full skins, laid down side by side and stopped, so that nothing was spilt."""
+    pole, skin, cord = bleached(), hide(), linen()
+    parts = path([(x - 0.95, y, 0.10), (x - 0.4, y + 0.03, 0.13), (x, y + 0.05, 0.14), (x + 0.4, y + 0.03, 0.13), (x + 0.95, y, 0.10)], 0.035, 0.035, pole, 7)
+    for s in (-1, 1):
+        parts += [ball((x + s * 0.72, y - 0.38, 0.17), (0.25, 0.32, 0.17), skin, 14), ball((x + s * 0.72, y - 0.72, 0.20), (0.075, 0.10, 0.07), skin, 9), rod((x + s * 0.72, y - 0.79, 0.21), (x + s * 0.72, y - 0.87, 0.22), 0.028, 0.022, pole, 7)]
+        parts += path([(x + s * 0.72, y - 0.66, 0.27), (x + s * 0.80, y - 0.3, 0.30), (x + s * 0.90, y, 0.13)], 0.012, 0.012, cord, 4)
+    return parts
+
+
+def two_cups():
+    """An old boundary stone, broken off flat, with two clay cups on it and room for a third."""
+    grey = speckled('BoundaryStone', (0.27, 0.265, 0.245), 103)
+    parts = [boulder((0, 0, 0.32), (1.35, 0.85, 0.62), 5, 2, 0.08, grey)] + moved([box((0, 0, 0), (1.55, 0.95, 0.16), grey)], (0, 0, 0.86), 0, 1.5, 'Y')
+    parts += [boulder((1.35, 0.45, 0.10), (0.42, 0.34, 0.26), 8, 1, 0.14, grey), boulder((-1.3, 0.5, 0.08), (0.34, 0.30, 0.22), 9, 1, 0.14, grey)]
+    parts += [drum((s * 0.24, -0.1, 0.93), 0.06, 0.09, 0.12, clay(), 14) for s in (-1, 1)]
+    parts += [rod((s * 1.25, -0.75, 0), (s * 1.28, -0.75, 1.9), 0.035, 0.028, bleached(), 7) for s in (-1, 1)] + [box((s * 1.28 + 0.19, -0.75, 1.62), (0.36, 0.02, 0.44), linen()) for s in (-1, 1)]
+    collide('two_cups', 0, 0, 0, 1.7, 1.1, 0.75)
+    finish('two_cups', parts)
+
+
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
     COLLIDERS.clear()
@@ -229,6 +286,10 @@ if __name__ == '__main__':
     raised_house()
     burnt_rick()
     handcart()
+    lockup()
+    clerk_table()
+    finish('yoke', yoke())
+    two_cups()
     export(os.path.join(OUT, 'war.glb'), export_animations=False, export_image_format='WEBP', export_image_quality=80)
     with open(os.path.join(OUT, 'war.json'), 'w', encoding='utf8') as handle:
         json.dump(COLLIDERS, handle, separators=(',', ':'))

@@ -17943,6 +17943,42 @@
       ],
       "yaw": 20,
       "until": "quest_great_well"
+    },
+    {
+      "asset": "lockup",
+      "at": [
+        701,
+        486
+      ],
+      "yaw": 90,
+      "after": "quest_standing_seam"
+    },
+    {
+      "asset": "clerk_table",
+      "at": [
+        710,
+        479.6
+      ],
+      "yaw": 0,
+      "after": "quest_standing_seam"
+    },
+    {
+      "asset": "yoke",
+      "at": [
+        684,
+        474.6
+      ],
+      "yaw": 20,
+      "after": "quest_standing_seam"
+    },
+    {
+      "asset": "two_cups",
+      "at": [
+        905,
+        536
+      ],
+      "yaw": 0,
+      "after": "quest_standing_seam"
     }
   ],
   "fences": [
@@ -20029,6 +20065,76 @@
         "Tunic": "#5a4a34",
         "Skirt": "#3c4238",
         "Apron": "#5b3d26"
+      }
+    },
+    "aldith_thorley": {
+      "body": "woman",
+      "wear": [
+        "hat_coif",
+        "kit_robe",
+        "kit_mantle",
+        "kit_belt"
+      ],
+      "skin": "#d0a07e",
+      "hair": "#7d5a35",
+      "colors": {
+        "Hat": "#d8d0bd",
+        "Robe": "#2b2f3a",
+        "Cloak": "#4a2430",
+        "Belt": "#2c2a26"
+      }
+    },
+    "dem_oru": {
+      "body": "man",
+      "wear": [
+        "hair_cropped",
+        "beard_short",
+        "kit_tunic",
+        "kit_belt"
+      ],
+      "skin": "#5e3a28",
+      "hair": "#8c857c",
+      "colors": {
+        "Hat": "#cbbfa6",
+        "Robe": "#cbbfa6",
+        "Jerkin": "#8a4a30",
+        "Cloak": "#d8cfba",
+        "Glove": "#8a4a30",
+        "Tunic": "#a99a7c"
+      }
+    },
+    "nessa_whin": {
+      "body": "woman",
+      "wear": [
+        "hair_bun",
+        "kit_skirt",
+        "kit_tunic",
+        "kit_apron"
+      ],
+      "skin": "#c8946f",
+      "hair": "#8a4a2c",
+      "colors": {
+        "Tunic": "#5a6b58",
+        "Skirt": "#4d3b3f"
+      }
+    },
+    "sael_othen": {
+      "body": "woman",
+      "wear": [
+        "hair_tied",
+        "kit_robe",
+        "kit_mantle_b",
+        "kit_belt"
+      ],
+      "skin": "#6b412c",
+      "hair": "#1f1613",
+      "colors": {
+        "Hat": "#cbbfa6",
+        "Robe": "#cbbfa6",
+        "Jerkin": "#8a4a30",
+        "Cloak": "#d8cfba",
+        "Glove": "#8a4a30",
+        "Tunic": "#b9a98a"
       }
     }
   },
@@ -22521,6 +22627,68 @@
         "do": "Haul",
         "seconds": 12,
         "yaw": 180
+      }
+    ],
+    "aldith_thorley": [
+      {
+        "at": [
+          710,
+          478.4
+        ],
+        "do": "Stand",
+        "seconds": 40,
+        "yaw": 0
+      },
+      {
+        "at": [
+          713,
+          481.4
+        ],
+        "do": "Watch",
+        "seconds": 14,
+        "yaw": 250
+      }
+    ],
+    "dem_oru": [
+      {
+        "at": [
+          701.4,
+          486
+        ],
+        "do": "Stand",
+        "seconds": 40,
+        "yaw": 90
+      }
+    ],
+    "nessa_whin": [
+      {
+        "at": [
+          674,
+          480
+        ],
+        "do": "Stand",
+        "seconds": 40,
+        "yaw": 160
+      },
+      {
+        "at": [
+          670,
+          477.4
+        ],
+        "do": "Watch",
+        "seconds": 16,
+        "yaw": 170
+      }
+    ],
+    "sael_othen": [
+      {
+        "at": [
+          905,
+          533.8
+        ],
+        "do": "Stand",
+        "seconds": 40,
+        "yaw": 0
       }
     ]
   },
@@ -36977,6 +37145,212 @@
         ]
       },
       "until": "quest_great_well"
+    },
+    {
+      "name": "Hew Parrish",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_curly",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#6b4a2c",
+        "colors": {
+          "Tunic": "#4a5a66"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            713.6,
+            486.2
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 200
+        },
+        {
+          "at": [
+            716,
+            489
+          ],
+          "do": "Stand",
+          "seconds": 20,
+          "yaw": 200
+        }
+      ],
+      "after": "quest_two_for_one",
+      "says": {
+        "greet": [
+          "Is there any more of that? Whatever it is?",
+          "I was gone nineteen days. My bed is on somebody else."
+        ],
+        "talk": [
+          "They gave us water before they had any themselves. I keep trying to be angry, and that keeps getting in the way.",
+          "Col sang to them. I told him that it was against the rules of war."
+        ]
+      }
+    },
+    {
+      "name": "Col Whitlow",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#d0a07e",
+        "hair": "#c09a58",
+        "colors": {
+          "Tunic": "#6a5236"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            710.2,
+            485.8
+          ],
+          "do": "Warm",
+          "seconds": 40,
+          "yaw": 150
+        },
+        {
+          "at": [
+            707,
+            491
+          ],
+          "do": "Haul",
+          "seconds": 20,
+          "yaw": 90
+        }
+      ],
+      "after": "quest_two_for_one",
+      "says": {
+        "greet": [
+          "Do you know any songs? They have heard all of mine.",
+          "Up there the sky is red, and nobody whistles."
+        ],
+        "talk": [
+          "Their children had never seen anybody tall. I was very popular.",
+          "The lady with the ladle drinks last. I did not notice until the ninth day. Then I could not stop noticing."
+        ]
+      }
+    },
+    {
+      "name": "Dem Oru",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#5e3a28",
+        "hair": "#8c857c",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#a99a7c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            907.4,
+            537.6
+          ],
+          "do": "Stand",
+          "seconds": 40,
+          "yaw": 330
+        },
+        {
+          "at": [
+            902,
+            539
+          ],
+          "do": "Watch",
+          "seconds": 20,
+          "yaw": 60
+        }
+      ],
+      "after": "quest_two_for_one",
+      "says": {
+        "greet": [
+          "You! Take the shady side.",
+          "I have told them about the hat. They want to know what colour it was."
+        ],
+        "talk": [
+          "Nobody has spoken to me for a year. It lasted about as long as a cup of water.",
+          "I put my skins down now to stretch my back. I look round first. Then I do it anyway."
+        ]
+      }
+    },
+    {
+      "name": "Dem Oru",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#5e3a28",
+        "hair": "#8c857c",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#a99a7c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            664,
+            476.6
+          ],
+          "do": "Hammer",
+          "seconds": 40,
+          "yaw": 180
+        },
+        {
+          "at": [
+            667,
+            477.6
+          ],
+          "do": "Haul",
+          "seconds": 24,
+          "yaw": 90
+        }
+      ],
+      "after": "quest_millbrook_assize",
+      "says": {
+        "greet": [
+          "Mind the wet stones. I have fallen in twice, on purpose once.",
+          "A year and a day. It is the day that I like. Somebody thought about that."
+        ],
+        "talk": [
+          "In my country there is a word for the sound of water going over a wall. We had not used it for sixty years.",
+          "There was an egg in my dinner. I do not know who to ask about the egg.",
+          "The guard is called Sib. She holds the other end of the plank."
+        ]
+      }
     }
   ],
   "chatter": {
@@ -37963,6 +38337,20 @@
         248
       ],
       "radius": 15
+    },
+    "put_down": {
+      "at": [
+        684,
+        476
+      ],
+      "radius": 7
+    },
+    "two_cups": {
+      "at": [
+        905,
+        536
+      ],
+      "radius": 12
     }
   },
   "landmarks": [
@@ -38580,6 +38968,13 @@
       "at": [
         762,
         596
+      ]
+    },
+    {
+      "name": "The Two Cups",
+      "at": [
+        905,
+        536
       ]
     }
   ],
@@ -42396,6 +42791,17 @@
         "the_borrower": 1
       },
       "during": "quest_last_seam"
+    },
+    {
+      "at": [
+        872,
+        548
+      ],
+      "radius": 6,
+      "foes": {
+        "penny_pike": 3
+      },
+      "during": "quest_two_for_one"
     }
   ],
   "fauna": [
@@ -44566,6 +44972,10 @@
     "oshe_karrun": [
       "patrol_hostile",
       "walks_oshe_karrun"
+    ],
+    "dem_oru": [
+      "walks_dem_oru",
+      "dem_gone"
     ]
   },
   "allies": {
@@ -44614,6 +45024,39 @@
         "Behind you. No, my mistake. Now behind you!",
         "Nine. I am counting for you.",
         "Do not stand still, it is rude."
+      ]
+    },
+    "dem_oru": {
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "beard_short",
+          "kit_tunic",
+          "kit_belt"
+        ],
+        "skin": "#5e3a28",
+        "hair": "#8c857c",
+        "colors": {
+          "Hat": "#cbbfa6",
+          "Robe": "#cbbfa6",
+          "Jerkin": "#8a4a30",
+          "Cloak": "#d8cfba",
+          "Glove": "#8a4a30",
+          "Tunic": "#a99a7c"
+        }
+      },
+      "tag": "walks_dem_oru",
+      "needs": "quest_put_it_down",
+      "beside": [],
+      "at": {},
+      "power": 0,
+      "arrive": "You have very wide roads. Were you expecting somebody?",
+      "part": "I will go back and sit behind my stick.",
+      "barks": [
+        "I will stand behind you. It is not brave, but it is tidy.",
+        "They want me? I am only worth two!",
+        "Please do not die. I would have to explain it."
       ]
     }
   },
@@ -44726,6 +45169,22 @@
       "lines": [
         "Four of the nine piers have their feet wet again. I counted twice."
       ]
+    },
+    {
+      "quest": "quest_two_for_one",
+      "region": "long_acre",
+      "lines": [
+        "You walked him all that way with no rope on him? I should have liked to see that.",
+        "Hew Parrish is home. He has eaten my whole Tuesday."
+      ]
+    },
+    {
+      "quest": "quest_millbrook_assize",
+      "region": "long_acre",
+      "lines": [
+        "Nessa Whin stood up in front of everybody. I could not have.",
+        "He mends a good weir, that one. I have not told him so. Somebody ought to."
+      ]
     }
   ],
   "tidings": {
@@ -44736,6 +45195,23 @@
     "quest_blue_hole": "The rift in the snow has drawn in.",
     "quest_great_well": "The Great Well is down to one rope. Broadmere is rising.",
     "quest_level_stone": "The rivers are full, and there is a new roof at Withy End.",
-    "quest_last_seam": "The Standing Seam has closed. There is only sky there now."
+    "quest_last_seam": "The Standing Seam has closed. There is only sky there now.",
+    "quest_two_for_one": "Two spearmen are home at the River Picket. At the Two Cups, both cups have been washed and set out again.",
+    "quest_millbrook_assize": "A year and a day on the weir. Dem Oru has gone to work, and nobody has been hanged."
+  },
+  "stays": {
+    "aldith_thorley": {
+      "after": "quest_standing_seam"
+    },
+    "dem_oru": {
+      "after": "quest_standing_seam",
+      "until": "quest_millbrook_assize"
+    },
+    "nessa_whin": {
+      "after": "quest_standing_seam"
+    },
+    "sael_othen": {
+      "after": "quest_standing_seam"
+    }
   }
 }

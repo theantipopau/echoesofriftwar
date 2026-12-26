@@ -277,6 +277,11 @@ export class DialogueController {
         return
       }
 
+      if (action.startsWith('clearWorldState:')) {
+        this.world.regionProgression.clearWorldStateTag(action.split(':')[1])
+        return
+      }
+
       if (action.startsWith('consumeItem:')) {
         const itemId = action.split(':')[1]
         if (itemId && this.player) {
