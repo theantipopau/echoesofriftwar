@@ -137,6 +137,12 @@ Tsurani have no metal. The rift stands between them, in the cold colour of the S
 `emblem.svg` is the small mark: a round shield in the same two halves, with the same rift. Copies are kept in `site/`.
 Never run the rift across the letters, and never set part of the title in another typeface.
 
+## The rifts
+
+`src/render/Rift.ts` draws each tear on one sheet that turns to face whoever looks. Through it is the red country of the Tamsek: dead river,
+tablelands, white sun. The edge is cold and the land inside is hot, and its daylight falls on the ground here. Water climbs in as clear ropes.
+`build_war.py` makes only the pools and dry mud at the foot. Keep the view inside dark and rich, or the glare of the edge turns it to chalk.
+
 ## The eastern lands
 
 `npm run assets:east` builds `env/east.glb` from `scripts/blender/three/build_east.py`.

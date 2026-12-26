@@ -6,6 +6,7 @@ import type { GameAssets } from './assets'
 import { ROOFS } from './Downpour'
 import { FarTrees, type Stand } from './FarTrees'
 import { drawLighter } from './lighter'
+import { climbing, rift, riftNight } from './Rift'
 import { foliage, grassMaterial, groundMaterial, waterMaterial } from './shaders'
 
 interface Site extends Ground {
@@ -331,6 +332,12 @@ export class WorldView {
     object.position.set(x, y, z)
     object.rotation.y = yaw
     this.scene.add(object)
+    if (place.asset === 'seam') {
+      object.add(rift(), climbing())
+      this.rifts.push(new THREE.Vector3(x, y, z))
+      // Daylight from the other side falls on the grass here.
+      this.flames.push({ at: new THREE.Vector3(x, y + 3.6, z), power: 210, reach: 42, nightOnly: false })
+    }
     if (place.asset === 'mill_wheel') this.turning.push({ object, axis: 'x', rate: 0.5 })
     if (place.asset === 'windmill') {
       const sails = this.assets.env.get('windmill_sails')!.clone()
@@ -344,7 +351,7 @@ export class WorldView {
     const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
     this.placed.push({ object, reach: Math.min(620, 70 + Math.max(size.x, size.y, size.z) * 42) })
     object.traverse((node) => {
-      if (!(node instanceof THREE.Mesh)) return
+      if (!(node instanceof THREE.Mesh) || node.material instanceof THREE.ShaderMaterial) return
       node.layers.enable(ROOFS)
       drawLighter(node, object)
       if (node.material.name === 'Window') this.windows.add(node.material)
@@ -694,9 +701,13 @@ export class WorldView {
     return chance
   }
 
+  /** Where the sky is torn. */
+  readonly rifts: THREE.Vector3[] = []
+
   /** `night` runs from 0 at noon to 1 after dark. */
   update(time: number, focus: THREE.Vector3, night: number): void {
     if (this.stream(focus)) this.physics.refresh()
+    riftNight.value = night
     if (time - this.lastSweep > 0.4 || time < this.lastSweep) {
       this.lastSweep = time
       this.sweep(focus)

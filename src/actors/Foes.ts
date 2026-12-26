@@ -169,11 +169,16 @@ export class Foe implements Target {
 
   /** How a blow of the blade from here is met. Call before `takeHit`, and go by the answer. */
   meet(from: THREE.Vector3, finisher: boolean): Met {
-    if (!this.look.guards || !this.isAlive() || this.yielded || this.open > 0 || this.state.isWindingUp() || this.swing > 0) return 'open'
-    const met = this.guard.meet(finisher, Math.abs(turnOf(Math.atan2(from.x - this.position.x, from.z - this.position.z) - this.yaw)) < 1.25)
+    if (!this.look.guards || !this.isAlive() || this.yielded || this.open > 0) return 'open'
+    const met = this.guard.meet(finisher, Math.abs(turnOf(Math.atan2(from.x - this.position.x, from.z - this.position.z) - this.yaw)) < 1.25, this.busy)
     if (met === 'blocked') this.character.flinch(from, 0.5)
     if (met === 'broken') this.expose()
     return met
+  }
+
+  /** Halfway through a blow, or knocked about by one. */
+  private get busy(): boolean {
+    return this.state.isWindingUp() || this.swing > 0 || this.hurt > 0
   }
 
   /** Beaten off balance: nothing it can do for a moment. */
@@ -258,7 +263,7 @@ export class Foe implements Target {
     this.safe = Math.max(0, this.safe - delta)
     this.open = Math.max(0, this.open - delta)
     this.flight = Math.max(0, this.flight - delta)
-    this.guard.tick(delta * pace)
+    this.guard.tick(delta * pace, this.busy || !this.look.guards || this.open > 0)
     this.knock.multiplyScalar(Math.max(0, 1 - delta * 9))
     const distance = Math.hypot(prey.position.x - this.position.x, prey.position.z - this.position.z)
     const step = new THREE.Vector3()

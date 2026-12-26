@@ -333,8 +333,8 @@ export function skyMaterial(sun: THREE.Vector3, colors: SkyColors): THREE.Shader
         vec3 sky = mix(uHorizon, uZenith, pow(up, 0.52));
         sky = mix(sky, uGlow, pow(facing, 5.0) * 0.55 * (1.0 - up * 0.6));
         sky += mix(vec3(1.0, 0.82, 0.58) * (pow(facing, 900.0) * 9.0 + pow(facing, 40.0) * 0.30), vec3(0.75, 0.82, 0.95) * (smoothstep(0.9991, 0.9994, facing) * 1.6 + pow(facing, 60.0) * 0.10), uStars) * (1.0 - uCover * 0.85);
-        vec2 cell = floor(d.xz / (d.y + 0.35) * 110.0);
-        sky += vec3(0.8, 0.88, 1.0) * step(0.9965, hash21(cell)) * uStars * smoothstep(0.02, 0.3, d.y) * (0.6 + 0.4 * sin(uTime * 2.0 + cell.x)) * (1.0 - uCover);
+        vec2 spot = d.xz / (d.y + 0.35) * 110.0, cell = floor(spot);
+        sky += vec3(0.8, 0.88, 1.0) * step(0.9935, hash21(cell)) * smoothstep(0.42, 0.05, length(fract(spot) - 0.5)) * (0.35 + 2.4 * pow(hash21(cell + 17.0), 4.0)) * uStars * smoothstep(0.02, 0.3, d.y) * (0.6 + 0.4 * sin(uTime * 2.0 + cell.x)) * (1.0 - uCover);
         vec2 p = d.xz / (d.y + 0.16) * 1.5 + uTime * 0.004;
         float cloud = smoothstep(0.48 - uCover * 0.4, 0.82 - uCover * 0.3, fbm(p) * 0.75 + fbm(p * 2.7) * 0.32) * smoothstep(0.0, 0.18, d.y);
         sky = mix(sky, mix(uCloud * 0.72, uCloud + uGlow * facing * 0.35, 0.35 + facing * 0.65), cloud * 0.72);

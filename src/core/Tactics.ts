@@ -18,10 +18,12 @@ export class Guard {
     return this.left > 0
   }
 
-  tick(delta: number): void {
+  /** `busy` is halfway through a blow of its own: it covers up as soon as that is done. */
+  tick(delta: number, busy = false): void {
     this.rest = Math.max(0, this.rest - delta)
     this.left = Math.max(0, this.left - delta)
     if ((this.since += delta) > CLOSE) this.blows = 0
+    if (!busy) this.raise()
   }
 
   lower(): void {
@@ -29,19 +31,23 @@ export class Guard {
   }
 
   /** A blow arrives. Says how it was met, and may bring the guard up for the next one. */
-  meet(heavy: boolean, fromTheFront: boolean): Met {
+  meet(heavy: boolean, fromTheFront: boolean, busy = false): Met {
     if (this.left > 0 && fromTheFront) {
       if (!heavy) return 'blocked'
       this.left = 0
       return 'broken'
     }
     this.since = 0
-    if (++this.blows >= PATIENCE && !heavy && this.rest <= 0) {
-      this.blows = 0
-      this.left = GUARD_SECONDS
-      this.rest = GUARD_SECONDS + GUARD_REST
-    }
+    this.blows++
+    if (!busy && !heavy) this.raise()
     return 'open'
+  }
+
+  private raise(): void {
+    if (this.blows < PATIENCE || this.rest > 0) return
+    this.blows = 0
+    this.left = GUARD_SECONDS
+    this.rest = GUARD_SECONDS + GUARD_REST
   }
 }
 

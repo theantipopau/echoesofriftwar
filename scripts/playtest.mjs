@@ -367,6 +367,9 @@ export default async ({ page, shot, go }) => {
     await read((id) => { game.setHour(11); const { x, z } = game.people.all.find((p) => p.data?.id === id).position; game.player.place(x + 1.3, z, -1.57); game.settle() }, id)
     await page.waitForTimeout(400)
     await page.keyboard.press('KeyE')
+    await page.waitForTimeout(200)
+    const [name, talk] = await read((id) => [game.people.all.find((p) => p.data?.id === id).data.name, document.querySelector('.talk')?.innerText ?? ''], id)
+    if (!talk.toLowerCase().includes(name.toLowerCase())) check(`${name} answers, and nobody else`, false, talk.slice(0, 60))
     for (const pick of picks) await page.locator('.talk button', { hasText: pick }).click({ timeout: 15000 })
     await page.waitForTimeout(300)
     if (await page.locator('.talk').isVisible()) await page.keyboard.press('Escape')
@@ -463,9 +466,18 @@ export default async ({ page, shot, go }) => {
     for (let i = 0; i < 30 && back < calm * 0.8; i++) { await page.waitForTimeout(500); back = await read(() => game.people.all.filter((p) => p.character && !p.indoors).length) }
     check('and they come back when it is over', back >= calm * 0.8, `${back} of ${calm}`)
 
-    await read(() => { game.people.rested.spell = 0; game.people.stir('spell', game.player.position, 14) })
-    await page.waitForTimeout(1200)
-    check('magic turns heads', await read(() => game.people.all.some((p) => p.character?.face?.passing?.mood === 'awed')))
+    // Beside somebody, since who is near the middle of the market is a matter of chance.
+    const struck = await read(async () => {
+      const near = game.people.all.filter((p) => p.character?.face && !p.data && !p.indoors && p.talkingTo !== 'player').sort((a, b) => a.position.distanceTo(game.player.position) - b.position.distanceTo(game.player.position))[0]
+      game.people.rested.spell = 0
+      game.people.stir('spell', near.position, 14)
+      for (let i = 0; i < 240; i++) {
+        await new Promise(requestAnimationFrame)
+        if (near.character?.face?.passing?.mood === 'awed') return true
+      }
+      return false
+    })
+    check('magic turns heads', struck)
     const faces = await read(() => { const c = game.stage.camera.position; const all = game.people.all.filter((p) => p.character?.face).map((p) => [p.character.face.near, p.position.distanceTo(c)]); return all.every(([near, gap]) => (gap > 14 ? !near : gap < 10 ? near : true)) })
     check('only faces near enough to read are moved', faces)
   }

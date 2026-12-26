@@ -20,6 +20,16 @@ it('a guard goes up after two quick blows, turns light ones, and falls to a heav
   expect([guard.meet(false, true), guard.up]).toEqual(['open', false])
 })
 
+it('blows taken in the middle of a swing still count, and the guard goes up when the swing is over', () => {
+  const guard = new Guard()
+  guard.meet(false, true, true)
+  guard.meet(false, true, true)
+  guard.tick(0.3, true)
+  expect(guard.up).toBe(false)
+  guard.tick(0.1)
+  expect(guard.up).toBe(true)
+})
+
 it('nobody sees behind them, but beasts smell you', () => {
   expect(suspicion(10, 0, false)).toBeGreaterThan(0)
   expect(suspicion(10, 3, false)).toBe(0)

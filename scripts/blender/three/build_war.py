@@ -46,30 +46,14 @@ def path(points, r0, r1, mat, sides=6):
 
 
 def seam():
-    """A tear standing on the hill, nine metres tall, with torn threads down both edges and water climbing into it."""
+    """What lies round a tear in the air: pools, and ground gone dry. The tear and the water climbing into it are drawn by `src/render/Rift.ts`."""
     rng = random.Random(41)
-    light = material('SeamLight', (0.30, 0.66, 0.76), rough=1, glow=1.5)
-    thread, wet = linen(), material('ClimbingWater', (0.12, 0.34, 0.38), rough=0.06, glow=0.25)
-    steps = 18
-    height = lambda i: 0.5 + i * 0.5
-    width = lambda i: 0.06 + 0.62 * math.sin(math.pi * (i + 0.4) / (steps + 0.8)) ** 1.4
-    sway = [0.32 * math.sin(i * 0.55) + rng.uniform(-0.10, 0.10) for i in range(steps + 1)]
-    # Six thin slabs to every step, so that the edge runs smoothly from one to the next.
-    fine = [i / 6 for i in range(steps * 6)]
-    lean = lambda i: sway[int(i)] + (sway[int(i) + 1] - sway[int(i)]) * (i % 1)
-    parts = [box((lean(i), 0, height(i) + 0.045), (2 * width(i), 0.07, 0.092), light) for i in fine]
-    for i in range(steps + 1):
-        for s in (-1, 1):
-            x, z = sway[i] + s * width(i), height(i)
-            for _ in range(2):
-                out, drop, back = rng.uniform(0.35, 0.95), rng.uniform(-0.45, 0.30), rng.uniform(-0.45, 0.45)
-                parts += path([(x, 0, z), (x + s * out * 0.55, back * 0.4, z + 0.10), (x + s * out, back, z + drop)], 0.045, 0.008, thread, 4)
-    # Water leaves the ground in ropes, against all sense, and goes in at the middle.
+    wet = material('ClimbingWater', (0.12, 0.34, 0.38), rough=0.06, glow=0.25)
+    parts = []
+    # A pool at the foot of each rope of water. The angles match `ropes` in Rift.ts.
     for i in range(7):
-        a = i / 7 * math.tau + 0.3
-        far, top = rng.uniform(2.6, 3.8), rng.uniform(3.0, 6.2)
-        curve = [(math.cos(a + t * 0.9) * far * (1 - t) ** 1.5, math.sin(a + t * 0.9) * far * (1 - t) ** 1.5, 0.05 + top * t ** 1.8) for t in (k / 9 for k in range(10))]
-        parts += path(curve, 0.13, 0.035, wet, 7) + [drum((curve[0][0], curve[0][1], 0.02), 0.62, 0.55, 0.05, wet, 14)]
+        a, far = i / 7 * math.tau + 0.3, 2.6 + (i * 0.618 % 1) * 1.2
+        parts.append(drum((math.cos(a) * far, -math.sin(a) * far, 0.02), 0.62, 0.55, 0.05, wet, 14))
     # The ground round it has given up its water: plates of mud curled at the edges, and salt.
     for i in range(34):
         a, r = rng.uniform(0, math.tau), rng.uniform(0.7, 5.2)

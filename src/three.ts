@@ -929,6 +929,7 @@ async function start(): Promise<void> {
         sea: underground || at.x - shore > 130 ? null : { x: Math.min(at.x, shore), z: at.z },
         stream: nearest(water),
         fire: nearest(world.fires.filter((fire) => fire.distanceTo(at) < 16)),
+        rift: underground ? null : nearest(world.rifts.filter((rift) => rift.distanceTo(at) < 60)),
         crowd: folk.length > 1 ? middle : null, crowdSize: folk.length,
         anvil: underground ? null : people.all.find((person) => person.character && person.doing === 'Hammer' && !person.path.length && person.position.distanceTo(at) < 75)?.position ?? null,
         animal: underground ? null : fauna.within(at, 55),
@@ -973,6 +974,7 @@ async function start(): Promise<void> {
     fauna.update(delta, time, focus)
     people.update(delta, focus, stage.night, () => {})
     for (const fire of world.fires) if (fire.distanceTo(focus) < 90) effects.fire(fire, delta)
+    for (const rift of world.rifts) if (rift.distanceTo(focus) < 90) effects.rift(rift, delta)
     world.update(time, focus, stage.night)
     listen(delta, focus)
     effects.update(delta, stage.lines, camera.fov)
@@ -1169,6 +1171,7 @@ async function start(): Promise<void> {
     stage.settleMist(valley(player.position), real)
     strain(real)
     listen(real, player.position)
+    for (const rift of world.rifts) if (!delve && !room && rift.distanceTo(player.position) < 90) effects.rift(rift, delta)
     world.update(time, player.position, stage.night)
     if (steed.ridden) lean.copy(player.position).setY(player.position.y + 0.75)
     rig.update(real, steed.ridden ? lean : player.position, player.velocity, input.takeCamera(real), time, talking && partner ? partner.position : null)

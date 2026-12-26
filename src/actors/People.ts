@@ -72,6 +72,8 @@ export interface Person {
 /** Something the player did that folk have a view on: drew a blade, ran into them, beat off an enemy, or worked magic. */
 export type Stir = 'blade' | 'rush' | 'cheer' | 'spell'
 /** What crosses their faces at it. */
+/** Metres added to a passer-by when choosing who answers you. */
+const PASSING = 1.5
 const STARTLED: Record<Stir, Mood> = { blade: 'afraid', rush: 'pained', cheer: 'merry', spell: 'awed' }
 
 export interface Speech {
@@ -142,12 +144,15 @@ export class People {
     })
   }
 
+  /** A passer-by counts as further off than they are, so nobody walking past answers for the person you came to see. */
   nearest(to: THREE.Vector3, range: number): Person | null {
     let best: Person | null = null
+    let least = Infinity
     for (const person of this.all) {
       const gap = person.position.distanceTo(to)
       if (person.indoors || gap >= range) continue
-      ;[best, range] = [person, gap]
+      const counted = person.data ? gap : gap + PASSING
+      if (counted < least) [best, least] = [person, counted]
     }
     return best
   }
@@ -187,7 +192,6 @@ export class People {
     const away = position.distanceTo(player)
     person.path = []
     person.doing = null
-    person.character!.face?.show(STARTLED[what], 2.4)
     if ((what === 'blade' || what === 'spell') && away < 4) {
       const back = 2.6 / Math.max(away, 0.1)
       person.path = this.paths.find([position.x, position.z], [position.x + (position.x - player.x) * back, position.z + (position.z - player.z) * back]) ?? []
@@ -198,6 +202,8 @@ export class People {
       person.talkLeft = 2.2 + Math.random() * 1.5
     }
     if (speaks) this.say(person, pick(this.layout.smallTalk[what]))
+    // After the words, which bring a face of their own: the shock shows first.
+    person.character!.face?.show(STARTLED[what], 2.4)
     if (what === 'cheer') person.character!.play('Cheer', { fadeIn: 0.25 })
     person.greeted = GREETING_REST
   }

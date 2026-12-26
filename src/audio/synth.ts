@@ -333,6 +333,13 @@ export const LOOPS: Record<string, () => Wave> = {
     })
     return seamless(filter(mix(...words, [new Float32Array(9 * RATE), 0]), 'low', 1300))
   },
+  /** A hole in the sky: two low notes that beat against each other, wind from a dry place, and something like a voice far down. */
+  rift: () => {
+    const far = (seed: number, pitch: number, late: number) => shape(filter(hiss(13, dice(seed)), 'band', (t) => pitch + 60 * Math.sin(t * 0.97 + late), 14), (t) => 0.5 + 0.5 * Math.sin(t * 0.48 + late))
+    return seamless(mix(
+      [shape(mix([tone(13, 49, [1, 0.5, 0.2]), 1], [tone(13, 49.7, [1, 0.5, 0.2]), 1]), () => 1), 0.16],
+      [filter(hiss(13, dice(811)), 'low', (t) => 300 + 170 * Math.sin(t * 0.97)), 0.8], [far(812, 523, 0), 1.6], [far(813, 784, 2.1), 1.1]))
+  },
   /** Ice on earth: hundreds of hard little knocks, and the roar behind them. */
   hail: () => {
     const roll = dice(701)

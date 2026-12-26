@@ -418,6 +418,13 @@ export class Effects {
     this.burst(at, { count: 9, color: [0.9, 1.2, 0.45], speed: [0.3, 1.3], life: [0.5, 1.1], size: 0.10, gravity: 1.8, alpha: 0 })
   }
 
+  /** Round a rift: red dust blown out of it, and drops of water going up. */
+  rift(at: THREE.Vector3, delta: number): void {
+    const angle = Math.random() * 6.28
+    if (Math.random() < delta * 9) this.burst(new THREE.Vector3(at.x, at.y + 1 + Math.random() * 6, at.z), { count: 1, color: [0.5, 0.24, 0.13], speed: [0.5, 1.8], life: [2, 4.5], size: 0.5, gravity: -0.12, up: 0.2, drag: 0.35, alpha: 0.16 })
+    if (Math.random() < delta * 26) this.burst(new THREE.Vector3(at.x + Math.cos(angle) * (0.6 + Math.random() * 3), at.y + 0.1, at.z + Math.sin(angle) * (0.6 + Math.random() * 3)), { count: 1, color: [0.7, 1.5, 1.8], speed: [0.05, 0.2], life: [1.6, 3], size: 0.055, gravity: 1.3, up: 0.6, alpha: 0 })
+  }
+
   fire(at: THREE.Vector3, delta: number): void {
     if (Math.random() < delta * 26) this.burst(at, { count: 1, color: [2.6, 0.95, 0.22], speed: [0.1, 0.3], life: [0.3, 0.7], size: 0.42, grow: -0.4, up: 1.7, alpha: 0 })
     if (Math.random() < delta * 5) this.burst(at, { count: 1, color: [0.16, 0.15, 0.14], speed: [0.1, 0.3], life: [1.6, 3.2], size: 0.5, grow: 0.8, up: 1.7, drag: 0.2, alpha: 0.20 })
