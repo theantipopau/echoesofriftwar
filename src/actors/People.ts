@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { present, type Finished } from '../core/Land'
 import type { NpcData } from '../data/types'
 import type { GameAssets } from '../render/assets'
 import type { GameLayout, Look, Spot } from '../world/layout'
@@ -32,7 +33,11 @@ const MANNER: Partial<Record<Mood, string[]>> = { merry: ['Laugh', 'Talk2'], sad
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]
 const angleTo = (from: THREE.Vector3, to: THREE.Vector3) => Math.atan2(to.x - from.x, to.z - from.z)
 
+type Folk = GameLayout['townsfolk'][number]
+
 export interface Person {
+  /** Set for townsfolk: their entry in the layout. */
+  folk: Folk | null
   /** Set for people with a story of their own. */
   data: NpcData | null
   name: string
@@ -106,7 +111,7 @@ export class People {
       return [at[0] + Math.sin(turn) * 5, at[1] + Math.cos(turn) * 5]
     })
     for (const data of residents) this.addResident(data)
-    for (const folk of layout.townsfolk) this.add(null, folk.name, folk.region, folk.look, folk.routine, folk.cries)
+    this.follow(() => false)
   }
 
   /** A way for anybody to walk from one place to another. */
@@ -123,19 +128,29 @@ export class People {
     if (routine && look) this.add(data, data.name, data.regionId, look, routine)
   }
 
+  /** Bring in the townsfolk whom finished quests have sent here, and see off those who have gone home. */
+  follow(finished: Finished): void {
+    for (const folk of this.layout.townsfolk) {
+      const known = this.all.findIndex((person) => person.folk === folk)
+      if (present(folk, finished) === known >= 0) continue
+      if (known < 0) this.add(null, folk.name, folk.region, folk.look, folk.routine, folk.cries, folk)
+      else if (this.all[known].talkingTo !== 'player') this.all.splice(known, 1)[0].character?.dispose()
+    }
+  }
+
   /** Somebody has gone elsewhere. */
   dismiss(id: string): void {
     const index = this.all.findIndex((person) => person.data?.id === id)
     if (index >= 0) this.all.splice(index, 1)[0].character?.dispose()
   }
 
-  private add(data: NpcData | null, name: string, region: string, look: Look | string, routine: Spot[], cries: readonly string[] = []): void {
+  private add(data: NpcData | null, name: string, region: string, look: Look | string, routine: Spot[], cries: readonly string[] = [], folk: Folk | null = null): void {
     const spot = data ? 0 : Math.floor(Math.random() * routine.length)
     const { at, yaw = 0, seconds } = routine[spot]
     let home: Point | null = null
     for (const door of this.doors) if (!home || distance(door, at) < distance(home, at)) home = door
     this.all.push({
-      data, name, region, look, routine, spot, home: home && distance(home, at) < 45 ? home : null,
+      data, folk, name, region, look, routine, spot, home: home && distance(home, at) < 45 ? home : null,
       position: new THREE.Vector3(at[0], this.terrain.height(...at), at[1]), yaw: THREE.MathUtils.degToRad(yaw),
       character: null, wait: seconds * Math.random(), path: [], doing: null, speed: 0, greeted: 0, talkingTo: null, talkLeft: 0, speaking: false, indoors: false, stuck: 0,
       // Most folk are easy in themselves, and guards are not.
@@ -391,8 +406,8 @@ export class People {
       }
       if (away < GREETING_RANGE && person.greeted <= 0) {
         person.greeted = GREETING_REST + Math.random() * 40
-        const known = this.deeds(person.region)
-        const lines = known.length && Math.random() < 0.55 ? known : this.layout.chatter[person.region]?.greet
+        const known = person.folk?.says ? [] : this.deeds(person.region)
+        const lines = known.length && Math.random() < 0.55 ? known : (person.folk?.says ?? this.layout.chatter[person.region])?.greet
         if (lines) this.say(person, pick(lines))
         if (lines === known) character.play(Math.random() < 0.5 ? 'Bow' : 'Wave', { fadeIn: 0.25 })
       }
@@ -463,7 +478,7 @@ export class People {
     if (!speaker) return
     const listener = near.find((other) => other !== speaker && other.position.distanceTo(speaker.position) < 4.2)
     const said = Math.random() < 0.4 ? this.remark() : null
-    const lines = said ? [said] : this.layout.chatter[speaker.region]?.talk
+    const lines = said ? [said] : (speaker.folk?.says ?? this.layout.chatter[speaker.region])?.talk
     if (!listener || !lines) return
     speaker.talkingTo = listener
     listener.talkingTo = speaker

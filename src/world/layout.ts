@@ -1,5 +1,6 @@
 import country from '../data/content/worlds/country.json'
 import crydee from '../data/content/worlds/crydee.json'
+import type { Stage } from '../core/Land'
 import type { Point, WorldLayout } from './terrain'
 
 export interface PlaceData {
@@ -12,8 +13,11 @@ export interface PlaceData {
   bob?: boolean
   fire?: boolean
   light?: boolean
-  /** The quest that puts it here. Until that is finished it is not in the world. */
+  /** The quest that puts it here, and the one that takes it away. */
   after?: string
+  until?: string
+  /** How wide a rift stands, from 1 down to closed, by what has been put right. */
+  open?: Stage[]
   /** Half length of a deck whose ends must meet the land. */
   deck?: number
 }
@@ -107,7 +111,8 @@ export interface GameLayout extends WorldLayout {
   looks: Record<string, Look>
   routines: Record<string, Spot[]>
   /** `cries` are what somebody with something to sell calls out. */
-  townsfolk: Array<{ name: string; region: string; look: Look; routine: Spot[]; cries?: string[] }>
+  /** `after` and `until` are the quests that bring them and send them home. `says` is what they talk of, in place of the region's own talk. */
+  townsfolk: Array<{ name: string; region: string; look: Look; routine: Spot[]; cries?: string[]; says?: { greet: string[]; talk: string[] }; after?: string; until?: string }>
   chatter: Record<string, { greet: string[]; talk: string[] }>
   pois: Record<string, { at: Point; radius: number }>
   landmarks: Array<{ at: Point; name: string }>
@@ -120,6 +125,8 @@ export interface GameLayout extends WorldLayout {
   allies: Record<string, AllyData>
   /** The hero's horse: where it waits, the quest that makes it theirs, and the words for it. */
   horse: { name: string; at: Point; yaw: number; quest: string; up: string; down: string; yours: string }
+  /** What is noticed when a quest changes the land. */
+  tidings: Record<string, string>
   fauna: HerdData[]
   dungeons: Record<string, { at: Point; back: Point }>
   lore: Record<string, Point>

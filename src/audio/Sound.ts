@@ -30,6 +30,8 @@ export interface Surroundings {
   stream: Spot | null
   fire: Spot | null
   rift: Spot | null
+  /** How wide it stands, 0 to 1. */
+  riftOpen: number
   crowd: Spot | null
   crowdSize: number
   anvil: Spot | null
@@ -301,7 +303,7 @@ export class Sound {
     this.loop('gale', (indoors ? 0.3 : open) * around.gale * 0.26 * gust)
     this.loop('leaves', open * around.leaves * (0.10 + 0.16 * around.gale))
     this.loop('crickets', open * Math.max(0, night - 0.35) * (biome === 'snow' || around.rain > 0.2 ? 0 : biome === 'high' || biome === 'moor' ? 0.02 : 0.06))
-    from(around.rift, 60, open * 0.55, 'rift')
+    from(around.rift, 60, open * 0.55 * around.riftOpen, 'rift')
     this.loop('deep', under && !indoors ? 0.4 : 0)
     from(around.sea, 130, 0.4, 'sea')
     from(around.stream, 34, 0.34, 'stream')

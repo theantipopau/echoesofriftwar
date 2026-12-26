@@ -124,7 +124,11 @@ export class Fauna {
     }
     animal.speed = THREE.MathUtils.damp(animal.speed, want, 5, delta)
     const [x, z] = [root.position.x + Math.sin(animal.yaw) * animal.speed * delta, root.position.z + Math.cos(animal.yaw) * animal.speed * delta]
-    if (this.terrain.waterLevel(x, z) < this.terrain.height(x, z) && this.terrain.slope(x, z) < 1) root.position.set(x, this.terrain.height(x, z) + animal.stand, z)
+    const dry = (x: number, z: number) => this.terrain.waterLevel(x, z) < this.terrain.height(x, z)
+    // The river can come up round one that is standing in its bed: then it wades home.
+    const caught = !dry(root.position.x, root.position.z)
+    if (caught) goal.copy(home)
+    if ((caught || dry(x, z)) && this.terrain.slope(x, z) < 1) root.position.set(x, this.terrain.height(x, z) + animal.stand, z)
     else goal.copy(root.position)
 
     animal.phase += delta * (2.5 + animal.speed * 2)

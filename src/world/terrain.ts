@@ -3,6 +3,8 @@
  * reused for the map. +X is east, +Z is south, Y is up, and the sea is at 0.
  */
 
+import type { Stage } from '../core/Land'
+
 export type Point = [number, number]
 
 export interface WorldLayout {
@@ -20,13 +22,14 @@ export interface WorldLayout {
   /** Mountain walls running north to south: where each starts, reaches full height, and falls away again if it does. */
   ridges: Array<{ from: number; to: number; until?: number; end?: number }>
   /** Rivers beyond the first: a water level for each point of the path, falling. */
-  streams: Array<{ path: Point[]; levels: number[]; halfWidth: number; depth: number; /** How far above the water a bridge carries the road. */ clearance?: number }>
+  streams: Array<{ path: Point[]; levels: number[]; halfWidth: number; depth: number; /** How far above the water a bridge carries the road. */ clearance?: number; /** Metres the water has dropped, by what has been put right. */ fall?: Stage[] }>
   /** Still water. `islets` above 0 breaks the bed into reed islands. */
-  lakes: Array<{ name: string; at: Point; radius: Point; level: number; depth: number; islets?: number }>
+  lakes: Array<{ name: string; at: Point; radius: Point; level: number; depth: number; islets?: number; fall?: Stage[] }>
   /** Hills and mountains raised above the ordinary lie of the land. */
   uplands?: Array<{ at: Point; radius: Point; height: number }>
   zones: Zone[]
-  fields: Array<{ at: Point; size: Point; crop: string }>
+  /** A field that `withers` stands thin and stunted until that quest is finished. */
+  fields: Array<{ at: Point; size: Point; crop: string; withers?: string }>
   /** Grass kept inside a village, up to the edge of its roads. */
   greens?: Array<{ at: Point; radius: Point }>
   forest: { edges: { east: number; south: number; north: number }; clearings: Array<{ at: Point; radius: number }> }
@@ -501,17 +504,38 @@ export class Terrain {
     return hypot(this.height(x + 1, z) - this.height(x - 1, z), this.height(x, z + 1) - this.height(x, z - 1)) / 2
   }
 
+  /** Metres each river and lake stands below its brim now. The channels never change, only what is in them. */
+  readonly low = { streams: this.layoutLow('streams'), lakes: this.layoutLow('lakes') }
+  private layoutLow(kind: 'streams' | 'lakes'): number[] {
+    return this.layout[kind].map(() => 0)
+  }
+
+  /** Surface of an extra river as it stands. It is never lower than whatever it runs into. */
+  streamNow(stream: number, at: number): number {
+    const { levels, path } = this.layout.streams[stream]
+    return Math.max(this.streamLevel(stream, at) - this.low.streams[stream], levels[levels.length - 1] - this.lowAt(...path[path.length - 1]))
+  }
+
   /** Height of the water at a point, or -Infinity on dry land. */
   waterLevel(x: number, z: number, freshOnly = false): number {
+    return this.levelAt(x, z, freshOnly, true)
+  }
+
+  /** The same with every river and lake full, as the plants on the banks remember it. */
+  brim(x: number, z: number): number {
+    return this.levelAt(x, z, false, false)
+  }
+
+  private levelAt(x: number, z: number, freshOnly: boolean, now: boolean): number {
     if (x > UNDERGROUND_X) return -Infinity
     for (const { distance, at } of this.river.near(x, z)) {
       if (distance < this.layout.river.halfWidth + 2) return this.riverLevel(at / (this.layout.river.path.length - 1))
     }
     for (const { path, distance: gap, at } of this.streams.near(x, z)) {
-      if (gap < this.layout.streams[path].halfWidth + 2) return this.streamLevel(path, at)
+      if (gap < this.layout.streams[path].halfWidth + 2) return now ? this.streamNow(path, at) : this.streamLevel(path, at)
     }
-    for (const lake of this.layout.lakes) {
-      if (hypot((x - lake.at[0]) / lake.radius[0], (z - lake.at[1]) / lake.radius[1]) < 1.15) return lake.level
+    for (const [i, lake] of this.layout.lakes.entries()) {
+      if (hypot((x - lake.at[0]) / lake.radius[0], (z - lake.at[1]) / lake.radius[1]) < 1.15) return lake.level - (now ? this.low.lakes[i] : 0)
     }
     if (freshOnly) return -Infinity
     return x < this.coastX(z) + 14 || this.height(x, z) < 0 ? 0 : -Infinity
@@ -559,6 +583,8 @@ export class Terrain {
     if (worn > 0) for (const { at, radius } of layout.greens ?? []) worn *= smoothstep(0.72, 1.12, hypot((x - at[0]) / radius[0], (z - at[1]) / radius[1]) + (noise(x * 0.23, z * 0.23) - 0.5) * 0.3)
     worn *= 1 - 0.55 * (biomes.elder ?? 0) // the Iven tread lightly
     const field = this.fieldAt(x, z) ? 1 : 0
+    // Whatever the water covers when it is full is mud when it is not.
+    if (height > 1.5) worn = Math.max(worn, smoothstep(-0.25, 0.25, this.brim(x, z) - height))
     const rock = Math.max(smoothstep(0.78, 1.15, this.slope(x, z)), 0.8 * (1 - smoothstep(layout.island.radius * 0.6, layout.island.radius * 1.4, hypot(x - layout.island.at[0], z - layout.island.at[1]))))
     const dirt = Math.max(1 - smoothstep(1.5, 3.4, road), worn, (biomes.scar ?? 0) * smoothstep(0.05, 0.5, noise(x * 0.04, z * 0.04 + 60)) * 0.8) * (1 - field)
     return {
@@ -575,9 +601,15 @@ export class Terrain {
     }
   }
 
+  /** How far below its brim a lake stands at a point, for whatever floats on it. */
+  lowAt(x: number, z: number): number {
+    const i = this.layout.lakes.findIndex(({ at, radius }) => hypot((x - at[0]) / radius[0], (z - at[1]) / radius[1]) < 1.15)
+    return i < 0 ? 0 : this.low.lakes[i]
+  }
+
   /** The crop growing at a point, if it is ploughed land. */
-  fieldAt(x: number, z: number): string | null {
-    for (const { at, size, crop } of this.layout.fields) if (Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2) return crop
+  fieldAt(x: number, z: number): WorldLayout['fields'][number] | null {
+    for (const field of this.layout.fields) if (Math.abs(x - field.at[0]) < field.size[0] / 2 && Math.abs(z - field.at[1]) < field.size[1] / 2) return field
     return null
   }
 }

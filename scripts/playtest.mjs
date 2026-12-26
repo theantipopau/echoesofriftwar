@@ -556,6 +556,14 @@ export default async ({ page, shot, go }) => {
     await say(captain, 'What are we guarding', 'I will see them off')
     check('the captain sends you to the river', (await quest('quest_river_short')).on)
     check('the strangers can be driven off the bank', (await slay('host_spear', 3)) >= 3)
+    // What the war has done to the land, and what the quests put right.
+    const land = () => read(() => ({
+      river: +(game.terrain.brim(712, 467.3) - game.terrain.waterLevel(712, 467.3)).toFixed(2), seam: game.world.rifts.find(({ at }) => at.x === 950).open.value,
+      road: game.people.all.filter((p) => p.name === 'Osbert').length, wenna: game.people.all.filter((p) => p.name === 'Wenna Tarrow').length,
+      house: ['burnt_house', 'raised_house', 'cottage'].filter((name) => game.world.passing.some(({ place, clear }) => clear && place.asset === name && place.at[0] === 762)).join(),
+    }))
+    const before = await land()
+    check('the war has lowered the river, burnt a farm and put a family on the road', before.river > 0.9 && before.seam === 1 && before.road === 1 && before.wenna === 1 && before.house === 'burnt_house', JSON.stringify(before))
     await say(captain, 'They are off the bank')
     check('and she hears of it', (await quest('quest_river_short')).done)
     await say(captain, 'What do you need', 'I will ask them')
@@ -580,11 +588,22 @@ export default async ({ page, shot, go }) => {
     await say('ommer_tey', 'What will the Seam do now')
     await say(captain, 'I have asked')
     check('the Seam is answered for', (await quest('quest_standing_seam')).done)
+    await page.waitForFunction(() => game.world.rifts.find(({ at }) => at.x === 950).open.value <= 0.4, null, { timeout: 40000 }).catch(() => {})
+    await page.waitForTimeout(4000)
+    const after = await land()
+    check('the river rises, the Seam draws in, the house goes up and the family goes home', after.river < 0.5 && after.seam <= 0.4 && after.road === 0 && after.wenna === 1 && after.house === 'raised_house', JSON.stringify(after))
     await say(captain, 'What now', 'I will carry the word north')
     await go(740, -36, 0)
     await page.waitForTimeout(400)
     await say('camp_marshal_iona')
     check('and the War Road is told', (await quest('quest_up_the_war_road')).done)
+    await page.reload()
+    await page.waitForFunction(() => window.game && document.querySelector('#loading.done'), null, { timeout: 60000 })
+    check('the title looks out on a low river', (await land()).river > 0.9)
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForTimeout(800)
+    const again = await land()
+    check('a saved game opens on the land as it was left', JSON.stringify(again) === JSON.stringify(after), JSON.stringify(again))
   }
 
   if (runs('rift')) {
@@ -913,7 +932,7 @@ export default async ({ page, shot, go }) => {
 
   if (runs('evenlight')) {
     // Charlotte's story from the first candle to the lit lantern. The ten keepers' own errands are taken as done; the rest is played.
-    const lantern = () => read(() => !game.world.promised.some((place) => place.asset === 'evenlight_fire'))
+    const lantern = () => read(() => game.world.passing.some(({ place, clear }) => clear && place.asset === 'evenlight_fire'))
     // By now a player is some levels along, and carries what they found on the way.
     await read(() => { game.state.addExperience(9000); game.state.isDead = () => false })
 
@@ -1088,7 +1107,7 @@ export default async ({ page, shot, go }) => {
     const ready = await read(() => [game.sound.buffers.size, game.sound.ordered.size])
     check('the workshop has made what was ordered', ready[0] > 60 && ready[0] >= ready[1] - 6, ready.join(' of '))
     const treads = {}
-    for (const [name, x, z] of [['road', 717, 470], ['wood', 560, 330], ['salt', 132, 716], ['ice', 221, -835]]) {
+    for (const [name, x, z] of [['ford', 712, 467.3], ['road', 717, 470], ['wood', 560, 330], ['salt', 132, 716], ['ice', 221, -835]]) {
       await go(x, z, 0)
       await read(() => { game.sound.heard.length = 0 })
       await page.keyboard.down('KeyW')

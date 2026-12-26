@@ -201,6 +201,8 @@ async function start(): Promise<void> {
   }
 
   const allNpcs = () => regions.getRegions().flatMap((entry) => session.getRegionNpcs(entry))
+  /** Rifts that are still open within so many metres, nearest first. */
+  const torn = (at: THREE.Vector3, reach: number) => world.rifts.filter((rift) => rift.open.value > 0.01 && rift.at.distanceTo(at) < reach).sort((a, b) => a.at.distanceToSquared(at) - b.at.distanceToSquared(at))
   const people = new People(scene, assets, terrain, physics, layout, allNpcs())
   const steed = new Steed(scene, assets, terrain, (from, to) => people.route(from, to))
   steed.place(layout.horse.at, THREE.MathUtils.degToRad(layout.horse.yaw))
@@ -211,6 +213,9 @@ async function start(): Promise<void> {
   }
   people.remark = () => weather.remark()
   people.deeds = (where) => layout.deeds.filter(({ quest, region }) => region === where && questJournal.hasCompletedQuest(quest)).flatMap(({ lines }) => lines)
+  const finished = (id: string) => questJournal.hasCompletedQuest(id)
+  // The title looks out over the land as the war left it.
+  world.follow(finished, true)
   /** Changes in the world bring new people to it. */
   const arrivals = () => allNpcs().forEach((data) => (layout.leaves[data.id]?.some((tag) => regionProgression.hasWorldStateTag(tag)) ? people.dismiss(data.id) : people.addResident(data)))
   events.on('WorldStateChanged', arrivals)
@@ -514,7 +519,10 @@ async function start(): Promise<void> {
     else sound.play('complete')
     if (questId === tracked) tracked = questJournal.getViewState().find((quest) => !quest.complete && quest.id !== questId)?.id ?? null
     arrivals()
-    world.follow((id) => questJournal.hasCompletedQuest(id))
+    world.follow(finished)
+    people.follow(finished)
+    const tidings = layout.tidings[questId]
+    if (tidings) hud.showNotification(tidings, 'info')
   })
 
   // --- Where a quest wants you
@@ -810,7 +818,8 @@ async function start(): Promise<void> {
   }
   const begin = () => {
     phase = 'play'
-    world.follow((id) => questJournal.hasCompletedQuest(id))
+    world.follow(finished, true)
+    people.follow(finished)
     // A horse you already own waits beside you.
     steed.loyal = questJournal.hasCompletedQuest(layout.horse.quest)
     if (steed.loyal) steed.place([player.position.x + Math.cos(player.yaw) * 2.6, player.position.z - Math.sin(player.yaw) * 2.6], player.yaw)
@@ -929,7 +938,7 @@ async function start(): Promise<void> {
         sea: underground || at.x - shore > 130 ? null : { x: Math.min(at.x, shore), z: at.z },
         stream: nearest(water),
         fire: nearest(world.fires.filter((fire) => fire.distanceTo(at) < 16)),
-        rift: underground ? null : nearest(world.rifts.filter((rift) => rift.distanceTo(at) < 60)),
+        rift: underground ? null : nearest(torn(at, 60).map((rift) => rift.at)), riftOpen: torn(at, 60)[0]?.open.value ?? 0,
         crowd: folk.length > 1 ? middle : null, crowdSize: folk.length,
         anvil: underground ? null : people.all.find((person) => person.character && person.doing === 'Hammer' && !person.path.length && person.position.distanceTo(at) < 75)?.position ?? null,
         animal: underground ? null : fauna.within(at, 55),
@@ -974,7 +983,7 @@ async function start(): Promise<void> {
     fauna.update(delta, time, focus)
     people.update(delta, focus, stage.night, () => {})
     for (const fire of world.fires) if (fire.distanceTo(focus) < 90) effects.fire(fire, delta)
-    for (const rift of world.rifts) if (rift.distanceTo(focus) < 90) effects.rift(rift, delta)
+    for (const rift of torn(focus, 90)) effects.rift(rift.at, delta * rift.open.value)
     world.update(time, focus, stage.night)
     listen(delta, focus)
     effects.update(delta, stage.lines, camera.fov)
@@ -1171,7 +1180,7 @@ async function start(): Promise<void> {
     stage.settleMist(valley(player.position), real)
     strain(real)
     listen(real, player.position)
-    for (const rift of world.rifts) if (!delve && !room && rift.distanceTo(player.position) < 90) effects.rift(rift, delta)
+    if (!delve && !room) for (const rift of torn(player.position, 90)) effects.rift(rift.at, delta * rift.open.value)
     world.update(time, player.position, stage.night)
     if (steed.ridden) lean.copy(player.position).setY(player.position.y + 0.75)
     rig.update(real, steed.ridden ? lean : player.position, player.velocity, input.takeCamera(real), time, talking && partner ? partner.position : null)

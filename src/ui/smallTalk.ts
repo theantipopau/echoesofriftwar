@@ -8,7 +8,7 @@ const someone = (id: string, name: string, dialogueTree: NpcData['dialogueTree']
 /** What anyone will tell a stranger: gossip, and the way to the next place. */
 export function smallTalk(person: Person, layout: GameLayout, from: { x: number; z: number }, gossip: { ask: string; id: string; tale: string } | null = null): NpcData {
   const { smallTalk: say, chatter, landmarks } = layout
-  const lines = chatter[person.region]
+  const lines = person.folk?.says ?? chatter[person.region]
   const places = landmarks
     .map((mark) => ({ ...mark, dx: mark.at[0] - from.x, dz: mark.at[1] - from.z, gap: Math.hypot(mark.at[0] - from.x, mark.at[1] - from.z) }))
     .filter((mark) => mark.gap > 45)

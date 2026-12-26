@@ -20,7 +20,7 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
   varying vec2 vAt; varying vec3 vWorld; varying float vFoot;
-  uniform float uTime; uniform float uNight; uniform highp sampler2D uNoise;
+  uniform float uTime; uniform float uNight; uniform float uOpen; uniform highp sampler2D uNoise;
   float noise(vec2 p) { vec2 i = floor(p), f = p - i; return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r; }
   float fbm(vec2 p) { return noise(p) * 0.55 + noise(p * 2.3 + 7.1) * 0.29 + noise(p * 5.1 + 3.7) * 0.16; }
   // Straight from one chance height to the next, so that the edge has corners.
@@ -70,7 +70,7 @@ const FRAGMENT = /* glsl */ `
     float x = vAt.x - shift;
     float side = x < 0.0 ? 11.5 : 29.5;
     float live = noise(vec2(v * 26.0 + side, uTime * 1.6)) - 0.5;
-    float reach = body * breathe * (1.12 + torn(v * 13.0, side) * 0.9 + torn(v * 41.0, side + 7.0) * 0.28) + live * 0.07 * body - 0.02;
+    float reach = body * breathe * (1.12 + torn(v * 13.0, side) * 0.9 + torn(v * 41.0, side + 7.0) * 0.28) * mix(0.05, 1.0, uOpen) + live * 0.07 * body - 0.02;
     float inside = reach - abs(x);
     float soft = max(fwidth(inside), 0.004);
     float hole = smoothstep(-soft, soft, inside);
@@ -96,23 +96,23 @@ const FRAGMENT = /* glsl */ `
     float strand = 1.0 - smoothstep(0.0, 0.055, abs(noise(vec2(vAt.y * 5.5 + side - out_ * 2.2 + sin(uTime * 0.5 + out_ * 3.0) * 0.25, out_ * 1.7 - uTime * 0.25 + side)) - 0.5));
     float halo = exp(-out_ * 2.4) * 0.16 + exp(-out_ * 6.0) * 0.2;
     float fade = ends * smoothstep(${(WIDE / 2).toFixed(1)}, ${(WIDE / 2 - 1).toFixed(1)}, abs(vAt.x));
-    float strength = mix(0.75, 1.0, uNight);
+    float strength = mix(0.75, 1.0, uNight) * smoothstep(0.0, 0.3, uOpen) * mix(0.5, 1.0, uOpen);
     colour += cold * (rim * 1.9 + (halo + strand * exp(-out_ * 2.8) * 0.75) * (1.0 - hole)) * fade * strength;
-    gl_FragColor = vec4(colour, hole);
+    float left = smoothstep(0.0, 0.08, uOpen);
+    gl_FragColor = vec4(colour * left, hole * left);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
 
 export const riftNight = { value: 0 }
-let material: THREE.ShaderMaterial | null = null
 
-/** The tear itself, with another country behind it. */
-export function rift(): THREE.Mesh {
-  material ??= new THREE.ShaderMaterial({
+/** The tear itself, with another country behind it. `open` is 1 when it stands wide and 0 when it has healed. */
+export function rift(open: { value: number }): THREE.Mesh {
+  const material = new THREE.ShaderMaterial({
     name: 'Rift', transparent: true, depthWrite: false, side: THREE.DoubleSide,
     // Premultiplied: the view covers what is behind it, and the light round it adds.
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { uTime: frameUniforms.uTime, uNight: riftNight, uNoise },
+    uniforms: { uTime: frameUniforms.uTime, uNight: riftNight, uNoise, uOpen: open },
     vertexShader: VERTEX, fragmentShader: FRAGMENT,
   })
   return new THREE.Mesh(sheet, material)
@@ -127,14 +127,17 @@ function ropes(): THREE.BufferGeometry {
       const out = far * (1 - t) ** 1.5
       return new THREE.Vector3(Math.cos(turn + t * 1.1) * out, 0.02 + top * t ** 1.8, Math.sin(turn + t * 1.1) * out)
     })
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), 36, 0.1, 8)
+    const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), 36, 0.1, 8)
+    tube.setAttribute('aRope', new THREE.BufferAttribute(new Float32Array(tube.attributes.position.count).fill(0.12 + (i * 3 % 7) * 0.12), 1))
+    return tube
   }))
 }
 
 const ROPE_VERTEX = /* glsl */ `
+  attribute float aRope; varying float vRope;
   varying vec2 vUvAt; varying vec3 vN; varying vec3 vV; uniform float uTime;
   void main() {
-    vUvAt = uv;
+    vUvAt = uv; vRope = aRope;
     // Thick at the foot and a thread at the top, with swellings that climb.
     float thick = mix(1.5, 0.22, pow(uv.x, 0.7)) * (1.0 + 0.22 * sin(uv.x * 34.0 - uTime * 5.0 + position.z)) ;
     vec3 at = position + normal * 0.1 * (thick - 1.0);
@@ -144,12 +147,15 @@ const ROPE_VERTEX = /* glsl */ `
   }`
 const ROPE_FRAGMENT = /* glsl */ `
   varying vec2 vUvAt; varying vec3 vN; varying vec3 vV;
-  uniform float uTime; uniform float uNight; uniform highp sampler2D uNoise;
+  uniform float uTime; uniform float uNight; uniform float uOpen; uniform highp sampler2D uNoise; varying float vRope;
   void main() {
+    // One rope lets go after another as the tear narrows.
+    float held = smoothstep(vRope, vRope + 0.1, uOpen);
+    if (held <= 0.0) discard;
     float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
     float run = texture2D(uNoise, vec2(vUvAt.y * 8.0, vUvAt.x * 7.0 - uTime * 1.5) / 256.0).r;
     float glint = smoothstep(0.62, 0.95, run);
-    float foot = smoothstep(0.0, 0.06, vUvAt.x) * smoothstep(1.0, 0.9, vUvAt.x);
+    float foot = smoothstep(0.0, 0.06, vUvAt.x) * smoothstep(1.0, 0.9, vUvAt.x) * held;
     vec3 colour = vec3(0.10, 0.26, 0.31) * 0.5 + vec3(0.42, 0.78, 0.88) * rim * 0.75 + vec3(0.8, 0.95, 1.0) * glint * 0.55;
     // By day it borrows the sky. After dark it has only the light of the tear.
     gl_FragColor = vec4(colour * mix(1.0, 0.7, uNight) * foot, (0.34 + rim * 0.3) * foot);
@@ -157,16 +163,16 @@ const ROPE_FRAGMENT = /* glsl */ `
     #include <colorspace_fragment>
   }`
 
-let water: THREE.Mesh | null = null
-/** Shared by every rift. */
-export function climbing(): THREE.Mesh {
-  water ??= new THREE.Mesh(ropes(), new THREE.ShaderMaterial({
+let strands: THREE.BufferGeometry | null = null
+/** As many ropes as the tear has strength for. */
+export function climbing(open: { value: number }): THREE.Mesh {
+  strands ??= ropes()
+  const own = new THREE.Mesh(strands, new THREE.ShaderMaterial({
     name: 'ClimbingRopes', transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { uTime: frameUniforms.uTime, uNight: riftNight, uNoise },
+    uniforms: { uTime: frameUniforms.uTime, uNight: riftNight, uNoise, uOpen: open },
     vertexShader: ROPE_VERTEX, fragmentShader: ROPE_FRAGMENT,
   }))
-  const own = water.clone()
   // In front of the view through the tear, whichever is nearer.
   own.renderOrder = 1
   return own

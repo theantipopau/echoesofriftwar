@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { present, reached, type Finished } from '../core/Land'
 import type { GameLayout, PlaceData } from '../world/layout'
 import type { Physics, Solid } from '../world/Physics'
 import { hash, noise, type Biome, type Ground, type Point, type Terrain } from '../world/terrain'
@@ -149,7 +150,12 @@ export class WorldView {
   private readonly grassCell = new THREE.Vector2(Infinity, Infinity)
   private readonly land: THREE.Mesh[] = []
   private lastSweep = -1
-  private promised: PlaceData[]
+  /** What comes or goes with the story, and what takes each piece of it down again. */
+  private readonly passing: Array<{ place: PlaceData; clear: (() => void) | null }>
+  /** Water that can rise: where it stands, where it is going, and how to redraw it. */
+  private readonly waters: Array<{ kind: 'streams' | 'lakes'; index: number; to: number; draw: () => void }> = []
+  /** Whether a withered field has been watered. */
+  private readonly watered = new Set<string>()
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -163,8 +169,13 @@ export class WorldView {
     this.farTrees = new FarTrees(renderer, TREES.map(({ asset }) => [asset, assets.env.get(asset)!]), small)
     this.buildLand()
     this.buildWater()
-    this.promised = layout.places.filter((place) => place.after)
-    layout.places.forEach((place) => place.after || this.place(place))
+    this.passing = layout.places.filter((place) => place.after || place.until).map((place) => ({ place, clear: null }))
+    // Room is kept for what is still to come, or a tree would be standing in it.
+    for (const { asset, at } of layout.places) {
+      const cell = `${Math.floor(at[0] / 16)}:${Math.floor(at[1] / 16)}`
+      if (asset !== 'castle') this.occupied.set(cell, [...(this.occupied.get(cell) ?? []), at])
+    }
+    layout.places.forEach((place) => place.after || place.until || this.place(place))
     this.fences(layout.fences)
     for (let i = 0; i < LIGHTS; i++) {
       const light = new THREE.PointLight(0xffa860, 0, 14, 1.8)
@@ -284,12 +295,16 @@ export class WorldView {
       const mesh = new THREE.Mesh(geometry, material)
       mesh.receiveShadow = true
       this.scene.add(mesh)
+      return mesh
     }
     add(new THREE.PlaneGeometry(1500, 3800).rotateX(-Math.PI / 2).translate(-700, 0, 0))
-    for (const { at, radius, level } of lakes) add(new THREE.CircleGeometry(1.13, 48).rotateX(-Math.PI / 2).scale(radius[0], 1, radius[1]).translate(at[0], level, at[1]))
+    lakes.forEach(({ at, radius, level, fall }, index) => {
+      const mesh = add(new THREE.CircleGeometry(1.13, 48).rotateX(-Math.PI / 2).scale(radius[0], 1, radius[1]).translate(at[0], level, at[1]))
+      if (fall) this.waters.push({ kind: 'lakes', index, to: 0, draw: () => (mesh.position.y = -terrain.low.lakes[index]) })
+    })
 
     // A river is a ribbon that follows its own falling level.
-    const ribbon = (path: Point[], halfWidth: number, levelAt: (fraction: number) => number) => {
+    const ribbon = (path: Point[], halfWidth: number, levelAt: (fraction: number) => number, index = -1) => {
       const curve = path === river.path ? new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0, z))) : null
       const steps = 160
       const vertices: number[] = []
@@ -313,12 +328,19 @@ export class WorldView {
       geometry.setIndex(indices)
       geometry.computeVertexNormals()
       add(geometry)
+      if (index < 0 || !streams[index].fall) return
+      const surface = geometry.getAttribute('position')
+      this.waters.push({ kind: 'streams', index, to: 0, draw: () => {
+        for (let i = 0; i < surface.count; i++) surface.setY(i, Math.max(0.02, levelAt((i >> 1) / steps)))
+        surface.needsUpdate = true
+      } })
     }
     ribbon(river.path, river.halfWidth, (t) => terrain.riverLevel(t))
-    streams.forEach(({ path, halfWidth }, i) => ribbon(path, halfWidth, (t) => terrain.streamLevel(i, t * (path.length - 1)) + 0.01))
+    streams.forEach(({ path, halfWidth }, i) => ribbon(path, halfWidth, (t) => terrain.streamNow(i, t * (path.length - 1)) + 0.01, i))
   }
 
-  private place(place: PlaceData): void {
+  /** Stand something in the world. Returns what takes it down again. */
+  private place(place: PlaceData): () => void {
     const source = this.assets.env.get(place.asset)
     if (!source) throw new Error(`Unknown asset "${place.asset}"`)
     const [x, z] = place.at
@@ -333,10 +355,14 @@ export class WorldView {
     object.rotation.y = yaw
     this.scene.add(object)
     if (place.asset === 'seam') {
-      object.add(rift(), climbing())
-      this.rifts.push(new THREE.Vector3(x, y, z))
       // Daylight from the other side falls on the grass here.
-      this.flames.push({ at: new THREE.Vector3(x, y + 3.6, z), power: 210, reach: 42, nightOnly: false })
+      const light = { at: new THREE.Vector3(x, y + 3.6, z), power: 210, reach: 42, nightOnly: false }
+      const open = { value: 1 }
+      object.add(rift(open), climbing(open))
+      const pools: THREE.Object3D[] = []
+      object.traverse((node) => node instanceof THREE.Mesh && node.material.name === 'ClimbingWater' && pools.push(node))
+      this.rifts.push({ at: new THREE.Vector3(x, y, z), open, pools, to: 1, stages: place.open, light })
+      this.flames.push(light)
     }
     if (place.asset === 'mill_wheel') this.turning.push({ object, axis: 'x', rate: 0.5 })
     if (place.asset === 'windmill') {
@@ -362,12 +388,11 @@ export class WorldView {
         node.material = pane
       }
     })
-    const cell = `${Math.floor(x / 16)}:${Math.floor(z / 16)}`
-    if (place.asset !== 'castle') this.occupied.set(cell, [...(this.occupied.get(cell) ?? []), place.at])
-    this.physics.addBoxes(this.assets.colliders[place.asset] ?? [], x, y, z, yaw)
+    const solids = this.physics.addBoxes(this.assets.colliders[place.asset] ?? [], x, y, z, yaw)
     if (place.bob) this.bobbing.push({ object, y, phase: x * 0.7 + z })
-    if (place.fire) this.fires.push(new THREE.Vector3(x, y + 0.25, z))
-    if (place.fire) this.flames.push({ at: new THREE.Vector3(x, y + 1, z), power: 26, reach: 14, nightOnly: false })
+    const [fire, glow] = [new THREE.Vector3(x, y + 0.25, z), { at: new THREE.Vector3(x, y + 1, z), power: 26, reach: 14, nightOnly: false }]
+    if (place.fire) this.fires.push(fire)
+    if (place.fire) this.flames.push(glow)
     if (place.light) this.flames.push({ at: new THREE.Vector3(x, y + 19, z), power: 260, reach: 70, nightOnly: false })
     if (place.asset === 'evenlight_fire') this.flames.push({ at: new THREE.Vector3(x, y + 4.6, z), power: 150, reach: 48, nightOnly: false })
     if (place.asset === 'seed_lantern') this.flames.push({ at: new THREE.Vector3(x + Math.cos(yaw) * 0.76, y + 2.3, z - Math.sin(yaw) * 0.76), power: 15, reach: 13, nightOnly: true })
@@ -377,16 +402,59 @@ export class WorldView {
     if (place.asset === 'wick_house') this.flames.push({ at: front(3.1, -0.42, 2.5), power: 7, reach: 11, nightOnly: true })
     if (place.asset === 'lamp_tree') this.flames.push({ at: front(0.95, 0, 2.3), power: 7.5, reach: 12, nightOnly: true })
     if (place.asset === 'lamp_post') this.flames.push({ at: new THREE.Vector3(x + Math.cos(yaw) * 0.6, y + 2, z - Math.sin(yaw) * 0.6), power: 16, reach: 13, nightOnly: true })
+    return () => {
+      const drop = <T>(list: T[], item: T | undefined) => item !== undefined && list.includes(item) && list.splice(list.indexOf(item), 1)
+      object.removeFromParent()
+      drop(this.placed, this.placed.find((entry) => entry.object === object))
+      drop(this.fires, fire)
+      drop(this.flames, glow)
+      this.physics.remove(solids)
+    }
   }
 
-  /** Put up whatever finished quests have added to the world. Safe to call as often as you like. */
-  follow(finished: (questId: string) => boolean): void {
-    const ready = this.promised.filter((place) => finished(place.after!))
-    if (!ready.length) return
-    this.promised = this.promised.filter((place) => !ready.includes(place))
-    ready.forEach((place) => this.place(place))
-    this.physics.refresh()
+  /** Make the land match the quests that are finished. Safe to call as often as you like. `atOnce` for a game being loaded. */
+  follow(finished: Finished, atOnce = false): void {
+    let changed = false
+    for (const entry of this.passing) {
+      const here = present(entry.place, finished)
+      if (here === (entry.clear !== null)) continue
+      changed = true
+      entry.clear?.()
+      entry.clear = here ? this.place(entry.place) : null
+    }
+    const { streams, lakes, fields } = this.terrain.layout
+    for (const water of this.waters) {
+      water.to = reached({ streams, lakes }[water.kind][water.index].fall, finished, 0)
+      if (!atOnce) continue
+      this.terrain.low[water.kind][water.index] = water.to
+    }
+    if (atOnce) for (const { draw } of this.waters) draw()
+    for (const tear of this.rifts) {
+      tear.to = reached(tear.stages, finished, 1)
+      if (atOnce) tear.open.value = tear.to
+    }
+    for (const { withers } of fields) {
+      if (!withers || !finished(withers) || this.watered.has(withers)) continue
+      this.watered.add(withers)
+      const crops = this.layers.find(({ rules }) => rules === CROPS)!
+      for (const key of [...crops.live.keys()]) this.uproot(crops, key)
+    }
+    if (changed) this.physics.refresh()
     this.lastSweep = -1
+  }
+
+  /** Water finds its level and tears draw together, slowly enough to watch. */
+  private mend(delta: number): void {
+    const towards = (now: number, to: number, rate: number) => (Math.abs(to - now) <= rate * delta ? to : now + Math.sign(to - now) * rate * delta)
+    const moving = this.waters.filter(({ kind, index, to }) => this.terrain.low[kind][index] !== to)
+    for (const { kind, index, to } of moving) this.terrain.low[kind][index] = towards(this.terrain.low[kind][index], to, 0.04)
+    // All of them, since a river follows the lake it runs into.
+    if (moving.length) for (const { draw } of this.waters) draw()
+    for (const { open, to, light, pools } of this.rifts) {
+      open.value = towards(open.value, to, 0.06)
+      light.power = 210 * open.value
+      for (const pool of pools) pool.visible = open.value > 0.25
+    }
   }
 
   /** Put up something extra for a while, such as a dungeon. Returns what takes it down again. */
@@ -494,17 +562,10 @@ export class WorldView {
       const size = layer.spacing * CELLS
       const [cx, cz] = [Math.floor((focus.x - bounds.minX) / size), Math.floor((focus.z - bounds.minZ) / size)]
       const away = (x: number, z: number) => Math.hypot(bounds.minX + (x + 0.5) * size - focus.x, bounds.minZ + (z + 0.5) * size - focus.z)
-      for (const [key, chunk] of layer.live) {
+      for (const key of [...layer.live.keys()]) {
         const [x, z] = key.split(':').map(Number)
         if (away(x, z) < layer.reach * this.reach + size) continue
-        for (const mesh of chunk.meshes) {
-          mesh.removeFromParent()
-          mesh.dispose()
-        }
-        chunk.stand?.far.removeFromParent()
-        chunk.stand?.far.geometry.dispose()
-        this.physics.remove(chunk.solids)
-        layer.live.delete(key)
+        this.uproot(layer, key)
       }
       let best: [number, number] | null = null
       let nearest = layer.reach * this.reach
@@ -523,6 +584,18 @@ export class WorldView {
     return false
   }
 
+  private uproot(layer: Layer, key: string): void {
+    const chunk = layer.live.get(key)!
+    for (const mesh of chunk.meshes) {
+      mesh.removeFromParent()
+      mesh.dispose()
+    }
+    chunk.stand?.far.removeFromParent()
+    chunk.stand?.far.geometry.dispose()
+    this.physics.remove(chunk.solids)
+    layer.live.delete(key)
+  }
+
   /** Scatter one chunk of plants on a jittered grid. The same chunk always grows the same way. */
   private plant(layer: Layer, cx: number, cz: number): Chunk {
     const { terrain } = this
@@ -539,19 +612,22 @@ export class WorldView {
         if (x > bounds.maxX || z > bounds.maxZ) continue
         const height = terrain.height(x, z)
         if (height < (layer.wet ? 0.3 : 1.2) || terrain.slope(x, z) > 0.75) continue
-        const bank = height - terrain.waterLevel(x, z)
+        const bank = height - terrain.brim(x, z)
         if (bank < (layer.wet ? -0.35 : 0.25)) continue
         // A village green is grazed and walked over: grass, but no stones or bushes.
         if (greens.some(({ at, radius }) => Math.hypot((x - at[0]) / radius[0], (z - at[1]) / radius[1]) < 1.2)) continue
         const cover = terrain.coverAt(x, z)
         if (cover.dirt > 0.25 || cover.sand > 0.4 || this.isBuilt(x, z, layer.gap)) continue
-        const crop = cover.field > 0.5 ? terrain.fieldAt(x, z) : null
+        const field = cover.field > 0.5 ? terrain.fieldAt(x, z) : null
+        const crop = field?.crop ?? null
+        const thirsty = Boolean(field?.withers && !this.watered.has(field.withers))
+        if (thirsty && roll(7) < 0.55) continue
         if ((crop !== null) !== (rules === CROPS)) continue
         const site: Site = { ...cover, x, z, height, bank, share: terrain.biomes(x, z), crop }
         let pick = roll(3)
         const rule = rules.find((entry) => (pick -= entry.chance(site)) < 0)
         if (!rule) continue
-        const size = rule.size[0] + (rule.size[1] - rule.size[0]) * roll(4)
+        const size = (rule.size[0] + (rule.size[1] - rule.size[0]) * roll(4)) * (thirsty ? 0.62 : 1)
         const matrix = new THREE.Matrix4().compose(
           position.set(x, height - 0.05, z),
           turn.setFromAxisAngle(up, roll(5) * Math.PI * 2),
@@ -695,26 +771,37 @@ export class WorldView {
     if (chance === undefined) {
       const mix = this.terrain.coverAt(x, z)
       const height = this.terrain.height(x, z)
-      chance = height < 1 || this.terrain.waterLevel(x, z) > height - 0.2 ? 0 : (1 - mix.dirt * 1.6) * (1 - mix.sand * 1.4) * (1 - mix.rock * 1.5) * (1 - mix.forest * 0.72) * (1 - mix.field) * (1 - mix.snow) * (1 - Math.min(1, mix.ash * 1.12))
+      chance = height < 1 || this.terrain.brim(x, z) > height - 0.2 ? 0 : (1 - mix.dirt * 1.6) * (1 - mix.sand * 1.4) * (1 - mix.rock * 1.5) * (1 - mix.forest * 0.72) * (1 - mix.field) * (1 - mix.snow) * (1 - Math.min(1, mix.ash * 1.12))
       this.lawnCache.set(key, chance)
     }
     return chance
   }
 
   /** Where the sky is torn. */
-  readonly rifts: THREE.Vector3[] = []
+  readonly rifts: Array<{ at: THREE.Vector3; open: { value: number }; pools: THREE.Object3D[]; to: number; stages: PlaceData['open']; light: { power: number } }> = []
+  private lastTime = 0
 
   /** `night` runs from 0 at noon to 1 after dark. */
   update(time: number, focus: THREE.Vector3, night: number): void {
     if (this.stream(focus)) this.physics.refresh()
     riftNight.value = night
+    this.mend(Math.min(0.1, Math.max(0, time - this.lastTime)))
+    this.lastTime = time
     if (time - this.lastSweep > 0.4 || time < this.lastSweep) {
       this.lastSweep = time
       this.sweep(focus)
     }
     this.refillGrass(focus)
     for (const { object, y, phase } of this.bobbing) {
-      object.position.y = y + Math.sin(time * 0.9 + phase) * 0.09
+      const { x, z } = object.position
+      const low = this.terrain.lowAt(x, z)
+      const aground = low > 0 && this.terrain.height(x, z) + 0.1 > y - low
+      if (aground) {
+        object.position.y = this.terrain.height(x, z) + 0.1
+        object.rotation.z = 0.13
+        continue
+      }
+      object.position.y = y - low + Math.sin(time * 0.9 + phase) * 0.09
       object.rotation.z = Math.sin(time * 0.7 + phase) * 0.022
     }
     for (const { object, axis, rate } of this.turning) object.rotation[axis] = time * rate

@@ -168,6 +168,10 @@ The main story, and the opening. All of it was made up for this game.
   The Great Well and The Level Stone. It ends in a truce: one rope, from dawn until noon, measured by both sides.
 - The fronts know of one another. Ommer Tey's father is at the Great Well, the ditch knits for Skarne, and Lew Tansley writes down
   the dead of every camp. Give any new front a tie of that kind.
+- **What the war does to the land.** The river at Millbrook, Low Tarn, Glasswater and Broadmere stand low, and rise as each well is
+  dealt with. Rifts draw in when their keepers fall, and the Standing Seam closes for good at the end of The Last Coat. Families leave
+  dry farms, camp by the road, and go home. **Withy End** burnt because a spark caught and the brook was dry: nobody set it alight.
+  The Tarrows raise it again on the same stones. All of it is in `country.json`: `fall`, `open`, `withers`, `after`, `until`, `tidings`.
 - **The thin sky** (Bowls of Water) explains the wells. The sky is one cloth. The Tamsek dug for ninety years and struck only rock,
   but for one spring, the Grey Summer. Then the outlanders opened a great rift of their own, the cloth wore thin everywhere, and every
   well broke through. The Tamsek did not know. Each new hole makes the next tear bigger, so closing them matters more than winning.

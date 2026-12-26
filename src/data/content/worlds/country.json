@@ -54,7 +54,20 @@
         9
       ],
       "halfWidth": 6,
-      "depth": 2.2
+      "depth": 2.2,
+      "fall": [
+        {
+          "to": 1.4
+        },
+        {
+          "after": "quest_sunk_shore",
+          "to": 0.5
+        },
+        {
+          "after": "quest_level_stone",
+          "to": 0
+        }
+      ]
     },
     {
       "path": [
@@ -92,7 +105,20 @@
         0.7
       ],
       "halfWidth": 5.5,
-      "depth": 2
+      "depth": 2,
+      "fall": [
+        {
+          "to": 1.0
+        },
+        {
+          "after": "quest_standing_seam",
+          "to": 0.45
+        },
+        {
+          "after": "quest_level_stone",
+          "to": 0
+        }
+      ]
     },
     {
       "path": [
@@ -256,7 +282,20 @@
         19
       ],
       "halfWidth": 5.5,
-      "depth": 2
+      "depth": 2,
+      "fall": [
+        {
+          "to": 1.2
+        },
+        {
+          "after": "quest_great_well",
+          "to": 0.5
+        },
+        {
+          "after": "quest_level_stone",
+          "to": 0
+        }
+      ]
     },
     {
       "path": [
@@ -310,7 +349,20 @@
         72
       ],
       "level": 18,
-      "depth": 8
+      "depth": 8,
+      "fall": [
+        {
+          "to": 1.4
+        },
+        {
+          "after": "quest_sunk_shore",
+          "to": 0.5
+        },
+        {
+          "after": "quest_level_stone",
+          "to": 0
+        }
+      ]
     },
     {
       "name": "The Saltfen",
@@ -337,7 +389,24 @@
         30
       ],
       "level": 26,
-      "depth": 4
+      "depth": 4,
+      "fall": [
+        {
+          "to": 1.8
+        },
+        {
+          "after": "quest_standing_seam",
+          "to": 0.9
+        },
+        {
+          "after": "quest_level_stone",
+          "to": 0.4
+        },
+        {
+          "after": "quest_last_seam",
+          "to": 0
+        }
+      ]
     },
     {
       "name": "Peat Pool",
@@ -389,7 +458,20 @@
         108
       ],
       "level": 19,
-      "depth": 9
+      "depth": 9,
+      "fall": [
+        {
+          "to": 1.2
+        },
+        {
+          "after": "quest_great_well",
+          "to": 0.5
+        },
+        {
+          "after": "quest_level_stone",
+          "to": 0
+        }
+      ]
     },
     {
       "name": "Echo Tarn",
@@ -755,7 +837,8 @@
         84,
         50
       ],
-      "crop": "wheat"
+      "crop": "wheat",
+      "withers": "quest_standing_seam"
     },
     {
       "at": [
@@ -766,7 +849,8 @@
         76,
         56
       ],
-      "crop": "kale"
+      "crop": "kale",
+      "withers": "quest_standing_seam"
     },
     {
       "at": [
@@ -821,7 +905,8 @@
         70,
         56
       ],
-      "crop": "wheat"
+      "crop": "wheat",
+      "withers": "quest_great_well"
     },
     {
       "at": [
@@ -14455,7 +14540,20 @@
         950,
         488
       ],
-      "yaw": 20
+      "yaw": 20,
+      "open": [
+        {
+          "to": 1
+        },
+        {
+          "after": "quest_standing_seam",
+          "to": 0.4
+        },
+        {
+          "after": "quest_last_seam",
+          "to": 0
+        }
+      ]
     },
     {
       "asset": "host_banner",
@@ -14463,7 +14561,8 @@
         941,
         494
       ],
-      "yaw": 40
+      "yaw": 40,
+      "until": "quest_level_stone"
     },
     {
       "asset": "host_banner",
@@ -14471,7 +14570,8 @@
         959,
         495
       ],
-      "yaw": -30
+      "yaw": -30,
+      "until": "quest_level_stone"
     },
     {
       "asset": "water_frame",
@@ -14479,7 +14579,8 @@
         938,
         484
       ],
-      "yaw": 60
+      "yaw": 60,
+      "until": "quest_level_stone"
     },
     {
       "asset": "rowboat",
@@ -14528,7 +14629,20 @@
         716,
         -405
       ],
-      "yaw": 15
+      "yaw": 15,
+      "open": [
+        {
+          "to": 1
+        },
+        {
+          "after": "quest_sunk_shore",
+          "to": 0.35
+        },
+        {
+          "after": "quest_last_seam",
+          "to": 0.12
+        }
+      ]
     },
     {
       "asset": "water_frame",
@@ -14568,7 +14682,20 @@
         141,
         706
       ],
-      "yaw": 40
+      "yaw": 40,
+      "open": [
+        {
+          "to": 1
+        },
+        {
+          "after": "quest_sweet_water",
+          "to": 0.6
+        },
+        {
+          "after": "quest_last_seam",
+          "to": 0.2
+        }
+      ]
     },
     {
       "asset": "host_shelter",
@@ -14641,7 +14768,20 @@
         240,
         -814
       ],
-      "yaw": 0
+      "yaw": 0,
+      "open": [
+        {
+          "to": 1
+        },
+        {
+          "after": "quest_blue_hole",
+          "to": 0.35
+        },
+        {
+          "after": "quest_last_seam",
+          "to": 0.12
+        }
+      ]
     },
     {
       "asset": "host_shelter",
@@ -14802,7 +14942,20 @@
         1754,
         796
       ],
-      "yaw": 100
+      "yaw": 100,
+      "open": [
+        {
+          "to": 1
+        },
+        {
+          "after": "quest_great_well",
+          "to": 0.55
+        },
+        {
+          "after": "quest_last_seam",
+          "to": 0.35
+        }
+      ]
     },
     {
       "asset": "host_banner",
@@ -17418,6 +17571,378 @@
         398.5
       ],
       "yaw": 110
+    },
+    {
+      "asset": "burnt_house",
+      "at": [
+        762,
+        597
+      ],
+      "yaw": 180,
+      "until": "quest_drinking_camp"
+    },
+    {
+      "asset": "raised_house",
+      "at": [
+        762,
+        597
+      ],
+      "yaw": 180,
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "asset": "cottage",
+      "at": [
+        762,
+        597
+      ],
+      "yaw": 180,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "burnt_rick",
+      "at": [
+        774,
+        603
+      ],
+      "yaw": 40,
+      "until": "quest_drinking_camp"
+    },
+    {
+      "asset": "burnt_rick",
+      "at": [
+        778,
+        597
+      ],
+      "yaw": 110,
+      "until": "quest_drinking_camp"
+    },
+    {
+      "asset": "burnt_wagon",
+      "at": [
+        751,
+        590
+      ],
+      "yaw": 70,
+      "until": "quest_drinking_camp"
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        774,
+        603
+      ],
+      "yaw": 0,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "hayrick",
+      "at": [
+        778,
+        597
+      ],
+      "yaw": 0,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "woodpile",
+      "at": [
+        756,
+        598
+      ],
+      "yaw": 90,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "beehives",
+      "at": [
+        771,
+        589
+      ],
+      "yaw": 200,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        752,
+        591
+      ],
+      "yaw": 140,
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "asset": "wagon",
+      "at": [
+        773,
+        590
+      ],
+      "yaw": 60,
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "asset": "tent",
+      "at": [
+        776,
+        602
+      ],
+      "yaw": 240,
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        771,
+        597
+      ],
+      "yaw": 0,
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone",
+      "fire": true
+    },
+    {
+      "asset": "well",
+      "at": [
+        768,
+        586
+      ],
+      "yaw": 0
+    },
+    {
+      "asset": "dead_tree",
+      "at": [
+        749,
+        602
+      ],
+      "yaw": 30,
+      "until": "quest_level_stone"
+    },
+    {
+      "asset": "dead_tree_b",
+      "at": [
+        782,
+        606
+      ],
+      "yaw": 80,
+      "until": "quest_level_stone"
+    },
+    {
+      "asset": "apple_tree",
+      "at": [
+        749,
+        602
+      ],
+      "yaw": 30,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "apple_tree",
+      "at": [
+        782,
+        606
+      ],
+      "yaw": 80,
+      "after": "quest_level_stone"
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        656,
+        531
+      ],
+      "yaw": 0,
+      "fire": true,
+      "until": "quest_standing_seam"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        652.4,
+        528.8
+      ],
+      "yaw": 35,
+      "until": "quest_standing_seam"
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        660.2,
+        532.6
+      ],
+      "yaw": 250,
+      "until": "quest_standing_seam"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        657.2,
+        526.6
+      ],
+      "yaw": 200,
+      "until": "quest_standing_seam"
+    },
+    {
+      "asset": "tent",
+      "at": [
+        652.6,
+        534.6
+      ],
+      "yaw": 130,
+      "until": "quest_standing_seam"
+    },
+    {
+      "asset": "crates",
+      "at": [
+        660.4,
+        528.4
+      ],
+      "yaw": 20,
+      "until": "quest_standing_seam"
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        660,
+        544
+      ],
+      "yaw": 0,
+      "fire": true,
+      "until": "quest_standing_seam",
+      "after": "quest_what_they_carry"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        656.4,
+        541.8
+      ],
+      "yaw": 35,
+      "until": "quest_standing_seam",
+      "after": "quest_what_they_carry"
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        664.2,
+        545.6
+      ],
+      "yaw": 250,
+      "until": "quest_standing_seam",
+      "after": "quest_what_they_carry"
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        566,
+        -411
+      ],
+      "yaw": 0,
+      "fire": true,
+      "until": "quest_sunk_shore"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        562.4,
+        -413.2
+      ],
+      "yaw": 35,
+      "until": "quest_sunk_shore"
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        570.2,
+        -409.4
+      ],
+      "yaw": 250,
+      "until": "quest_sunk_shore"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        567.2,
+        -415.4
+      ],
+      "yaw": 200,
+      "until": "quest_sunk_shore"
+    },
+    {
+      "asset": "tent",
+      "at": [
+        562.6,
+        -407.4
+      ],
+      "yaw": 130,
+      "until": "quest_sunk_shore"
+    },
+    {
+      "asset": "crates",
+      "at": [
+        570.4,
+        -413.6
+      ],
+      "yaw": 20,
+      "until": "quest_sunk_shore"
+    },
+    {
+      "asset": "campfire",
+      "at": [
+        1689,
+        643
+      ],
+      "yaw": 0,
+      "fire": true,
+      "until": "quest_great_well"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        1685.4,
+        640.8
+      ],
+      "yaw": 35,
+      "until": "quest_great_well"
+    },
+    {
+      "asset": "tent_green",
+      "at": [
+        1693.2,
+        644.6
+      ],
+      "yaw": 250,
+      "until": "quest_great_well"
+    },
+    {
+      "asset": "handcart",
+      "at": [
+        1690.2,
+        638.6
+      ],
+      "yaw": 200,
+      "until": "quest_great_well"
+    },
+    {
+      "asset": "tent",
+      "at": [
+        1685.6,
+        646.6
+      ],
+      "yaw": 130,
+      "until": "quest_great_well"
+    },
+    {
+      "asset": "crates",
+      "at": [
+        1693.4,
+        640.4
+      ],
+      "yaw": 20,
+      "until": "quest_great_well"
     }
   ],
   "fences": [
@@ -35509,6 +36034,949 @@
           "yaw": 160
         }
       ]
+    },
+    {
+      "name": "Wenna Tarrow",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_skirt"
+        ],
+        "skin": "#b98563",
+        "hair": "#7d5a35",
+        "colors": {
+          "Tunic": "#4a4d3c",
+          "Skirt": "#73604a",
+          "Apron": "#5b4a35",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#6e5b3f",
+          "Gambeson": "#3f4a50",
+          "Robe": "#5b4a35",
+          "Cloak": "#5a3f33"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            764,
+            590
+          ],
+          "do": "Stand",
+          "seconds": 34,
+          "yaw": 0
+        },
+        {
+          "at": [
+            757,
+            589
+          ],
+          "do": "Pray",
+          "seconds": 26,
+          "yaw": 10
+        }
+      ],
+      "says": {
+        "greet": [
+          "Mind the beams. They are still warm underneath.",
+          "This was a kitchen."
+        ],
+        "talk": [
+          "A spark got in the rick. We ran to the brook, and there was no brook.",
+          "You need two things to save a house. One is people. We had people.",
+          "My mother planted those trees. I keep thinking that I ought to tell her."
+        ]
+      },
+      "until": "quest_drinking_camp"
+    },
+    {
+      "name": "Jem Tarrow",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_moustache",
+          "kit_tunic",
+          "hat_straw",
+          "held_hoe"
+        ],
+        "skin": "#b98563",
+        "hair": "#2f211a",
+        "colors": {
+          "Tunic": "#6e5b3f",
+          "Skirt": "#73604a",
+          "Apron": "#73604a",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#5a3f33",
+          "Gambeson": "#6e5b3f",
+          "Robe": "#73604a",
+          "Cloak": "#5b4a35"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            770,
+            592
+          ],
+          "do": "Stand",
+          "seconds": 34,
+          "yaw": 250
+        }
+      ],
+      "says": {
+        "greet": [
+          "Mind the beams. They are still warm underneath.",
+          "This was a kitchen."
+        ],
+        "talk": [
+          "A spark got in the rick. We ran to the brook, and there was no brook.",
+          "You need two things to save a house. One is people. We had people.",
+          "My mother planted those trees. I keep thinking that I ought to tell her."
+        ]
+      },
+      "until": "quest_drinking_camp"
+    },
+    {
+      "name": "Wenna Tarrow",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_skirt"
+        ],
+        "skin": "#b98563",
+        "hair": "#7d5a35",
+        "colors": {
+          "Tunic": "#4a4d3c",
+          "Skirt": "#73604a",
+          "Apron": "#5b4a35",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#6e5b3f",
+          "Gambeson": "#3f4a50",
+          "Robe": "#5b4a35",
+          "Cloak": "#5a3f33"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            766.5,
+            588.8
+          ],
+          "do": "Hammer",
+          "seconds": 34,
+          "yaw": 10
+        },
+        {
+          "at": [
+            771,
+            599
+          ],
+          "do": "Warm",
+          "seconds": 26,
+          "yaw": 180
+        }
+      ],
+      "says": {
+        "greet": [
+          "Hold that end, would you? No? Then mind your head.",
+          "Same stones. New everything else."
+        ],
+        "talk": [
+          "The stones never noticed. We are building on them again.",
+          "Half of Millbrook came with hammers. The other half came with opinions.",
+          "The brook is not what it was. But it is there in the morning, and I have stopped getting up to check."
+        ]
+      },
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "name": "Jem Tarrow",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_moustache",
+          "kit_tunic",
+          "hat_straw",
+          "held_hoe"
+        ],
+        "skin": "#b98563",
+        "hair": "#2f211a",
+        "colors": {
+          "Tunic": "#6e5b3f",
+          "Skirt": "#73604a",
+          "Apron": "#73604a",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#5a3f33",
+          "Gambeson": "#6e5b3f",
+          "Robe": "#73604a",
+          "Cloak": "#5b4a35"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            757,
+            592
+          ],
+          "do": "Haul",
+          "seconds": 34,
+          "yaw": 60
+        },
+        {
+          "at": [
+            768.4,
+            600
+          ],
+          "do": "Hammer",
+          "seconds": 26,
+          "yaw": 270
+        }
+      ],
+      "says": {
+        "greet": [
+          "Hold that end, would you? No? Then mind your head.",
+          "Same stones. New everything else."
+        ],
+        "talk": [
+          "The stones never noticed. We are building on them again.",
+          "Half of Millbrook came with hammers. The other half came with opinions.",
+          "The brook is not what it was. But it is there in the morning, and I have stopped getting up to check."
+        ]
+      },
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "name": "Old Corrie",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_tied",
+          "kit_skirt"
+        ],
+        "skin": "#6b452f",
+        "hair": "#9a9894",
+        "colors": {
+          "Tunic": "#6e5b3f",
+          "Skirt": "#5a3f33",
+          "Apron": "#5b4a35",
+          "Hat": "#73604a",
+          "Jerkin": "#5b4a35",
+          "Gambeson": "#5a3f33",
+          "Robe": "#5b4a35",
+          "Cloak": "#4a4d3c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            772.6,
+            597.4
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 270
+        }
+      ],
+      "says": {
+        "greet": [
+          "Hold that end, would you? No? Then mind your head.",
+          "Same stones. New everything else."
+        ],
+        "talk": [
+          "The stones never noticed. We are building on them again.",
+          "Half of Millbrook came with hammers. The other half came with opinions.",
+          "The brook is not what it was. But it is there in the morning, and I have stopped getting up to check."
+        ]
+      },
+      "after": "quest_drinking_camp",
+      "until": "quest_level_stone"
+    },
+    {
+      "name": "Wenna Tarrow",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_skirt"
+        ],
+        "skin": "#b98563",
+        "hair": "#7d5a35",
+        "colors": {
+          "Tunic": "#4a4d3c",
+          "Skirt": "#73604a",
+          "Apron": "#5b4a35",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#6e5b3f",
+          "Gambeson": "#3f4a50",
+          "Robe": "#5b4a35",
+          "Cloak": "#5a3f33"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            763,
+            589
+          ],
+          "do": "Stand",
+          "seconds": 34,
+          "yaw": 180
+        },
+        {
+          "at": [
+            767,
+            588
+          ],
+          "do": "Haul",
+          "seconds": 26,
+          "yaw": 90
+        }
+      ],
+      "says": {
+        "greet": [
+          "Come in, come in. Wipe your feet, it is a new floor.",
+          "That is our smoke, and it is coming out of the right place."
+        ],
+        "talk": [
+          "We dug a pond before we hung the door. I will not be caught twice.",
+          "The roof still smells of cut straw. I hope that it never stops.",
+          "There is a bucket by every door in this house. Go on, count them."
+        ]
+      },
+      "after": "quest_level_stone"
+    },
+    {
+      "name": "Jem Tarrow",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "beard_moustache",
+          "kit_tunic",
+          "hat_straw",
+          "held_hoe"
+        ],
+        "skin": "#b98563",
+        "hair": "#2f211a",
+        "colors": {
+          "Tunic": "#6e5b3f",
+          "Skirt": "#73604a",
+          "Apron": "#73604a",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#5a3f33",
+          "Gambeson": "#6e5b3f",
+          "Robe": "#73604a",
+          "Cloak": "#5b4a35"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            772,
+            586
+          ],
+          "do": "Hoe",
+          "seconds": 34,
+          "yaw": 90
+        },
+        {
+          "at": [
+            752,
+            596
+          ],
+          "do": "Hoe",
+          "seconds": 26,
+          "yaw": 250
+        }
+      ],
+      "says": {
+        "greet": [
+          "Come in, come in. Wipe your feet, it is a new floor.",
+          "That is our smoke, and it is coming out of the right place."
+        ],
+        "talk": [
+          "We dug a pond before we hung the door. I will not be caught twice.",
+          "The roof still smells of cut straw. I hope that it never stops.",
+          "There is a bucket by every door in this house. Go on, count them."
+        ]
+      },
+      "after": "quest_level_stone"
+    },
+    {
+      "name": "Osbert",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_swept",
+          "beard_full",
+          "kit_tunic"
+        ],
+        "skin": "#8f6042",
+        "hair": "#7d5a35",
+        "colors": {
+          "Tunic": "#73604a",
+          "Skirt": "#4a4d3c",
+          "Apron": "#6e5b3f",
+          "Hat": "#6b6552",
+          "Jerkin": "#4a4d3c",
+          "Gambeson": "#6e5b3f",
+          "Robe": "#5a3f33",
+          "Cloak": "#3f4a50"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            657.7,
+            531.5
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 285
+        }
+      ],
+      "says": {
+        "greet": [
+          "Is it far to anywhere?",
+          "We are not stopping. We are only resting."
+        ],
+        "talk": [
+          "The well went first, then the beck, then the neighbours.",
+          "I brought the good chair. I do not know why I brought the good chair.",
+          "The hen has laid every day since we left. She thinks that this is a holiday.",
+          "We locked the door. There is nothing in there, but we locked it."
+        ]
+      },
+      "until": "quest_standing_seam"
+    },
+    {
+      "name": "Hanna",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_bun",
+          "kit_skirt",
+          "kit_tunic",
+          "off_basket"
+        ],
+        "skin": "#c99b78",
+        "hair": "#2f211a",
+        "colors": {
+          "Tunic": "#6e5b3f",
+          "Skirt": "#5b4a35",
+          "Apron": "#5a3f33",
+          "Hat": "#4d3b3f",
+          "Jerkin": "#73604a",
+          "Gambeson": "#3f4a50",
+          "Robe": "#4d3b3f",
+          "Cloak": "#4d3b3f"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            654.7,
+            532.3
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 135
+        }
+      ],
+      "says": {
+        "greet": [
+          "Is it far to anywhere?",
+          "We are not stopping. We are only resting."
+        ],
+        "talk": [
+          "The well went first, then the beck, then the neighbours.",
+          "I brought the good chair. I do not know why I brought the good chair.",
+          "The hen has laid every day since we left. She thinks that this is a holiday.",
+          "We locked the door. There is nothing in there, but we locked it."
+        ]
+      },
+      "until": "quest_standing_seam"
+    },
+    {
+      "name": "Mabel",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_tied",
+          "kit_skirt"
+        ],
+        "skin": "#b98563",
+        "hair": "#7d5a35",
+        "colors": {
+          "Tunic": "#6b6552",
+          "Skirt": "#5a3f33",
+          "Apron": "#4a4d3c",
+          "Hat": "#5a3f33",
+          "Jerkin": "#6e5b3f",
+          "Gambeson": "#6b6552",
+          "Robe": "#4d3b3f",
+          "Cloak": "#3f4a50"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            652.1,
+            530.8
+          ],
+          "do": "Stand",
+          "seconds": 34,
+          "yaw": 150
+        }
+      ],
+      "says": {
+        "greet": [
+          "Is it far to anywhere?",
+          "We are not stopping. We are only resting."
+        ],
+        "talk": [
+          "The well went first, then the beck, then the neighbours.",
+          "I brought the good chair. I do not know why I brought the good chair.",
+          "The hen has laid every day since we left. She thinks that this is a holiday.",
+          "We locked the door. There is nothing in there, but we locked it."
+        ]
+      },
+      "until": "quest_standing_seam"
+    },
+    {
+      "name": "Mercy",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hair_long",
+          "kit_skirt",
+          "kit_tunic"
+        ],
+        "skin": "#b98563",
+        "hair": "#8a6a44",
+        "colors": {
+          "Tunic": "#4d3b3f",
+          "Skirt": "#6b6552",
+          "Apron": "#6e5b3f",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#73604a",
+          "Gambeson": "#4a4d3c",
+          "Robe": "#3f4a50",
+          "Cloak": "#4a4d3c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            659,
+            527.2
+          ],
+          "do": "Haul",
+          "seconds": 34,
+          "yaw": 300
+        }
+      ],
+      "says": {
+        "greet": [
+          "Is it far to anywhere?",
+          "We are not stopping. We are only resting."
+        ],
+        "talk": [
+          "The well went first, then the beck, then the neighbours.",
+          "I brought the good chair. I do not know why I brought the good chair.",
+          "The hen has laid every day since we left. She thinks that this is a holiday.",
+          "We locked the door. There is nothing in there, but we locked it."
+        ]
+      },
+      "until": "quest_standing_seam"
+    },
+    {
+      "name": "Dorrit",
+      "region": "long_acre",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "kit_skirt",
+          "kit_tunic",
+          "kit_apron",
+          "hat_coif"
+        ],
+        "skin": "#6b452f",
+        "hair": "#9a9894",
+        "colors": {
+          "Tunic": "#73604a",
+          "Skirt": "#5b4a35",
+          "Apron": "#6e5b3f",
+          "Hat": "#3f4a50",
+          "Jerkin": "#3f4a50",
+          "Gambeson": "#3f4a50",
+          "Robe": "#4d3b3f",
+          "Cloak": "#4d3b3f"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            661.7,
+            544.5
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 285
+        }
+      ],
+      "says": {
+        "greet": [
+          "Is it far to anywhere?",
+          "We are not stopping. We are only resting."
+        ],
+        "talk": [
+          "The well went first, then the beck, then the neighbours.",
+          "I brought the good chair. I do not know why I brought the good chair.",
+          "The hen has laid every day since we left. She thinks that this is a holiday.",
+          "We locked the door. There is nothing in there, but we locked it."
+        ]
+      },
+      "after": "quest_what_they_carry",
+      "until": "quest_standing_seam"
+    },
+    {
+      "name": "Sim",
+      "region": "long_acre",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_curly",
+          "beard_full",
+          "kit_tunic"
+        ],
+        "skin": "#c99b78",
+        "hair": "#2f211a",
+        "colors": {
+          "Tunic": "#6e5b3f",
+          "Skirt": "#6b6552",
+          "Apron": "#4d3b3f",
+          "Hat": "#6e5b3f",
+          "Jerkin": "#5b4a35",
+          "Gambeson": "#6b6552",
+          "Robe": "#4d3b3f",
+          "Cloak": "#6b6552"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            658.7,
+            545.3
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 135
+        }
+      ],
+      "says": {
+        "greet": [
+          "Is it far to anywhere?",
+          "We are not stopping. We are only resting."
+        ],
+        "talk": [
+          "The well went first, then the beck, then the neighbours.",
+          "I brought the good chair. I do not know why I brought the good chair.",
+          "The hen has laid every day since we left. She thinks that this is a holiday.",
+          "We locked the door. There is nothing in there, but we locked it."
+        ]
+      },
+      "after": "quest_what_they_carry",
+      "until": "quest_standing_seam"
+    },
+    {
+      "name": "Ulric",
+      "region": "glasswater",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_swept",
+          "beard_short",
+          "kit_jerkin"
+        ],
+        "skin": "#6b452f",
+        "hair": "#8a6a44",
+        "colors": {
+          "Tunic": "#73604a",
+          "Skirt": "#3f4a50",
+          "Apron": "#5b4a35",
+          "Hat": "#4d3b3f",
+          "Jerkin": "#3f4a50",
+          "Gambeson": "#4a4d3c",
+          "Robe": "#6e5b3f",
+          "Cloak": "#4d3b3f"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            567.7,
+            -410.5
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 285
+        }
+      ],
+      "says": {
+        "greet": [
+          "That used to be the edge, there, by the post.",
+          "Sit, if you have walked."
+        ],
+        "talk": [
+          "You could always hear the lake from our bed. We woke up because we could not.",
+          "The children found a boat in the mud that my grandfather lost.",
+          "My jetty is a very good jetty. It goes out over a very good field."
+        ]
+      },
+      "until": "quest_sunk_shore"
+    },
+    {
+      "name": "Nat",
+      "region": "glasswater",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_short",
+          "beard_moustache",
+          "kit_tunic"
+        ],
+        "skin": "#c99b78",
+        "hair": "#2f211a",
+        "colors": {
+          "Tunic": "#5a3f33",
+          "Skirt": "#6b6552",
+          "Apron": "#4a4d3c",
+          "Hat": "#5a3f33",
+          "Jerkin": "#73604a",
+          "Gambeson": "#73604a",
+          "Robe": "#4d3b3f",
+          "Cloak": "#6e5b3f"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            564.7,
+            -409.7
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 135
+        }
+      ],
+      "says": {
+        "greet": [
+          "That used to be the edge, there, by the post.",
+          "Sit, if you have walked."
+        ],
+        "talk": [
+          "You could always hear the lake from our bed. We woke up because we could not.",
+          "The children found a boat in the mud that my grandfather lost.",
+          "My jetty is a very good jetty. It goes out over a very good field."
+        ]
+      },
+      "until": "quest_sunk_shore"
+    },
+    {
+      "name": "Rowan",
+      "region": "glasswater",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_cropped",
+          "kit_tunic"
+        ],
+        "skin": "#d9ae8e",
+        "hair": "#5a3a22",
+        "colors": {
+          "Tunic": "#4d3b3f",
+          "Skirt": "#73604a",
+          "Apron": "#6b6552",
+          "Hat": "#4a4d3c",
+          "Jerkin": "#73604a",
+          "Gambeson": "#6b6552",
+          "Robe": "#73604a",
+          "Cloak": "#3f4a50"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            562.1,
+            -411.2
+          ],
+          "do": "Stand",
+          "seconds": 34,
+          "yaw": 150
+        }
+      ],
+      "says": {
+        "greet": [
+          "That used to be the edge, there, by the post.",
+          "Sit, if you have walked."
+        ],
+        "talk": [
+          "You could always hear the lake from our bed. We woke up because we could not.",
+          "The children found a boat in the mud that my grandfather lost.",
+          "My jetty is a very good jetty. It goes out over a very good field."
+        ]
+      },
+      "until": "quest_sunk_shore"
+    },
+    {
+      "name": "Ismay",
+      "region": "broadmere",
+      "look": {
+        "body": "woman",
+        "wear": [
+          "hat_hood",
+          "kit_robe"
+        ],
+        "skin": "#7a4a30",
+        "hair": "#8a6a44",
+        "colors": {
+          "Hat": "#73604a",
+          "Robe": "#5a3f33",
+          "Jerkin": "#4a4d3c",
+          "Cloak": "#6e5b3f",
+          "Glove": "#4a4d3c",
+          "Tunic": "#4a4d3c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1690.7,
+            643.5
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 285
+        }
+      ],
+      "says": {
+        "greet": [
+          "Nine piers, and not one of them wet at the end.",
+          "Careful, the shore is not where it was."
+        ],
+        "talk": [
+          "Every morning I put a stick in at the waterline. Look how many sticks.",
+          "We fished here for as long as there were names to call us by.",
+          "They say that it all goes up one rope. I should like to meet that rope."
+        ]
+      },
+      "until": "quest_great_well"
+    },
+    {
+      "name": "Garth",
+      "region": "broadmere",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hair_curly",
+          "kit_tunic"
+        ],
+        "skin": "#d8ad8c",
+        "hair": "#5a3a22",
+        "colors": {
+          "Tunic": "#5a3f33",
+          "Skirt": "#5b4a35",
+          "Apron": "#4d3b3f",
+          "Hat": "#4a4d3c",
+          "Jerkin": "#6b6552",
+          "Gambeson": "#6b6552",
+          "Robe": "#5b4a35",
+          "Cloak": "#4a4d3c"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1687.7,
+            644.3
+          ],
+          "do": "Warm",
+          "seconds": 34,
+          "yaw": 135
+        }
+      ],
+      "says": {
+        "greet": [
+          "Nine piers, and not one of them wet at the end.",
+          "Careful, the shore is not where it was."
+        ],
+        "talk": [
+          "Every morning I put a stick in at the waterline. Look how many sticks.",
+          "We fished here for as long as there were names to call us by.",
+          "They say that it all goes up one rope. I should like to meet that rope."
+        ]
+      },
+      "until": "quest_great_well"
+    },
+    {
+      "name": "Tibb",
+      "region": "broadmere",
+      "look": {
+        "body": "man",
+        "wear": [
+          "hat_straw",
+          "kit_tunic"
+        ],
+        "skin": "#c08a64",
+        "hair": "#9a9894",
+        "colors": {
+          "Tunic": "#3f4a50",
+          "Skirt": "#3f4a50",
+          "Apron": "#4a4d3c",
+          "Hat": "#5b4a35",
+          "Jerkin": "#4d3b3f",
+          "Gambeson": "#73604a",
+          "Robe": "#73604a",
+          "Cloak": "#73604a"
+        }
+      },
+      "routine": [
+        {
+          "at": [
+            1685.1,
+            642.8
+          ],
+          "do": "Stand",
+          "seconds": 34,
+          "yaw": 150
+        }
+      ],
+      "says": {
+        "greet": [
+          "Nine piers, and not one of them wet at the end.",
+          "Careful, the shore is not where it was."
+        ],
+        "talk": [
+          "Every morning I put a stick in at the waterline. Look how many sticks.",
+          "We fished here for as long as there were names to call us by.",
+          "They say that it all goes up one rope. I should like to meet that rope."
+        ]
+      },
+      "until": "quest_great_well"
     }
   ],
   "chatter": {
@@ -37105,6 +38573,13 @@
       "at": [
         994,
         248
+      ]
+    },
+    {
+      "name": "Withy End",
+      "at": [
+        762,
+        596
       ]
     }
   ],
@@ -40963,10 +42438,10 @@
     {
       "kind": "cow",
       "at": [
-        685,
-        470
+        684,
+        443
       ],
-      "radius": 12,
+      "radius": 9,
       "count": 4
     },
     {
@@ -43229,6 +44704,38 @@
       "lines": [
         "The ferry is on time. Set your day by it again, thanks to you."
       ]
+    },
+    {
+      "quest": "quest_standing_seam",
+      "region": "long_acre",
+      "lines": [
+        "The river came up in the night. I stood in it with my boots on.",
+        "The families on the Ashdown road have gone home. They left us a hen."
+      ]
+    },
+    {
+      "quest": "quest_level_stone",
+      "region": "long_acre",
+      "lines": [
+        "Have you been out to Withy End? You would never know that it burned."
+      ]
+    },
+    {
+      "quest": "quest_great_well",
+      "region": "broadmere",
+      "lines": [
+        "Four of the nine piers have their feet wet again. I counted twice."
+      ]
     }
-  ]
+  ],
+  "tidings": {
+    "quest_drinking_camp": "Smoke from Withy End, and hammers. They are raising the house again.",
+    "quest_standing_seam": "The Seam has drawn in. Down at Millbrook the river is rising.",
+    "quest_sunk_shore": "Glasswater is creeping back up its shore.",
+    "quest_sweet_water": "The rift on the coast stands narrower than it did.",
+    "quest_blue_hole": "The rift in the snow has drawn in.",
+    "quest_great_well": "The Great Well is down to one rope. Broadmere is rising.",
+    "quest_level_stone": "The rivers are full, and there is a new roof at Withy End.",
+    "quest_last_seam": "The Standing Seam has closed. There is only sky there now."
+  }
 }
