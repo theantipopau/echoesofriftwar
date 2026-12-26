@@ -63,13 +63,11 @@ export class Title {
     menu.append(button('Settings', open('Settings', settingsForm)))
     for (const choice of menu.children) choice.prepend(lamp())
     const words = el('div', 'words')
-    // The last word of the title is the drawn one.
-    const [, before, last] = /^(.*) (\S+)$/.exec(game.title)!
     const logo = el('h1', 'logo')
     const drawn = el('img')
-    drawn.src = './brand/riftwar.svg'
-    drawn.alt = last
-    logo.append(el('span', '', before), drawn)
+    drawn.src = './brand/title.webp'
+    drawn.alt = game.title
+    logo.append(drawn)
     words.append(logo, el('p', '', game.tagline), menu)
     this.screen.replaceChildren(words, side)
     menu.querySelector('button')!.focus()

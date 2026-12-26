@@ -131,9 +131,11 @@ The `old` shape in `build_people.py` adds folds, bags and hollow cheeks. `faceAg
 
 ## The logo
 
-`public/brand/riftwar.svg` is the word, cut in stone and torn by one bent line of lamp gold. `public/brand/emblem.svg` is a
-six-sided lantern with the same tear. "Echoes of the" is set above the word in the interface's own typeface. Copies are kept in `site/`.
-Do not recolour the tear: it is the only gold in the mark.
+The title is one object made of two worlds. RIFT is forged Kingdom steel. WAR is layered wood under dark red lacquer, because the
+Tsurani have no metal. The rift stands between them, in the cold colour of the Seams, and is the only light. The letters are drawn stroke by stroke in
+`scripts/blender/three/build_logo.py` and come from no typeface. `npm run assets:logo` writes `title.webp` to `public/brand` and `site`.
+`emblem.svg` is the small mark: a round shield in the same two halves, with the same rift. Copies are kept in `site/`.
+Never run the rift across the letters, and never set part of the title in another typeface.
 
 ## The eastern lands
 

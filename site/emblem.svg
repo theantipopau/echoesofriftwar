@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="A lantern torn down the middle, with light in the tear">
-  <path d="M60 3 104 30V84L60 117 16 84V30Z" fill="#14222a"/>
-  <g fill="#c4d4d6">
-    <path d="M55 8 18 31V83L50 107 54 88 46 68 57 47 49 28Z"/>
-    <path d="M66 9 102 31V83L64 111 68 91 60 70 71 50 62 30Z"/>
-  </g>
-  <g fill="#14222a"><path d="M46 24 27 36V77L43 89 46 84 38 68 49 47 42 30Z"/><path d="M75 24 93 36V77L73 92 76 88 69 70 80 50 72 32Z"/></g>
-  <path d="M62 3 55 28 64 48 53 69 61 89 56 116 66 90 58 70 69 49 59 29Z" fill="#ffcb6b" stroke="#ffcb6b" stroke-width="2.4" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="A round shield, half steel and half red lacquer, split by a rift of light">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6edf2"/><stop offset=".55" stop-color="#8d9cab"/><stop offset="1" stop-color="#4b5966"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c2452e"/><stop offset=".5" stop-color="#8c2418"/><stop offset="1" stop-color="#4e100b"/></linearGradient>
+  </defs>
+  <path d="M56 6A54.500 54.500 0 0 0 56 114L58 92 50 66 53 60 47 44 54 28Z" fill="url(#s)"/>
+  <path d="M65 6A54.500 54.500 0 0 1 65 114L64 94 70 74 67 68 74 50 66 30Z" fill="url(#l)"/>
+  <path d="M49 21A41 41 0 0 0 49 99L51 90 43 66 46 60 40 44 47 28Z" fill="#33404b"/>
+  <path d="M72 21A41 41 0 0 1 72 99L71 94 77 75 74 69 81 50 73 30Z" fill="#350a07"/>
+  <path d="M61 0 57 29 50.500 44 56 60 53.500 66 61 92 60.500 120 62 94 67 74 63.500 68 70.500 50 63 30Z" fill="#f2feff" stroke="#6fd3e6" stroke-width="2" stroke-linejoin="round"/>
 </svg>

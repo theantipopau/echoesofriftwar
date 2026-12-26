@@ -1,6 +1,6 @@
 # Echoes of the Riftwar
 
-![Echoes of the Riftwar](public/brand/riftwar.svg)
+![Echoes of the Riftwar](public/brand/title.webp)
 
 A free, single-player action RPG that runs in a browser. It is set in the world of Raymond E. Feist's Midkemia and tells
 a story of its own, with its own people, places and war.
